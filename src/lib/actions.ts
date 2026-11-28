@@ -15,6 +15,7 @@ import {
 import { extractLocation, extractListing, type ListingMeta } from "@/lib/scrape";
 import type { Category, SourceSite } from "@prisma/client";
 import { snapshotOf, type FindSnapshot } from "@/lib/find-snapshot";
+import { parseWords } from "@/lib/sourcing/format";
 
 // Shown to paused/banned users when they attempt to contribute.
 const BLOCKED_MSG =
@@ -482,6 +483,40 @@ export async function createSavedSearch(formData: FormData): Promise<void> {
       category: category as Category,
       region,
       minPrice,
+      excludeWords: parseWords(String(formData.get("excludeWords") ?? "")),
+      boostWords: parseWords(String(formData.get("boostWords") ?? "")),
+      international: source !== "CRAIGSLIST" && formData.get("international") === "on",
+    },
+  });
+  revalidatePath("/admin/sources");
+}
+
+export async function updateSavedSearch(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const s = id ? await prisma.savedSearch.findUnique({ where: { id } }) : null;
+  if (!s) return;
+  const query = String(formData.get("query") ?? "").trim().slice(0, 200);
+  const category = String(formData.get("category") ?? "");
+  if (!query || !VALID_CATEGORIES.has(category)) return;
+  const region =
+    String(formData.get("region") ?? "")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9-]/g, "")
+      .slice(0, 40) || null;
+  if (s.source === "CRAIGSLIST" && !region) return;
+
+  await prisma.savedSearch.update({
+    where: { id },
+    data: {
+      query,
+      category: category as Category,
+      region,
+      minPrice: Math.max(100, Number(formData.get("minPrice") ?? 100) || 100),
+      excludeWords: parseWords(String(formData.get("excludeWords") ?? "")),
+      boostWords: parseWords(String(formData.get("boostWords") ?? "")),
+      international: s.source !== "CRAIGSLIST" && formData.get("international") === "on",
     },
   });
   revalidatePath("/admin/sources");
@@ -505,11 +540,13 @@ export async function deleteSavedSearch(formData: FormData): Promise<void> {
   revalidatePath("/admin/sources");
 }
 
+/** Fetch new candidates and top up today's queue (same as the 6:15 AM run). */
 export async function runIngestionNow(): Promise<void> {
   await requireAdmin();
-  const { runIngestion } = await import("@/lib/ingest/run");
-  await runIngestion();
+  const { runSourcing } = await import("@/lib/sourcing/run");
+  await runSourcing();
   revalidatePath("/admin/sources");
+  revalidatePath("/admin/queue");
   revalidatePath("/admin");
 }
 

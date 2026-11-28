@@ -1,0 +1,175 @@
+"use server";
+
+import { after } from "next/server";
+import { revalidatePath } from "next/cache";
+import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/admin";
+import { cacheExternalImage, deleteImages } from "@/lib/s3";
+import { botUserId } from "@/lib/sourcing/run";
+import { chooseVoice, describeFind } from "@/lib/sourcing/describe";
+import { eraLabel } from "@/lib/sourcing/voices";
+import { STARTER_SEARCHES } from "@/lib/sourcing/starter-searches";
+
+// --- The daily finds queue (ADMIN only) ---
+// Approve turns a candidate into a draft find: the photo is copied to S3 and
+// the description is written in the background. You read it, edit it if you
+// like, and post it. Nothing is public until you press Post.
+
+function done() {
+  revalidatePath("/admin/queue");
+}
+
+export async function approveQueueItem(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const picked = String(formData.get("voice") ?? "rotate");
+  if (!id) return;
+
+  const item = await prisma.queueItem.findUnique({ where: { id } });
+  if (!item || item.status !== "QUEUED") return;
+
+  const [hero, voice, botId] = await Promise.all([
+    cacheExternalImage(item.imageUrl),
+    chooseVoice(picked === "rotate" ? null : picked),
+    botUserId(),
+  ]);
+
+  const find = await prisma.find.create({
+    data: {
+      url: item.url,
+      title: item.title,
+      description: "", // written in the background, below
+      category: item.category,
+      sourceSite: item.source,
+      price: item.priceUsd,
+      location: item.location,
+      eraTag: eraLabel(item.eraYear),
+      images: hero ? [hero] : [],
+      sourceImages: hero ? item.sourceImages : [item.imageUrl, ...item.sourceImages],
+      externalId: item.externalId,
+      autoIngested: true,
+      status: "DRAFT",
+      voice: voice.id,
+      submittedBy: botId,
+    },
+  });
+
+  await prisma.queueItem.update({
+    where: { id },
+    data: { status: "APPROVED", reviewedAt: new Date(), findId: find.id, voice: voice.id },
+  });
+
+  after(() => describeFind(find.id));
+  done();
+}
+
+export async function skipQueueItem(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  await prisma.queueItem.updateMany({
+    where: { id, status: "QUEUED" },
+    data: { status: "SKIPPED", reviewedAt: new Date() },
+  });
+  done();
+}
+
+/** Ask a different author (or the same one) for a new description. */
+export async function rewriteQueueFind(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const findId = String(formData.get("findId") ?? "");
+  const picked = String(formData.get("voice") ?? "rotate");
+  if (!findId) return;
+
+  const find = await prisma.find.findUnique({
+    where: { id: findId },
+    select: { status: true, queueItem: { select: { id: true } } },
+  });
+  if (!find || find.status !== "DRAFT" || !find.queueItem) return;
+
+  const voice = await chooseVoice(picked === "rotate" ? null : picked);
+  await prisma.find.update({ where: { id: findId }, data: { description: "", voice: voice.id } });
+  await prisma.queueItem.update({ where: { id: find.queueItem.id }, data: { voice: voice.id } });
+
+  after(() => describeFind(findId));
+  done();
+}
+
+export async function postQueueFind(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const findId = String(formData.get("findId") ?? "");
+  const description = String(formData.get("description") ?? "").trim().slice(0, 2000);
+  const featured = formData.get("featured") === "on";
+  if (!findId || description.length < 20) return;
+
+  await prisma.find.updateMany({
+    where: { id: findId, status: "DRAFT", queueItem: { isNot: null } },
+    data: { description, featured, status: "APPROVED" },
+  });
+  done();
+  revalidatePath("/");
+}
+
+/** Post every queue draft whose description is written. */
+export async function postAllReady(): Promise<void> {
+  await requireAdmin();
+  const drafts = await prisma.find.findMany({
+    where: { status: "DRAFT", queueItem: { isNot: null } },
+    select: { id: true, description: true },
+  });
+  const ready = drafts.filter((d) => d.description.trim().length >= 20).map((d) => d.id);
+  if (ready.length) {
+    await prisma.find.updateMany({
+      where: { id: { in: ready }, status: "DRAFT" },
+      data: { status: "APPROVED" },
+    });
+  }
+  done();
+  revalidatePath("/");
+}
+
+/** Changed your mind after approving: delete the draft and its photo. */
+export async function dropQueueFind(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const findId = String(formData.get("findId") ?? "");
+  if (!findId) return;
+
+  const find = await prisma.find.findUnique({
+    where: { id: findId },
+    select: { status: true, images: true, queueItem: { select: { id: true } } },
+  });
+  if (!find || find.status !== "DRAFT" || !find.queueItem) return;
+
+  await prisma.queueItem.update({
+    where: { id: find.queueItem.id },
+    data: { status: "SKIPPED", reviewedAt: new Date() },
+  });
+  await prisma.find.delete({ where: { id: findId } });
+  await deleteImages(find.images);
+  done();
+}
+
+/** Add the starter searches you don't already have. */
+export async function addStarterSearches(): Promise<void> {
+  await requireAdmin();
+  const existing = await prisma.savedSearch.findMany({
+    select: { source: true, query: true, category: true },
+  });
+  const have = new Set(existing.map((s) => `${s.source}|${s.query.toLowerCase()}|${s.category}`));
+  const missing = STARTER_SEARCHES.filter(
+    (s) => !have.has(`${s.source}|${s.query.toLowerCase()}|${s.category}`),
+  );
+  if (missing.length) {
+    await prisma.savedSearch.createMany({
+      data: missing.map((s) => ({
+        source: s.source,
+        query: s.query,
+        category: s.category,
+        minPrice: s.minPrice ?? 100,
+        excludeWords: s.excludeWords ?? [],
+        boostWords: s.boostWords ?? [],
+      })),
+    });
+  }
+  revalidatePath("/admin/sources");
+}

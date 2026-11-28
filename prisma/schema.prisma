@@ -51,6 +51,16 @@ enum Category {
   MID_CENTURY_MODERN
 }
 
+// The daily finds queue (src/lib/sourcing): POOL is everything that passed
+// the filters; each day's best go to QUEUED for you to approve or skip.
+enum QueueStatus {
+  POOL
+  QUEUED
+  APPROVED
+  SKIPPED
+  EXPIRED
+}
+
 enum FlagReason {
   ALREADY_SOLD
   NOT_VINTAGE
@@ -109,6 +119,8 @@ model Find {
   sourceGoneReason String?
   relistedAt       DateTime?
   previousUrls     String[]  @default([])
+  // Which author wrote the description (src/lib/sourcing/voices.ts).
+  voice       String?
   status      FindStatus @default(PENDING)
   score       Int        @default(0)
   createdAt   DateTime   @default(now())
@@ -121,6 +133,7 @@ model Find {
   votes     Vote[]
   flags     Flag[]
   revisions FindRevision[]
+  queueItem QueueItem?
 
   @@index([status, category])
   @@index([status, featured])
@@ -151,8 +164,54 @@ model SavedSearch {
   lastRunAt DateTime?
   lastCount Int        @default(0)
   createdAt DateTime   @default(now())
+  // Extra words that rule a listing out, or make it rank higher.
+  excludeWords  String[] @default([])
+  boostWords    String[] @default([])
+  // Also search abroad (one rotating country a day). Craigslist is US only.
+  international Boolean  @default(true)
+
+  queueItems QueueItem[]
 
   @@index([active])
+}
+
+model QueueItem {
+  id           String      @id @default(cuid())
+  source       SourceSite
+  externalId   String
+  url          String
+  title        String
+  priceUsd     Float?
+  priceText    String? // the price as listed when it isn't dollars, e.g. "£350"
+  country      String? // ISO code of where the item is
+  abroad       Boolean     @default(false)
+  location     String?
+  imageUrl     String
+  sourceImages String[]    @default([])
+  category     Category
+  eraYear      Int?
+  listedAt     DateTime?
+  seller       String?
+  favorites    Int?
+  fingerprint  String
+  score        Float       @default(0)
+  status       QueueStatus @default(POOL)
+  firstSeenAt  DateTime    @default(now())
+  lastSeenAt   DateTime    @default(now())
+  queuedAt     DateTime?
+  reviewedAt   DateTime?
+  voice        String?
+
+  searchId String?
+  search   SavedSearch? @relation(fields: [searchId], references: [id], onDelete: SetNull)
+
+  findId String? @unique
+  find   Find?   @relation(fields: [findId], references: [id], onDelete: SetNull)
+
+  @@unique([source, externalId])
+  @@index([status, queuedAt])
+  @@index([fingerprint])
+  @@index([searchId, status])
 }
 
 model Comment {

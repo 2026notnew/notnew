@@ -21,12 +21,12 @@ export default async function DraftsPage({
 
   const [drafts, total] = await Promise.all([
     prisma.find.findMany({
-      where: { status: "DRAFT" },
+      where: { status: "DRAFT", queueItem: { is: null } },
       orderBy: { createdAt: "desc" },
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
     }),
-    prisma.find.count({ where: { status: "DRAFT" } }),
+    prisma.find.count({ where: { status: "DRAFT", queueItem: { is: null } } }),
   ]);
 
   const pages = Math.ceil(total / PAGE_SIZE);

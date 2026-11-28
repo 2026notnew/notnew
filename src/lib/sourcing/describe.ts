@@ -1,0 +1,152 @@
+/**
+ * Writes a find's description in one of the voices in voices.ts. One short
+ * model call, made only when you approve a find (or ask for a rewrite), never
+ * for the whole queue. Without ANTHROPIC_API_KEY, or if a call fails, the
+ * find gets a plain one-line description you can edit before posting.
+ */
+import Anthropic, { BadRequestError } from "@anthropic-ai/sdk";
+import type { Category, SourceSite } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { CATEGORY_BY_VALUE, SOURCE_LABELS } from "@/lib/categories";
+import {
+  VOICES,
+  VOICE_BY_ID,
+  buildPrompt,
+  cleanDescription,
+  plainDescription,
+  rotateVoice,
+  type FindFacts,
+  type Voice,
+} from "./voices";
+
+/** Override with DESCRIPTION_MODEL in .env.local. */
+const MODEL = process.env.DESCRIPTION_MODEL || "claude-opus-5-5";
+
+export function descriptionsEnabled(): boolean {
+  return !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+}
+
+let client: Anthropic | null = null;
+function anthropic(): Anthropic {
+  client ??= new Anthropic({ timeout: 60_000, maxRetries: 2 });
+  return client;
+}
+
+/** The voice for a new find: the one you picked, or the least used so far. */
+export async function chooseVoice(picked: string | null | undefined): Promise<Voice> {
+  const named = picked ? VOICE_BY_ID.get(picked) : undefined;
+  if (named) return named;
+  const counts = await prisma.find.groupBy({
+    by: ["voice"],
+    where: { voice: { in: VOICES.map((v) => v.id) } },
+    _count: { _all: true },
+  });
+  return rotateVoice(new Map(counts.map((c) => [c.voice ?? "", c._count._all])));
+}
+
+/** The facts a voice may use, from a find. */
+export function factsOf(find: {
+  title: string;
+  category: Category;
+  sourceSite: SourceSite;
+  eraTag: string | null;
+  price: number | null;
+  location: string | null;
+  priceText?: string | null;
+}): FindFacts {
+  const usd = find.price !== null ? `$${Math.round(find.price).toLocaleString("en-US")}` : null;
+  return {
+    title: find.title,
+    category: CATEGORY_BY_VALUE.get(find.category)?.label ?? find.category,
+    source: SOURCE_LABELS[find.sourceSite] ?? find.sourceSite,
+    era: find.eraTag,
+    price: usd && find.priceText ? `${usd} (listed as ${find.priceText})` : usd,
+    location: find.location,
+  };
+}
+
+/** One description. `written` is false when it's the plain fallback. */
+export async function writeDescription(
+  facts: FindFacts,
+  voice: Voice,
+  imageUrl: string | null,
+): Promise<{ text: string; written: boolean }> {
+  const fallback = { text: plainDescription(facts), written: false };
+  if (!descriptionsEnabled()) return fallback;
+
+  const { system, text } = buildPrompt(facts, voice);
+
+  const full = () =>
+    anthropic().beta.messages.create({
+      model: MODEL,
+      max_tokens: 4000,
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+      output_config: { effort: "low" },
+      system,
+      messages: [
+        {
+          role: "user",
+          content: imageUrl
+            ? [
+                { type: "image", source: { type: "url", url: imageUrl } },
+                { type: "text", text },
+              ]
+            : [{ type: "text", text }],
+        },
+      ],
+    });
+
+  // If the photo can't be fetched, or the model set in DESCRIPTION_MODEL
+  // doesn't take one of the options above, try once with text alone.
+  const plain = () =>
+    anthropic().messages.create({
+      model: MODEL,
+      max_tokens: 4000,
+      system,
+      messages: [{ role: "user", content: text }],
+    });
+
+  try {
+    let res: { stop_reason: string | null; content: { type: string; text?: string }[] };
+    try {
+      res = await full();
+    } catch (e) {
+      if (!(e instanceof BadRequestError)) throw e;
+      res = await plain();
+    }
+    if (res.stop_reason === "refusal") return fallback;
+    const out = cleanDescription(
+      res.content
+        .filter((b) => b.type === "text" && typeof b.text === "string")
+        .map((b) => b.text)
+        .join("\n"),
+    );
+    return out.length >= 20 ? { text: out, written: true } : fallback;
+  } catch (e) {
+    console.error("Description failed:", e instanceof Error ? e.message : e);
+    return fallback;
+  }
+}
+
+/**
+ * Fill in an empty description on a draft from the queue. Leaves it alone
+ * if you've typed one in the meantime or already posted it.
+ */
+export async function describeFind(findId: string): Promise<void> {
+  const find = await prisma.find.findUnique({
+    where: { id: findId },
+    include: { queueItem: { select: { priceText: true, imageUrl: true } } },
+  });
+  if (!find || find.status !== "DRAFT" || find.description !== "") return;
+
+  const voice = await chooseVoice(find.voice);
+  const facts = factsOf({ ...find, priceText: find.queueItem?.priceText ?? null });
+  const photo = find.images[0] ?? find.queueItem?.imageUrl ?? null;
+  const { text } = await writeDescription(facts, voice, photo);
+
+  await prisma.find.updateMany({
+    where: { id: findId, status: "DRAFT", description: "" },
+    data: { description: text, voice: voice.id },
+  });
+}
