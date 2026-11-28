@@ -61,6 +61,12 @@ export default async function AdminPage() {
         {staff.role === "ADMIN" && (
           <div className="flex shrink-0 flex-wrap gap-2">
             <Link
+              href="/admin/queue"
+              className="rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-zinc-700 dark:bg-white dark:text-black"
+            >
+              Daily queue →
+            </Link>
+            <Link
               href="/admin/catalog"
               className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
             >

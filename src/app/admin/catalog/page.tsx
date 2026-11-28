@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Catalog — NotNew" };
 
 export default async function CatalogPage() {
   await requireStaff();
-  const draftCount = await prisma.find.count({ where: { status: "DRAFT" } });
+  const draftCount = await prisma.find.count({ where: { status: "DRAFT", queueItem: { is: null } } });
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-8">

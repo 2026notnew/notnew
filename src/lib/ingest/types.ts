@@ -5,10 +5,19 @@ export type Candidate = {
   externalId: string; // stable id from the source, for dedup
   url: string;
   title: string;
-  price: number | null;
+  price: number | null; // in US dollars where the source converts it
   location: string | null;
-  imageUrl: string | null; // hero candidate, will be cached to S3
+  imageUrl: string | null; // hero candidate, cached to S3 only on approve
   sourceImages: string[]; // additional hotlinked photos
+  // Optional details the daily queue uses to filter and rank.
+  originalPrice?: number | null; // as listed, in `currency`
+  currency?: string | null;
+  country?: string | null; // ISO code of where the item is
+  listedAt?: Date | null;
+  conditionId?: string | null; // eBay
+  whenMade?: string | null; // Etsy
+  seller?: string | null;
+  favorites?: number | null; // Etsy
 };
 
 export type SearchParams = {
@@ -16,6 +25,8 @@ export type SearchParams = {
   minPrice: number;
   limit: number;
   region?: string | null; // used by regional sources like Craigslist
+  /** Search one country abroad instead of the US (eBay and Etsy only). */
+  abroad?: { code: string; name: string } | null;
 };
 
 export interface SourceAdapter {

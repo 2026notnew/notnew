@@ -34,11 +34,22 @@ export async function getToken(): Promise<string | null> {
   return cachedToken.value;
 }
 
+type EbayMoney = {
+  value?: string;
+  currency?: string;
+  convertedFromValue?: string;
+  convertedFromCurrency?: string;
+};
+
 type EbayItem = {
   itemId: string;
   title?: string;
   itemWebUrl?: string;
-  price?: { value?: string };
+  price?: EbayMoney;
+  currentBidPrice?: EbayMoney;
+  conditionId?: string;
+  itemCreationDate?: string;
+  seller?: { username?: string };
   image?: { imageUrl?: string };
   additionalImages?: { imageUrl?: string }[];
   itemLocation?: { city?: string; stateOrProvince?: string; country?: string };
@@ -51,6 +62,18 @@ function locationOf(item: EbayItem): string | null {
   return parts.length ? parts.join(", ") : null;
 }
 
+function num(v: string | undefined): number | null {
+  if (v === undefined) return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+function dateOf(v: string | undefined): Date | null {
+  if (!v) return null;
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
 export const ebayAdapter: SourceAdapter = {
   source: "EBAY",
 
@@ -58,16 +81,20 @@ export const ebayAdapter: SourceAdapter = {
     return !!process.env.EBAY_CLIENT_ID && !!process.env.EBAY_CLIENT_SECRET;
   },
 
-  async search({ query, minPrice, limit }: SearchParams): Promise<Candidate[]> {
+  async search({ query, minPrice, limit, abroad }: SearchParams): Promise<Candidate[]> {
     const token = await getToken();
     if (!token) return [];
 
+    // Search the US marketplace, so prices come back in dollars, and pick
+    // where the item is: the US, or one country abroad.
+    const country = abroad?.code ?? "US";
     const url = new URL(SEARCH_URL);
     url.searchParams.set("q", query);
-    url.searchParams.set("limit", String(Math.min(limit, 50)));
+    url.searchParams.set("limit", String(Math.min(Math.max(1, limit), 200)));
+    url.searchParams.set("sort", "newlyListed");
     url.searchParams.set(
       "filter",
-      `price:[${minPrice}..],priceCurrency:USD,buyingOptions:{FIXED_PRICE|AUCTION}`,
+      `price:[${minPrice}..],priceCurrency:USD,buyingOptions:{FIXED_PRICE|AUCTION},itemLocationCountry:${country}`,
     );
 
     const res = await fetch(url, {
@@ -83,17 +110,26 @@ export const ebayAdapter: SourceAdapter = {
 
     return items
       .filter((i) => i.itemId && i.itemWebUrl && i.title)
-      .map((i) => ({
-        externalId: i.itemId,
-        url: i.itemWebUrl!,
-        title: i.title!,
-        price: i.price?.value ? Number(i.price.value) : null,
-        location: locationOf(i),
-        imageUrl: i.image?.imageUrl ?? null,
-        sourceImages: (i.additionalImages ?? [])
-          .map((a) => a.imageUrl)
-          .filter((u): u is string => !!u)
-          .slice(0, 11),
-      }));
+      .map((i) => {
+        const money = i.price?.value ? i.price : i.currentBidPrice;
+        return {
+          externalId: i.itemId,
+          url: i.itemWebUrl!,
+          title: i.title!,
+          price: num(money?.value),
+          originalPrice: num(money?.convertedFromValue) ?? num(money?.value),
+          currency: money?.convertedFromCurrency ?? money?.currency ?? null,
+          country: i.itemLocation?.country ?? country,
+          location: locationOf(i),
+          listedAt: dateOf(i.itemCreationDate),
+          conditionId: i.conditionId ?? null,
+          seller: i.seller?.username ?? null,
+          imageUrl: i.image?.imageUrl ?? null,
+          sourceImages: (i.additionalImages ?? [])
+            .map((a) => a.imageUrl)
+            .filter((u): u is string => !!u)
+            .slice(0, 11),
+        };
+      });
   },
 };

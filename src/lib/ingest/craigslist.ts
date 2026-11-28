@@ -57,6 +57,7 @@ export const craigslistAdapter: SourceAdapter = {
             title: cleanTitle(title) || title,
             price,
             location: parseLocation(title),
+            country: "US",
             imageUrl: image,
             sourceImages: image ? [image] : [],
           };

@@ -7,9 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:listings": "node --test scripts/listing-status.test.mjs"
+    "test:listings": "node --test scripts/listing-status.test.mjs",
+    "test:sourcing": "node --import ./scripts/ts-resolve.mjs --test scripts/sourcing.test.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@aws-sdk/client-s3": "^3.1070.0",
     "@aws-sdk/s3-request-presigner": "^3.1070.0",
     "@clerk/nextjs": "^7.5.3",

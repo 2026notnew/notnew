@@ -2,11 +2,13 @@
  * Daily job, intended for a scheduler (cron / launchd / EventBridge):
  *   1. re-check live eBay, Etsy and Craigslist finds and mark gone ones
  *      "Too Late" (Craigslist relistings get their link moved instead);
- *   2. run automated ingestion of new finds.
+ *   2. fill the daily finds queue (src/lib/sourcing/run.ts): fetch the newest
+ *      listings for every saved search, filter, and queue the day's best
+ *      for you to approve or skip at /admin/queue.
  * The check goes first so a relisted Craigslist posting is linked to its
- * existing find before ingestion could import it as a new one.
+ * existing find before the queue could offer it as a new one.
  *
- * Usage: npx tsx scripts/ingest.ts               check, then ingest
+ * Usage: npx tsx scripts/ingest.ts               check, then fill the queue
  *        npx tsx scripts/ingest.ts --check-only  just the listing check
  */
 import dotenv from "dotenv";
@@ -28,16 +30,23 @@ async function main() {
   for (const n of c.notes) console.log(`  ${n}`);
   if (checkOnly) return;
 
-  const { runIngestion } = await import("../src/lib/ingest/run");
-  const r = await runIngestion();
+  const { runSourcing } = await import("../src/lib/sourcing/run");
+  const r = await runSourcing();
   console.log(
-    `Ingestion done: +${r.added} added, ${r.skipped} skipped${
-      r.capReached ? " (daily cap reached)" : ""
-    }`,
+    `Queue: ${r.queued} queued (${r.queuedAbroad} abroad), ${r.queuedToday} today in all, ` +
+      `${r.added} new candidates from ${r.fetched} listings, ${r.poolSize} in reserve`,
   );
-  for (const s of r.perSearch) {
-    console.log(`  ${s.source} "${s.query}": +${s.added}`);
+  if (r.expired || r.dropped) {
+    console.log(`  ${r.expired} unreviewed expired, ${r.dropped} stale reserve rows dropped`);
   }
+  const filtered = Object.entries(r.filtered).map(([why, n]) => `${n} ${why}`);
+  if (filtered.length) console.log(`  Filtered out: ${filtered.join(", ")}`);
+  for (const s of r.perSearch) {
+    console.log(
+      `  ${s.source} "${s.query}" (${s.market}): ${s.failed ? "failed" : `${s.fetched} fetched, +${s.kept} kept`}`,
+    );
+  }
+  for (const n of r.notes) console.log(`  ${n}`);
 }
 
 main()
