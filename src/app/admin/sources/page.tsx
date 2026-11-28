@@ -33,7 +33,7 @@ export default async function AdminSourcesPage() {
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
 
-  const [searches, queuedToday, history] = await Promise.all([
+  const [searches, queuedToday, history, health] = await Promise.all([
     prisma.savedSearch.findMany({ orderBy: { createdAt: "asc" } }),
     prisma.queueItem.count({ where: { queuedAt: { gte: startOfToday } } }),
     prisma.queueItem.groupBy({
@@ -41,6 +41,7 @@ export default async function AdminSourcesPage() {
       where: { status: { in: ["APPROVED", "SKIPPED"] }, searchId: { not: null } },
       _count: { _all: true },
     }),
+    prisma.sourceHealth.findMany(),
   ]);
   const tally = (id: string, status: "APPROVED" | "SKIPPED") =>
     history.find((h) => h.searchId === id && h.status === status)?._count._all ?? 0;
@@ -54,9 +55,13 @@ export default async function AdminSourcesPage() {
     REVERB: ["REVERB_API_TOKEN"],
     GSA_AUCTIONS: ["GSA_API_KEY"],
   };
+  const blockedNow = health.filter((h) => h.blocked);
+  const when = (d: Date) =>
+    d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   const status = SEARCH_SOURCES.map((source) => ({
     source,
     ready: adapterFor(source)?.isConfigured() ?? false,
+    blocked: blockedNow.some((h) => h.source === source),
     needs: NEEDS[source] ?? [],
   }));
   const missing = status.filter((s) => !s.ready && s.needs.length);
@@ -87,12 +92,28 @@ export default async function AdminSourcesPage() {
         {status.map((st) => (
           <span
             key={st.source}
-            className={`rounded px-2 py-1 font-semibold ${st.ready ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300" : "bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"}`}
+            className={`rounded px-2 py-1 font-semibold ${st.blocked ? "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300" : st.ready ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300" : "bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"}`}
           >
-            {SOURCE_LABELS[st.source]} {st.ready ? "connected" : "not configured"}
+            {SOURCE_LABELS[st.source]}
+            {st.blocked ? ": blocked" : st.ready ? " connected" : " not configured"}
           </span>
         ))}
       </div>
+
+      {blockedNow.length > 0 && (
+        <div className="mb-6 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-300">
+          {blockedNow.map((h) => (
+            <p key={h.source}>
+              {SOURCE_LABELS[h.source]} has been blocking this server since{" "}
+              {when(h.since)} (last try {when(h.checkedAt)}
+              {h.note ? `, ${h.note}` : ""}). Its searches and checks keep
+              running at their usual pace and count a block as no answer, so
+              nothing is marked Too Late because of it. The badge clears on
+              the first real answer.
+            </p>
+          ))}
+        </div>
+      )}
 
       {missing.length > 0 && (
         <div className="mb-6 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300">
@@ -220,10 +241,12 @@ export default async function AdminSourcesPage() {
           commas.
         </p>
         <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
-          Heads up: Craigslist actively blocks automated requests, so its
-          searches often return nothing from a server. Pasting an individual
-          Craigslist link into <a href="/submit" className="underline">Submit a
-          Find</a> still works reliably — that&apos;s the dependable path for CL.
+          Heads up: Craigslist often blocks automated requests from a server,
+          and its badge above turns red while it does. Its searches return
+          nothing then, and its listing checks change nothing.{" "}
+          <a href="/submit" className="underline">Submit a Find</a> still takes
+          Craigslist links, though while it&apos;s blocked you add the photos
+          yourself.
         </p>
       </section>
 

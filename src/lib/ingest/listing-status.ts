@@ -33,6 +33,23 @@ export function goneText(reason: string | null | undefined): string | null {
   return reason && reason in GONE_TEXT ? GONE_TEXT[reason as GoneReason] : null;
 }
 
+// ---------------------------------------------------------------- Blocks
+
+// Statuses that mean "you may not ask", not "it's gone": forbidden, proxy
+// auth, rate limited, legal block, unavailable.
+const BLOCK_STATUS = new Set([403, 407, 429, 451, 503]);
+const BLOCK_TEXT =
+  /<title>\s*blocked\s*<\/title>|request has been blocked|has been (?:automatically )?blocked|automatically blocked|access denied|unusual activity|verify (?:that )?you(?:'re| are) (?:a )?human/i;
+
+/**
+ * Did the source refuse to answer? A block never says anything about the
+ * listing, so every checker treats it as "unknown", never as gone, even when
+ * the block page comes with a 404.
+ */
+export function isBlocked(status: number, body = ""): boolean {
+  return BLOCK_STATUS.has(status) || BLOCK_TEXT.test(body.slice(0, 20_000));
+}
+
 // ---------------------------------------------------------------- Craigslist
 
 export function decode(s: string): string {
@@ -119,8 +136,6 @@ const CL_REMOVED: [RegExp, GoneReason][] = [
   [/this posting has expired/i, "EXPIRED"],
   [/flagged for removal/i, "FLAGGED"],
 ];
-const CL_BLOCKED =
-  /automatically blocked|unusual activity|verify (?:that )?you(?:'re| are) (?:a )?human/i;
 
 /**
  * Judge a Craigslist posting page from its HTTP status and HTML.
@@ -131,8 +146,13 @@ const CL_BLOCKED =
 export function classifyCraigslistPage(status: number, html: string): Verdict {
   const live = CL_LIVE.test(html);
   if (status >= 200 && status < 300 && live) return { state: "live" };
-  if (status === 403 || status === 429 || status === 503) {
-    return { state: "unknown", why: `HTTP ${status}`, blocked: true };
+  // Before any "gone" rule: a block page can arrive with a 404.
+  if (isBlocked(status, html)) {
+    return {
+      state: "unknown",
+      why: BLOCK_STATUS.has(status) ? `HTTP ${status}` : `block page (HTTP ${status})`,
+      blocked: true,
+    };
   }
   if (!live) {
     for (const [re, reason] of CL_REMOVED) {
@@ -140,9 +160,6 @@ export function classifyCraigslistPage(status: number, html: string): Verdict {
     }
   }
   if (status === 404 || status === 410) return { state: "gone", reason: "NOT_FOUND" };
-  if (CL_BLOCKED.test(html)) {
-    return { state: "unknown", why: "block page", blocked: true };
-  }
   return { state: "unknown", why: `HTTP ${status}, not a posting page` };
 }
 
@@ -315,11 +332,7 @@ export function classifyEbayItem(status: number, body: unknown, now = Date.now()
   if ((status === 404 || status === 410) && Array.isArray(b.errors) && b.errors.length > 0) {
     return { state: "gone", reason: "NOT_FOUND" };
   }
-  return {
-    state: "unknown",
-    why: `HTTP ${status}`,
-    blocked: status === 429 || status === 403,
-  };
+  return { state: "unknown", why: `HTTP ${status}`, blocked: isBlocked(status) };
 }
 
 // ---------------------------------------------------------------- Etsy
@@ -339,13 +352,12 @@ export function etsyListingId(externalId: string | null, url: string): string | 
 
 /** Judge an Etsy Open API v3 getListing response by the listing's state. */
 export function classifyEtsyListing(status: number, body: unknown): Verdict {
-  if (status === 404) return { state: "gone", reason: "NOT_FOUND" };
+  // Only Etsy's own JSON answer counts; an HTML 404 is someone else's page.
+  if (status === 404 && body && typeof body === "object") {
+    return { state: "gone", reason: "NOT_FOUND" };
+  }
   if (status !== 200) {
-    return {
-      state: "unknown",
-      why: `HTTP ${status}`,
-      blocked: status === 429 || status === 403,
-    };
+    return { state: "unknown", why: `HTTP ${status}`, blocked: isBlocked(status) };
   }
   const state = String((body as { state?: unknown } | null)?.state ?? "").toLowerCase();
   switch (state) {
