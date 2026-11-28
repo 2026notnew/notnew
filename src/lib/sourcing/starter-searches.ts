@@ -63,4 +63,31 @@ export const STARTER_SEARCHES: StarterSearch[] = [
   { source: "EBAY", query: "herman miller eames vintage", category: "MID_CENTURY_MODERN" },
   { source: "ETSY", query: "mid century modern lamp", category: "MID_CENTURY_MODERN" },
   { source: "ETSY", query: "danish teak", category: "MID_CENTURY_MODERN" },
+
+  // Music. Reverb only returns gear made 20+ years ago, so its queries can be
+  // broad; the boost words lift the eras collectors chase.
+  { source: "REVERB", query: "fender", category: "MUSIC", boostWords: ["blackface", "tweed", "pre-cbs"] },
+  { source: "REVERB", query: "gibson", category: "MUSIC", boostWords: ["paf", "kalamazoo", "goldtop"] },
+  { source: "REVERB", query: "tube amp", category: "MUSIC", boostWords: ["tweed", "blackface", "plexi"] },
+  { source: "REVERB", query: "drum kit", category: "MUSIC", boostWords: ["ludwig", "slingerland", "rogers"] },
+  { source: "REVERB", query: "synthesizer", category: "MUSIC", boostWords: ["moog", "arp", "oberheim"] },
+  { source: "EBAY", query: "vintage stereo receiver", category: "MUSIC", boostWords: ["marantz", "mcintosh", "sansui"] },
+  { source: "EBAY", query: "vintage turntable", category: "MUSIC", boostWords: ["thorens", "garrard"] },
+  { source: "EBAY", query: "first pressing vinyl lp", category: "MUSIC", excludeWords: ["reissue", "repress"], boostWords: ["original pressing", "promo"] },
+  { source: "EBAY", query: "vintage jukebox", category: "MUSIC", boostWords: ["wurlitzer", "seeburg", "rock-ola"] },
+  { source: "ETSY", query: "vintage record player", category: "MUSIC" },
+
+  // Forums & niche sites (src/lib/sourcing/feeds.ts): every post in the
+  // category's for-sale feeds, newest first.
+  { source: "FORUMS", query: "*", category: "AUTOMOTIVE", boostWords: ["flathead", "scta", "barn find", "survivor"] },
+  { source: "FORUMS", query: "*", category: "GARAGE_TOOLS", boostWords: ["snap-on", "gerstner", "craftsman", "machinist"] },
+
+  // GSA Auctions (federal surplus). Only lots whose name dates them 20+ years
+  // back or says vintage get through, so these can be broad.
+  { source: "GSA_AUCTIONS", query: "jeep|truck|pickup|sedan|coupe|wagon|bus|fire engine|ambulance", category: "AUTOMOTIVE" },
+  { source: "GSA_AUCTIONS", query: "motorcycle|harley|indian|scooter", category: "MOTORCYCLES" },
+  { source: "GSA_AUCTIONS", query: "lathe|mill|anvil|drill press|machinist|tool chest|welder|vise", category: "GARAGE_TOOLS" },
+  { source: "GSA_AUCTIONS", query: "sign|gas pump|globe|oil can", category: "PETROLIANA" },
+  { source: "GSA_AUCTIONS", query: "herman miller|eames|knoll|steelcase|chair|desk|lamp", category: "MID_CENTURY_MODERN" },
+  { source: "GSA_AUCTIONS", query: "piano|organ|guitar|drum|trumpet|trombone|tuba|amplifier|turntable|jukebox", category: "MUSIC" },
 ];

@@ -7,6 +7,11 @@ import { fileURLToPath } from "node:url";
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    // The "@/..." alias from tsconfig.json points at src/.
+    if (specifier.startsWith("@/")) {
+      const url = new URL(`../src/${specifier.slice(2)}.ts`, import.meta.url);
+      if (existsSync(fileURLToPath(url))) return nextResolve(url.href, context);
+    }
     if (
       (specifier.startsWith("./") || specifier.startsWith("../")) &&
       !/\.[cm]?[jt]s$/.test(specifier) &&

@@ -16,8 +16,11 @@ import { prisma } from "@/lib/prisma";
 import { ebayAdapter } from "@/lib/ingest/ebay";
 import { etsyAdapter } from "@/lib/ingest/etsy";
 import { craigslistAdapter } from "@/lib/ingest/craigslist";
+import { reverbAdapter } from "@/lib/ingest/reverb";
+import { gsaAdapter } from "@/lib/ingest/gsa";
+import { forumsAdapter } from "@/lib/ingest/forums";
 import type { Candidate, SourceAdapter } from "@/lib/ingest/types";
-import { ABROAD, QUEUE } from "./config";
+import { ABROAD, ABROAD_SOURCES, QUEUE } from "./config";
 import { fingerprint, screen, toUsd, type ScreenReason } from "./filters";
 import { scoreCandidate, searchWeight } from "./score";
 import { pickDaily, type Pickable } from "./allocate";
@@ -27,7 +30,15 @@ const ADAPTERS: Partial<Record<SourceSite, SourceAdapter>> = {
   EBAY: ebayAdapter,
   ETSY: etsyAdapter,
   CRAIGSLIST: craigslistAdapter,
+  REVERB: reverbAdapter,
+  GSA_AUCTIONS: gsaAdapter,
+  FORUMS: forumsAdapter,
 };
+
+/** Adapters by source, for the Sources page and scripts/check-sources.ts. */
+export function adapterFor(source: SourceSite): SourceAdapter | undefined {
+  return ADAPTERS[source];
+}
 
 const DAY = 86_400_000;
 
@@ -126,7 +137,7 @@ export async function runSourcing(now = new Date()): Promise<SourcingResult> {
     }
 
     const markets: ({ code: string; name: string } | null)[] = [null];
-    if (s.international && s.source !== "CRAIGSLIST") markets.push(abroadFor(i, now));
+    if (s.international && ABROAD_SOURCES.includes(s.source)) markets.push(abroadFor(i, now));
 
     let keptForSearch = 0;
     for (const market of markets) {
@@ -147,6 +158,7 @@ export async function runSourcing(now = new Date()): Promise<SourcingResult> {
           minPrice: s.minPrice,
           limit: QUEUE.fetchLimit,
           region: s.region,
+          category: s.category,
           abroad: market,
         });
       } catch {
@@ -156,17 +168,23 @@ export async function runSourcing(now = new Date()): Promise<SourcingResult> {
       row.fetched = candidates.length;
       result.fetched += candidates.length;
 
+      // A search over several niche sites returns each item with its own site.
+      const sourceOf = (c: Candidate): SourceSite => c.source ?? s.source;
+      const keyOf = (src: SourceSite, externalId: string) => `${src}|${externalId}`;
+
       const passing = new Map<string, Candidate & { priceUsd: number; eraYear: number | null }>();
       for (const c of candidates) {
         const priceUsd = c.price ?? toUsd(c.originalPrice ?? null, c.currency);
         const verdict = screen(
           {
-            source: s.source,
+            source: sourceOf(c),
             title: c.title,
             priceUsd,
             imageUrl: c.imageUrl,
             conditionId: c.conditionId,
             whenMade: c.whenMade,
+            yearHint: c.yearHint,
+            oldItemsOnly: c.oldItemsOnly,
           },
           { minPrice: s.minPrice, excludeWords: s.excludeWords ?? [], nowYear },
         );
@@ -174,7 +192,11 @@ export async function runSourcing(now = new Date()): Promise<SourcingResult> {
           filteredOut(verdict.reason);
           continue;
         }
-        passing.set(c.externalId, { ...c, priceUsd: priceUsd!, eraYear: verdict.eraYear });
+        passing.set(keyOf(sourceOf(c), c.externalId), {
+          ...c,
+          priceUsd: priceUsd!,
+          eraYear: verdict.eraYear,
+        });
       }
       if (!passing.size) continue;
 
@@ -192,10 +214,10 @@ export async function runSourcing(now = new Date()): Promise<SourcingResult> {
       });
       const siteKeys = new Set(onSite.flatMap((f) => [f.externalId, f.url]).filter(Boolean));
       const known = await prisma.queueItem.findMany({
-        where: { source: s.source, externalId: { in: list.map((c) => c.externalId) } },
-        select: { id: true, externalId: true, status: true },
+        where: { externalId: { in: list.map((c) => c.externalId) } },
+        select: { id: true, source: true, externalId: true, status: true },
       });
-      const knownIds = new Set(known.map((k) => k.externalId));
+      const knownIds = new Set(known.map((k) => keyOf(k.source, k.externalId)));
       const seenAgain = known.filter((k) => k.status === "POOL").map((k) => k.id);
       if (seenAgain.length) {
         await prisma.queueItem.updateMany({
@@ -209,7 +231,7 @@ export async function runSourcing(now = new Date()): Promise<SourcingResult> {
           filteredOut("already on the site");
           return false;
         }
-        return !knownIds.has(c.externalId);
+        return !knownIds.has(keyOf(sourceOf(c), c.externalId));
       });
 
       if (fresh.length) {
@@ -218,7 +240,7 @@ export async function runSourcing(now = new Date()): Promise<SourcingResult> {
           data: fresh.map((c) => {
             const country = (c.country ?? market?.code ?? "US").toUpperCase();
             return {
-              source: s.source,
+              source: sourceOf(c),
               externalId: c.externalId,
               url: c.url,
               title: c.title.slice(0, 200),
@@ -234,7 +256,7 @@ export async function runSourcing(now = new Date()): Promise<SourcingResult> {
               listedAt: c.listedAt ?? null,
               seller: c.seller ?? null,
               favorites: c.favorites ?? null,
-              fingerprint: fingerprint(c.title, c.priceUsd, `${s.source}:${c.externalId}`),
+              fingerprint: fingerprint(c.title, c.priceUsd, `${sourceOf(c)}:${c.externalId}`),
               searchId: s.id,
               firstSeenAt: now,
               lastSeenAt: now,

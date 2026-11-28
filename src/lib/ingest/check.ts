@@ -2,8 +2,10 @@ import type { Find, SourceSite } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { snapshotOf } from "@/lib/find-snapshot";
 import { getToken as getEbayToken } from "./ebay";
+import { noteSourceHealth } from "./health";
 import {
   classifyCraigslistPage,
+  isBlocked,
   classifyEbayItem,
   classifyEtsyListing,
   ebayItemPath,
@@ -26,6 +28,9 @@ import {
  *    and, on a strong match, point the find at the new posting instead.
  *  - eBay: Browse API item lookup.
  *  - Etsy: Open API v3 listing lookup (its "state").
+ *
+ * A block (403, 429, a block page, even one sent with a 404) is never "gone":
+ * the find stays as it is and the block shows on Admin > Sources.
  *
  * Runs two ways: when someone views a find (at most once per
  * LISTING_VIEW_CHECK_MINUTES per find), and in the daily sweep from
@@ -155,6 +160,10 @@ async function findRelisting(find: Find): Promise<SearchResult | null> {
       Accept: "application/rss+xml, application/xml, text/xml, text/html",
     },
   });
+  if (res && isBlocked(res.status, res.body)) {
+    await noteSourceHealth("CRAIGSLIST", true, `HTTP ${res.status} on ${posting.site} relisting search`);
+    return null;
+  }
   if (!res || res.status !== 200) return null;
 
   const { match } = pickRelisting(
@@ -184,6 +193,15 @@ export async function checkFind(find: Find): Promise<CheckResult> {
         : find.sourceSite === "EBAY"
           ? await ebayVerdict(find)
           : await etsyVerdict(find);
+
+    // Blocked, or a real answer either way: keep the Sources badge current.
+    if (verdict.state !== "unknown" || verdict.blocked) {
+      await noteSourceHealth(
+        find.sourceSite,
+        verdict.state === "unknown",
+        verdict.state === "unknown" ? `${verdict.why} on a listing check` : null,
+      );
+    }
 
     if (verdict.state !== "gone") {
       await prisma.find.update({ where: { id: find.id }, data: { sourceCheckedAt: now } });
