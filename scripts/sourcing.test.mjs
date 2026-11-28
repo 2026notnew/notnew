@@ -30,6 +30,8 @@ import { feedCandidate } from "../src/lib/ingest/forums.ts";
 import { FEED_SITES, feedSiteFor } from "../src/lib/sourcing/feeds.ts";
 import { reverbCandidate } from "../src/lib/ingest/reverb.ts";
 import { gsaCandidate } from "../src/lib/ingest/gsa.ts";
+import { STARTER_SEARCHES } from "../src/lib/sourcing/starter-searches.ts";
+import { CATEGORIES, SEARCH_SOURCES } from "../src/lib/categories.ts";
 
 const NOW_YEAR = 2026;
 const opts = { minPrice: 100, excludeWords: [], nowYear: NOW_YEAR };
@@ -460,4 +462,13 @@ test("GSA lots become candidates; closed lots and modern stock stay out", () => 
   assert.equal(screen({ source: "GSA_AUCTIONS", title: "2017 Ford F-150", priceUsd: 9000, imageUrl: "x" }, opts).ok, false);
   assert.equal(gsaCandidate({ ...lot, AuctionStatus: "Closed" }), null);
   assert.equal(gsaCandidate({ ...lot, ItemDescURL: undefined }), null);
+});
+
+test("every starter search uses a real category and a searchable source", () => {
+  const cats = new Set(CATEGORIES.map((c) => c.value));
+  for (const s of STARTER_SEARCHES) {
+    assert.ok(cats.has(s.category), `${s.query}: unknown category ${s.category}`);
+    assert.ok(SEARCH_SOURCES.includes(s.source), `${s.query}: unknown source ${s.source}`);
+  }
+  assert.ok(STARTER_SEARCHES.some((s) => s.source === "REVERB" && s.category === "MUSIC"));
 });

@@ -52,6 +52,7 @@ enum Category {
   MOTORCYCLES
   WATCHES
   MID_CENTURY_MODERN
+  MUSIC
 }
 
 // The daily finds queue (src/lib/sourcing): POOL is everything that passed

@@ -34,6 +34,12 @@ export const CATEGORIES: {
     blurb: "Vintage bikes, parts, and two-wheeled curiosities.",
   },
   {
+    value: "MUSIC",
+    slug: "music",
+    label: "Music",
+    blurb: "Guitars, amps, drums, vintage hi-fi, and records.",
+  },
+  {
     value: "PETROLIANA",
     slug: "petroliana",
     label: "Petroliana",
