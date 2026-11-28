@@ -102,6 +102,13 @@ model Find {
   featured     Boolean      @default(false)
   autoIngested Boolean      @default(false)
   externalId   String?
+  // Listing checks (src/lib/ingest/check.ts): when the source was last asked,
+  // when and why it said the listing is gone, and Craigslist relistings.
+  sourceCheckedAt  DateTime?
+  sourceGoneAt     DateTime?
+  sourceGoneReason String?
+  relistedAt       DateTime?
+  previousUrls     String[]  @default([])
   status      FindStatus @default(PENDING)
   score       Int        @default(0)
   createdAt   DateTime   @default(now())

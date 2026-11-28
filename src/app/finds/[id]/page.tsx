@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { after } from "next/server";
 import { SignInButton } from "@clerk/nextjs";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { CATEGORY_BY_VALUE, SOURCE_LABELS } from "@/lib/categories";
 import { setFeatured, unpublishFind, setAvailability } from "@/lib/actions";
-import { effectiveAvailability } from "@/lib/availability";
+import { effectiveAvailability, unavailableLine } from "@/lib/availability";
+import { checkFindOnView } from "@/lib/ingest/check";
 import { VoteButtons } from "@/components/VoteButtons";
 import { CommentForm } from "@/components/CommentForm";
 import { FlagButton } from "@/components/FlagButton";
@@ -68,6 +70,12 @@ export default async function FindDetailPage({
   const isStaff = user?.role === "ADMIN" || user?.role === "MODERATOR";
   const avail = effectiveAvailability(find);
   const unavailable = avail !== "AVAILABLE";
+  const sourceLabel = SOURCE_LABELS[find.sourceSite];
+
+  // Once the page is sent, ask the source whether the listing is still up
+  // (throttled per find inside); the next view shows the answer.
+  const findId = find.id;
+  if (!unavailable) after(() => checkFindOnView(findId));
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
@@ -84,9 +92,7 @@ export default async function FindDetailPage({
 
       {unavailable && (
         <div className="mt-3 rounded-md bg-zinc-900 px-3 py-2 text-sm font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900">
-          {avail === "SOLD"
-            ? "Too late — this item has sold."
-            : "This item is no longer available."}{" "}
+          {unavailableLine(avail, sourceLabel, find.sourceGoneReason)}{" "}
           <span className="font-normal opacity-80">
             We keep the listing here as a record.
           </span>
@@ -159,7 +165,7 @@ export default async function FindDetailPage({
         </div>
       )}
 
-      <div className="mt-4 overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="relative mt-4 overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
         {cover ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={cover} alt={find.title} className="w-full object-cover" />
@@ -168,16 +174,28 @@ export default async function FindDetailPage({
             No image yet
           </div>
         )}
+        {/* Same badge as the cards, but the photo stays in full color here. */}
+        {unavailable && (
+          <span className="absolute left-3 top-3 rounded bg-zinc-900/85 px-3 py-1 text-sm font-semibold uppercase tracking-wide text-white">
+            {avail === "SOLD" ? "Too Late" : "No longer available"}
+          </span>
+        )}
       </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-2xl font-bold">{formatPrice(find.price)}</p>
           <p className="mb-2 text-sm text-zinc-500">
-            Seen on {SOURCE_LABELS[find.sourceSite]}
+            Seen on {sourceLabel}
             {find.location && <> · 📍 {find.location}</>} · submitted by{" "}
             {find.submittedByUser.username}
           </p>
+          {find.relistedAt && !unavailable && (
+            <p className="mb-2 text-xs text-zinc-500">
+              The seller relisted this on {sourceLabel}; the link goes to the
+              new posting.
+            </p>
+          )}
           <VoteButtons
             findId={find.id}
             initialScore={find.score}

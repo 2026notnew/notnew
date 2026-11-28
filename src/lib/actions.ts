@@ -14,6 +14,7 @@ import {
 } from "@/lib/s3";
 import { extractLocation, extractListing, type ListingMeta } from "@/lib/scrape";
 import type { Category, SourceSite } from "@prisma/client";
+import { snapshotOf, type FindSnapshot } from "@/lib/find-snapshot";
 
 // Shown to paused/banned users when they attempt to contribute.
 const BLOCKED_MSG =
@@ -222,9 +223,16 @@ export async function setAvailability(formData: FormData): Promise<void> {
   const availability = String(formData.get("availability") ?? "");
   if (!id || !VALID_AVAILABILITY.has(availability)) return;
 
+  // A staff call replaces whatever the listing checker last concluded. Marking
+  // a find available again also has it re-checked at the next view or sweep.
   await prisma.find.update({
     where: { id },
-    data: { availability: availability as never },
+    data: {
+      availability: availability as never,
+      sourceGoneAt: null,
+      sourceGoneReason: null,
+      ...(availability === "AVAILABLE" ? { sourceCheckedAt: null } : {}),
+    },
   });
   revalidatePath("/admin");
   revalidatePath("/");
@@ -508,55 +516,6 @@ export async function runIngestionNow(): Promise<void> {
 // --- Editing a find (staff only) ---
 
 export type EditState = { error?: string; ok?: boolean } | null;
-
-// Editable state we snapshot into revision history for undo.
-type FindSnapshot = {
-  title: string;
-  description: string;
-  url: string;
-  category: string;
-  sourceSite: string;
-  price: number | null;
-  eraTag: string | null;
-  location: string | null;
-  expiresAt: string | null;
-  availability: string;
-  featured: boolean;
-  images: string[];
-  sourceImages: string[];
-};
-
-function snapshotOf(f: {
-  title: string;
-  description: string;
-  url: string;
-  category: string;
-  sourceSite: string;
-  price: number | null;
-  eraTag: string | null;
-  location: string | null;
-  expiresAt: Date | null;
-  availability: string;
-  featured: boolean;
-  images: string[];
-  sourceImages: string[];
-}): FindSnapshot {
-  return {
-    title: f.title,
-    description: f.description,
-    url: f.url,
-    category: f.category,
-    sourceSite: f.sourceSite,
-    price: f.price,
-    eraTag: f.eraTag,
-    location: f.location,
-    expiresAt: f.expiresAt ? f.expiresAt.toISOString() : null,
-    availability: f.availability,
-    featured: f.featured,
-    images: f.images,
-    sourceImages: f.sourceImages,
-  };
-}
 
 export async function updateFind(
   _prev: EditState,

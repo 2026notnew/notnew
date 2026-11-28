@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rdf:RDF xmlns="http://purl.org/rss/1.0/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:enc="http://purl.oclc.org/net/rss_2.0/enc#">
+<channel rdf:about="https://sfbay.craigslist.org/search/sss?format=rss&amp;query=vintage%20mcm%20drexel%20desk">
+<title>craigslist sf bay area | for sale search "vintage mcm drexel desk"</title>
+</channel>
+<item rdf:about="https://sfbay.craigslist.org/sfc/fuo/d/san-francisco-vintage-mcm-drexel/7932903055.html">
+<title><![CDATA[Vintage MCM Drexel Desk (SOMA / south beach) &#x0024;450]]></title>
+<link>https://sfbay.craigslist.org/sfc/fuo/d/san-francisco-vintage-mcm-drexel/7932903055.html</link>
+<enc:enclosure rdf:resource="https://images.craigslist.org/00K0K_8xQd3vYzT2m_0CI0t2_300x300.jpg" type="image/jpeg"/>
+</item>
+<item rdf:about="https://sfbay.craigslist.org/sfc/fuo/d/san-francisco-vintage-mcm-drexel-desk/7945550012.html">
+<title><![CDATA[Vintage MCM Drexel desk! (SOMA / south beach) &#x0024;450]]></title>
+<link>https://sfbay.craigslist.org/sfc/fuo/d/san-francisco-vintage-mcm-drexel-desk/7945550012.html</link>
+<enc:enclosure rdf:resource="https://images.craigslist.org/00K0K_8xQd3vYzT2m_0CI0t2_300x300.jpg" type="image/jpeg"/>
+</item>
+<item rdf:about="https://sfbay.craigslist.org/eby/fuo/d/oakland-drexel-heritage-nightstand/7941112223.html">
+<title><![CDATA[Drexel Heritage nightstand (oakland lake merritt / grand) &#x0024;120]]></title>
+<link>https://sfbay.craigslist.org/eby/fuo/d/oakland-drexel-heritage-nightstand/7941112223.html</link>
+<enc:enclosure rdf:resource="https://images.craigslist.org/00a0a_k1LmN0pQ2rS_0t20CI_300x300.jpg" type="image/jpeg"/>
+</item>
+</rdf:RDF>

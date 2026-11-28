@@ -5,7 +5,8 @@ const SEARCH_URL = "https://api.ebay.com/buy/browse/v1/item_summary/search";
 
 let cachedToken: { value: string; expiresAt: number } | null = null;
 
-async function getToken(): Promise<string | null> {
+/** OAuth app token for the Browse API (cached), or null without keys. */
+export async function getToken(): Promise<string | null> {
   const id = process.env.EBAY_CLIENT_ID;
   const secret = process.env.EBAY_CLIENT_SECRET;
   if (!id || !secret) return null;
