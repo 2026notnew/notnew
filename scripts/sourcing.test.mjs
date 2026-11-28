@@ -24,6 +24,12 @@ import {
   rotateVoice,
 } from "../src/lib/sourcing/voices.ts";
 import { listedAgo, parseWords, priceLine, priceText } from "../src/lib/sourcing/format.ts";
+import { parseRobots, robotsAllows } from "../src/lib/ingest/robots.ts";
+import { askingPrice, matchesQuery, parseFeed } from "../src/lib/ingest/feed-parse.ts";
+import { feedCandidate } from "../src/lib/ingest/forums.ts";
+import { FEED_SITES, feedSiteFor } from "../src/lib/sourcing/feeds.ts";
+import { reverbCandidate } from "../src/lib/ingest/reverb.ts";
+import { gsaCandidate } from "../src/lib/ingest/gsa.ts";
 
 const NOW_YEAR = 2026;
 const opts = { minPrice: 100, excludeWords: [], nowYear: NOW_YEAR };
@@ -287,4 +293,171 @@ test("prices, ages and word lists format plainly", () => {
   assert.equal(listedAgo(new Date("2026-11-28T08:00:00Z"), now), "today");
   assert.equal(listedAgo(new Date("2026-11-25T08:00:00Z"), now), "3 days ago");
   assert.deepEqual(parseWords("Aftermarket, redial\nfranken, ,redial"), ["aftermarket", "redial", "franken"]);
+});
+
+// ---------------------------------------------------------------- newer sources
+
+test("robots.txt: our own group wins, longest rule wins, crawl-delay is read", () => {
+  const txt = [
+    "User-agent: *",
+    "Disallow: /forum/search/",
+    "Disallow: /*?sort=",
+    "Allow: /forum/search/help$",
+    "Crawl-delay: 10",
+    "",
+    "User-agent: GPTBot",
+    "Disallow: /",
+  ].join("\n");
+  const r = parseRobots(txt);
+  assert.equal(r.crawlDelay, 10);
+  assert.equal(robotsAllows(r, "/forum/forums/parts-for-sale.47/index.rss"), true);
+  assert.equal(robotsAllows(r, "/forum/search/123"), false);
+  assert.equal(robotsAllows(r, "/forum/search/help"), true);
+  assert.equal(robotsAllows(r, "/classifieds?sort=price"), false);
+
+  const mine = parseRobots("User-agent: *\nDisallow: /\n\nUser-agent: NotNewBot\nAllow: /\n");
+  assert.equal(robotsAllows(mine, "/anything"), true);
+  const blocked = parseRobots("User-agent: notnewbot\nDisallow: /\n\nUser-agent: *\nAllow: /\n");
+  assert.equal(robotsAllows(blocked, "/anything"), false);
+  assert.equal(robotsAllows(parseRobots(""), "/x"), true);
+  assert.equal(robotsAllows(parseRobots("User-agent: *\nDisallow:\n"), "/x"), true);
+});
+
+const XENFORO_RSS = `<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel><title>Parts For Sale</title>
+<item>
+  <title>1932 Ford grille shell, original</title>
+  <pubDate>Fri, 27 Nov 2026 18:04:11 +0000</pubDate>
+  <link>https://www.jalopyjournal.com/forum/threads/1932-ford-grille-shell-original.1400001/</link>
+  <guid isPermaLink="false">1400001</guid>
+  <author>invalid@example.com (RustyNuts)</author>
+  <category domain="https://www.jalopyjournal.com/forum/forums/parts-for-sale.47/"><![CDATA[Parts For Sale]]></category>
+  <dc:creator>RustyNuts</dc:creator>
+  <content:encoded><![CDATA[<div class="bbWrapper">Nice straight shell, no dents.<br />Asking $450 plus shipping, located in Fresno.<br /><img src="https://www.jalopyjournal.com/forum/styles/default/xenforo/smilies/smile.png" class="smilie" /><img src="https://www.jalopyjournal.com/forum/attachments/shell-jpg.6001/" alt="shell.jpg" /><img src="/forum/attachments/back-jpg.6002/" /></div>]]></content:encoded>
+</item>
+<item>
+  <title>WTB: 39 Ford taillights</title>
+  <link>https://www.jalopyjournal.com/forum/threads/wtb.1400002/</link>
+  <category><![CDATA[Parts For Sale]]></category>
+  <description>Looking for a pair.</description>
+</item>
+</channel></rss>`;
+
+test("forum feeds parse into posts with photos, author, forum and price", () => {
+  const items = parseFeed(XENFORO_RSS, "https://www.jalopyjournal.com/forum/forums/parts-for-sale.47/index.rss");
+  assert.equal(items.length, 2);
+  const [a] = items;
+  assert.equal(a.title, "1932 Ford grille shell, original");
+  assert.equal(a.id, "1400001");
+  assert.equal(a.author, "RustyNuts");
+  assert.equal(a.forum, "Parts For Sale");
+  assert.equal(a.publishedAt?.toISOString(), "2026-11-27T18:04:11.000Z");
+  assert.deepEqual(a.images, [
+    "https://www.jalopyjournal.com/forum/attachments/shell-jpg.6001/",
+    "https://www.jalopyjournal.com/forum/attachments/back-jpg.6002/",
+  ]);
+  assert.match(a.text, /Asking \$450 plus shipping/);
+  assert.equal(askingPrice(a.title, a.text), 450);
+  assert.equal(items[1].images.length, 0);
+
+  const atom = parseFeed(
+    `<feed><entry><title>Gerstner chest</title><link rel="alternate" href="https://example.com/t/9"/><id>tag:9</id><updated>2026-11-20T10:00:00Z</updated><author><name>Machinist</name></author><content type="html">&lt;p&gt;$900 firm&lt;/p&gt;&lt;img src="https://example.com/a.jpg"&gt;</content></entry></feed>`,
+  );
+  assert.equal(atom[0].link, "https://example.com/t/9");
+  assert.equal(atom[0].author, "Machinist");
+  assert.deepEqual(atom[0].images, ["https://example.com/a.jpg"]);
+  assert.equal(askingPrice(atom[0].title, atom[0].text), 900);
+});
+
+test("asking prices: title first, then the amount next to asking or OBO", () => {
+  assert.equal(askingPrice("Model A wheels $200", "shipping $50"), 200);
+  assert.equal(askingPrice("Model A wheels", "Shipping is $60. Asking $1,250 OBO."), 1250);
+  assert.equal(askingPrice("Model A wheels", "make an offer"), null);
+});
+
+test("queries: * takes all, | means either, words match whole and in any order", () => {
+  assert.equal(matchesQuery("1932 Ford grille shell", "*"), true);
+  assert.equal(matchesQuery("South Bend lathe 9 inch", "lathe|anvil"), true);
+  assert.equal(matchesQuery("South Bend lathe 9 inch", "bend south"), true);
+  assert.equal(matchesQuery("Signal lamp", "sign"), false);
+  assert.equal(matchesQuery("Hay rake", "lathe|anvil"), false);
+});
+
+test("forum posts become candidates under their own site, and the HAMB needs no year", () => {
+  const hamb = FEED_SITES.find((s) => s.key === "hamb");
+  const [item, wanted] = parseFeed(XENFORO_RSS, "https://www.jalopyjournal.com/");
+  const c = feedCandidate(hamb, item);
+  assert.equal(c.source, "HAMB");
+  assert.equal(c.externalId, "hamb:1400001");
+  assert.equal(c.seller, "hamb:RustyNuts");
+  assert.equal(c.price, 450);
+  assert.equal(c.imageUrl, "https://www.jalopyjournal.com/forum/attachments/shell-jpg.6001/");
+  assert.equal(c.sourceImages.length, 1);
+  const verdict = screen(
+    { source: c.source, title: "Grille shell, original", priceUsd: c.price, imageUrl: c.imageUrl, oldItemsOnly: c.oldItemsOnly },
+    opts,
+  );
+  assert.equal(verdict.ok, true);
+  assert.equal(screen({ source: "OTHER", title: "Grille shell", priceUsd: 450, imageUrl: "x" }, opts).ok, false);
+  const w = feedCandidate(hamb, wanted);
+  assert.equal(screen({ source: w.source, title: w.title, priceUsd: w.price, imageUrl: w.imageUrl, oldItemsOnly: true }, opts).ok, false);
+  assert.equal(feedSiteFor("https://jalopyjournal.com/forum/threads/x.1/")?.name, "The H.A.M.B.");
+  assert.equal(feedSiteFor("https://example.com/x"), null);
+});
+
+test("Reverb: new and B-stock are out, the year field dates the rest", () => {
+  const base = {
+    id: 123,
+    title: "Fender Bassman 5F6-A",
+    year: "1959",
+    created_at: "2026-11-27T10:00:00Z",
+    shop_name: "Tone Shop",
+    condition: { slug: "very-good" },
+    price: { amount: "4500.00", currency: "USD" },
+    location: { country_code: "US", region: "TN", locality: "Nashville" },
+    photos: [{ _links: { full: { href: "https://rvb.example/1.jpg" } } }, { _links: { full: { href: "https://rvb.example/2.jpg" } } }],
+    _links: { web: { href: "https://reverb.com/item/123-fender-bassman" } },
+  };
+  const c = reverbCandidate(base, "US");
+  assert.equal(c.externalId, "reverb:123");
+  assert.equal(c.price, 4500);
+  assert.equal(c.location, "Nashville, TN");
+  assert.equal(c.imageUrl, "https://rvb.example/1.jpg");
+  assert.deepEqual(c.sourceImages, ["https://rvb.example/2.jpg"]);
+  const v = screen({ source: "REVERB", title: c.title, priceUsd: c.price, imageUrl: c.imageUrl, conditionId: c.conditionId, yearHint: c.yearHint }, opts);
+  assert.deepEqual(v, { ok: true, eraYear: 1959 });
+  assert.equal(reverbCandidate({ ...base, condition: { slug: "brand-new" } }, "US"), null);
+  assert.equal(reverbCandidate({ ...base, condition: { display_name: "B-Stock" } }, "US"), null);
+  const recent = screen({ source: "REVERB", title: "Fender Bassman", priceUsd: 900, imageUrl: "x", conditionId: "mint", yearHint: "2019" }, opts);
+  assert.equal(recent.ok, false);
+  const gbp = reverbCandidate({ ...base, price: { amount: "300", currency: "GBP" }, location: { country_code: "GB" } }, "GB");
+  assert.equal(gbp.price, null);
+  assert.equal(gbp.originalPrice, 300);
+  assert.equal(gbp.country, "GB");
+});
+
+test("GSA lots become candidates; closed lots and modern stock stay out", () => {
+  const lot = {
+    SaleNo: "91QSCI26101",
+    LotNo: 7,
+    ItemName: "1968 Kaiser Jeep M715 Cargo Truck",
+    AucStartDt: "2026-11-25T14:00:00",
+    PropertyCity: "Stockton",
+    PropertyState: "CA",
+    AuctionStatus: "Active",
+    HighBidAmount: "1,250.00",
+    AgencyName: "Department of the Army",
+    ItemDescURL: "https://www.gsaauctions.gov/auctions/preview/123",
+    ImageURL: "https://www.gsaauctions.gov/img/123.jpg",
+  };
+  const c = gsaCandidate(lot);
+  assert.equal(c.externalId, "gsa:91QSCI26101-7");
+  assert.equal(c.price, 1250);
+  assert.equal(c.location, "Stockton, CA");
+  assert.equal(c.seller, "gsa:Department of the Army");
+  assert.equal(screen({ source: "GSA_AUCTIONS", title: c.title, priceUsd: c.price, imageUrl: c.imageUrl }, opts).ok, true);
+  assert.equal(screen({ source: "GSA_AUCTIONS", title: "2017 Ford F-150", priceUsd: 9000, imageUrl: "x" }, opts).ok, false);
+  assert.equal(gsaCandidate({ ...lot, AuctionStatus: "Closed" }), null);
+  assert.equal(gsaCandidate({ ...lot, ItemDescURL: undefined }), null);
 });

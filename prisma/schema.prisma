@@ -39,6 +39,9 @@ enum SourceSite {
   HAMB
   GARAGE_JOURNAL
   OTHER
+  REVERB
+  GSA_AUCTIONS
+  FORUMS // saved searches only: niche forums and sites in src/lib/sourcing/feeds.ts
 }
 
 enum Category {

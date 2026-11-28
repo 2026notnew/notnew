@@ -1,4 +1,4 @@
-import type { SourceSite } from "@prisma/client";
+import type { Category, SourceSite } from "@prisma/client";
 
 /** A normalized candidate item returned by a source adapter. */
 export type Candidate = {
@@ -18,6 +18,11 @@ export type Candidate = {
   whenMade?: string | null; // Etsy
   seller?: string | null;
   favorites?: number | null; // Etsy
+  yearHint?: string | null; // Reverb's "year" field ("1965", "Late 50s")
+  /** The site it came from, when a search covers several (niche forums). */
+  source?: SourceSite;
+  /** The site's own rules only allow old things (the HAMB: pre-1965). */
+  oldItemsOnly?: boolean;
 };
 
 export type SearchParams = {
@@ -25,7 +30,9 @@ export type SearchParams = {
   minPrice: number;
   limit: number;
   region?: string | null; // used by regional sources like Craigslist
-  /** Search one country abroad instead of the US (eBay and Etsy only). */
+  /** The saved search's category; niche-site feeds are picked by it. */
+  category?: Category;
+  /** Search one country abroad instead of the US (eBay, Etsy, Reverb). */
   abroad?: { code: string; name: string } | null;
 };
 

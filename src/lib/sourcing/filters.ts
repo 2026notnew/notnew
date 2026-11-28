@@ -136,12 +136,16 @@ export function fingerprint(title: string, priceUsd: number | null, id = ""): st
 
 /** What the screen needs to know about one listing. */
 export type ScreenInput = {
-  source: string; // "EBAY" | "ETSY" | "CRAIGSLIST"
+  source: string; // a SourceSite value: "EBAY", "ETSY", "REVERB", "HAMB"...
   title: string;
   priceUsd: number | null;
   imageUrl: string | null;
   conditionId?: string | null;
   whenMade?: string | null;
+  /** A year field the source gives apart from the title (Reverb). */
+  yearHint?: string | null;
+  /** The site's own rules only allow old things (the HAMB: pre-1965). */
+  oldItemsOnly?: boolean;
 };
 
 export type ScreenResult =
@@ -163,7 +167,11 @@ export type ScreenReason =
  *   years back or says vintage, antique or NOS (unused old stock is fine);
  * - Etsy: when_made at least 20 years ago (Etsy's own vintage rule), so
  *   handmade and made-to-order listings never get in;
- * - Craigslist: no condition field, so the title must date it or say vintage.
+ * - Reverb: not brand new or B-stock, and its year field or title dates it
+ *   20+ years back or says vintage;
+ * - forums whose own rules only allow old things (the HAMB): nothing more;
+ * - everything else (Craigslist, other forums, GSA surplus): no condition
+ *   field, so the title must date it or say vintage.
  */
 export function screen(
   item: ScreenInput,
@@ -194,8 +202,15 @@ export function screen(
     return { ok: true, eraYear: titleYear ?? mid };
   }
 
-  if (!hasVintageSign(item.title, opts.nowYear)) {
+  if (item.source === "REVERB" && /brand.?new|b.?stock/i.test(item.conditionId ?? "")) {
+    return { ok: false, reason: "listed as new" };
+  }
+
+  if (item.oldItemsOnly) return { ok: true, eraYear: titleYear };
+
+  const dated = item.yearHint ? `${item.yearHint} ${item.title}` : item.title;
+  if (!hasVintageSign(dated, opts.nowYear)) {
     return { ok: false, reason: "no sign of age" };
   }
-  return { ok: true, eraYear: titleYear };
+  return { ok: true, eraYear: titleYear ?? eraYear(dated, opts.nowYear) };
 }

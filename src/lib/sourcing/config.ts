@@ -29,6 +29,9 @@ export const QUEUE = {
   minAgeYears: 20,
 };
 
+/** Sources that can search abroad. The others are US-only or set per site. */
+export const ABROAD_SOURCES: string[] = ["EBAY", "ETSY", "REVERB"];
+
 /**
  * Countries searched for the "abroad" share, one per search per day, rotating
  * so each search visits a different country each day. `code` is what eBay's

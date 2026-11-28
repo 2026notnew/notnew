@@ -63,4 +63,17 @@ export const STARTER_SEARCHES: StarterSearch[] = [
   { source: "EBAY", query: "herman miller eames vintage", category: "MID_CENTURY_MODERN" },
   { source: "ETSY", query: "mid century modern lamp", category: "MID_CENTURY_MODERN" },
   { source: "ETSY", query: "danish teak", category: "MID_CENTURY_MODERN" },
+
+  // Forums & niche sites (src/lib/sourcing/feeds.ts): every post in the
+  // category's for-sale feeds, newest first.
+  { source: "FORUMS", query: "*", category: "AUTOMOTIVE", boostWords: ["flathead", "scta", "barn find", "survivor"] },
+  { source: "FORUMS", query: "*", category: "GARAGE_TOOLS", boostWords: ["snap-on", "gerstner", "craftsman", "machinist"] },
+
+  // GSA Auctions (federal surplus). Only lots whose name dates them 20+ years
+  // back or says vintage get through, so these can be broad.
+  { source: "GSA_AUCTIONS", query: "jeep|truck|pickup|sedan|coupe|wagon|bus|fire engine|ambulance", category: "AUTOMOTIVE" },
+  { source: "GSA_AUCTIONS", query: "motorcycle|harley|indian|scooter", category: "MOTORCYCLES" },
+  { source: "GSA_AUCTIONS", query: "lathe|mill|anvil|drill press|machinist|tool chest|welder|vise", category: "GARAGE_TOOLS" },
+  { source: "GSA_AUCTIONS", query: "sign|gas pump|globe|oil can", category: "PETROLIANA" },
+  { source: "GSA_AUCTIONS", query: "herman miller|eames|knoll|steelcase|chair|desk|lamp", category: "MID_CENTURY_MODERN" },
 ];

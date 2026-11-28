@@ -10,12 +10,17 @@ import {
   runIngestionNow,
 } from "@/lib/actions";
 import { addStarterSearches } from "@/lib/queue-actions";
-import { QUEUE } from "@/lib/sourcing/config";
+import { ABROAD_SOURCES, QUEUE } from "@/lib/sourcing/config";
+import { FEED_SITES } from "@/lib/sourcing/feeds";
 import { STARTER_SEARCHES } from "@/lib/sourcing/starter-searches";
-import { CATEGORIES, CATEGORY_BY_VALUE, SOURCE_LABELS } from "@/lib/categories";
+import {
+  CATEGORIES,
+  CATEGORY_BY_VALUE,
+  SEARCH_SOURCES,
+  SOURCE_LABELS,
+} from "@/lib/categories";
 import { ConfirmButton } from "@/components/ConfirmButton";
-import { ebayAdapter } from "@/lib/ingest/ebay";
-import { etsyAdapter } from "@/lib/ingest/etsy";
+import { adapterFor } from "@/lib/sourcing/run";
 
 export const metadata: Metadata = { title: "Sources — NotNew" };
 
@@ -41,8 +46,21 @@ export default async function AdminSourcesPage() {
     history.find((h) => h.searchId === id && h.status === status)?._count._all ?? 0;
   const usShare = Math.round(QUEUE.usShare * 100);
 
-  const ebayReady = ebayAdapter.isConfigured();
-  const etsyReady = etsyAdapter.isConfigured();
+  // What each source needs before its searches run. Key names only: the
+  // values live in .env.local on the server and never show here.
+  const NEEDS: Partial<Record<(typeof SEARCH_SOURCES)[number], string[]>> = {
+    EBAY: ["EBAY_CLIENT_ID", "EBAY_CLIENT_SECRET"],
+    ETSY: ["ETSY_API_KEY"],
+    REVERB: ["REVERB_API_TOKEN"],
+    GSA_AUCTIONS: ["GSA_API_KEY"],
+  };
+  const status = SEARCH_SOURCES.map((source) => ({
+    source,
+    ready: adapterFor(source)?.isConfigured() ?? false,
+    needs: NEEDS[source] ?? [],
+  }));
+  const missing = status.filter((s) => !s.ready && s.needs.length);
+  const sites = FEED_SITES.filter((f) => f.enabled !== false);
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
@@ -66,25 +84,50 @@ export default async function AdminSourcesPage() {
       </header>
 
       <div className="mb-6 flex flex-wrap gap-2 text-xs">
-        <span
-          className={`rounded px-2 py-1 font-semibold ${ebayReady ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300" : "bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"}`}
-        >
-          eBay {ebayReady ? "connected" : "not configured"}
-        </span>
-        <span
-          className={`rounded px-2 py-1 font-semibold ${etsyReady ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300" : "bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"}`}
-        >
-          Etsy {etsyReady ? "connected" : "not configured"}
-        </span>
+        {status.map((st) => (
+          <span
+            key={st.source}
+            className={`rounded px-2 py-1 font-semibold ${st.ready ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300" : "bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"}`}
+          >
+            {SOURCE_LABELS[st.source]} {st.ready ? "connected" : "not configured"}
+          </span>
+        ))}
       </div>
 
-      {(!ebayReady || !etsyReady) && (
+      {missing.length > 0 && (
         <div className="mb-6 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300">
           To enable a source, add its credentials to <code>.env.local</code>:{" "}
-          eBay needs <code>EBAY_CLIENT_ID</code> + <code>EBAY_CLIENT_SECRET</code>
-          ; Etsy needs <code>ETSY_API_KEY</code>. Searches for unconfigured or
-          unsupported sources sit idle.
+          {missing.map((m, i) => (
+            <span key={m.source}>
+              {i > 0 && "; "}
+              {SOURCE_LABELS[m.source]} needs{" "}
+              {m.needs.map((n, j) => (
+                <span key={n}>
+                  {j > 0 && " + "}
+                  <code>{n}</code>
+                </span>
+              ))}
+            </span>
+          ))}
+          . Searches for unconfigured sources sit idle.
         </div>
+      )}
+
+      {sites.length > 0 && (
+        <p className="mb-6 text-xs text-zinc-500">
+          Forums &amp; niche sites read their public feeds, obey each site&apos;s
+          robots.txt and wait between requests:{" "}
+          {sites.map((f, i) => (
+            <span key={f.key}>
+              {i > 0 && ", "}
+              {f.name} ({[...new Set(f.feeds.map((x) => CATEGORY_BY_VALUE.get(x.category)?.label))].join(", ")})
+            </span>
+          ))}
+          . A search there takes the newest posts in its category whose title
+          or text matches the query: <code>*</code> for all, or{" "}
+          <code>lathe|anvil</code> for either. Add a site in{" "}
+          <code>src/lib/sourcing/feeds.ts</code>.
+        </p>
       )}
 
       <section className="mb-10 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
@@ -95,9 +138,9 @@ export default async function AdminSourcesPage() {
           <label className="flex flex-col gap-1 text-xs font-medium">
             Source
             <select name="source" defaultValue="EBAY" className={inputClass}>
-              {Object.entries(SOURCE_LABELS).map(([v, l]) => (
+              {SEARCH_SOURCES.map((v) => (
                 <option key={v} value={v}>
-                  {l}
+                  {SOURCE_LABELS[v]}
                 </option>
               ))}
             </select>
@@ -169,9 +212,12 @@ export default async function AdminSourcesPage() {
         <p className="mt-2 text-xs text-zinc-500">
           “CL site” is required for Craigslist only — it&apos;s the subdomain of
           the local site (e.g. <code>sfbay</code>, <code>losangeles</code>,{" "}
-          <code>chicago</code>). eBay and Etsy ignore it. “Also search abroad”
-          adds one country a day, in rotation, for eBay and Etsy; Craigslist is
-          US only. Words are separated by commas.
+          <code>chicago</code>). Other sources ignore it. “Also search abroad”
+          adds one country a day, in rotation, for eBay, Etsy and Reverb; the
+          others are US only, or abroad per site for forums. GSA Auctions and
+          forums match the query against each listing: <code>*</code> for
+          all, <code>lathe|anvil</code> for either. Words are separated by
+          commas.
         </p>
         <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
           Heads up: Craigslist actively blocks automated requests, so its
@@ -224,7 +270,7 @@ export default async function AdminSourcesPage() {
                     {SOURCE_LABELS[s.source]}
                     {s.region && ` (${s.region})`} ·{" "}
                     {CATEGORY_BY_VALUE.get(s.category)?.label} · min ${s.minPrice}{" "}
-                    · {s.international && s.source !== "CRAIGSLIST" ? "US and abroad" : "US only"} ·{" "}
+                    · {s.international && ABROAD_SOURCES.includes(s.source) ? "US and abroad" : "US only"} ·{" "}
                     {s.lastRunAt
                       ? `last run kept ${s.lastCount}`
                       : "never run"}{" "}
@@ -275,7 +321,7 @@ export default async function AdminSourcesPage() {
                         Rank higher words
                         <input name="boostWords" defaultValue={s.boostWords.join(", ")} className={`${inputClass} w-full`} />
                       </label>
-                      {s.source !== "CRAIGSLIST" && (
+                      {ABROAD_SOURCES.includes(s.source) && (
                         <label className="flex items-center gap-2 text-xs font-medium">
                           <input type="checkbox" name="international" defaultChecked={s.international} />
                           Also search abroad
