@@ -840,3 +840,41 @@ test("hot finds favorites: half from favorites, related tops up, rest the usual 
   for (let i = 1; i < a.length; i++) if (a[i].category === a[i - 1].category) same++;
   assert.ok(same <= 2, `same-category neighbours: ${same}`);
 });
+
+// ---------------------------------------------------------------- music keyword rules
+import { themeOf as themeOfMusic } from "../src/lib/children.ts";
+
+test("keyword rules: keyboards beat guitars, bare 'bass' and amplifiers aren't guitars", () => {
+  const t = (title) => themeOfMusic({ title });
+  for (const title of [
+    "Mellotron M400",
+    "Custom Moog modular rig",
+    "Roland TR-909 drum machine",
+    "Yamaha CP-70 electric grand",
+    "Vox Continental organ (UK)",
+    "Moog Rogue synthesizer",
+    "Seil PX synthesizer",
+    "Hohner Bass 3 keyboard",
+    "Fender Rhodes Mark I stage piano",
+    "Hammond B3 with Leslie",
+  ]) assert.equal(t(title), "keyboards", title);
+  for (const title of [
+    "Gibson ES-300, sunburst",
+    "Fender Stratocaster with matching tweed Twin amp",
+    "1962 Fender Precision Bass",
+    "Rickenbacker 4001 bass guitar",
+    "Danelectro Longhorn Guitarlin Model 4123 Semi-Hollow Body Electric Guitar (1960)",
+    "Michael-Hull Bassamp Large Combo Tube Amplifier (1948)",
+    "1963 Ampeg B-15NB Portaflex",
+    "1959 Fender Bassman 5F6-A",
+    'Fat Jimmy "Jimmy James" amp head and 1x12 cab',
+  ]) assert.equal(t(title), "guitars", title);
+  for (const title of [
+    "Emotiva MPS-2 // Preowned / Solid State 7 Channel Amplifier / 200 wpc",
+    "McIntosh MC275 tube amplifier",
+    "Sanyo MGP9 portable cassette player",
+    "Technics SL-1200 turntable",
+  ]) assert.equal(t(title), "hifi", title);
+  assert.equal(t("Striped bass fishing lure, 1920s"), null); // "bass" alone is no longer a guitar
+  assert.equal(t("Beatles Abbey Road LP, first press"), "records");
+});
