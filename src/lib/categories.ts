@@ -15,6 +15,12 @@ export const CATEGORIES: {
     blurb: "Hot rods, classics, parts, and project cars.",
   },
   {
+    value: "CURIOSITIES",
+    slug: "curiosities",
+    label: "Curiosities",
+    blurb: "Odd, wonderful things that don't fit anywhere else yet.",
+  },
+  {
     value: "GARAGE_TOOLS",
     slug: "garage-tools",
     label: "Garage & Tools",
@@ -63,4 +69,19 @@ export const SOURCE_LABELS: Record<SourceSite, string> = {
   HAMB: "The HAMB",
   GARAGE_JOURNAL: "Garage Journal",
   OTHER: "Other",
+  LOVEANTIQUES: "LoveAntiques",
+  SELLINGANTIQUES: "Sellingantiques",
+  PAMONO: "Pamono",
+  METROPOLIS: "Metropolis Collectibles",
+  POSTERPLUS: "Posterplus",
+  DUSTYGROOVE: "Dusty Groove",
+  ANALOGSHIFT: "Analog:Shift",
+  VINTAGEANDRARE: "Vintage & Rare",
+  RAPTIS: "Raptis Rare Books",
+  JAPANCAMERAHUNTER: "Japan Camera Hunter",
 };
+
+/** Label for where a find came from: an OTHER find shows its shop's own name. */
+export function sourceLabel(site: SourceSite, sourceName?: string | null): string {
+  return site === "OTHER" && sourceName ? sourceName : SOURCE_LABELS[site];
+}

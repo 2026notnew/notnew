@@ -6,6 +6,8 @@ import {
   classifyCraigslistPage,
   classifyEbayItem,
   classifyEtsyListing,
+  classifyShopifyProduct,
+  classifyShopPage,
   ebayItemPath,
   etsyListingId,
   parseCraigslistUrl,
@@ -15,6 +17,7 @@ import {
   type SearchResult,
   type Verdict,
 } from "./listing-status";
+import { SHOP_CHECKS, shopifyProductJs } from "./shop-checks";
 
 /**
  * Listing checks: ask the source whether a find's listing is still up, and if
@@ -26,10 +29,14 @@ import {
  *    and, on a strong match, point the find at the new posting instead.
  *  - eBay: Browse API item lookup.
  *  - Etsy: Open API v3 listing lookup (its "state").
+ *  - Every other shop: fetch the listing page and read it with the generic
+ *    rules in classifyShopPage (404/410, redirect off the listing, schema.org
+ *    availability, WooCommerce stock status), plus small per-shop extras in
+ *    shop-checks.ts (Shopify shops ask /products/<handle>.js instead).
  *
- * Runs two ways: when someone views a find (at most once per
- * LISTING_VIEW_CHECK_MINUTES per find), and in the daily sweep from
- * scripts/ingest.ts for finds nobody looked at.
+ * Runs three ways: when someone clicks through to the listing (/go/<id>),
+ * when someone views a find (both at most once per LISTING_VIEW_CHECK_MINUTES
+ * per find), and in the daily sweep from scripts/ingest.ts.
  */
 
 const VIEW_WINDOW_MIN = Number(process.env.LISTING_VIEW_CHECK_MINUTES ?? 15);
@@ -37,6 +44,9 @@ const SWEEP_RECHECK_HOURS = Number(process.env.LISTING_RECHECK_HOURS ?? 20);
 const SWEEP_MAX = Number(process.env.LISTING_SWEEP_MAX ?? 500);
 
 const BROWSER_UA = "Mozilla/5.0 (compatible; NotNewBot/1.0; +https://notnew.com)";
+// Shop sites tend to serve bots a stripped page without the product data.
+const SHOP_UA =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 const EBAY_API = "https://api.ebay.com";
 const ETSY_API = "https://openapi.etsy.com/v3/application/listings";
 const BOT_NAME = "notnew-bot (listing check)";
@@ -47,9 +57,14 @@ const SWEEP_GAP_MS: Partial<Record<SourceSite, number>> = {
   CRAIGSLIST: 2000,
   EBAY: 250,
   ETSY: 250,
+  // Small shops: go gently. Shopify answers 429 quickly if asked too often.
+  POSTERPLUS: 3000,
+  ANALOGSHIFT: 3000,
 };
+const SHOP_GAP_MS = 1500;
 
-const CHECKED_SOURCES: SourceSite[] = ["CRAIGSLIST", "EBAY", "ETSY"];
+// Facebook needs a login to see a listing, so it can't be checked.
+const UNCHECKED_SOURCES: SourceSite[] = ["FACEBOOK"];
 
 export type CheckOutcome = "live" | "gone" | "relisted" | "unknown" | "skipped";
 
@@ -71,14 +86,15 @@ export function isCheckable(f: Pick<Find, "sourceSite" | "url" | "externalId">):
     case "ETSY":
       return !!etsyListingId(f.externalId, f.url);
     default:
-      return false;
+      if (UNCHECKED_SOURCES.includes(f.sourceSite)) return false;
+      return /^https?:\/\//i.test(f.url) && !/(^|\.)facebook\.com\//i.test(f.url);
   }
 }
 
 async function request(
   url: string,
   init: { headers: Record<string, string>; timeoutMs?: number },
-): Promise<{ status: number; body: string } | null> {
+): Promise<{ status: number; body: string; finalUrl: string } | null> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), init.timeoutMs ?? 8000);
   try {
@@ -88,7 +104,7 @@ async function request(
       redirect: "follow",
     });
     const body = (await res.text()).slice(0, 600_000);
-    return { status: res.status, body };
+    return { status: res.status, body, finalUrl: res.url || url };
   } catch {
     return null; // network error or timeout: no verdict
   } finally {
@@ -140,6 +156,29 @@ async function etsyVerdict(find: Find): Promise<Verdict> {
   return classifyEtsyListing(res.status, json(res.body));
 }
 
+async function shopVerdict(find: Find): Promise<Verdict> {
+  const rules = SHOP_CHECKS[find.sourceSite] ?? {};
+  const js = rules.shopify ? shopifyProductJs(find.url) : null;
+  if (js) {
+    const res = await request(js, {
+      headers: { "User-Agent": BROWSER_UA, Accept: "application/json" },
+      timeoutMs: 15000,
+    });
+    if (!res) return { state: "unknown", why: "no response" };
+    return classifyShopifyProduct(res.status, json(res.body));
+  }
+  const res = await request(find.url, {
+    headers: {
+      "User-Agent": SHOP_UA,
+      Accept: "text/html,application/xhtml+xml",
+      "Accept-Language": "en-US,en;q=0.9",
+    },
+    timeoutMs: 15000,
+  });
+  if (!res) return { state: "unknown", why: "no response" };
+  return classifyShopPage(res.status, find.url, res.finalUrl, res.body, rules);
+}
+
 /** Search the posting's region for the same item, relisted. */
 async function findRelisting(find: Find): Promise<SearchResult | null> {
   const posting = parseCraigslistUrl(find.url);
@@ -183,7 +222,9 @@ export async function checkFind(find: Find): Promise<CheckResult> {
         ? await craigslistVerdict(find)
         : find.sourceSite === "EBAY"
           ? await ebayVerdict(find)
-          : await etsyVerdict(find);
+          : find.sourceSite === "ETSY"
+            ? await etsyVerdict(find)
+            : await shopVerdict(find);
 
     if (verdict.state !== "gone") {
       await prisma.find.update({ where: { id: find.id }, data: { sourceCheckedAt: now } });
@@ -302,7 +343,7 @@ export async function sweepListings(): Promise<SweepResult> {
     where: {
       availability: "AVAILABLE",
       status: { in: ["APPROVED", "PENDING"] },
-      sourceSite: { in: CHECKED_SOURCES },
+      sourceSite: { notIn: UNCHECKED_SOURCES },
       OR: [{ sourceCheckedAt: null }, { sourceCheckedAt: { lt: cutoff } }],
     },
     orderBy: [{ sourceCheckedAt: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }],
@@ -335,7 +376,7 @@ export async function sweepListings(): Promise<SweepResult> {
     blockedInARow[src] = r.blocked ? (blockedInARow[src] ?? 0) + 1 : 0;
     if ((blockedInARow[src] ?? 0) >= 3) result.stopped.push(src);
 
-    await sleep(SWEEP_GAP_MS[src] ?? 500);
+    await sleep(SWEEP_GAP_MS[src] ?? SHOP_GAP_MS);
   }
   return result;
 }

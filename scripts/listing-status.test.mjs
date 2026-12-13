@@ -7,6 +7,9 @@ import {
   classifyCraigslistPage,
   classifyEbayItem,
   classifyEtsyListing,
+  classifyShopifyProduct,
+  classifyShopPage,
+  redirectedAway,
   craigslistImageKey,
   ebayItemPath,
   etsyListingId,
@@ -194,4 +197,110 @@ test("banner wording", () => {
   assert.equal(goneText("SOLD_OUT"), "has sold");
   assert.equal(goneText(null), null);
   assert.equal(goneText("SOMETHING_ELSE"), null);
+});
+
+// ---------------------------------------------------------------- shop pages
+// Shapes seen on real shop pages (Dec 2026): Sellingantiques and Vintage &
+// Rare put schema.org availability in JSON-LD; Raptis (WooCommerce) prints
+// "stockstatus"; live Sellingantiques pages also contain a ">sold<" nav link.
+
+const ld = (availability, extra = "") =>
+  `<html><head><title>Item</title><script type="application/ld+json">${JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: "Item",
+    offers: { "@type": "Offer", price: "100", availability },
+  })}</script>${extra}</head><body></body></html>`;
+const U = "https://shop.example/123/old-clock/";
+
+test("shop page: schema.org availability decides", () => {
+  assert.deepEqual(classifyShopPage(200, U, U, ld("https://schema.org/InStock")), { state: "live" });
+  assert.deepEqual(classifyShopPage(200, U, U, ld("http://schema.org/SoldOut")), {
+    state: "gone",
+    reason: "SOLD_OUT",
+  });
+  assert.deepEqual(classifyShopPage(200, U, U, ld("OutOfStock")), { state: "gone", reason: "SOLD_OUT" });
+});
+
+test("shop page: a 'sold' nav link on a live page is not a sale", () => {
+  const html = ld("https://schema.org/InStock", '<a href="/sold/">sold</a>');
+  assert.equal(classifyShopPage(200, U, U, html).state, "live");
+});
+
+test("shop page: only the first Product counts, not related items", () => {
+  const two = `<script type="application/ld+json">${JSON.stringify({
+    "@graph": [
+      { "@type": "Product", offers: { availability: "https://schema.org/SoldOut" } },
+      { "@type": "Product", offers: { availability: "https://schema.org/InStock" } },
+    ],
+  })}</script>`;
+  assert.deepEqual(classifyShopPage(200, U, U, two), { state: "gone", reason: "SOLD_OUT" });
+});
+
+test("shop page: WooCommerce stockstatus", () => {
+  const woo = (s) => `<script>var x={"price":980,"stockstatus":"${s}"}</script>`;
+  assert.equal(classifyShopPage(200, U, U, woo("instock")).state, "live");
+  assert.deepEqual(classifyShopPage(200, U, U, woo("outofstock")), { state: "gone", reason: "SOLD_OUT" });
+});
+
+test("shop page: 404/410 gone, blocks unknown", () => {
+  assert.deepEqual(classifyShopPage(404, U, U, ""), { state: "gone", reason: "NOT_FOUND" });
+  assert.deepEqual(classifyShopPage(410, U, U, ""), { state: "gone", reason: "NOT_FOUND" });
+  for (const st of [403, 429, 503, 520]) {
+    const v = classifyShopPage(st, U, U, "");
+    assert.equal(v.state, "unknown");
+    assert.equal(v.blocked, true);
+  }
+  const cf = classifyShopPage(200, U, U, "<title>Just a moment...</title>");
+  assert.equal(cf.state, "unknown");
+  assert.equal(cf.blocked, true);
+});
+
+test("shop page: redirected off the listing means gone", () => {
+  assert.equal(redirectedAway(U, "https://shop.example/"), true);
+  assert.equal(redirectedAway("https://shop.example/clocks/old-clock", "https://shop.example/clocks"), true);
+  assert.equal(redirectedAway(U, "https://shop.example/search?q=clock"), true);
+  assert.equal(redirectedAway(U, "https://shop.example/123/old-clock"), false); // trailing slash only
+  assert.equal(
+    redirectedAway("https://s.example/products/a-clock", "https://s.example/products/a-clock-1900"),
+    false,
+  );
+  assert.deepEqual(classifyShopPage(200, U, "https://shop.example/", ld("InStock")), {
+    state: "gone",
+    reason: "NOT_FOUND",
+  });
+});
+
+test("shop page: title status tags, but not a SOLD sign for sale", () => {
+  const t = (title) => `<html><title>${title}</title></html>`;
+  assert.deepEqual(classifyShopPage(200, U, U, t("SOLD - Victorian clock | Shop")), {
+    state: "gone",
+    reason: "SOLD_OUT",
+  });
+  assert.deepEqual(classifyShopPage(200, U, U, t("Victorian clock (Reserved)")), {
+    state: "gone",
+    reason: "RESERVED",
+  });
+  assert.equal(classifyShopPage(200, U, U, t("Vintage SOLD enamel sign")).state, "unknown");
+  assert.equal(classifyShopPage(200, U, U, t("Victorian clock")).state, "unknown");
+});
+
+test("shop page: per-shop sold and reserved wording", () => {
+  const rules = { soldText: [/class="badge-sold"/], reservedText: [/This item is on hold/] };
+  assert.deepEqual(classifyShopPage(200, U, U, '<span class="badge-sold">Sold</span>', rules), {
+    state: "gone",
+    reason: "SOLD_OUT",
+  });
+  assert.deepEqual(classifyShopPage(200, U, U, "<p>This item is on hold</p>", rules), {
+    state: "gone",
+    reason: "RESERVED",
+  });
+});
+
+test("shopify product json", () => {
+  assert.deepEqual(classifyShopifyProduct(200, { available: true }), { state: "live" });
+  assert.deepEqual(classifyShopifyProduct(200, { available: false }), { state: "gone", reason: "SOLD_OUT" });
+  assert.deepEqual(classifyShopifyProduct(404, null), { state: "gone", reason: "NOT_FOUND" });
+  assert.equal(classifyShopifyProduct(429, null).blocked, true);
+  assert.equal(goneText("RESERVED"), "is on hold for another buyer");
 });

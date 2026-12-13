@@ -5,7 +5,7 @@ import { after } from "next/server";
 import { SignInButton } from "@clerk/nextjs";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { CATEGORY_BY_VALUE, SOURCE_LABELS } from "@/lib/categories";
+import { CATEGORY_BY_VALUE, sourceLabel as labelFor } from "@/lib/categories";
 import { setFeatured, unpublishFind, setAvailability } from "@/lib/actions";
 import { effectiveAvailability, unavailableLine } from "@/lib/availability";
 import { checkFindOnView } from "@/lib/ingest/check";
@@ -70,7 +70,7 @@ export default async function FindDetailPage({
   const isStaff = user?.role === "ADMIN" || user?.role === "MODERATOR";
   const avail = effectiveAvailability(find);
   const unavailable = avail !== "AVAILABLE";
-  const sourceLabel = SOURCE_LABELS[find.sourceSite];
+  const sourceLabel = labelFor(find.sourceSite, find.sourceName);
 
   // Once the page is sent, ask the source whether the listing is still up
   // (throttled per find inside); the next view shows the answer.
@@ -204,7 +204,7 @@ export default async function FindDetailPage({
           />
         </div>
         <a
-          href={find.url}
+          href={`/go/${find.id}`}
           target="_blank"
           rel="noopener noreferrer nofollow"
           className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-700 dark:bg-white dark:text-black dark:hover:bg-zinc-200"

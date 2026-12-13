@@ -10,7 +10,7 @@ import {
   unpublishFind,
   deleteFind,
 } from "@/lib/actions";
-import { CATEGORY_BY_VALUE, SOURCE_LABELS } from "@/lib/categories";
+import { CATEGORY_BY_VALUE, sourceLabel } from "@/lib/categories";
 import { ConfirmButton } from "@/components/ConfirmButton";
 
 export const metadata: Metadata = { title: "Moderation — NotNew" };
@@ -110,7 +110,7 @@ export default async function AdminPage() {
                     <div className="min-w-0">
                       <h3 className="font-semibold">{find.title}</h3>
                       <p className="mt-0.5 text-xs text-zinc-500">
-                        {category?.label} · {SOURCE_LABELS[find.sourceSite]} ·{" "}
+                        {category?.label} · {sourceLabel(find.sourceSite, find.sourceName)} ·{" "}
                         {find.price ? `$${find.price}` : "no price"} · by{" "}
                         {find.submittedByUser.username}
                       </p>
@@ -236,7 +236,7 @@ export default async function AdminPage() {
                       </span>
                     )}
                     <p className="mt-0.5 text-xs text-zinc-500">
-                      {category?.label} · {SOURCE_LABELS[find.sourceSite]} · ▲{" "}
+                      {category?.label} · {sourceLabel(find.sourceSite, find.sourceName)} · ▲{" "}
                       {find.score} · by {find.submittedByUser.username}
                     </p>
                   </div>

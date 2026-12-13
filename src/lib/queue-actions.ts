@@ -41,6 +41,8 @@ export async function approveQueueItem(formData: FormData): Promise<void> {
       description: "", // written in the background, below
       category: item.category,
       sourceSite: item.source,
+      sourceName: item.sourceName,
+      theme: item.theme,
       price: item.priceUsd,
       location: item.location,
       eraTag: eraLabel(item.eraYear),

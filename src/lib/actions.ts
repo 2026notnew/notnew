@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { requireStaff, requireAdmin } from "@/lib/admin";
-import { CATEGORIES } from "@/lib/categories";
+import { CATEGORIES, SOURCE_LABELS } from "@/lib/categories";
 import {
   createUploadUrl,
   isAllowedImageUrl,
@@ -49,15 +49,7 @@ export async function fetchListingMeta(
 }
 
 const VALID_CATEGORIES = new Set<string>(CATEGORIES.map((c) => c.value));
-const VALID_SOURCES = new Set<SourceSite>([
-  "EBAY",
-  "ETSY",
-  "CRAIGSLIST",
-  "FACEBOOK",
-  "HAMB",
-  "GARAGE_JOURNAL",
-  "OTHER",
-]);
+const VALID_SOURCES = new Set<string>(Object.keys(SOURCE_LABELS));
 
 export type SubmitState = { error?: string } | null;
 

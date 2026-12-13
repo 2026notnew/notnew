@@ -39,6 +39,16 @@ enum SourceSite {
   HAMB
   GARAGE_JOURNAL
   OTHER
+  LOVEANTIQUES
+  SELLINGANTIQUES
+  PAMONO
+  METROPOLIS
+  POSTERPLUS
+  DUSTYGROOVE
+  ANALOGSHIFT
+  VINTAGEANDRARE
+  RAPTIS
+  JAPANCAMERAHUNTER
 }
 
 enum Category {
@@ -49,6 +59,7 @@ enum Category {
   MOTORCYCLES
   WATCHES
   MID_CENTURY_MODERN
+  CURIOSITIES
 }
 
 // The daily finds queue (src/lib/sourcing): POOL is everything that passed
@@ -102,6 +113,8 @@ model Find {
   description String
   price       Float?
   sourceSite  SourceSite
+  sourceName  String? // shop name when sourceSite is OTHER, shown as the source label
+  theme       String?
   images       String[]
   sourceImages String[]
   category     Category
@@ -137,6 +150,7 @@ model Find {
 
   @@index([status, category])
   @@index([status, featured])
+  @@index([theme])
   @@index([score, createdAt])
   @@index([submittedBy])
   @@index([externalId])
@@ -201,6 +215,8 @@ model QueueItem {
   queuedAt     DateTime?
   reviewedAt   DateTime?
   voice        String?
+  sourceName   String? // shop name when source is OTHER, shown as the source label
+  theme        String? // e.g. "movie posters"; a theme that reaches ~15 finds becomes a category
 
   searchId String?
   search   SavedSearch? @relation(fields: [searchId], references: [id], onDelete: SetNull)
@@ -211,6 +227,7 @@ model QueueItem {
   @@unique([source, externalId])
   @@index([status, queuedAt])
   @@index([fingerprint])
+  @@index([theme])
   @@index([searchId, status])
 }
 

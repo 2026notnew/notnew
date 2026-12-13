@@ -1,6 +1,6 @@
 /**
  * Daily job, intended for a scheduler (cron / launchd / EventBridge):
- *   1. re-check live eBay, Etsy and Craigslist finds and mark gone ones
+ *   1. re-check live finds from every source (not Facebook) and mark gone ones
  *      "Too Late" (Craigslist relistings get their link moved instead);
  *   2. fill the daily finds queue (src/lib/sourcing/run.ts): fetch the newest
  *      listings for every saved search, filter, and queue the day's best

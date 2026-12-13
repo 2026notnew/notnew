@@ -1,0 +1,40 @@
+{
+  "_about": "Rules for scripts/import-finds.ts. Shops: first entry whose match appears in the item's shop name or URL host wins; anything else becomes OTHER with the shop name kept as its label. Categories and themes: first rule with a keyword in the title or note wins (whole words, any case); no category match means CURIOSITIES, no theme match means no theme. usdPer: fixed rates for showing and filtering prices in dollars.",
+  "usdPer": { "USD": 1, "GBP": 1.27, "EUR": 1.08 },
+  "shops": [
+    { "source": "LOVEANTIQUES", "match": ["loveantiques"], "currency": "GBP", "country": "GB" },
+    { "source": "SELLINGANTIQUES", "match": ["sellingantiques"], "currency": "GBP", "country": "GB" },
+    { "source": "PAMONO", "match": ["pamono"], "currency": "EUR", "country": "DE" },
+    { "source": "METROPOLIS", "match": ["metropolis"], "currency": "USD", "country": "US" },
+    { "source": "POSTERPLUS", "match": ["posterplus", "poster plus"], "currency": "USD", "country": "US" },
+    { "source": "DUSTYGROOVE", "match": ["dustygroove", "dusty groove"], "currency": "USD", "country": "US" },
+    { "source": "ANALOGSHIFT", "match": ["analogshift", "analog shift", "analog:shift"], "currency": "USD", "country": "US" },
+    { "source": "VINTAGEANDRARE", "match": ["vintageandrare", "vintage & rare", "vintage and rare"], "currency": "EUR", "country": "GB" },
+    { "source": "RAPTIS", "match": ["raptisrarebooks", "raptis"], "currency": "USD", "country": "US" },
+    { "source": "JAPANCAMERAHUNTER", "match": ["japancamerahunter", "japan camera hunter"], "currency": "USD", "country": "JP" },
+    { "source": "EBAY", "match": ["ebay."], "currency": "USD" },
+    { "source": "ETSY", "match": ["etsy.com"], "currency": "USD" },
+    { "source": "CRAIGSLIST", "match": ["craigslist.org"], "currency": "USD", "country": "US" }
+  ],
+  "categories": [
+    { "category": "ROCK_POSTERS", "keywords": ["concert poster", "gig poster", "handbill", "fillmore", "avalon ballroom", "family dog", "tour poster", "rock poster"] },
+    { "category": "WATCHES", "keywords": ["watch", "wristwatch", "chronograph", "rolex", "omega", "seamaster", "speedmaster", "heuer", "longines", "pocket watch"] },
+    { "category": "MOTORCYCLES", "keywords": ["motorcycle", "harley", "triumph bonneville", "norton", "bsa", "indian chief", "motorbike"] },
+    { "category": "PETROLIANA", "keywords": ["gas pump", "petrol pump", "oil can", "gas station", "porcelain sign", "texaco", "mobilgas", "gilmore", "shell oil"] },
+    { "category": "GARAGE_TOOLS", "keywords": ["tool chest", "toolbox", "workbench", "anvil", "machinist", "lathe", "wrench", "snap-on", "garage"] },
+    { "category": "AUTOMOTIVE", "keywords": ["hot rod", "car", "automobile", "hubcap", "carburetor", "dashboard", "license plate", "ford model"] },
+    { "category": "MID_CENTURY_MODERN", "keywords": ["mid-century", "mid century", "midcentury", "eames", "danish modern", "teak", "1950s chair", "1960s chair", "sideboard", "credenza", "lounge chair"] }
+  ],
+  "themes": [
+    { "theme": "rock posters", "keywords": ["concert poster", "gig poster", "handbill", "fillmore", "tour poster"] },
+    { "theme": "movie posters", "keywords": ["movie poster", "film poster", "one sheet", "one-sheet", "lobby card", "quad poster", "half sheet"] },
+    { "theme": "advertising posters", "keywords": ["advertising poster", "travel poster", "railway poster", "airline poster", "lithograph poster", "poster"] },
+    { "theme": "records", "keywords": ["lp", "vinyl", "45 rpm", "78 rpm", "record", "album"] },
+    { "theme": "guitars", "keywords": ["guitar", "bass", "stratocaster", "telecaster", "les paul", "gibson", "fender", "epiphone", "amplifier"] },
+    { "theme": "cameras", "keywords": ["camera", "leica", "rolleiflex", "hasselblad", "nikon", "canon", "lens", "contax"] },
+    { "theme": "rare books", "keywords": ["first edition", "autograph", "manuscript", "book", "letter signed"] },
+    { "theme": "clocks", "keywords": ["clock", "carriage clock", "longcase", "mantel clock", "regulator"] },
+    { "theme": "ceramics", "keywords": ["porcelain", "pottery", "stoneware", "staffordshire", "worcester", "majolica", "vase"] },
+    { "theme": "folk art", "keywords": ["folk art", "decoy", "weathervane", "trade sign"] }
+  ]
+}
