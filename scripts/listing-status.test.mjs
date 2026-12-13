@@ -735,3 +735,27 @@ test("suggestion check: counts only themes that newly show up", () => {
   assert.deepEqual(dropped, ["radios"]);
   assert.deepEqual(suggestionDiff([], [], 15), { newlyShown: [], dropped: [] });
 });
+
+// ---------------------------------------------------------------- favorite categories
+import { splitFavorites, optionGroups } from "../src/lib/favorites.ts";
+
+test("favorites: listed first under a heading, the full list after as before", () => {
+  const all = [
+    { key: "AUTOMOTIVE", label: "Automotive" },
+    { key: "CAMERAS", label: "Cameras" },
+    { key: "POSTERS", label: "Posters" },
+    { key: "POSTERS_ROCK", label: "Posters › Rock" },
+  ];
+  // Favorites keep the tree's order, not the order they were starred.
+  assert.deepEqual(splitFavorites(all, ["POSTERS_ROCK", "CAMERAS"]).favorites.map((c) => c.key), ["CAMERAS", "POSTERS_ROCK"]);
+  const groups = optionGroups(all, ["POSTERS_ROCK", "CAMERAS"]);
+  assert.deepEqual(groups.map((g) => [g.label, g.options.length]), [["Favorites", 2], ["All categories", 4]]);
+  // Signed out or nothing starred: one plain list, unchanged.
+  assert.deepEqual(optionGroups(all, []), [{ label: null, options: all }]);
+  // A starred key that no longer exists is ignored.
+  assert.deepEqual(optionGroups(all, ["GONE"]), [{ label: null, options: all }]);
+  // Excluding the find's current category (suggest form) drops it from both groups.
+  const ex = optionGroups(all, ["CAMERAS", "POSTERS"], "CAMERAS");
+  assert.deepEqual(ex.map((g) => g.options.map((o) => o.key)), [["POSTERS"], ["AUTOMOTIVE", "POSTERS", "POSTERS_ROCK"]]);
+  assert.deepEqual(optionGroups(all, ["CAMERAS"], "CAMERAS"), [{ label: null, options: all.filter((c) => c.key !== "CAMERAS") }]);
+});

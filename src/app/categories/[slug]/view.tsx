@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { FindCard } from "@/components/FindCard";
+import { FavoriteStar } from "@/components/FavoriteStar";
 import { viewerIsStaff } from "@/lib/auth";
 import { getFindsInCategory } from "@/lib/queries";
 import { descendantKeys, type CategoryRow } from "@/lib/categories";
-import { getCategories } from "@/lib/categories-db";
+import { favoriteState, getCategories } from "@/lib/categories-db";
 
 /** One category page: the node, its children as filters, and everything under it. */
 export async function CategoryView({ node }: { node: CategoryRow }) {
-  const all = await getCategories();
+  const [all, fav] = await Promise.all([getCategories(), favoriteState()]);
   const parent = node.parentKey ? all.find((c) => c.key === node.parentKey) : undefined;
   // Filters are the node's own children; on a child page, its siblings.
   const base = parent ?? node;
@@ -26,7 +27,10 @@ export async function CategoryView({ node }: { node: CategoryRow }) {
             ← {parent.label}
           </Link>
         )}
-        <h1 className="text-3xl font-black tracking-tight">{label}</h1>
+        <h1 className="flex items-center gap-2 text-3xl font-black tracking-tight">
+          {label}
+          <FavoriteStar categoryKey={node.key} label={label} isFavorite={fav.keys.includes(node.key)} signedIn={fav.signedIn} />
+        </h1>
         <p className="mt-1 text-zinc-600 dark:text-zinc-400">{node.blurb || parent?.blurb}</p>
         {kids.length > 0 && (
           <nav className="mt-4 flex flex-wrap gap-2 text-sm">

@@ -178,6 +178,9 @@ export async function mergeCategory(formData: FormData): Promise<void> {
     const searches = await tx.savedSearch.updateMany({ where: { category: from }, data: { category: into } });
     const kids = await tx.category.updateMany({ where: { parentKey: from }, data: { parentKey: into } });
     await tx.categorySuggestion.updateMany({ where: { categoryKey: from }, data: { categoryKey: into } });
+    // Whoever starred the merged category keeps a star on where it went.
+    const stars = await tx.favoriteCategory.findMany({ where: { categoryKey: from }, select: { userId: true } });
+    await tx.favoriteCategory.createMany({ data: stars.map((s) => ({ userId: s.userId, categoryKey: into })), skipDuplicates: true });
     await tx.category.delete({ where: { key: from } });
     await log(tx, staff, "MERGE", into, {
       from,

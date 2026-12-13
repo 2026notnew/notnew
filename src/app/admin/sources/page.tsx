@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { CategoryOptions } from "@/components/CategoryOptions";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 import {
@@ -13,7 +14,7 @@ import { addStarterSearches } from "@/lib/queue-actions";
 import { QUEUE } from "@/lib/sourcing/config";
 import { STARTER_SEARCHES } from "@/lib/sourcing/starter-searches";
 import { SOURCE_LABELS } from "@/lib/categories";
-import { categoryOptions } from "@/lib/categories-db";
+import { categoryOptions, favoriteCategoryKeys } from "@/lib/categories-db";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { ebayAdapter } from "@/lib/ingest/ebay";
 import { etsyAdapter } from "@/lib/ingest/etsy";
@@ -26,6 +27,7 @@ const inputClass =
 export default async function AdminSourcesPage() {
   await requireAdmin();
   const categories = await categoryOptions();
+  const favorites = await favoriteCategoryKeys();
 
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
@@ -110,11 +112,7 @@ export default async function AdminSourcesPage() {
               <option value="" disabled>
                 Choose…
               </option>
-              {categories.map((c) => (
-                <option key={c.key} value={c.key}>
-                  {c.label}
-                </option>
-              ))}
+              <CategoryOptions options={categories} favorites={favorites} />
             </select>
           </label>
           <label className="flex flex-1 flex-col gap-1 text-xs font-medium">
@@ -252,11 +250,7 @@ export default async function AdminSourcesPage() {
                       <label className="flex flex-col gap-1 text-xs font-medium">
                         Category
                         <select name="category" defaultValue={s.category} className={inputClass}>
-                          {categories.map((c) => (
-                            <option key={c.key} value={c.key}>
-                              {c.label}
-                            </option>
-                          ))}
+                          <CategoryOptions options={categories} favorites={favorites} />
                         </select>
                       </label>
                       {s.source === "CRAIGSLIST" && (

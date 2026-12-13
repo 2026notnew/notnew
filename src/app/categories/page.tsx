@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getCategories } from "@/lib/categories-db";
+import { favoriteState, getCategories } from "@/lib/categories-db";
+import { FavoriteStar } from "@/components/FavoriteStar";
 
 export const metadata: Metadata = {
   title: "Categories — NotNew",
@@ -8,7 +9,10 @@ export const metadata: Metadata = {
 };
 
 export default async function CategoriesIndexPage() {
-  const all = await getCategories();
+  const [all, fav] = await Promise.all([getCategories(), favoriteState()]);
+  const star = (key: string, label: string) => (
+    <FavoriteStar categoryKey={key} label={label} isFavorite={fav.keys.includes(key)} signedIn={fav.signedIn} />
+  );
   const top = all.filter((c) => !c.parentKey);
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
@@ -25,16 +29,22 @@ export default async function CategoriesIndexPage() {
               key={c.slug}
               className="rounded-lg border border-zinc-200 p-5 transition hover:border-zinc-400 hover:shadow-sm dark:border-zinc-800 dark:hover:border-zinc-600"
             >
-              <Link href={`/categories/${c.slug}`} className="group">
-                <h2 className="font-semibold text-zinc-900 group-hover:underline dark:text-zinc-100">{c.label}</h2>
-                <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{c.blurb}</p>
-              </Link>
+              <div className="flex items-start justify-between gap-2">
+                <Link href={`/categories/${c.slug}`} className="group">
+                  <h2 className="font-semibold text-zinc-900 group-hover:underline dark:text-zinc-100">{c.label}</h2>
+                  <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{c.blurb}</p>
+                </Link>
+                {star(c.key, c.label)}
+              </div>
               {kids.length > 0 && (
                 <p className="mt-2 flex flex-wrap gap-x-3 text-sm">
                   {kids.map((k) => (
-                    <Link key={k.slug} href={`/categories/${c.slug}/${k.slug}`} className="text-zinc-500 hover:underline">
-                      {k.label}
-                    </Link>
+                    <span key={k.slug} className="inline-flex items-center gap-1">
+                      <Link href={`/categories/${c.slug}/${k.slug}`} className="text-zinc-500 hover:underline">
+                        {k.label}
+                      </Link>
+                      {star(k.key, k.label)}
+                    </span>
                   ))}
                 </p>
               )}

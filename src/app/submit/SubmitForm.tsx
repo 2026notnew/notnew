@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { CategoryOptions } from "@/components/CategoryOptions";
 import {
   submitFind,
   fetchListingMeta,
@@ -12,7 +13,7 @@ import { ImageUploader } from "@/components/ImageUploader";
 const inputClass =
   "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-zinc-100";
 
-export function SubmitForm({ categories }: { categories: CategoryOption[] }) {
+export function SubmitForm({ categories, favorites = [] }: { categories: CategoryOption[]; favorites?: string[] }) {
   const [state, action, pending] = useActionState<SubmitState, FormData>(
     submitFind,
     null,
@@ -126,11 +127,7 @@ export function SubmitForm({ categories }: { categories: CategoryOption[] }) {
             <option value="" disabled>
               Choose…
             </option>
-            {categories.map((c) => (
-              <option key={c.key} value={c.key}>
-                {c.label}
-              </option>
-            ))}
+            <CategoryOptions options={categories} favorites={favorites} />
           </select>
         </label>
 

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { CategoryOptions } from "@/components/CategoryOptions";
 import { PendingButton } from "@/components/PendingButton";
 import { groupSuggestions, USER_SUGGEST } from "@/lib/user-suggestions";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/admin";
 import { DEFAULT_CATEGORY, descendantKeys, pathLabel } from "@/lib/categories";
-import { getCategories } from "@/lib/categories-db";
+import { favoriteCategoryKeys, getCategories } from "@/lib/categories-db";
 import { SUGGEST } from "@/lib/children";
 import { DRAFT, draftCounts } from "@/lib/category-draft";
 import {
@@ -107,11 +108,10 @@ export default async function CategoriesAdminPage({
       ])
     : [[], []];
 
-  const options = all.map((c) => (
-    <option key={c.key} value={c.key}>
-      {pathLabel(all, c.key)}
-    </option>
-  ));
+  const favorites = await favoriteCategoryKeys();
+  const options = (
+    <CategoryOptions options={all.map((c) => ({ key: c.key, label: pathLabel(all, c.key) }))} favorites={favorites} />
+  );
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">

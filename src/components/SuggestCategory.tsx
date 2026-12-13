@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { CategoryOptions } from "@/components/CategoryOptions";
 import { suggestCategoryForFind, type UserSuggestState } from "@/lib/category-actions";
 import type { CategoryOption } from "@/lib/categories";
 
@@ -9,10 +10,12 @@ export function SuggestCategory({
   findId,
   current,
   options,
+  favorites = [],
 }: {
   findId: string;
   current: string;
   options: CategoryOption[];
+  favorites?: string[];
 }) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"existing" | "new">("existing");
@@ -44,24 +47,14 @@ export function SuggestCategory({
           <option value="" disabled>
             Pick…
           </option>
-          {options
-            .filter((o) => o.key !== current)
-            .map((o) => (
-              <option key={o.key} value={o.key}>
-                {o.label}
-              </option>
-            ))}
+          <CategoryOptions options={options} favorites={favorites} exclude={current} />
         </select>
       ) : (
         <div className="flex flex-wrap gap-2">
           <input name="name" required minLength={3} maxLength={40} placeholder="New category name" className={field} />
           <select name="parent" defaultValue="" className={field}>
             <option value="">Top level (no parent)</option>
-            {options.map((o) => (
-              <option key={o.key} value={o.key}>
-                Under {o.label}
-              </option>
-            ))}
+            <CategoryOptions options={options} favorites={favorites} labelFor={(o) => `Under ${o.label}`} />
           </select>
         </div>
       )}

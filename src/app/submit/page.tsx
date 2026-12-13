@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SignInButton } from "@clerk/nextjs";
 import { getCurrentUser } from "@/lib/auth";
 import { SubmitForm } from "./SubmitForm";
-import { categoryOptions } from "@/lib/categories-db";
+import { categoryOptions, favoriteCategoryKeys } from "@/lib/categories-db";
 
 export const metadata: Metadata = {
   title: "Submit a Find — NotNew",
@@ -47,7 +47,7 @@ export default async function SubmitPage({
           </p>
         </div>
       ) : (
-        <SubmitForm categories={await categoryOptions()} />
+        <SubmitForm categories={await categoryOptions()} favorites={await favoriteCategoryKeys()} />
       )}
     </main>
   );

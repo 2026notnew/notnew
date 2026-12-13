@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { CategoryOptions } from "@/components/CategoryOptions";
 import Link from "next/link";
 import { updateFind, type EditState } from "@/lib/actions";
 import { SOURCE_LABELS, type CategoryOption } from "@/lib/categories";
@@ -24,7 +25,15 @@ export type EditFind = {
   sourceImages: string[];
 };
 
-export function EditFindForm({ find, categories }: { find: EditFind; categories: CategoryOption[] }) {
+export function EditFindForm({
+  find,
+  categories,
+  favorites = [],
+}: {
+  find: EditFind;
+  categories: CategoryOption[];
+  favorites?: string[];
+}) {
   const [state, action, pending] = useActionState<EditState, FormData>(
     updateFind,
     null,
@@ -104,11 +113,7 @@ export function EditFindForm({ find, categories }: { find: EditFind; categories:
             onChange={(e) => setCategory(e.target.value)}
             className={inputClass}
           >
-            {categories.map((c) => (
-              <option key={c.key} value={c.key}>
-                {c.label}
-              </option>
-            ))}
+            <CategoryOptions options={categories} favorites={favorites} />
           </select>
         </label>
 

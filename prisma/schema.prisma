@@ -99,6 +99,7 @@ model User {
   flags    Flag[]
 
   categorySuggestions UserCategorySuggestion[]
+  favoriteCategories FavoriteCategory[]
   @@index([clerkId])
   @@index([username])
 }
@@ -314,6 +315,7 @@ model Category {
   queueItems    QueueItem[]
   savedSearches SavedSearch[]
 
+  favoritedBy FavoriteCategory[]
   @@index([parentKey])
 }
 
@@ -382,4 +384,16 @@ model UserCategorySuggestion {
   @@index([status, groupKey])
   @@index([userId, createdAt])
   @@index([findId])
+}
+
+/// A signed-in user's starred category: listed first in their category menus and pickers.
+model FavoriteCategory {
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryKey String
+  category    Category @relation(fields: [categoryKey], references: [key], onDelete: Cascade, onUpdate: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@id([userId, categoryKey])
+  @@index([categoryKey])
 }

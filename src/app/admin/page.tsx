@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { SUGGEST } from "@/lib/children";
+import { CategoryOptions } from "@/components/CategoryOptions";
 import { CategoryPicker } from "@/components/CategoryPicker";
-import { categoryOptions } from "@/lib/categories-db";
+import { categoryOptions, favoriteCategoryKeys } from "@/lib/categories-db";
 import { resolveFlagWithCategory } from "@/lib/category-actions";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
@@ -34,6 +35,7 @@ export default async function AdminPage() {
   const staff = await requireStaff();
   const { byKey } = await categoryMaps();
   const options = await categoryOptions();
+  const favorites = await favoriteCategoryKeys();
 
   const [pending, openFlags, published, suggestions, userSuggestions] = await Promise.all([
     prisma.find.findMany({
@@ -232,11 +234,11 @@ export default async function AdminPage() {
                       aria-label="Move to"
                       className="max-w-[12rem] rounded border border-zinc-300 bg-white px-1.5 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-900"
                     >
-                      {options.map((o) => (
-                        <option key={o.key} value={o.key}>
-                          {o.key === flag.find.category ? `Keep in ${o.label}` : o.label}
-                        </option>
-                      ))}
+                      <CategoryOptions
+                        options={options}
+                        favorites={favorites}
+                        labelFor={(o) => (o.key === flag.find.category ? `Keep in ${o.label}` : o.label)}
+                      />
                     </select>
                     <button className="rounded-md border border-zinc-300 px-3 py-1.5 text-xs font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
                       Resolve
@@ -244,7 +246,7 @@ export default async function AdminPage() {
                   </form>
                 ) : (
                   <div className="flex shrink-0 flex-col items-end gap-1">
-                    <CategoryPicker item={`f:${flag.find.id}`} current={flag.find.category} options={options} />
+                    <CategoryPicker item={`f:${flag.find.id}`} current={flag.find.category} options={options} favorites={favorites} />
                     <form action={resolveFlag}>
                       <input type="hidden" name="id" value={flag.id} />
                       <button className="rounded-md border border-zinc-300 px-3 py-1.5 text-xs font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">

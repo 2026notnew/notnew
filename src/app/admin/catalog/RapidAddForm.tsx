@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
+import { CategoryOptions } from "@/components/CategoryOptions";
 import Link from "next/link";
 import { quickAddFind, type QuickAddState } from "@/lib/actions";
 import { SOURCE_LABELS, type CategoryOption } from "@/lib/categories";
@@ -11,9 +12,11 @@ const inputClass =
 export function RapidAddForm({
   defaultCategory,
   categories,
+  favorites = [],
 }: {
   defaultCategory: string;
   categories: CategoryOption[];
+  favorites?: string[];
 }) {
   const [state, action, pending] = useActionState<QuickAddState, FormData>(
     quickAddFind,
@@ -63,11 +66,7 @@ export function RapidAddForm({
                 onChange={(e) => setCategory(e.target.value)}
                 className={inputClass}
               >
-                {categories.map((c) => (
-                  <option key={c.key} value={c.key}>
-                    {c.label}
-                  </option>
-                ))}
+                <CategoryOptions options={categories} favorites={favorites} />
               </select>
             </label>
             <label className="flex flex-col gap-1 text-xs font-medium">
