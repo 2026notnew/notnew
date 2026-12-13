@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { FindCard } from "@/components/FindCard";
+import { viewerIsStaff } from "@/lib/auth";
 import { getFeaturedFinds, getHotFinds } from "@/lib/queries";
 
 export default async function Home() {
+  const staff = await viewerIsStaff();
   const [featured, hot] = await Promise.all([
-    getFeaturedFinds(4),
-    getHotFinds(24),
+    getFeaturedFinds(4, staff),
+    getHotFinds(24, staff),
   ]);
 
   return (

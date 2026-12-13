@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { hasPhoto } from "@/lib/photos";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/admin";
 import { approveFind, deleteFind } from "@/lib/actions";
@@ -59,7 +60,7 @@ export default async function DraftsPage({
       ) : (
         <ul className="flex flex-col gap-2">
           {drafts.map((d) => {
-            const noPhoto = d.images.length === 0;
+            const noPhoto = !hasPhoto(d);
             return (
               <li
                 key={d.id}

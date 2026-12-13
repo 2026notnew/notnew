@@ -2,6 +2,8 @@
 
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { hasPhoto } from "@/lib/photos";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 import { cacheExternalImage, deleteImages } from "@/lib/s3";
@@ -27,6 +29,9 @@ export async function approveQueueItem(formData: FormData): Promise<void> {
 
   const item = await prisma.queueItem.findUnique({ where: { id } });
   if (!item || item.status !== "QUEUED") return;
+  if (!hasPhoto({ images: [item.imageUrl], sourceImages: item.sourceImages })) {
+    redirect(`/admin/queue?nophoto=${encodeURIComponent(item.title.slice(0, 80))}`);
+  }
 
   const [hero, voice, botId] = await Promise.all([
     cacheExternalImage(item.imageUrl),
@@ -105,9 +110,11 @@ export async function postQueueFind(formData: FormData): Promise<void> {
   const description = String(formData.get("description") ?? "").trim().slice(0, 2000);
   const featured = formData.get("featured") === "on";
   if (!findId || description.length < 20) return;
+  const draft = await prisma.find.findUnique({ where: { id: findId }, select: { title: true, hasPhoto: true } });
+  if (draft && !draft.hasPhoto) redirect(`/admin/queue?nophoto=${encodeURIComponent(draft.title.slice(0, 80))}`);
 
   await prisma.find.updateMany({
-    where: { id: findId, status: "DRAFT", queueItem: { isNot: null } },
+    where: { id: findId, status: "DRAFT", queueItem: { isNot: null }, hasPhoto: true },
     data: { description, featured, status: "APPROVED" },
   });
   done();
@@ -118,13 +125,13 @@ export async function postQueueFind(formData: FormData): Promise<void> {
 export async function postAllReady(): Promise<void> {
   await requireAdmin();
   const drafts = await prisma.find.findMany({
-    where: { status: "DRAFT", queueItem: { isNot: null } },
+    where: { status: "DRAFT", queueItem: { isNot: null }, hasPhoto: true },
     select: { id: true, description: true },
   });
   const ready = drafts.filter((d) => d.description.trim().length >= 20).map((d) => d.id);
   if (ready.length) {
     await prisma.find.updateMany({
-      where: { id: { in: ready }, status: "DRAFT" },
+      where: { id: { in: ready }, status: "DRAFT", hasPhoto: true },
       data: { status: "APPROVED" },
     });
   }

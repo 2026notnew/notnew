@@ -470,3 +470,117 @@ test("hot finds: decay, too-late last, newest breaks ties", () => {
   same[0].createdAt = new Date(same[0].createdAt.getTime() - 1);
   assert.deepEqual(rankHot(same, () => true, now).map((x) => x.id), ["b", "a"]);
 });
+
+// ---------------------------------------------------------------- shop feeds
+import { parseRobots, isAllowed } from "../src/lib/feeds/robots.ts";
+import {
+  productToItem,
+  newestFirst,
+  isRecent,
+  externalIdOf,
+  isBlock,
+  retryAfterMs,
+  marketplaceStatus,
+} from "../src/lib/feeds/shopify.ts";
+
+test("feeds: robots.txt groups, wildcards, longest match", () => {
+  const txt = `# Shopify
+User-agent: *
+Disallow: /admin
+Disallow: /*.json$
+Allow: /products.json
+Disallow: /collections/*sort_by*
+Crawl-delay: 5
+
+User-agent: NotNewBot
+User-agent: OtherBot
+Disallow: /secret
+`;
+  const any = parseRobots(txt, "SomeBot/2.0");
+  assert.equal(any.crawlDelaySec, 5);
+  assert.equal(isAllowed(any, "/products.json?limit=250&page=1"), true);
+  assert.equal(isAllowed(any, "/cart.json"), false);
+  assert.equal(isAllowed(any, "/collections/all?sort_by=price"), false);
+  assert.equal(isAllowed(any, "/admin/x"), false);
+  const mine = parseRobots(txt, "NotNewBot/1.0 (+https://notnew.com/about)");
+  assert.equal(isAllowed(mine, "/admin"), true); // our own group replaces "*"
+  assert.equal(isAllowed(mine, "/secret/a"), false);
+  assert.equal(isAllowed(parseRobots("User-agent: *\nDisallow: /\n", "NotNewBot/1.0"), "/products.json"), false);
+  assert.equal(isAllowed(parseRobots("", "NotNewBot/1.0"), "/products.json"), true);
+});
+
+test("feeds: Shopify product to inbox item", () => {
+  const shop = { name: "Analog Shift", host: "analogshift.com", currency: "USD", minPriceUsd: 100 };
+  const p = {
+    handle: "omega-seamaster-1966",
+    title: " Omega Seamaster 300 ",
+    product_type: "Watch",
+    vendor: "Omega",
+    variants: [{ price: "4800.00", available: true }],
+    images: [{ src: "//cdn.shopify.com/a.jpg" }],
+  };
+  assert.deepEqual(productToItem(p, shop, { USD: 1 }), {
+    item: {
+      url: "https://analogshift.com/products/omega-seamaster-1966",
+      title: "Omega Seamaster 300",
+      price: "4800.00 USD",
+      shop: "Analog Shift",
+      imageUrl: "https://cdn.shopify.com/a.jpg",
+      note: "Watch · Omega",
+    },
+  });
+  assert.deepEqual(productToItem({ ...p, variants: [{ price: "10", available: false }] }, shop, {}), { skip: "unavailable" });
+  assert.deepEqual(productToItem({ ...p, images: [] }, shop, {}), { skip: "no image" });
+  assert.deepEqual(productToItem({ ...p, variants: [{ price: "29.00", available: true }] }, shop, { USD: 1 }), { skip: "too cheap" });
+  assert.deepEqual(productToItem({ ...p, handle: undefined }, shop, {}), { skip: "incomplete" });
+  // Cheapest available variant is the price; sold-out variants don't count.
+  const multi = productToItem({ ...p, variants: [{ price: "90", available: false }, { price: "150", available: true }] }, shop, { USD: 1 });
+  assert.equal(multi.item.price, "150.00 USD");
+});
+
+test("feeds: recency, order, dedupe key, blocks, Retry-After, marketplace keys", () => {
+  const now = new Date("2026-12-13T12:00:00Z");
+  const a = { published_at: "2026-12-12T00:00:00Z" };
+  const b = { published_at: "2026-10-01T00:00:00Z" };
+  const c = { created_at: "2026-12-13T00:00:00Z", published_at: null };
+  const republished = { created_at: "2020-02-26T00:00:00Z", published_at: "2026-12-11T00:00:00Z" };
+  assert.equal(isRecent(republished, now, 21), false);
+  assert.deepEqual(newestFirst([b, a, c]), [c, a, b]);
+  assert.equal(isRecent(a, now, 21), true);
+  assert.equal(isRecent(b, now, 21), false);
+  assert.equal(isRecent({}, now, 21), false);
+  assert.equal(externalIdOf("https://www.Retrospekt.com/products/SX-70/?x=1"), "retrospekt.com/products/sx-70");
+  assert.equal(externalIdOf("https://www.analogshift.com/collections/watches/products/ug-1"), "analogshift.com/products/ug-1");
+  assert.equal(isBlock(429, ""), true);
+  assert.equal(isBlock(403, ""), true);
+  assert.equal(isBlock(200, '{"products":[]}'), false);
+  assert.equal(isBlock(200, "<html><script src=/cdn-cgi/challenge-platform/x>"), true);
+  assert.equal(isBlock(404, ""), false);
+  assert.equal(retryAfterMs("12", now, 30000, 120000), 12000);
+  assert.equal(retryAfterMs("999", now, 30000, 120000), 120000);
+  assert.equal(retryAfterMs(null, now, 30000, 120000), 30000);
+  assert.equal(retryAfterMs("Sun, 13 Dec 2026 12:01:00 GMT", now, 30000, 120000), 60000);
+  const cfg = { ebay: { needs: ["EBAY_CLIENT_ID", "EBAY_CLIENT_SECRET"], what: "e" }, etsy: { needs: ["ETSY_API_KEY"], what: "t" } };
+  assert.deepEqual(
+    marketplaceStatus(cfg, { EBAY_CLIENT_ID: "x", EBAY_CLIENT_SECRET: " ", ETSY_API_KEY: "" }).map((m) => [m.name, m.ready, m.missing]),
+    [["ebay", false, ["EBAY_CLIENT_SECRET"]], ["etsy", false, ["ETSY_API_KEY"]]],
+  );
+});
+
+// ---------------------------------------------------------------- photo gate
+import { isPhotoUrl, hasPhoto } from "../src/lib/photos.ts";
+
+test("photo gate: only http(s) URLs count as photos", () => {
+  const gif = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAI=";
+  assert.equal(isPhotoUrl("https://d7jzlaz8wbvp3.cloudfront.net/finds/a.jpg"), true);
+  assert.equal(isPhotoUrl("http://example.org/a.jpg"), true);
+  assert.equal(isPhotoUrl(gif), false);
+  assert.equal(isPhotoUrl(""), false);
+  assert.equal(isPhotoUrl("  "), false);
+  assert.equal(isPhotoUrl(null), false);
+  assert.equal(isPhotoUrl("/finds/a.jpg"), false);
+  assert.equal(hasPhoto({ images: [gif], sourceImages: [] }), false); // the Wikkelsø chair
+  assert.equal(hasPhoto({ images: [], sourceImages: [] }), false);
+  assert.equal(hasPhoto({ images: [], sourceImages: ["https://i.ebayimg.com/x.jpg"] }), true);
+  assert.equal(hasPhoto({ images: [gif, "https://cdn/x.jpg"], sourceImages: [] }), true);
+});

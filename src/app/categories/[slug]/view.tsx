@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FindCard } from "@/components/FindCard";
+import { viewerIsStaff } from "@/lib/auth";
 import { getFindsInCategory } from "@/lib/queries";
 import { descendantKeys, type CategoryRow } from "@/lib/categories";
 import { getCategories } from "@/lib/categories-db";
@@ -13,7 +14,7 @@ export async function CategoryView({ node }: { node: CategoryRow }) {
   const kids = all.filter((c) => c.parentKey === base.key);
   const keys = descendantKeys(all, node.key);
   const slugs = all.filter((c) => keys.includes(c.key)).map((c) => c.slug);
-  const finds = await getFindsInCategory(keys, slugs);
+  const finds = await getFindsInCategory(keys, slugs, 48, await viewerIsStaff());
   // "Rock Posters" reads well for Posters' children; elsewhere the child's own label.
   const label = parent?.key === "POSTERS" ? `${node.label} ${parent.label}` : node.label;
 

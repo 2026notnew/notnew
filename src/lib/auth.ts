@@ -35,3 +35,9 @@ export async function getCurrentUser(): Promise<User | null> {
     data: { clerkId: userId, email, username },
   });
 }
+
+/** Moderators and admins see photo-less finds (flagged "No photo") so they can fix them. */
+export async function viewerIsStaff(): Promise<boolean> {
+  const user = await getCurrentUser();
+  return user?.role === "ADMIN" || user?.role === "MODERATOR";
+}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Origin, QueueItem } from "@prisma/client";
+import { NO_PHOTO_MSG } from "@/lib/photos";
 import { childLabel } from "@/lib/children";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
@@ -45,11 +46,11 @@ function VoiceSelect({ defaultValue = "rotate" }: { defaultValue?: string }) {
 export default async function QueuePage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; origin?: string }>;
+  searchParams: Promise<{ page?: string; origin?: string; nophoto?: string }>;
 }) {
   const labels = new Map((await categoryMaps()).all.map((c) => [c.key, c.label]));
   await requireAdmin();
-  const { page: pageRaw, origin: originRaw } = await searchParams;
+  const { page: pageRaw, origin: originRaw, nophoto } = await searchParams;
   const page = Math.max(1, Number(pageRaw) || 1);
   const show: "all" | "human" | "automated" =
     originRaw === "human" || originRaw === "automated" ? originRaw : "all";
@@ -112,6 +113,11 @@ export default async function QueuePage({
         </Link>
       </header>
 
+      {nophoto && (
+        <div role="alert" className="mb-6 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-300">
+          <strong>Not posted: “{nophoto}” has no photo.</strong> {NO_PHOTO_MSG} Skip it, or drop the draft and add it by hand with a photo.
+        </div>
+      )}
       {!descriptionsEnabled() && (
         <div className="mb-6 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300">
           Descriptions are a plain line until <code>ANTHROPIC_API_KEY</code> is in{" "}
@@ -185,9 +191,14 @@ export default async function QueuePage({
                           className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                         />
                         <div className="flex flex-wrap items-center gap-3">
-                          <button className="rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-green-500">
+                          <button
+                            disabled={!f.hasPhoto}
+                            title={f.hasPhoto ? "" : NO_PHOTO_MSG}
+                            className="rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-green-500 disabled:opacity-40"
+                          >
                             Post
                           </button>
+                          {!f.hasPhoto && <span className="text-xs font-semibold text-red-700 dark:text-red-400">No photo</span>}
                           <label className="flex items-center gap-1 text-xs text-zinc-500">
                             <input type="checkbox" name="featured" />
                             Feature

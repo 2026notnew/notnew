@@ -91,6 +91,7 @@ test("prices convert to dollars", () => {
 test("screen keeps old things and rules out new ones", () => {
   assert.deepEqual(screen(ok(), opts), { ok: true, eraYear: null });
   assert.deepEqual(screen(ok({ imageUrl: null }), opts), { ok: false, reason: "no photo" });
+  assert.deepEqual(screen(ok({ imageUrl: "data:image/gif;base64,R0lGOD" }), opts), { ok: false, reason: "no photo" });
   assert.deepEqual(screen(ok({ priceUsd: 99 }), opts), { ok: false, reason: "under minimum price" });
   assert.deepEqual(screen(ok({ priceUsd: null }), opts), { ok: false, reason: "under minimum price" });
   assert.deepEqual(screen(ok({ title: "Shell sign replica" }), opts), { ok: false, reason: "blocked word" });

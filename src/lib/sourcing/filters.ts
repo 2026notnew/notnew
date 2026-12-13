@@ -3,6 +3,7 @@
  * collectible, not new, $100 and up, with a photo. No network, no database,
  * no AI: scripts/sourcing.test.mjs runs these with `node --test`.
  */
+import { isPhotoUrl } from "../photos";
 import {
   BLOCK_WORDS,
   ERA_WORDS,
@@ -169,7 +170,7 @@ export function screen(
   item: ScreenInput,
   opts: { minPrice: number; excludeWords: string[]; nowYear: number },
 ): ScreenResult {
-  if (!item.imageUrl) return { ok: false, reason: "no photo" };
+  if (!isPhotoUrl(item.imageUrl)) return { ok: false, reason: "no photo" };
   if (item.priceUsd === null || item.priceUsd < opts.minPrice) {
     return { ok: false, reason: "under minimum price" };
   }

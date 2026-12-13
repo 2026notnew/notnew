@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { hasPhoto, NO_PHOTO_MSG } from "@/lib/photos";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { subcategoriesFor } from "@/lib/children-db";
@@ -109,9 +110,8 @@ export async function submitFind(
     .filter((u) => /^https?:\/\//.test(u))
     .slice(0, 12);
 
-  // Need at least one image from somewhere.
-  if (images.length === 0 && sourceImages.length === 0)
-    return { error: "Add at least one image, or fetch them from the listing." };
+  if (!hasPhoto({ images, sourceImages }))
+    return { error: "Add at least one photo, or fetch them from the listing. A find can't be published without one." };
 
   // No uploaded hero? Cache the first scraped image so the card has a durable
   // face that survives after the source listing dies.
@@ -163,6 +163,10 @@ export async function approveFind(formData: FormData): Promise<void> {
   const id = String(formData.get("id") ?? "");
   const featured = formData.get("featured") === "on";
   if (!id) return;
+
+  const find = await prisma.find.findUnique({ where: { id }, select: { images: true, sourceImages: true } });
+  if (!find) return;
+  if (!hasPhoto(find)) redirect(`/admin/finds/${id}/edit?nophoto=1`);
 
   await prisma.find.update({
     where: { id },
@@ -604,8 +608,8 @@ export async function updateFind(
     .filter((u) => /^https?:\/\//.test(u))
     .slice(0, 12);
 
-  if (images.length === 0 && sourceImages.length === 0)
-    return { error: "Keep at least one image." };
+  if (!hasPhoto({ images, sourceImages }))
+    return { error: `Keep at least one photo. ${NO_PHOTO_MSG}` };
 
   // Snapshot the pre-edit state so the change can be undone. Images are kept
   // (not deleted) precisely so a restore can bring them back.
@@ -670,6 +674,8 @@ export async function restoreRevision(formData: FormData): Promise<void> {
   if (!current) return;
 
   const snap = rev.snapshot as unknown as FindSnapshot;
+  if (current.status !== "DRAFT" && !hasPhoto({ images: snap.images ?? [], sourceImages: snap.sourceImages ?? [] }))
+    redirect(`/admin/finds/${rev.findId}/edit?nophoto=1`);
 
   await prisma.findRevision.create({
     data: {

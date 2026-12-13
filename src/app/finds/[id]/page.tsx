@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { viewerIsStaff } from "@/lib/auth";
+import { isPhotoUrl } from "@/lib/photos";
 import type { Metadata } from "next";
 import { after } from "next/server";
 import { SignInButton } from "@clerk/nextjs";
@@ -15,9 +17,9 @@ import { CommentForm } from "@/components/CommentForm";
 import { FlagButton } from "@/components/FlagButton";
 import { SourceGallery } from "@/components/SourceGallery";
 
-async function getFind(id: string) {
+async function getFind(id: string, staff: boolean) {
   return prisma.find.findFirst({
-    where: { id, status: "APPROVED" },
+    where: { id, status: "APPROVED", ...(staff ? {} : { hasPhoto: true }) },
     include: {
       submittedByUser: { select: { username: true } },
       categoryRef: { select: { slug: true, label: true } },
@@ -45,7 +47,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const find = await getFind(id);
+  const find = await getFind(id, await viewerIsStaff());
   if (!find) return { title: "Not found — NotNew" };
   return { title: `${find.title} — NotNew`, description: find.description };
 }
@@ -56,7 +58,7 @@ export default async function FindDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const find = await getFind(id);
+  const find = await getFind(id, await viewerIsStaff());
   if (!find) notFound();
 
   const user = await getCurrentUser();
@@ -68,7 +70,7 @@ export default async function FindDetailPage({
     : null;
 
   const category = find.categoryRef;
-  const cover = find.images[0];
+  const cover = find.images.find(isPhotoUrl);
   const isStaff = user?.role === "ADMIN" || user?.role === "MODERATOR";
   const avail = effectiveAvailability(find);
   const unavailable = avail !== "AVAILABLE";
@@ -104,6 +106,15 @@ export default async function FindDetailPage({
           <span className="font-normal opacity-80">
             We keep the listing here as a record.
           </span>
+        </div>
+      )}
+
+      {isStaff && !find.hasPhoto && (
+        <div role="alert" className="mt-3 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-300">
+          <strong>No photo.</strong> Hidden from everyone but moderators and admins until it has one.{" "}
+          <Link href={`/admin/finds/${find.id}/edit`} className="font-semibold underline">
+            Add a photo
+          </Link>
         </div>
       )}
 

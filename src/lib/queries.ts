@@ -13,6 +13,7 @@ const findCardSelect = {
   sourceName: true,
   images: true,
   sourceImages: true,
+  hasPhoto: true,
   category: true,
   categoryRef: { select: { slug: true, label: true } },
   subcategories: true,
@@ -25,9 +26,12 @@ const findCardSelect = {
   createdAt: true,
 } as const;
 
-export async function getFeaturedFinds(limit = 4) {
+/** Public lists show only finds with a photo; staff see all (flagged on the card). */
+export const listable = (staff = false) => ({ status: "APPROVED" as const, ...(staff ? {} : { hasPhoto: true }) });
+
+export async function getFeaturedFinds(limit = 4, staff = false) {
   return prisma.find.findMany({
-    where: { status: "APPROVED", featured: true },
+    where: { ...listable(staff), featured: true },
     orderBy: { createdAt: "desc" },
     take: limit,
     select: findCardSelect,
@@ -39,9 +43,9 @@ export async function getFeaturedFinds(limit = 4) {
  * with age, with every sold or expired find after every available one
  * (src/lib/hot.ts).
  */
-export async function getHotFinds(limit = 24) {
+export async function getHotFinds(limit = 24, staff = false) {
   const recent = await prisma.find.findMany({
-    where: { status: "APPROVED" },
+    where: listable(staff),
     orderBy: { createdAt: "desc" },
     take: HOT_CANDIDATES,
     select: findCardSelect,
@@ -50,10 +54,10 @@ export async function getHotFinds(limit = 24) {
 }
 
 /** Finds in a category or anything nested under it (keys), or tagged with one of those children (slugs). */
-export async function getFindsInCategory(keys: string[], slugs: string[], limit = 48) {
+export async function getFindsInCategory(keys: string[], slugs: string[], limit = 48, staff = false) {
   return prisma.find.findMany({
     where: {
-      status: "APPROVED",
+      ...listable(staff),
       OR: [{ category: { in: keys } }, ...(slugs.length ? [{ subcategories: { hasSome: slugs } }] : [])],
     },
     orderBy: [{ score: "desc" }, { createdAt: "desc" }],

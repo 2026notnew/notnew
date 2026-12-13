@@ -113,6 +113,7 @@ model Find {
   theme       String?
   images       String[]
   sourceImages String[]
+  hasPhoto     Boolean  @default(false) // kept by trigger: any images/sourceImages entry is an http(s) URL
   category     String @default("CURIOSITIES")
   categoryRef Category @relation(fields: [category], references: [key], onUpdate: Cascade)
   eraTag       String?
@@ -154,6 +155,7 @@ model Find {
   @@index([score, createdAt])
   @@index([submittedBy])
   @@index([externalId])
+  @@index([status, hasPhoto, createdAt])
 }
 
 model FindRevision {

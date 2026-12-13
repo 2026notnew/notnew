@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { sourceLabel } from "@/lib/categories";
+import { isPhotoUrl } from "@/lib/photos";
 import { effectiveAvailability } from "@/lib/availability";
 import type { FindCardData } from "@/lib/queries";
 import { childLabel } from "@/lib/children";
@@ -23,7 +24,7 @@ function formatDate(date: Date): string {
 
 export function FindCard({ find, featured = false }: { find: FindCardData; featured?: boolean }) {
   const category = find.categoryRef;
-  const cover = find.images[0] ?? find.sourceImages[0];
+  const cover = [...find.images, ...find.sourceImages].find(isPhotoUrl);
   const avail = effectiveAvailability(find);
   const unavailable = avail !== "AVAILABLE";
 
@@ -49,6 +50,11 @@ export function FindCard({ find, featured = false }: { find: FindCardData; featu
             <div className="flex h-full items-center justify-center text-zinc-400">
               <span className="text-sm">No image</span>
             </div>
+          )}
+          {!find.hasPhoto && (
+            <span className="absolute right-2 top-2 rounded bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
+              No photo · hidden
+            </span>
           )}
           {find.featured && !unavailable && (
             <span className="absolute left-2 top-2 rounded bg-amber-500 px-2 py-0.5 text-xs font-semibold text-black">
