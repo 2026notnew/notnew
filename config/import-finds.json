@@ -1,6 +1,8 @@
 {
   "_about": "Rules for scripts/import-finds.ts. Shops: first entry whose match appears in the item's shop name or URL host wins; anything else becomes OTHER with the shop name kept as its label. Categories and themes: first rule with a keyword in the title or note wins (whole words, any case); no category match means CURIOSITIES, no theme match means no theme. usdPer: fixed rates for showing and filtering prices in dollars.",
   "usdPer": { "USD": 1, "GBP": 1.27, "EUR": 1.08 },
+  "_heroImage": "Smallest cover photo the importer accepts, in pixels: it must be at least this wide AND this tall. 268x201 is a Hot Finds tile (4:3) on a desktop screen; only true thumbnails fall below it. Anything shown bigger than its photo (wider tiles on tablets and phones, the Featured hero up to 992x744, the find page) is matted at the photo's own size instead of stretched, so nothing pixelates. Raise this to reject more: 608x456 is the largest tile, 742x556 the desktop hero. Photos whose size can't be read are let through.",
+  "heroImage": { "minWidth": 268, "minHeight": 201 },
   "shops": [
     { "source": "LOVEANTIQUES", "match": ["loveantiques"], "currency": "GBP", "country": "GB" },
     { "source": "SELLINGANTIQUES", "match": ["sellingantiques"], "currency": "GBP", "country": "GB" },

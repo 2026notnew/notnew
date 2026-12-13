@@ -191,8 +191,9 @@ export default async function FindDetailPage({
 
       <div className="relative mt-4 overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
         {cover ? (
+          // Never wider than the photo itself: a small one sits framed on the mat instead of stretching.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={cover} alt={find.title} className="w-full object-cover" />
+          <img src={cover} alt={find.title} className="mx-auto block h-auto max-h-[80vh] w-auto max-w-full" />
         ) : (
           <div className="flex aspect-[16/9] items-center justify-center text-zinc-400">
             No image yet

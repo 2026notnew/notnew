@@ -3,6 +3,7 @@ import { sourceLabel } from "@/lib/categories";
 import { isPhotoUrl } from "@/lib/photos";
 import { effectiveAvailability } from "@/lib/availability";
 import type { FindCardData } from "@/lib/queries";
+import { CoverImage } from "@/components/CoverImage";
 import { childLabel } from "@/lib/children";
 
 function formatPrice(price: number | null): string {
@@ -37,15 +38,7 @@ export function FindCard({ find, featured = false }: { find: FindCardData; featu
       <Link href={`/finds/${find.id}`} className="block">
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-zinc-100 dark:bg-zinc-900">
           {cover ? (
-            // Sources vary widely; cached S3/CloudFront images render via next/image elsewhere.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={cover}
-              alt={find.title}
-              className={`h-full w-full object-cover transition duration-300 group-hover:scale-[1.02] ${
-                unavailable ? "opacity-50 grayscale" : ""
-              }`}
-            />
+            <CoverImage src={cover} alt={find.title} dim={unavailable} />
           ) : (
             <div className="flex h-full items-center justify-center text-zinc-400">
               <span className="text-sm">No image</span>

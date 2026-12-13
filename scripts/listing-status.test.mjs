@@ -906,3 +906,34 @@ test("keyword rules: strats, archtops and pedals are guitars", () => {
   for (const title of ["GVCG '57 Black Strat", "1950s Leven / Carlo Robelli archtop", "Vox Satchurator pedal signed by Joe Satriani"])
     assert.equal(themeOfMusic({ title }), "guitars", title);
 });
+
+// ---------------------------------------------------------------- image size floor
+import { imageSize, fillsCanvas } from "../src/lib/image-size.ts";
+
+test("imageSize reads pixel size from the first bytes of each format", () => {
+  const u8 = (...parts) => Uint8Array.from(parts.flat());
+  const s = (t) => [...t].map((c) => c.charCodeAt(0));
+  const be32 = (n) => [n >>> 24, (n >> 16) & 255, (n >> 8) & 255, n & 255];
+  const le16 = (n) => [n & 255, n >> 8];
+  const le24 = (n) => [n & 255, (n >> 8) & 255, n >> 16];
+  const png = u8([0x89], s("PNG\r\n\x1a\n"), be32(13), s("IHDR"), be32(1200), be32(900));
+  assert.deepEqual(imageSize(png), { width: 1200, height: 900, type: "png" });
+  assert.deepEqual(imageSize(u8(s("GIF89a"), le16(640), le16(480))), { width: 640, height: 480, type: "gif" });
+  // JPEG: SOI, an APP0 segment to skip, then SOF0 with height 456, width 608.
+  const jpeg = u8([0xff, 0xd8, 0xff, 0xe0, 0, 16], new Array(14).fill(0), [0xff, 0xc0, 0, 17, 8, 456 >> 8, 456 & 255, 608 >> 8, 608 & 255, 3], new Array(9).fill(0));
+  assert.deepEqual(imageSize(jpeg), { width: 608, height: 456, type: "jpeg" });
+  assert.equal(imageSize(jpeg.subarray(0, 12)), null); // not enough bytes yet
+  const vp8x = u8(s("RIFF"), [0, 0, 0, 0], s("WEBPVP8X"), [10, 0, 0, 0], [0, 0, 0, 0], le24(1999), le24(1499));
+  assert.deepEqual(imageSize(vp8x), { width: 2000, height: 1500, type: "webp" });
+  const avif = u8([0, 0, 0, 24], s("ftypavif"), new Array(12).fill(0), [0, 0, 0, 20], s("ispe"), [0, 0, 0, 0], be32(800), be32(600));
+  assert.deepEqual(imageSize(avif), { width: 800, height: 600, type: "avif" });
+  assert.equal(imageSize(u8(s("<html>not an image"))), null);
+});
+
+test("fillsCanvas needs both width and height (photos are cropped to fill, never enlarged)", () => {
+  const tile = { minWidth: 608, minHeight: 456 };
+  assert.equal(fillsCanvas({ width: 608, height: 456 }, tile), true);
+  assert.equal(fillsCanvas({ width: 1000, height: 1000 }, tile), true);
+  assert.equal(fillsCanvas({ width: 1200, height: 400 }, tile), false); // too short: a 4:3 tile would enlarge it
+  assert.equal(fillsCanvas({ width: 500, height: 800 }, tile), false);
+});

@@ -24,6 +24,7 @@ import {
   type NoImageWhy,
 } from "../src/lib/ingest/page-images";
 import { withPosterRules } from "../src/lib/posters";
+import { fillsCanvas, probeImageSize, type Canvas, type ImageSize } from "../src/lib/image-size";
 import { SUGGEST, themeOf } from "../src/lib/children";
 dotenv.config({ path: ".env.local" });
 
@@ -40,6 +41,7 @@ type InboxItem = {
 type ShopRule = { source: string; match: string[]; currency?: string; country?: string };
 type Rules = {
   usdPer: Record<string, number>;
+  heroImage?: Canvas;
   shops: ShopRule[];
   categories: { category: string; keywords: string[] }[];
   themes: { theme: string; keywords: string[] }[];
@@ -296,7 +298,22 @@ async function fillImages<T extends { url: string; imageUrl: string | null }>(
   return why;
 }
 
-type Totals = { read: number; queued: number; dupes: number; noImage: number; errors: number };
+type Totals = { read: number; queued: number; dupes: number; noImage: number; tooSmall: number; errors: number };
+
+/** Pixel sizes of the chosen photos, a few at a time; null where unreadable. */
+async function photoSizes<T extends { imageUrl: string | null }>(items: T[]): Promise<Map<T, ImageSize | null>> {
+  const out = new Map<T, ImageSize | null>();
+  let k = 0;
+  await Promise.all(
+    Array.from({ length: 6 }, async () => {
+      while (k < items.length) {
+        const it = items[k++];
+        if (it.imageUrl) out.set(it, await probeImageSize(it.imageUrl, { userAgent: UA }));
+      }
+    }),
+  );
+  return out;
+}
 
 async function main() {
   const { prisma } = await import("../src/lib/prisma");
@@ -323,13 +340,13 @@ async function main() {
     return;
   }
 
-  const all: Totals = { read: 0, queued: 0, dupes: 0, noImage: 0, errors: 0 };
+  const all: Totals = { read: 0, queued: 0, dupes: 0, noImage: 0, tooSmall: 0, errors: 0 };
   // Per shop: photos looked for, found, and why the rest had none.
   const hostStats: Record<string, { tried: number; got: number; why: Partial<Record<NoImageWhy, number>> }> = {};
   let badFiles = 0;
   for (const file of files) {
     const path = join(INBOX, file);
-    const t: Totals = { read: 0, queued: 0, dupes: 0, noImage: 0, errors: 0 };
+    const t: Totals = { read: 0, queued: 0, dupes: 0, noImage: 0, tooSmall: 0, errors: 0 };
     let items: InboxItem[];
     try {
       const parsed = JSON.parse(readFileSync(path, "utf8"));
@@ -440,6 +457,8 @@ async function main() {
       if (p.imageUrl) h.got++;
     }
     const fileWhy: Partial<Record<NoImageWhy, number>> = {};
+    const canvas = RULES.heroImage;
+    const sizes = canvas ? await photoSizes(fresh.filter((p) => p.imageUrl)) : new Map();
 
     const now = new Date();
     for (const p of fresh) {
@@ -449,6 +468,12 @@ async function main() {
         const h = hostStats[new URL(p.url).hostname.replace(/^www\./, "")];
         if (h) h.why[w] = (h.why[w] ?? 0) + 1;
         fileWhy[w] = (fileWhy[w] ?? 0) + 1;
+        continue;
+      }
+      const size = sizes.get(p);
+      if (canvas && size && !fillsCanvas(size, canvas)) {
+        t.tooSmall++;
+        console.log(`  image too small: ${size.width}x${size.height} (need ${canvas.minWidth}x${canvas.minHeight}) · ${p.title.slice(0, 60)} · ${p.url}`);
         continue;
       }
       const usd = p.price ? toUsd(p.price.amount, p.price.currency) : null;
@@ -509,6 +534,7 @@ async function main() {
     console.log(
       `${file}: read ${t.read}, queued ${t.queued}, dupes ${t.dupes}, no image ${t.noImage}` +
         (t.noImage ? ` (${whyText(fileWhy)})` : "") +
+        `, image too small ${t.tooSmall}` +
         `, errors ${t.errors}`,
     );
     for (const k of Object.keys(all) as (keyof Totals)[]) all[k] += t[k];
@@ -520,7 +546,7 @@ async function main() {
 
   console.log(
     `${dryRun ? "[dry run] " : ""}Total: read ${all.read}, queued ${all.queued}, dupes ${all.dupes}, ` +
-      `no image ${all.noImage}, errors ${all.errors}` +
+      `no image ${all.noImage}, image too small ${all.tooSmall}, errors ${all.errors}` +
       (badFiles ? `, ${badFiles} unreadable file(s) left in the inbox` : ""),
   );
   const zero = Object.entries(hostStats).filter(([, h]) => h.tried > 0 && h.got === 0);
