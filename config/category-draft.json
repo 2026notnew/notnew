@@ -1,0 +1,558 @@
+{
+  "_why": "Starting category tree, DRAFT for review on /admin/categories. Nothing here exists until a moderator/admin presses Apply. Each Curiosities item goes to the first node (in this order) it matches: a keyword in its title, or its shop. With needShop, the keyword only counts at those shops (so a Georgian bureau from an antiques dealer is an antique, not design furniture). existing: true marks today's categories; parentKey on one nests it.",
+  "nodes": [
+    {
+      "key": "MOTORCYCLES",
+      "label": "Motorcycles",
+      "existing": true,
+      "keywords": [
+        "motorcycle",
+        "ducati",
+        "moto guzzi",
+        "bultaco",
+        "bimota",
+        "honda cb750",
+        "cotton blackburne",
+        "norton",
+        "bsa",
+        "vincent",
+        "triumph bonneville",
+        "harley"
+      ],
+      "shops": [
+        "raidermoto.com"
+      ]
+    },
+    {
+      "key": "AUTOMOTIVE",
+      "label": "Automotive",
+      "existing": true,
+      "keywords": [
+        "volkswagen",
+        "beetle",
+        "lotus",
+        "formula junior",
+        "porsche",
+        "ferrari",
+        "alfa romeo",
+        "jaguar e-type"
+      ],
+      "shops": [
+        "grandprixclassics.com"
+      ]
+    },
+    {
+      "key": "WATCHES",
+      "label": "Watches",
+      "existing": true,
+      "keywords": [
+        "audemars",
+        "royal oak",
+        "rolex",
+        "omega",
+        "tudor",
+        "heuer",
+        "precista",
+        "diver",
+        "chronograph",
+        "wristwatch",
+        "patek",
+        "universal geneve",
+        "seiko",
+        "longines",
+        "zenith",
+        "jaeger-lecoultre",
+        "cartier",
+        "speed-timer"
+      ],
+      "shops": [
+        "tropicalwatch.com",
+        "analogshift.com"
+      ]
+    },
+    {
+      "key": "CAMERAS",
+      "label": "Cameras",
+      "slug": "cameras",
+      "theme": "cameras",
+      "keywords": [
+        "camera",
+        "leica",
+        "rolleiflex",
+        "hasselblad",
+        "nikon",
+        "canon",
+        "polaroid",
+        "voigtlander",
+        "contax",
+        "sx-70",
+        "lens"
+      ],
+      "shops": [
+        "ffordes.com",
+        "samys.com",
+        "brooklynfilmcamera.com",
+        "vintageinstantcamera.com",
+        "retrospekt.com"
+      ]
+    },
+    {
+      "key": "MUSIC",
+      "label": "Music",
+      "slug": "music"
+    },
+    {
+      "key": "MUSIC_INSTRUMENTS",
+      "label": "Instruments",
+      "slug": "instruments",
+      "parentKey": "MUSIC",
+      "theme": "guitars",
+      "keywords": [
+        "guitar",
+        "gibson",
+        "fender",
+        "epiphone",
+        "gretsch",
+        "rickenbacker",
+        "martin",
+        "sigma",
+        "marshall",
+        "amp",
+        "organ",
+        "hammond",
+        "synth",
+        "synthesizer",
+        "sequential circuits",
+        "akai",
+        "mpc60",
+        "snare",
+        "ludwig",
+        "drum",
+        "drums"
+      ],
+      "shops": [
+        "vintageandrare.com",
+        "retrofret.com",
+        "truevintageguitar.com",
+        "maindragmusic.com"
+      ]
+    },
+    {
+      "key": "MUSIC_HIFI",
+      "label": "Hi-Fi & Audio",
+      "slug": "hi-fi",
+      "parentKey": "MUSIC",
+      "keywords": [
+        "preamp",
+        "amplifier",
+        "turntable",
+        "stereo",
+        "stereos",
+        "speakers",
+        "receiver",
+        "mark levinson",
+        "mcintosh"
+      ],
+      "shops": [
+        "auralhifi.com",
+        "theturntablestore.com",
+        "skyfiaudio.com",
+        "audioclassics.com"
+      ]
+    },
+    {
+      "key": "MUSIC_RECORDS",
+      "label": "Records",
+      "slug": "records",
+      "parentKey": "MUSIC",
+      "theme": "records",
+      "keywords": [
+        "lp",
+        "vinyl",
+        "45 rpm",
+        "78 rpm"
+      ],
+      "shops": [
+        "dustygroove.com"
+      ]
+    },
+    {
+      "key": "GAMES_TOYS",
+      "label": "Games & Toys",
+      "slug": "games-toys"
+    },
+    {
+      "key": "ARCADE_PINBALL",
+      "label": "Arcade & Pinball",
+      "slug": "arcade-pinball",
+      "parentKey": "GAMES_TOYS",
+      "keywords": [
+        "arcade",
+        "pinball",
+        "upright",
+        "cocktail table",
+        "taito",
+        "konami",
+        "capcom",
+        "midway",
+        "bally",
+        "williams",
+        "pac-man",
+        "asteroids",
+        "centipede"
+      ],
+      "shops": [
+        "vintagearcade.net"
+      ]
+    },
+    {
+      "key": "VIDEO_GAMES",
+      "label": "Video Games",
+      "slug": "video-games",
+      "parentKey": "GAMES_TOYS",
+      "keywords": [
+        "nes",
+        "snes",
+        "nintendo",
+        "atari 400",
+        "atari 2600",
+        "sega genesis",
+        "game boy",
+        "complete in box",
+        "sealed"
+      ],
+      "shops": [
+        "gamersgoretro.com"
+      ]
+    },
+    {
+      "key": "TOYS",
+      "label": "Toys & Figures",
+      "slug": "toys",
+      "parentKey": "GAMES_TOYS",
+      "keywords": [
+        "kenner",
+        "mego",
+        "corgi",
+        "dinky",
+        "figure",
+        "figures",
+        "doll",
+        "marionette",
+        "money box",
+        "tin toy",
+        "boba fett",
+        "star wars"
+      ],
+      "shops": [
+        "brianstoys.com",
+        "roguetoys.com",
+        "4thmoontoys.com",
+        "finalfrontiertoys.com"
+      ]
+    },
+    {
+      "key": "MEMORABILIA",
+      "label": "Memorabilia",
+      "slug": "memorabilia"
+    },
+    {
+      "key": "SPACE",
+      "label": "Space",
+      "slug": "space",
+      "parentKey": "MEMORABILIA",
+      "keywords": [
+        "apollo",
+        "gemini",
+        "skylab",
+        "mercury 7",
+        "nasa",
+        "astronaut",
+        "lunar",
+        "flown",
+        "moon"
+      ],
+      "shops": [
+        "apollospace.com"
+      ]
+    },
+    {
+      "key": "FILM_TV",
+      "label": "Film & TV",
+      "slug": "film-tv",
+      "parentKey": "MEMORABILIA",
+      "keywords": [
+        "storyboard",
+        "production-used",
+        "production used",
+        "screen-used",
+        "screen used",
+        "prop",
+        "costume"
+      ],
+      "shops": [
+        "propstore.com",
+        "thepropgallery.com"
+      ]
+    },
+    {
+      "key": "SPORTS",
+      "label": "Sports & Cycling",
+      "slug": "sports",
+      "parentKey": "MEMORABILIA",
+      "keywords": [
+        "baseball",
+        "signed postcards",
+        "football",
+        "boxing",
+        "olympic",
+        "bicycle",
+        "merckx",
+        "lemond",
+        "cycling",
+        "cinelli",
+        "colnago",
+        "speciale corsa",
+        "road bike"
+      ]
+    },
+    {
+      "key": "BOOKS_PAPER",
+      "label": "Books & Paper",
+      "slug": "books-paper"
+    },
+    {
+      "key": "RARE_BOOKS",
+      "label": "Rare Books & Autographs",
+      "slug": "rare-books",
+      "parentKey": "BOOKS_PAPER",
+      "theme": "rare books",
+      "keywords": [
+        "first edition",
+        "inscribed",
+        "signed",
+        "autograph",
+        "letter signed",
+        "manuscript",
+        "edition",
+        "bible",
+        "magazine",
+        "poems"
+      ],
+      "shops": [
+        "raptisrarebooks.com",
+        "betweenthecovers.com",
+        "baumanrarebooks.com"
+      ]
+    },
+    {
+      "key": "MAPS_GLOBES",
+      "label": "Maps & Globes",
+      "slug": "maps-globes",
+      "parentKey": "BOOKS_PAPER",
+      "keywords": [
+        "map",
+        "maps",
+        "atlas",
+        "globe",
+        "globes",
+        "celestial",
+        "blaeu",
+        "homann"
+      ],
+      "shops": [
+        "oldmapgallery.com",
+        "philaprintshop.com"
+      ]
+    },
+    {
+      "key": "ANTIQUES",
+      "label": "Antiques",
+      "slug": "antiques",
+      "shops": [
+        "sellingantiques.co.uk",
+        "vanleestantiques.com",
+        "rauantiques.com",
+        "hymanltd.com"
+      ]
+    },
+    {
+      "key": "PENS",
+      "label": "Pens",
+      "slug": "pens",
+      "parentKey": "ANTIQUES",
+      "keywords": [
+        "fountain pen",
+        "parker",
+        "waterman",
+        "sheaffer",
+        "montblanc",
+        "pelikan",
+        "bulb filler",
+        "vacumatic"
+      ],
+      "shops": [
+        "thepenmarket.com",
+        "vintagepens.com"
+      ]
+    },
+    {
+      "key": "CLOCKS_INSTRUMENTS",
+      "label": "Clocks & Instruments",
+      "slug": "clocks-instruments",
+      "parentKey": "ANTIQUES",
+      "theme": "clocks",
+      "keywords": [
+        "clock",
+        "chronometer",
+        "telescope",
+        "spyglass",
+        "barometer",
+        "sextant",
+        "microscope",
+        "calendar"
+      ]
+    },
+    {
+      "key": "GLASS_CERAMICS",
+      "label": "Glass & Ceramics",
+      "slug": "glass-ceramics",
+      "parentKey": "ANTIQUES",
+      "theme": "ceramics",
+      "keywords": [
+        "glass",
+        "murano",
+        "crystal",
+        "delft",
+        "staffordshire",
+        "worcester",
+        "stoneware",
+        "pottery",
+        "vase",
+        "latticinio",
+        "pate de verre",
+        "orrefors",
+        "ceramic"
+      ]
+    },
+    {
+      "key": "SILVER_METALWARE",
+      "label": "Silver & Metalware",
+      "slug": "silver-metalware",
+      "parentKey": "ANTIQUES",
+      "keywords": [
+        "silver",
+        "brass",
+        "bronze",
+        "copper",
+        "cast iron",
+        "pewter",
+        "silver plated",
+        "inkwell"
+      ]
+    },
+    {
+      "key": "SIGNS",
+      "label": "Signs & Shop Display",
+      "slug": "signs",
+      "parentKey": "ANTIQUES",
+      "keywords": [
+        "sign",
+        "advertisement",
+        "advertising",
+        "shop display",
+        "display stand",
+        "mannequin",
+        "dispenser"
+      ]
+    },
+    {
+      "key": "ANTIQUE_FURNITURE",
+      "label": "Furniture",
+      "slug": "antique-furniture",
+      "parentKey": "ANTIQUES",
+      "needShop": true,
+      "keywords": [
+        "bureau",
+        "dresser",
+        "cabinet",
+        "cupboard",
+        "wardrobe",
+        "chest",
+        "table",
+        "chair",
+        "bench",
+        "desk"
+      ],
+      "shops": [
+        "sellingantiques.co.uk",
+        "vanleestantiques.com",
+        "rauantiques.com",
+        "hymanltd.com"
+      ]
+    },
+    {
+      "key": "DESIGN",
+      "label": "Design",
+      "slug": "design",
+      "shops": [
+        "pamono.com",
+        "chairish.com"
+      ]
+    },
+    {
+      "key": "MID_CENTURY_MODERN",
+      "label": "Mid-Century Modern",
+      "existing": true,
+      "parentKey": "DESIGN",
+      "keywords": [
+        "mid-century",
+        "mid century",
+        "eames",
+        "danish modern",
+        "teak",
+        "sputnik"
+      ]
+    },
+    {
+      "key": "LIGHTING",
+      "label": "Lighting",
+      "slug": "lighting",
+      "parentKey": "DESIGN",
+      "keywords": [
+        "lamp",
+        "lamps",
+        "chandelier",
+        "sconce",
+        "sconces",
+        "ceiling light",
+        "pendant",
+        "floor lamp",
+        "light"
+      ]
+    },
+    {
+      "key": "FURNITURE",
+      "label": "Furniture",
+      "slug": "furniture",
+      "parentKey": "DESIGN",
+      "keywords": [
+        "chair",
+        "chairs",
+        "armchair",
+        "armchairs",
+        "easy chair",
+        "table",
+        "tables",
+        "sofa",
+        "bench",
+        "bookcase",
+        "cabinet",
+        "desk",
+        "stool",
+        "wall system",
+        "shelving"
+      ]
+    }
+  ]
+}

@@ -12,7 +12,8 @@ import {
 import { addStarterSearches } from "@/lib/queue-actions";
 import { QUEUE } from "@/lib/sourcing/config";
 import { STARTER_SEARCHES } from "@/lib/sourcing/starter-searches";
-import { CATEGORIES, CATEGORY_BY_VALUE, SOURCE_LABELS } from "@/lib/categories";
+import { SOURCE_LABELS } from "@/lib/categories";
+import { categoryOptions } from "@/lib/categories-db";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { ebayAdapter } from "@/lib/ingest/ebay";
 import { etsyAdapter } from "@/lib/ingest/etsy";
@@ -24,6 +25,7 @@ const inputClass =
 
 export default async function AdminSourcesPage() {
   await requireAdmin();
+  const categories = await categoryOptions();
 
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
@@ -108,8 +110,8 @@ export default async function AdminSourcesPage() {
               <option value="" disabled>
                 Choose…
               </option>
-              {CATEGORIES.map((c) => (
-                <option key={c.value} value={c.value}>
+              {categories.map((c) => (
+                <option key={c.key} value={c.key}>
                   {c.label}
                 </option>
               ))}
@@ -223,7 +225,7 @@ export default async function AdminSourcesPage() {
                   <p className="text-xs text-zinc-500">
                     {SOURCE_LABELS[s.source]}
                     {s.region && ` (${s.region})`} ·{" "}
-                    {CATEGORY_BY_VALUE.get(s.category)?.label} · min ${s.minPrice}{" "}
+                    {categories.find((c) => c.key === s.category)?.label ?? s.category} · min ${s.minPrice}{" "}
                     · {s.international && s.source !== "CRAIGSLIST" ? "US and abroad" : "US only"} ·{" "}
                     {s.lastRunAt
                       ? `last run kept ${s.lastCount}`
@@ -250,8 +252,8 @@ export default async function AdminSourcesPage() {
                       <label className="flex flex-col gap-1 text-xs font-medium">
                         Category
                         <select name="category" defaultValue={s.category} className={inputClass}>
-                          {CATEGORIES.map((c) => (
-                            <option key={c.value} value={c.value}>
+                          {categories.map((c) => (
+                            <option key={c.key} value={c.key}>
                               {c.label}
                             </option>
                           ))}

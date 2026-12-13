@@ -1,65 +1,55 @@
-import type { Category, SourceSite } from "@prisma/client";
+import type { SourceSite } from "@prisma/client";
 
-// Keep this list alphabetical by label — it drives nav, the categories index,
-// the submit dropdown, and find cards, so order here is order everywhere.
-export const CATEGORIES: {
-  value: Category;
+export type CategoryRow = {
+  key: string;
   slug: string;
   label: string;
   blurb: string;
-}[] = [
-  {
-    value: "AUTOMOTIVE",
-    slug: "automotive",
-    label: "Automotive",
-    blurb: "Hot rods, classics, parts, and project cars.",
-  },
-  {
-    value: "CURIOSITIES",
-    slug: "curiosities",
-    label: "Curiosities",
-    blurb: "Odd, wonderful things that don't fit anywhere else yet.",
-  },
-  {
-    value: "GARAGE_TOOLS",
-    slug: "garage-tools",
-    label: "Garage & Tools",
-    blurb: "Vintage tools, workshop equipment, and shop ephemera.",
-  },
-  {
-    value: "MID_CENTURY_MODERN",
-    slug: "mid-century-modern",
-    label: "Mid-Century Modern",
-    blurb: "Furniture, lighting, and design from the mid-century era.",
-  },
-  {
-    value: "MOTORCYCLES",
-    slug: "motorcycles",
-    label: "Motorcycles",
-    blurb: "Vintage bikes, parts, and two-wheeled curiosities.",
-  },
-  {
-    value: "POSTERS",
-    slug: "posters",
-    label: "Posters",
-    blurb: "Rock, advertising, film and travel posters, and the odd broadside.",
-  },
-  {
-    value: "PETROLIANA",
-    slug: "petroliana",
-    label: "Petroliana",
-    blurb: "Gas station signs, pumps, oil cans, and garage advertising.",
-  },
-  {
-    value: "WATCHES",
-    slug: "watches",
-    label: "Watches",
-    blurb: "Vintage and collectible timepieces.",
-  },
-];
+  parentKey: string | null;
+  theme: string | null;
+  sortOrder: number;
+};
 
-export const CATEGORY_BY_SLUG = new Map(CATEGORIES.map((c) => [c.slug, c]));
-export const CATEGORY_BY_VALUE = new Map(CATEGORIES.map((c) => [c.value, c]));
+/** One entry in a category <select>: label is the full path, e.g. "Posters › Rock". */
+export type CategoryOption = { key: string; label: string };
+
+/** The default category, and the feeder new categories are suggested from. */
+export const DEFAULT_CATEGORY = "CURIOSITIES";
+
+/** Depth-first, label order within each level. Pure, so tests and the client can use it. */
+export function orderTree<T extends { key: string; label: string; parentKey: string | null }>(rows: T[]): T[] {
+  const kids = new Map<string | null, T[]>();
+  for (const r of rows) kids.set(r.parentKey, [...(kids.get(r.parentKey) ?? []), r]);
+  const out: T[] = [];
+  const seen = new Set<string>();
+  const walk = (parent: string | null) => {
+    for (const r of (kids.get(parent) ?? []).sort((x, y) => x.label.localeCompare(y.label))) {
+      if (seen.has(r.key)) continue;
+      seen.add(r.key);
+      out.push(r);
+      walk(r.key);
+    }
+  };
+  walk(null);
+  return out;
+}
+
+/** A category and everything nested under it. */
+export function descendantKeys(all: { key: string; parentKey: string | null }[], key: string): string[] {
+  const out = [key];
+  for (let i = 0; i < out.length; i++) for (const c of all) if (c.parentKey === out[i]) out.push(c.key);
+  return out;
+}
+
+/** "Posters › Rock" */
+export function pathLabel(all: CategoryRow[], key: string): string {
+  const byKey = new Map(all.map((c) => [c.key, c]));
+  const parts: string[] = [];
+  for (let c = byKey.get(key); c && parts.length < 10; c = c.parentKey ? byKey.get(c.parentKey) : undefined) {
+    parts.unshift(c.label);
+  }
+  return parts.join(" › ") || key;
+}
 
 export const SOURCE_LABELS: Record<SourceSite, string> = {
   EBAY: "eBay",

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Count themes per category nightly at 3:15 and refresh suggestions on /admin.
+     Per-user agent (no sudo): install with
+       sed "s#__HOME__#$HOME#g" com.notnew.suggest-categories.plist > ~/Library/LaunchAgents/com.notnew.suggest-categories.plist
+       launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.notnew.suggest-categories.plist -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.notnew.suggest-categories</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>__HOME__/notnew-server/tools/suggest-categories.sh</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>15</integer></dict>
+  <key>RunAtLoad</key><false/>
+  <key>StandardOutPath</key><string>__HOME__/notnew-server/logs/suggest-categories.launchd.log</string>
+  <key>StandardErrorPath</key><string>__HOME__/notnew-server/logs/suggest-categories.launchd.log</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>/opt/homebrew/opt/node@24/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>HOME</key><string>__HOME__</string>
+  </dict>
+</dict>
+</plist>

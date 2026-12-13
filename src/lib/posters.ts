@@ -78,15 +78,6 @@ export function classifyPoster(
 
 export const POSTER_RULES = rulesJson as PosterRules;
 
-/** Child categories of Posters, in display order. Keys match config/posters.json "children". */
-export const POSTER_CHILDREN = [
-  { slug: "rock", label: "Rock", blurb: "Concert posters, gig posters and handbills." },
-  { slug: "advertising", label: "Advertising", blurb: "Travel, product and brand posters made to sell something." },
-] as const;
-
-export function posterChildLabel(slug: string): string {
-  return POSTER_CHILDREN.find((c) => c.slug === slug)?.label ?? slug;
-}
 
 /** Children for an item whose category is already decided (people pick it on the site). */
 export function posterSubcategories(

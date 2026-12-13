@@ -2,9 +2,11 @@ import Link from "next/link";
 import { Show, SignInButton, UserButton } from "@clerk/nextjs";
 import { CategoryMenu } from "@/components/CategoryMenu";
 import { isStaff } from "@/lib/admin";
+import { getCategories } from "@/lib/categories-db";
 
 export async function SiteHeader() {
   const staff = await isStaff();
+  const top = (await getCategories()).filter((c) => !c.parentKey);
 
   return (
     <header className="sticky top-0 z-50 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-black/90">
@@ -13,7 +15,7 @@ export async function SiteHeader() {
           <Link href="/" className="text-xl font-black tracking-tight">
             NotNew
           </Link>
-          <CategoryMenu />
+          <CategoryMenu categories={top.map((c) => ({ slug: c.slug, label: c.label }))} />
         </div>
 
         <div className="flex items-center gap-3">

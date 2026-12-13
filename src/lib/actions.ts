@@ -3,10 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { posterSubcategories } from "@/lib/posters";
+import { subcategoriesFor } from "@/lib/children-db";
 import { getCurrentUser } from "@/lib/auth";
 import { requireStaff, requireAdmin } from "@/lib/admin";
-import { CATEGORIES, SOURCE_LABELS } from "@/lib/categories";
+import { SOURCE_LABELS } from "@/lib/categories";
 import {
   createUploadUrl,
   isAllowedImageUrl,
@@ -14,7 +14,7 @@ import {
   cacheExternalImage,
 } from "@/lib/s3";
 import { extractLocation, extractListing, type ListingMeta } from "@/lib/scrape";
-import type { Category, SourceSite } from "@prisma/client";
+import type { SourceSite } from "@prisma/client";
 import { snapshotOf, type FindSnapshot } from "@/lib/find-snapshot";
 import { parseWords } from "@/lib/sourcing/format";
 
@@ -49,7 +49,10 @@ export async function fetchListingMeta(
   return extractListing(url);
 }
 
-const VALID_CATEGORIES = new Set<string>(CATEGORIES.map((c) => c.value));
+/** A category key the site knows, checked against the table. */
+async function validCategory(key: string): Promise<boolean> {
+  return !!key && !!(await prisma.category.findUnique({ where: { key }, select: { key: true } }));
+}
 const VALID_SOURCES = new Set<string>(Object.keys(SOURCE_LABELS));
 
 export type SubmitState = { error?: string } | null;
@@ -82,7 +85,7 @@ export async function submitFind(
   if (title.length < 4) return { error: "Give it a real title." };
   if (description.length < 20)
     return { error: "Add a sentence or two on why it's notable (20+ chars)." };
-  if (!VALID_CATEGORIES.has(category))
+  if (!(await validCategory(category)))
     return { error: "Pick a category." };
   if (!VALID_SOURCES.has(sourceSite as SourceSite))
     return { error: "Pick a source site." };
@@ -134,8 +137,8 @@ export async function submitFind(
       url,
       title,
       description,
-      category: category as Category,
-      subcategories: posterSubcategories(category, { title, url }),
+      category: category,
+      subcategories: await subcategoriesFor(category, { title, url }),
       sourceSite: sourceSite as SourceSite,
       price,
       eraTag,
@@ -466,7 +469,7 @@ export async function createSavedSearch(formData: FormData): Promise<void> {
       .replace(/[^a-z0-9-]/g, "")
       .slice(0, 40) || null;
 
-  if (!query || !VALID_SOURCES.has(source as SourceSite) || !VALID_CATEGORIES.has(category))
+  if (!query || !VALID_SOURCES.has(source as SourceSite) || !(await validCategory(category)))
     return;
   // Craigslist is regional — it needs a site subdomain.
   if (source === "CRAIGSLIST" && !region) return;
@@ -475,7 +478,7 @@ export async function createSavedSearch(formData: FormData): Promise<void> {
     data: {
       query,
       source: source as SourceSite,
-      category: category as Category,
+      category: category,
       region,
       minPrice,
       excludeWords: parseWords(String(formData.get("excludeWords") ?? "")),
@@ -493,7 +496,7 @@ export async function updateSavedSearch(formData: FormData): Promise<void> {
   if (!s) return;
   const query = String(formData.get("query") ?? "").trim().slice(0, 200);
   const category = String(formData.get("category") ?? "");
-  if (!query || !VALID_CATEGORIES.has(category)) return;
+  if (!query || !(await validCategory(category))) return;
   const region =
     String(formData.get("region") ?? "")
       .trim()
@@ -506,7 +509,7 @@ export async function updateSavedSearch(formData: FormData): Promise<void> {
     where: { id },
     data: {
       query,
-      category: category as Category,
+      category: category,
       region,
       minPrice: Math.max(100, Number(formData.get("minPrice") ?? 100) || 100),
       excludeWords: parseWords(String(formData.get("excludeWords") ?? "")),
@@ -574,7 +577,7 @@ export async function updateFind(
   if (title.length < 4) return { error: "Give it a real title." };
   if (description.length < 20)
     return { error: "Description needs to be a bit longer (20+ chars)." };
-  if (!VALID_CATEGORIES.has(category)) return { error: "Pick a category." };
+  if (!(await validCategory(category))) return { error: "Pick a category." };
   if (!VALID_SOURCES.has(sourceSite as SourceSite))
     return { error: "Pick a source site." };
   if (!/^https?:\/\//.test(url))
@@ -620,8 +623,8 @@ export async function updateFind(
     data: {
       title,
       description,
-      category: category as Category,
-      subcategories: posterSubcategories(category, { title, url }),
+      category: category,
+      subcategories: await subcategoriesFor(category, { title, url }),
       sourceSite: sourceSite as SourceSite,
       url,
       price,
@@ -683,8 +686,8 @@ export async function restoreRevision(formData: FormData): Promise<void> {
       title: snap.title,
       description: snap.description,
       url: snap.url,
-      category: snap.category as Category,
-      subcategories: posterSubcategories(snap.category, { title: snap.title, url: snap.url }),
+      category: snap.category,
+      subcategories: await subcategoriesFor(snap.category, { title: snap.title, url: snap.url }),
       sourceSite: snap.sourceSite as SourceSite,
       price: snap.price,
       eraTag: snap.eraTag,
@@ -726,7 +729,7 @@ export async function quickAddFind(
     String(formData.get("location") ?? "").trim().slice(0, 120) || null;
 
   if (title.length < 4) return { error: "Title is too short." };
-  if (!VALID_CATEGORIES.has(category)) return { error: "Pick a category." };
+  if (!(await validCategory(category))) return { error: "Pick a category." };
   if (!VALID_SOURCES.has(sourceSite as SourceSite))
     return { error: "Pick a source." };
 
@@ -739,8 +742,8 @@ export async function quickAddFind(
       title,
       description: description || "Catalogued — details to follow.",
       url: url || "",
-      category: category as Category,
-      subcategories: posterSubcategories(category, { title, url }),
+      category: category,
+      subcategories: await subcategoriesFor(category, { title, url }),
       sourceSite: sourceSite as SourceSite,
       price,
       eraTag,

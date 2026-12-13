@@ -1,4 +1,4 @@
-import { PrismaClient, type Category, type SourceSite } from "@prisma/client";
+import { PrismaClient, type SourceSite } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import "dotenv/config";
 
@@ -9,7 +9,7 @@ const SEED_FINDS: {
   title: string;
   description: string;
   price: number;
-  category: Category;
+  category: string;
   sourceSite: SourceSite;
   eraTag: string;
   location?: string;

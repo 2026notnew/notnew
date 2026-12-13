@@ -1,5 +1,4 @@
 import { prisma } from "@/lib/prisma";
-import type { Category } from "@prisma/client";
 
 // Hot score: net score decayed by age. Recent + well-voted floats up.
 // We sort approximately in SQL by (score, createdAt); true decay is applied
@@ -20,6 +19,7 @@ const findCardSelect = {
   images: true,
   sourceImages: true,
   category: true,
+  categoryRef: { select: { slug: true, label: true } },
   subcategories: true,
   eraTag: true,
   location: true,
@@ -51,9 +51,13 @@ export async function getHotFinds(limit = 24) {
     .slice(0, limit);
 }
 
-export async function getFindsByCategory(category: Category, sub?: string, limit = 48) {
+/** Finds in a category or anything nested under it (keys), or tagged with one of those children (slugs). */
+export async function getFindsInCategory(keys: string[], slugs: string[], limit = 48) {
   return prisma.find.findMany({
-    where: { status: "APPROVED", category, ...(sub ? { subcategories: { has: sub } } : {}) },
+    where: {
+      status: "APPROVED",
+      OR: [{ category: { in: keys } }, ...(slugs.length ? [{ subcategories: { hasSome: slugs } }] : [])],
+    },
     orderBy: [{ score: "desc" }, { createdAt: "desc" }],
     take: limit,
     select: findCardSelect,

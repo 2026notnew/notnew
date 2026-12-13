@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Origin, QueueItem } from "@prisma/client";
-import { posterChildLabel } from "@/lib/posters";
+import { childLabel } from "@/lib/children";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
@@ -12,7 +12,8 @@ import {
   postAllReady,
   dropQueueFind,
 } from "@/lib/queue-actions";
-import { CATEGORY_BY_VALUE, sourceLabel } from "@/lib/categories";
+import { sourceLabel } from "@/lib/categories";
+import { categoryMaps } from "@/lib/categories-db";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { QueueRefresher } from "@/components/QueueRefresher";
 import { QUEUE } from "@/lib/sourcing/config";
@@ -46,6 +47,7 @@ export default async function QueuePage({
 }: {
   searchParams: Promise<{ page?: string; origin?: string }>;
 }) {
+  const labels = new Map((await categoryMaps()).all.map((c) => [c.key, c.label]));
   await requireAdmin();
   const { page: pageRaw, origin: originRaw } = await searchParams;
   const page = Math.max(1, Number(pageRaw) || 1);
@@ -153,7 +155,7 @@ export default async function QueuePage({
                       {f.title} <OriginLabel origin={f.origin} />
                     </h3>
                     <p className="mt-0.5 text-xs text-zinc-500">
-                      {CATEGORY_BY_VALUE.get(f.category)?.label} · {sourceLabel(f.sourceSite, f.sourceName)} ·{" "}
+                      {labels.get(f.category) ?? f.category} · {sourceLabel(f.sourceSite, f.sourceName)} ·{" "}
                       {priceLine(f.price, f.queueItem?.priceText) ?? "no price"}
                       {f.eraTag && ` · ${f.eraTag}`}
                       {author && ` · by ${author}`} ·{" "}
@@ -254,7 +256,7 @@ export default async function QueuePage({
           ) : (
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {humanQueued.map((q) => (
-                <QueueCard key={q.id} q={q} now={now} />
+                <QueueCard key={q.id} q={q} now={now} labels={labels} />
               ))}
             </ul>
           )}
@@ -277,7 +279,7 @@ export default async function QueuePage({
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {queued.map((q) => (
-              <QueueCard key={q.id} q={q} now={now} />
+              <QueueCard key={q.id} q={q} now={now} labels={labels} />
             ))}
           </ul>
         )}
@@ -321,7 +323,7 @@ function OriginLabel({ origin }: { origin: Origin }) {
   );
 }
 
-function QueueCard({ q, now }: { q: QueueItem; now: Date }) {
+function QueueCard({ q, now, labels }: { q: QueueItem; now: Date; labels: Map<string, string> }) {
   const era = eraLabel(q.eraYear);
   const ago = listedAgo(q.listedAt, now);
   return (
@@ -353,8 +355,8 @@ function QueueCard({ q, now }: { q: QueueItem; now: Date }) {
           {q.location && ` · ${q.location}`}
         </p>
         <p className="mt-0.5 text-xs text-zinc-500">
-          {CATEGORY_BY_VALUE.get(q.category)?.label}
-          {q.subcategories.map((s) => ` › ${posterChildLabel(s)}`).join("")}
+          {labels.get(q.category) ?? q.category}
+          {q.subcategories.map((s) => ` › ${childLabel(s)}`).join("")}
           {era && ` · ${era}`}
           {ago && ` · listed ${ago}`}
           {q.sourceImages.length > 0 && ` · ${q.sourceImages.length + 1} photos`}

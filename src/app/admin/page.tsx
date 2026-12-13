@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SUGGEST } from "@/lib/children";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/admin";
@@ -10,7 +11,8 @@ import {
   unpublishFind,
   deleteFind,
 } from "@/lib/actions";
-import { CATEGORY_BY_VALUE, sourceLabel } from "@/lib/categories";
+import { sourceLabel } from "@/lib/categories";
+import { categoryMaps } from "@/lib/categories-db";
 import { ConfirmButton } from "@/components/ConfirmButton";
 
 export const metadata: Metadata = { title: "Moderation — NotNew" };
@@ -27,8 +29,9 @@ const FLAG_LABELS: Record<string, string> = {
 
 export default async function AdminPage() {
   const staff = await requireStaff();
+  const { byKey } = await categoryMaps();
 
-  const [pending, openFlags, published] = await Promise.all([
+  const [pending, openFlags, published, suggestions] = await Promise.all([
     prisma.find.findMany({
       where: { status: "PENDING" },
       orderBy: { createdAt: "asc" },
@@ -47,6 +50,7 @@ export default async function AdminPage() {
       orderBy: { createdAt: "desc" },
       include: { submittedByUser: { select: { username: true } } },
     }),
+    prisma.categorySuggestion.count({ where: { status: "OPEN", count: { gte: SUGGEST.threshold } } }),
   ]);
 
   return (
@@ -58,8 +62,15 @@ export default async function AdminPage() {
             Signed in as {staff.username} · {staff.role.toLowerCase()}
           </p>
         </div>
-        {staff.role === "ADMIN" && (
-          <div className="flex shrink-0 flex-wrap gap-2">
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Link
+            href="/admin/categories"
+            className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+          >
+            Categories →
+          </Link>
+          {staff.role === "ADMIN" && (
+          <>
             <Link
               href="/admin/queue"
               className="rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-zinc-700 dark:bg-white dark:text-black"
@@ -84,8 +95,9 @@ export default async function AdminPage() {
             >
               Accounts →
             </Link>
-          </div>
-        )}
+          </>
+          )}
+        </div>
       </header>
 
       <section className="mb-12">
@@ -100,7 +112,7 @@ export default async function AdminPage() {
         ) : (
           <ul className="flex flex-col gap-4">
             {pending.map((find) => {
-              const category = CATEGORY_BY_VALUE.get(find.category);
+              const category = byKey.get(find.category);
               return (
                 <li
                   key={find.id}
@@ -158,6 +170,16 @@ export default async function AdminPage() {
           </ul>
         )}
       </section>
+
+      {suggestions > 0 && (
+        <p className="mb-8 rounded-lg border border-green-300 bg-green-50 px-4 py-3 text-sm dark:border-green-900 dark:bg-green-950">
+          {suggestions} suggested {suggestions === 1 ? "category is" : "categories are"} waiting on{" "}
+          <Link href="/admin/categories" className="font-semibold underline">
+            Categories
+          </Link>
+          .
+        </p>
+      )}
 
       <section>
         <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-zinc-500">
@@ -217,7 +239,7 @@ export default async function AdminPage() {
         ) : (
           <ul className="flex flex-col gap-3">
             {published.map((find) => {
-              const category = CATEGORY_BY_VALUE.get(find.category);
+              const category = byKey.get(find.category);
               return (
                 <li
                   key={find.id}

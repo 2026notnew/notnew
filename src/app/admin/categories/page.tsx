@@ -1,0 +1,344 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { prisma } from "@/lib/prisma";
+import { requireStaff } from "@/lib/admin";
+import { DEFAULT_CATEGORY, descendantKeys, pathLabel } from "@/lib/categories";
+import { getCategories } from "@/lib/categories-db";
+import { SUGGEST } from "@/lib/children";
+import { DRAFT, draftCounts } from "@/lib/category-draft";
+import {
+  acceptSuggestion,
+  applyDraft,
+  createCategory,
+  dismissSuggestion,
+  mergeCategory,
+  moveItems,
+  nestCategory,
+  renameCategory,
+} from "@/lib/category-actions";
+import { ConfirmButton } from "@/components/ConfirmButton";
+
+export const metadata: Metadata = { title: "Categories — Moderation — NotNew" };
+
+const ITEMS_SHOWN = 150;
+const input =
+  "rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-900";
+const btn =
+  "rounded-md border border-zinc-300 px-2 py-1 text-xs font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800";
+const h2 = "mb-3 text-sm font-bold uppercase tracking-wider text-zinc-500";
+
+export default async function CategoriesAdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ cat?: string }>;
+}) {
+  const staff = await requireStaff();
+  const { cat } = await searchParams;
+  const all = await getCategories();
+  const depth = (key: string | null): number => {
+    let d = 0;
+    for (let k = key; k; k = all.find((c) => c.key === k)?.parentKey ?? null) d++;
+    return d;
+  };
+
+  const [findCounts, queueCounts, suggestions, logs, feederFinds, feederQueue] = await Promise.all([
+    prisma.find.groupBy({ by: ["category"], where: { status: { not: "REJECTED" } }, _count: true }),
+    prisma.queueItem.groupBy({ by: ["category"], where: { status: { in: ["POOL", "QUEUED"] } }, _count: true }),
+    prisma.categorySuggestion.findMany({
+      where: { status: "OPEN", count: { gte: SUGGEST.threshold } },
+      orderBy: { count: "desc" },
+    }),
+    prisma.categoryLog.findMany({ orderBy: { createdAt: "desc" }, take: 40 }),
+    prisma.find.findMany({
+      where: { category: DEFAULT_CATEGORY, status: { not: "REJECTED" } },
+      select: { title: true, url: true, theme: true },
+    }),
+    prisma.queueItem.findMany({
+      where: { category: DEFAULT_CATEGORY, status: { in: ["POOL", "QUEUED"] } },
+      select: { title: true, url: true, theme: true },
+    }),
+  ]);
+  const own = new Map<string, number>();
+  for (const r of [...findCounts, ...queueCounts]) own.set(r.category, (own.get(r.category) ?? 0) + r._count);
+  const total = (key: string) => descendantKeys(all, key).reduce((s, k) => s + (own.get(k) ?? 0), 0);
+  const draft = draftCounts([...feederFinds, ...feederQueue]);
+  const draftDepth = (k?: string): number =>
+    k ? 1 + draftDepth(DRAFT.nodes.find((n) => n.key === k)?.parentKey) : 0;
+
+  // Items of one category, for moving.
+  const picked = cat ? all.find((c) => c.key === cat) : undefined;
+  const [pickFinds, pickQueue] = picked
+    ? await Promise.all([
+        prisma.find.findMany({
+          where: { category: picked.key, status: { not: "REJECTED" } },
+          orderBy: { createdAt: "desc" },
+          take: ITEMS_SHOWN,
+          select: { id: true, title: true, status: true },
+        }),
+        prisma.queueItem.findMany({
+          where: { category: picked.key, status: { in: ["POOL", "QUEUED"] } },
+          orderBy: { queuedAt: "desc" },
+          take: ITEMS_SHOWN,
+          select: { id: true, title: true, status: true },
+        }),
+      ])
+    : [[], []];
+
+  const options = all.map((c) => (
+    <option key={c.key} value={c.key}>
+      {pathLabel(all, c.key)}
+    </option>
+  ));
+
+  return (
+    <main className="mx-auto max-w-6xl px-4 py-8">
+      <header className="mb-8">
+        <Link href="/admin" className="text-sm text-zinc-500 hover:underline">
+          ← Moderation
+        </Link>
+        <h1 className="text-3xl font-black tracking-tight">Categories</h1>
+        <p className="mt-1 text-sm text-zinc-500">
+          Signed in as {staff.username}. Every change here is logged below.
+        </p>
+      </header>
+
+      {/* ---------------------------------------------------------- suggestions */}
+      <section className="mb-10">
+        <h2 className={h2}>Suggested categories ({suggestions.length})</h2>
+        <p className="mb-3 text-xs text-zinc-500">
+          Importer themes with {SUGGEST.threshold}+ items, counted nightly. Accept creates a top-level
+          category and moves the items now in {SUGGEST.moveFrom.join(", ").toLowerCase()} into it; items
+          elsewhere stay put.
+        </p>
+        {suggestions.length === 0 ? (
+          <p className="text-sm text-zinc-500">None right now.</p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {suggestions.map((s) => (
+              <li
+                key={s.id}
+                className="flex items-start justify-between gap-4 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800"
+              >
+                <div className="min-w-0 text-sm">
+                  <p className="font-semibold">
+                    {s.theme[0].toUpperCase() + s.theme.slice(1)}{" "}
+                    <span className="font-normal text-zinc-500">
+                      · {s.count} items ({s.breakdown.map((b) => b.replace(":", " ")).join(", ").toLowerCase()})
+                    </span>
+                  </p>
+                  <p className="mt-1 truncate text-xs text-zinc-500">e.g. {s.examples.join(" · ")}</p>
+                </div>
+                <div className="flex shrink-0 gap-2">
+                  <form action={acceptSuggestion}>
+                    <input type="hidden" name="id" value={s.id} />
+                    <button className="rounded-md bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-500">
+                      Accept
+                    </button>
+                  </form>
+                  <form action={dismissSuggestion}>
+                    <input type="hidden" name="id" value={s.id} />
+                    <button className={btn}>Dismiss</button>
+                  </form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* ---------------------------------------------------------- tree */}
+      <section className="mb-10">
+        <h2 className={h2}>Tree</h2>
+        <form action={createCategory} className="mb-4 flex flex-wrap items-center gap-2">
+          <input name="label" placeholder="New category" required className={input} />
+          <input name="slug" placeholder="slug (optional)" className={input} />
+          <select name="parentKey" defaultValue="" className={input}>
+            <option value="">Top level</option>
+            {options}
+          </select>
+          <button className={btn}>Create</button>
+        </form>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs text-zinc-500">
+              <tr>
+                <th className="py-1 pr-3">Category</th>
+                <th className="py-1 pr-3 text-right">Items</th>
+                <th className="py-1 pr-3">Rename</th>
+                <th className="py-1 pr-3">Nest under</th>
+                <th className="py-1">Merge into</th>
+              </tr>
+            </thead>
+            <tbody>
+              {all.map((c) => (
+                <tr key={c.key} className="border-t border-zinc-100 align-top dark:border-zinc-900">
+                  <td className="py-2 pr-3" style={{ paddingLeft: `${(depth(c.parentKey) * 1.25).toFixed(2)}rem` }}>
+                    <Link href={`/admin/categories?cat=${c.key}#items`} className="font-medium hover:underline">
+                      {c.label}
+                    </Link>
+                    <span className="ml-1 text-xs text-zinc-400">/{c.slug}</span>
+                    {c.theme && <span className="ml-1 text-xs text-zinc-400">· theme {c.theme}</span>}
+                  </td>
+                  <td className="py-2 pr-3 text-right tabular-nums">
+                    {total(c.key)}
+                    {total(c.key) !== (own.get(c.key) ?? 0) && (
+                      <span className="text-xs text-zinc-400"> ({own.get(c.key) ?? 0} direct)</span>
+                    )}
+                  </td>
+                  <td className="py-2 pr-3">
+                    <form action={renameCategory} className="flex gap-1">
+                      <input type="hidden" name="key" value={c.key} />
+                      <input type="hidden" name="blurb" value={c.blurb} />
+                      <input name="label" defaultValue={c.label} className={`${input} w-32`} />
+                      <input name="slug" defaultValue={c.slug} className={`${input} w-28`} />
+                      <button className={btn}>Save</button>
+                    </form>
+                  </td>
+                  <td className="py-2 pr-3">
+                    <form action={nestCategory} className="flex gap-1">
+                      <input type="hidden" name="key" value={c.key} />
+                      <select name="parentKey" defaultValue={c.parentKey ?? ""} className={`${input} w-40`}>
+                        <option value="">Top level</option>
+                        {all
+                          .filter((p) => !descendantKeys(all, c.key).includes(p.key))
+                          .map((p) => (
+                            <option key={p.key} value={p.key}>
+                              {pathLabel(all, p.key)}
+                            </option>
+                          ))}
+                      </select>
+                      <button className={btn}>Move</button>
+                    </form>
+                  </td>
+                  <td className="py-2">
+                    {c.key !== DEFAULT_CATEGORY && (
+                      <form action={mergeCategory} className="flex gap-1">
+                        <input type="hidden" name="key" value={c.key} />
+                        <select name="into" defaultValue="" required className={`${input} w-40`}>
+                          <option value="" disabled>
+                            Pick…
+                          </option>
+                          {all
+                            .filter((p) => !descendantKeys(all, c.key).includes(p.key))
+                            .map((p) => (
+                              <option key={p.key} value={p.key}>
+                                {pathLabel(all, p.key)}
+                              </option>
+                            ))}
+                        </select>
+                        <ConfirmButton
+                          message={`Merge ${c.label} into the chosen category? Its items, saved searches and sub-categories move there and ${c.label} is removed.`}
+                          className={btn}
+                        >
+                          Merge
+                        </ConfirmButton>
+                      </form>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* ---------------------------------------------------------- move items */}
+      <section id="items" className="mb-10">
+        <h2 className={h2}>Move items</h2>
+        <form className="mb-3 flex items-center gap-2" action="/admin/categories#items">
+          <select name="cat" defaultValue={picked?.key ?? ""} className={input}>
+            <option value="" disabled>
+              Show items in…
+            </option>
+            {options}
+          </select>
+          <button className={btn}>Show</button>
+        </form>
+        {picked && (
+          <form action={moveItems}>
+            <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
+              <span>
+                {pickFinds.length + pickQueue.length} in {pathLabel(all, picked.key)}
+                {pickFinds.length + pickQueue.length >= ITEMS_SHOWN && ` (first ${ITEMS_SHOWN} of each kind)`}. Move
+                ticked to
+              </span>
+              <select name="to" required defaultValue="" className={input}>
+                <option value="" disabled>
+                  Pick…
+                </option>
+                {options}
+              </select>
+              <button className={btn}>Move</button>
+            </div>
+            <ul className="max-h-[32rem] overflow-y-auto rounded-md border border-zinc-200 text-sm dark:border-zinc-800">
+              {[
+                ...pickFinds.map((f) => ({ v: `f:${f.id}`, title: f.title, tag: `find · ${f.status.toLowerCase()}` })),
+                ...pickQueue.map((q) => ({ v: `q:${q.id}`, title: q.title, tag: "queue" })),
+              ].map((it) => (
+                <li key={it.v} className="border-b border-zinc-100 px-3 py-1.5 last:border-0 dark:border-zinc-900">
+                  <label className="flex items-center gap-2">
+                    <input type="checkbox" name="item" value={it.v} />
+                    <span className="min-w-0 flex-1 truncate">{it.title}</span>
+                    <span className="text-xs text-zinc-400">{it.tag}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </form>
+        )}
+      </section>
+
+      {/* ---------------------------------------------------------- draft */}
+      <section className="mb-10">
+        <h2 className={h2}>Starting tree draft (not applied)</h2>
+        <p className="mb-3 text-xs text-zinc-500">
+          From config/category-draft.json: where each of the {feederFinds.length + feederQueue.length} items in
+          Curiosities would go, by title keywords, importer theme, then shop. Apply creates the new categories,
+          nests the existing ones as shown, and moves these items. Admins only.
+        </p>
+        <ul className="mb-3 text-sm">
+          {draft.counts.map((c) => (
+            <li key={c.node.key} style={{ paddingLeft: `${draftDepth(c.node.parentKey) * 1.25}rem` }} className="py-0.5">
+              <span className="font-medium">{c.node.label}</span>
+              {c.node.existing && <span className="text-xs text-zinc-400"> (exists)</span>}{" "}
+              <span className="tabular-nums text-zinc-500">{c.total}</span>
+              {c.examples.length > 0 && (
+                <span className="ml-2 text-xs text-zinc-400">e.g. {c.examples.slice(0, 3).join(" · ")}</span>
+              )}
+            </li>
+          ))}
+          <li className="py-0.5 text-zinc-500">Stays in Curiosities: {draft.unplaced.length}</li>
+        </ul>
+        {staff.role === "ADMIN" && (
+          <form action={applyDraft}>
+            <ConfirmButton
+              message="Apply the starting tree? This creates the new categories, nests existing ones as drafted, and moves the Curiosities items listed above."
+              className="rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-700 dark:bg-white dark:text-black"
+            >
+              Apply draft
+            </ConfirmButton>
+          </form>
+        )}
+      </section>
+
+      {/* ---------------------------------------------------------- log */}
+      <section>
+        <h2 className={h2}>Log</h2>
+        {logs.length === 0 ? (
+          <p className="text-sm text-zinc-500">Nothing yet.</p>
+        ) : (
+          <ul className="text-xs">
+            {logs.map((l) => (
+              <li key={l.id} className="border-b border-zinc-100 py-1 dark:border-zinc-900">
+                <span className="tabular-nums text-zinc-400">{l.createdAt.toISOString().slice(0, 16).replace("T", " ")}</span>{" "}
+                <span className="font-semibold">{l.actorName}</span> {l.action.toLowerCase().replace(/_/g, " ")}
+                {l.categoryKey && <> · {l.categoryKey}</>}{" "}
+                <span className="text-zinc-500">{JSON.stringify(l.detail).slice(0, 200)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </main>
+  );
+}

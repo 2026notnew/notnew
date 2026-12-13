@@ -3,11 +3,7 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { updateFind, type EditState } from "@/lib/actions";
-import {
-  CATEGORIES,
-  CATEGORY_BY_VALUE,
-  SOURCE_LABELS,
-} from "@/lib/categories";
+import { SOURCE_LABELS, type CategoryOption } from "@/lib/categories";
 import { ImageManager } from "@/components/ImageManager";
 
 const inputClass =
@@ -28,7 +24,7 @@ export type EditFind = {
   sourceImages: string[];
 };
 
-export function EditFindForm({ find }: { find: EditFind }) {
+export function EditFindForm({ find, categories }: { find: EditFind; categories: CategoryOption[] }) {
   const [state, action, pending] = useActionState<EditState, FormData>(
     updateFind,
     null,
@@ -50,7 +46,7 @@ export function EditFindForm({ find }: { find: EditFind }) {
       }).format(Number(price))
     : "—";
   const categoryLabel =
-    CATEGORY_BY_VALUE.get(category as never)?.label ?? category;
+    categories.find((c) => c.key === category)?.label ?? category;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_minmax(0,18rem)]">
@@ -108,8 +104,8 @@ export function EditFindForm({ find }: { find: EditFind }) {
             onChange={(e) => setCategory(e.target.value)}
             className={inputClass}
           >
-            {CATEGORIES.map((c) => (
-              <option key={c.value} value={c.value}>
+            {categories.map((c) => (
+              <option key={c.key} value={c.key}>
                 {c.label}
               </option>
             ))}

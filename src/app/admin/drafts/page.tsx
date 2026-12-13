@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/admin";
 import { approveFind, deleteFind } from "@/lib/actions";
-import { CATEGORY_BY_VALUE } from "@/lib/categories";
+import { categoryMaps } from "@/lib/categories-db";
 import { ConfirmButton } from "@/components/ConfirmButton";
 
 export const metadata: Metadata = { title: "Drafts — NotNew" };
@@ -15,6 +15,7 @@ export default async function DraftsPage({
 }: {
   searchParams: Promise<{ page?: string }>;
 }) {
+  const { byKey } = await categoryMaps();
   await requireStaff();
   const { page: pageRaw } = await searchParams;
   const page = Math.max(1, Number(pageRaw) || 1);
@@ -67,7 +68,7 @@ export default async function DraftsPage({
                 <div className="min-w-0">
                   <p className="font-medium">{d.title}</p>
                   <p className="text-xs text-zinc-500">
-                    {CATEGORY_BY_VALUE.get(d.category)?.label}
+                    {byKey.get(d.category)?.label ?? d.category}
                     {d.eraTag && ` · ${d.eraTag}`}
                     {d.price ? ` · $${d.price}` : ""}
                     {noPhoto && (

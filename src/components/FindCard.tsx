@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { CATEGORY_BY_VALUE, sourceLabel } from "@/lib/categories";
+import { sourceLabel } from "@/lib/categories";
 import { effectiveAvailability } from "@/lib/availability";
 import type { FindCardData } from "@/lib/queries";
-import { posterChildLabel } from "@/lib/posters";
+import { childLabel } from "@/lib/children";
 
 function formatPrice(price: number | null): string {
   if (price == null) return "—";
@@ -22,7 +22,7 @@ function formatDate(date: Date): string {
 }
 
 export function FindCard({ find, featured = false }: { find: FindCardData; featured?: boolean }) {
-  const category = CATEGORY_BY_VALUE.get(find.category);
+  const category = find.categoryRef;
   const cover = find.images[0] ?? find.sourceImages[0];
   const avail = effectiveAvailability(find);
   const unavailable = avail !== "AVAILABLE";
@@ -74,8 +74,8 @@ export function FindCard({ find, featured = false }: { find: FindCardData; featu
             </Link>
           )}
           {find.subcategories.map((s) => (
-            <Link key={s} href={`/categories/posters/${s}`} className="font-medium uppercase tracking-wide hover:text-zinc-900 dark:hover:text-zinc-100">
-              · {posterChildLabel(s)}
+            <Link key={s} href={`/categories/${category?.slug}/${s}`} className="font-medium uppercase tracking-wide hover:text-zinc-900 dark:hover:text-zinc-100">
+              · {childLabel(s)}
             </Link>
           ))}
           {find.eraTag && <span>· {find.eraTag}</span>}

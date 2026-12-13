@@ -1,27 +1,27 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { CATEGORY_BY_SLUG } from "@/lib/categories";
-import { POSTER_CHILDREN } from "@/lib/posters";
+import { categoryMaps } from "@/lib/categories-db";
 import { CategoryView } from "../view";
 
 type Params = Promise<{ slug: string; sub: string }>;
 
-function resolve(slug: string, sub: string) {
-  const category = CATEGORY_BY_SLUG.get(slug);
-  const child = POSTER_CHILDREN.find((c) => c.slug === sub);
-  return category?.value === "POSTERS" && child ? { category, child } : null;
+async function resolve(slug: string, sub: string) {
+  const { bySlug } = await categoryMaps();
+  const parent = bySlug.get(slug);
+  const node = bySlug.get(sub);
+  return parent && node?.parentKey === parent.key ? { parent, node } : null;
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug, sub } = await params;
-  const r = resolve(slug, sub);
+  const r = await resolve(slug, sub);
   if (!r) return { title: "Not found — NotNew" };
-  return { title: `${r.child.label} ${r.category.label} — NotNew`, description: r.child.blurb };
+  return { title: `${r.node.label} — ${r.parent.label} — NotNew`, description: r.node.blurb || r.parent.blurb };
 }
 
 export default async function SubcategoryPage({ params }: { params: Params }) {
   const { slug, sub } = await params;
-  const r = resolve(slug, sub);
+  const r = await resolve(slug, sub);
   if (!r) notFound();
-  return <CategoryView category={r.category} sub={r.child.slug} />;
+  return <CategoryView node={r.node} />;
 }

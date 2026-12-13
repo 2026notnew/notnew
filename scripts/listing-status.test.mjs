@@ -384,3 +384,49 @@ test("shopify catalog: handle to first photo", () => {
   assert.equal(m.get("big-poster"), "https://cdn.shopify.com/a.jpg");
   assert.equal(m.has("none"), false);
 });
+
+// ---------------------------------------------------------------- category suggestions
+import { themeCounts, themeOf, slugOf, keyOf, labelOf } from "../src/lib/children.ts";
+import { placeInDraft, draftCounts } from "../src/lib/category-draft.ts";
+import { orderTree, descendantKeys, pathLabel } from "../src/lib/categories.ts";
+
+test("suggestions: counted across categories, only the feeder moves", () => {
+  assert.equal(themeOf({ title: "Leica M2, chrome body" }), "cameras");
+  assert.equal(themeOf({ title: "Anything", theme: "Clocks" }), "clocks");
+  assert.equal(slugOf("rare books"), "rare-books");
+  assert.equal(keyOf("rare books"), "RARE_BOOKS");
+  assert.equal(labelOf("rare-books"), "Rare Books");
+  const cfg = { threshold: 3, examples: 5, moveFrom: ["CURIOSITIES"], ignoreThemes: ["advertising posters"] };
+  const items = [
+    { category: "CURIOSITIES", title: "Staffordshire dog", theme: "ceramics" },
+    { category: "CURIOSITIES", title: "Worcester vase", theme: "ceramics" },
+    { category: "PETROLIANA", title: "Beauty Shoppe porcelain sign", theme: "ceramics" },
+  ];
+  const [c] = themeCounts(items, [], cfg);
+  assert.deepEqual([c.theme, c.count, c.movable, c.breakdown], ["ceramics", 3, 2, { CURIOSITIES: 2, PETROLIANA: 1 }]);
+  assert.deepEqual(themeCounts(items, [{ key: "CERAMICS", slug: "ceramics", theme: null }], cfg), []);
+  assert.deepEqual(themeCounts(items, [], { ...cfg, threshold: 4 }), []);
+});
+
+test("draft tree: keywords beat shops, needShop keeps antiques apart", () => {
+  assert.equal(placeInDraft({ title: "Gino Sarfatti floor lamp", url: "https://www.pamono.com/x" }).key, "LIGHTING");
+  assert.equal(placeInDraft({ title: "Something odd", url: "https://www.pamono.com/x" }).key, "DESIGN");
+  assert.equal(placeInDraft({ title: "Georgian oak bureau", url: "https://www.sellingantiques.co.uk/1" }).key, "ANTIQUE_FURNITURE");
+  assert.equal(placeInDraft({ title: "Ms. Pac-Man cocktail table", url: "https://vintagearcade.net/a" }).key, "ARCADE_PINBALL");
+  assert.equal(placeInDraft({ title: "Plain thing", url: "https://nowhere.example/" }), null);
+  const { counts, unplaced } = draftCounts([{ title: "Leica M2" }, { title: "Plain thing" }]);
+  assert.equal(counts.find((c) => c.node.key === "CAMERAS").total, 1);
+  assert.deepEqual(unplaced, ["Plain thing"]);
+});
+
+test("category tree helpers", () => {
+  const rows = [
+    { key: "P", label: "Posters", parentKey: null },
+    { key: "R", label: "Rock", parentKey: "P" },
+    { key: "A", label: "Advertising", parentKey: "P" },
+    { key: "C", label: "Curiosities", parentKey: null },
+  ];
+  assert.deepEqual(orderTree(rows).map((r) => r.key), ["C", "P", "A", "R"]);
+  assert.deepEqual(descendantKeys(rows, "P").sort(), ["A", "P", "R"]);
+  assert.equal(pathLabel(rows.map((r) => ({ ...r, slug: "", blurb: "", theme: null, sortOrder: 0 })), "R"), "Posters › Rock");
+});

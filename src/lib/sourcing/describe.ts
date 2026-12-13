@@ -5,9 +5,9 @@
  * find gets a plain one-line description you can edit before posting.
  */
 import Anthropic, { BadRequestError } from "@anthropic-ai/sdk";
-import type { Category, SourceSite } from "@prisma/client";
+import type { SourceSite } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { CATEGORY_BY_VALUE, SOURCE_LABELS } from "@/lib/categories";
+import { SOURCE_LABELS } from "@/lib/categories";
 import {
   VOICES,
   VOICE_BY_ID,
@@ -47,7 +47,8 @@ export async function chooseVoice(picked: string | null | undefined): Promise<Vo
 /** The facts a voice may use, from a find. */
 export function factsOf(find: {
   title: string;
-  category: Category;
+  category: string;
+  categoryLabel?: string | null;
   sourceSite: SourceSite;
   eraTag: string | null;
   price: number | null;
@@ -57,7 +58,7 @@ export function factsOf(find: {
   const usd = find.price !== null ? `$${Math.round(find.price).toLocaleString("en-US")}` : null;
   return {
     title: find.title,
-    category: CATEGORY_BY_VALUE.get(find.category)?.label ?? find.category,
+    category: find.categoryLabel ?? find.category,
     source: SOURCE_LABELS[find.sourceSite] ?? find.sourceSite,
     era: find.eraTag,
     price: usd && find.priceText ? `${usd} (listed as ${find.priceText})` : usd,
@@ -136,12 +137,19 @@ export async function writeDescription(
 export async function describeFind(findId: string): Promise<void> {
   const find = await prisma.find.findUnique({
     where: { id: findId },
-    include: { queueItem: { select: { priceText: true, imageUrl: true } } },
+    include: {
+      queueItem: { select: { priceText: true, imageUrl: true } },
+      categoryRef: { select: { label: true } },
+    },
   });
   if (!find || find.status !== "DRAFT" || find.description !== "") return;
 
   const voice = await chooseVoice(find.voice);
-  const facts = factsOf({ ...find, priceText: find.queueItem?.priceText ?? null });
+  const facts = factsOf({
+    ...find,
+    categoryLabel: find.categoryRef.label,
+    priceText: find.queueItem?.priceText ?? null,
+  });
   const photo = find.images[0] ?? find.queueItem?.imageUrl ?? null;
   const { text } = await writeDescription(facts, voice, photo);
 

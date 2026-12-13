@@ -24,6 +24,7 @@ import {
   type NoImageWhy,
 } from "../src/lib/ingest/page-images";
 import { withPosterRules } from "../src/lib/posters";
+import { SUGGEST, themeOf } from "../src/lib/children";
 dotenv.config({ path: ".env.local" });
 
 type InboxItem = {
@@ -158,6 +159,16 @@ async function get(url: string, accept: string): Promise<Fetched> {
   return null;
 }
 
+function routeByTheme(
+  category: string,
+  item: { title: string; theme?: string | null },
+  themed: { key: string; theme: string | null }[],
+): string {
+  if (!SUGGEST.moveFrom.includes(category)) return category;
+  const theme = themeOf(item);
+  return (theme && themed.find((c) => c.theme === theme)?.key) || category;
+}
+
 function whyText(w: Partial<Record<NoImageWhy, number>>): string {
   return Object.entries(w)
     .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
@@ -289,14 +300,15 @@ type Totals = { read: number; queued: number; dupes: number; noImage: number; er
 
 async function main() {
   const { prisma } = await import("../src/lib/prisma");
+  const themed = await prisma.category.findMany({ where: { theme: { not: null } }, select: { key: true, theme: true } });
   const { fingerprint } = await import("../src/lib/sourcing/filters");
-  const { CATEGORIES } = await import("../src/lib/categories");
-  const { Category, SourceSite } = await import("@prisma/client");
-  const validCategories = new Set<string>(Object.values(Category));
+  const { SourceSite } = await import("@prisma/client");
+  const categories = await prisma.category.findMany({ select: { key: true, slug: true, label: true } });
+  const validCategories = new Set<string>(categories.map((c) => c.key));
   const validSources = new Set<string>(Object.values(SourceSite));
-  for (const c of CATEGORIES) {
-    CATEGORY_LABELS[c.label.toLowerCase()] = c.value;
-    CATEGORY_LABELS[c.slug] = c.value;
+  for (const c of categories) {
+    CATEGORY_LABELS[c.label.toLowerCase()] = c.key;
+    CATEGORY_LABELS[c.slug] = c.key;
   }
 
   if (!existsSync(INBOX)) {
@@ -391,6 +403,9 @@ async function main() {
         imageUrl: /^https?:\/\//i.test(given) ? given : null,
       });
     }
+
+    // A Curiosities item whose theme now has its own category goes there.
+    for (const p of prepared) p.category = routeByTheme(p.category, p, themed);
 
     // Skip ones already known before spending a page fetch on their image.
     const known = await prisma.queueItem.findMany({

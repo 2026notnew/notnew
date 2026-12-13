@@ -3,12 +3,18 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { quickAddFind, type QuickAddState } from "@/lib/actions";
-import { CATEGORIES, SOURCE_LABELS } from "@/lib/categories";
+import { SOURCE_LABELS, type CategoryOption } from "@/lib/categories";
 
 const inputClass =
   "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-zinc-100";
 
-export function RapidAddForm({ defaultCategory }: { defaultCategory: string }) {
+export function RapidAddForm({
+  defaultCategory,
+  categories,
+}: {
+  defaultCategory: string;
+  categories: CategoryOption[];
+}) {
   const [state, action, pending] = useActionState<QuickAddState, FormData>(
     quickAddFind,
     null,
@@ -57,8 +63,8 @@ export function RapidAddForm({ defaultCategory }: { defaultCategory: string }) {
                 onChange={(e) => setCategory(e.target.value)}
                 className={inputClass}
               >
-                {CATEGORIES.map((c) => (
-                  <option key={c.value} value={c.value}>
+                {categories.map((c) => (
+                  <option key={c.key} value={c.key}>
                     {c.label}
                   </option>
                 ))}

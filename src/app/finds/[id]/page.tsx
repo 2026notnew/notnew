@@ -5,8 +5,8 @@ import { after } from "next/server";
 import { SignInButton } from "@clerk/nextjs";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { CATEGORY_BY_VALUE, sourceLabel as labelFor } from "@/lib/categories";
-import { posterChildLabel } from "@/lib/posters";
+import { sourceLabel as labelFor } from "@/lib/categories";
+import { childLabel } from "@/lib/children";
 import { setFeatured, unpublishFind, setAvailability } from "@/lib/actions";
 import { effectiveAvailability, unavailableLine } from "@/lib/availability";
 import { checkFindOnView } from "@/lib/ingest/check";
@@ -20,6 +20,7 @@ async function getFind(id: string) {
     where: { id, status: "APPROVED" },
     include: {
       submittedByUser: { select: { username: true } },
+      categoryRef: { select: { slug: true, label: true } },
       comments: {
         where: { approved: true, parentId: null },
         orderBy: { createdAt: "asc" },
@@ -66,7 +67,7 @@ export default async function FindDetailPage({
       })
     : null;
 
-  const category = CATEGORY_BY_VALUE.get(find.category);
+  const category = find.categoryRef;
   const cover = find.images[0];
   const isStaff = user?.role === "ADMIN" || user?.role === "MODERATOR";
   const avail = effectiveAvailability(find);
@@ -87,9 +88,9 @@ export default async function FindDetailPage({
           </Link>
         )}
         {find.subcategories.map((s) => (
-          <Link key={s} href={`/categories/posters/${s}`} className="hover:underline">
+          <Link key={s} href={`/categories/${category?.slug}/${s}`} className="hover:underline">
             {" "}
-            · {posterChildLabel(s)}
+            · {childLabel(s)}
           </Link>
         ))}
         {find.eraTag && <span> · {find.eraTag}</span>}

@@ -1,34 +1,40 @@
 import Link from "next/link";
 import { FindCard } from "@/components/FindCard";
-import { getFindsByCategory } from "@/lib/queries";
-import type { CATEGORIES } from "@/lib/categories";
-import { POSTER_CHILDREN } from "@/lib/posters";
+import { getFindsInCategory } from "@/lib/queries";
+import { descendantKeys, type CategoryRow } from "@/lib/categories";
+import { getCategories } from "@/lib/categories-db";
 
-type Cat = (typeof CATEGORIES)[number];
-
-export async function CategoryView({ category, sub }: { category: Cat; sub?: string }) {
-  const child = sub ? POSTER_CHILDREN.find((c) => c.slug === sub) : undefined;
-  const finds = await getFindsByCategory(category.value, child?.slug);
-  const label = child ? `${child.label} ${category.label}` : category.label;
+/** One category page: the node, its children as filters, and everything under it. */
+export async function CategoryView({ node }: { node: CategoryRow }) {
+  const all = await getCategories();
+  const parent = node.parentKey ? all.find((c) => c.key === node.parentKey) : undefined;
+  // Filters are the node's own children; on a child page, its siblings.
+  const base = parent ?? node;
+  const kids = all.filter((c) => c.parentKey === base.key);
+  const keys = descendantKeys(all, node.key);
+  const slugs = all.filter((c) => keys.includes(c.key)).map((c) => c.slug);
+  const finds = await getFindsInCategory(keys, slugs);
+  // "Rock Posters" reads well for Posters' children; elsewhere the child's own label.
+  const label = parent?.key === "POSTERS" ? `${node.label} ${parent.label}` : node.label;
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
       <header className="mb-8">
-        {child && (
-          <Link href={`/categories/${category.slug}`} className="text-sm text-zinc-500 hover:underline">
-            ← {category.label}
+        {parent && (
+          <Link href={`/categories/${parent.slug}`} className="text-sm text-zinc-500 hover:underline">
+            ← {parent.label}
           </Link>
         )}
         <h1 className="text-3xl font-black tracking-tight">{label}</h1>
-        <p className="mt-1 text-zinc-600 dark:text-zinc-400">{child?.blurb ?? category.blurb}</p>
-        {category.value === "POSTERS" && (
+        <p className="mt-1 text-zinc-600 dark:text-zinc-400">{node.blurb || parent?.blurb}</p>
+        {kids.length > 0 && (
           <nav className="mt-4 flex flex-wrap gap-2 text-sm">
-            {[{ slug: "", label: "All posters" }, ...POSTER_CHILDREN].map((c) => {
-              const active = (child?.slug ?? "") === c.slug;
+            {[{ key: base.key, slug: "", label: `All ${base.label.toLowerCase()}` }, ...kids].map((c) => {
+              const active = c.key === node.key;
               return (
                 <Link
-                  key={c.slug || "all"}
-                  href={`/categories/posters${c.slug ? `/${c.slug}` : ""}`}
+                  key={c.key}
+                  href={`/categories/${base.slug}${c.slug ? `/${c.slug}` : ""}`}
                   className={`rounded-full border px-3 py-1 ${
                     active
                       ? "border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-black"

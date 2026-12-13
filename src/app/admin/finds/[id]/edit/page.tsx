@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/admin";
 import { restoreRevision } from "@/lib/actions";
 import { EditFindForm } from "./EditFindForm";
+import { categoryOptions } from "@/lib/categories-db";
 
 function timeAgo(date: Date): string {
   const mins = Math.round((Date.now() - date.getTime()) / 60000);
@@ -50,6 +51,7 @@ export default async function EditFindPage({
       </p>
 
       <EditFindForm
+        categories={await categoryOptions()}
         find={{
           id: find.id,
           title: find.title,

@@ -3,12 +3,12 @@
  * Admin > Sources. Once added they live in the database: edit, pause or
  * delete them there. Global block and boost words (config.ts) apply on top.
  */
-import type { Category, SourceSite } from "@prisma/client";
+import type { SourceSite } from "@prisma/client";
 
 export type StarterSearch = {
   source: SourceSite;
   query: string;
-  category: Category;
+  category: string;
   minPrice?: number;
   excludeWords?: string[];
   boostWords?: string[];

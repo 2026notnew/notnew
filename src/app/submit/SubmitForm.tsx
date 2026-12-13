@@ -6,13 +6,13 @@ import {
   fetchListingMeta,
   type SubmitState,
 } from "@/lib/actions";
-import { CATEGORIES, SOURCE_LABELS } from "@/lib/categories";
+import { SOURCE_LABELS, type CategoryOption } from "@/lib/categories";
 import { ImageUploader } from "@/components/ImageUploader";
 
 const inputClass =
   "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-zinc-100";
 
-export function SubmitForm() {
+export function SubmitForm({ categories }: { categories: CategoryOption[] }) {
   const [state, action, pending] = useActionState<SubmitState, FormData>(
     submitFind,
     null,
@@ -126,8 +126,8 @@ export function SubmitForm() {
             <option value="" disabled>
               Choose…
             </option>
-            {CATEGORIES.map((c) => (
-              <option key={c.value} value={c.value}>
+            {categories.map((c) => (
+              <option key={c.key} value={c.key}>
                 {c.label}
               </option>
             ))}

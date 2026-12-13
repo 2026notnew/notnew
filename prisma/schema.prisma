@@ -51,16 +51,6 @@ enum SourceSite {
   JAPANCAMERAHUNTER
 }
 
-enum Category {
-  POSTERS // children (rock, advertising) live in Find/QueueItem.subcategories
-  AUTOMOTIVE
-  PETROLIANA
-  GARAGE_TOOLS
-  MOTORCYCLES
-  WATCHES
-  MID_CENTURY_MODERN
-  CURIOSITIES
-}
 
 // The daily finds queue (src/lib/sourcing): POOL is everything that passed
 // the filters; each day's best go to QUEUED for you to approve or skip.
@@ -123,7 +113,8 @@ model Find {
   theme       String?
   images       String[]
   sourceImages String[]
-  category     Category
+  category     String @default("CURIOSITIES")
+  categoryRef Category @relation(fields: [category], references: [key], onUpdate: Cascade)
   eraTag       String?
   location     String?
   availability Availability @default(AVAILABLE)
@@ -180,7 +171,8 @@ model SavedSearch {
   id        String     @id @default(cuid())
   source    SourceSite
   query     String
-  category  Category
+  category  String @default("CURIOSITIES")
+  categoryRef Category @relation(fields: [category], references: [key], onUpdate: Cascade)
   region    String? // e.g. Craigslist site subdomain "sfbay"; ignored by API sources
   minPrice  Int        @default(100)
   active    Boolean    @default(true)
@@ -211,7 +203,8 @@ model QueueItem {
   location     String?
   imageUrl     String
   sourceImages String[]    @default([])
-  category     Category
+  category     String @default("CURIOSITIES")
+  categoryRef Category @relation(fields: [category], references: [key], onUpdate: Cascade)
   eraYear      Int?
   listedAt     DateTime?
   seller       String?
@@ -293,4 +286,65 @@ model Flag {
 
   @@index([status])
   @@index([findId])
+}
+
+
+// Categories live here, not in code: add, nest (parentKey) or rename rows and
+// the site follows. key is what items store and never changes; slug is the URL.
+// Curiosities is the default and the feeder that suggestions grow out of.
+model Category {
+  key           String     @id
+  slug          String     @unique
+  label         String
+  blurb         String     @default("")
+  parentKey     String?
+  parent        Category?  @relation("CategoryTree", fields: [parentKey], references: [key], onUpdate: Cascade)
+  children      Category[] @relation("CategoryTree")
+  // The importer theme that feeds it, for categories made from a suggestion.
+  theme         String?    @unique
+  sortOrder     Int        @default(0)
+  createdAt     DateTime   @default(now())
+  createdByName String?
+
+  finds         Find[]
+  queueItems    QueueItem[]
+  savedSearches SavedSearch[]
+
+  @@index([parentKey])
+}
+
+enum SuggestionStatus {
+  OPEN
+  CREATED
+  DISMISSED
+}
+
+// Written nightly by scripts/suggest-categories.ts; acted on only by a click on /admin.
+model CategorySuggestion {
+  id            String           @id @default(cuid())
+  theme         String           @unique
+  count         Int
+  breakdown     String[] // "CURIOSITIES:14", one per category the items are in now
+  examples      String[]
+  status        SuggestionStatus @default(OPEN)
+  computedAt    DateTime
+  decidedAt     DateTime?
+  decidedByName String?
+  categoryKey   String? // the category the click created
+
+  @@index([status])
+}
+
+// Every change made on /admin/categories: who, when, and what it touched.
+model CategoryLog {
+  id          String   @id @default(cuid())
+  action      String // CREATE, RENAME, NEST, MERGE, MOVE_ITEMS, ACCEPT_SUGGESTION, DISMISS_SUGGESTION, APPLY_DRAFT
+  categoryKey String?
+  detail      Json
+  actorId     String?
+  actorName   String
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([categoryKey])
 }
