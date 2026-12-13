@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { posterSubcategories } from "@/lib/posters";
 import { getCurrentUser } from "@/lib/auth";
 import { requireStaff, requireAdmin } from "@/lib/admin";
 import { CATEGORIES, SOURCE_LABELS } from "@/lib/categories";
@@ -134,6 +135,7 @@ export async function submitFind(
       title,
       description,
       category: category as Category,
+      subcategories: posterSubcategories(category, { title, url }),
       sourceSite: sourceSite as SourceSite,
       price,
       eraTag,
@@ -142,6 +144,7 @@ export async function submitFind(
       images,
       sourceImages,
       status: "PENDING",
+      origin: "HUMAN",
       submittedBy: user.id,
     },
   });
@@ -618,6 +621,7 @@ export async function updateFind(
       title,
       description,
       category: category as Category,
+      subcategories: posterSubcategories(category, { title, url }),
       sourceSite: sourceSite as SourceSite,
       url,
       price,
@@ -680,6 +684,7 @@ export async function restoreRevision(formData: FormData): Promise<void> {
       description: snap.description,
       url: snap.url,
       category: snap.category as Category,
+      subcategories: posterSubcategories(snap.category, { title: snap.title, url: snap.url }),
       sourceSite: snap.sourceSite as SourceSite,
       price: snap.price,
       eraTag: snap.eraTag,
@@ -735,6 +740,7 @@ export async function quickAddFind(
       description: description || "Catalogued — details to follow.",
       url: url || "",
       category: category as Category,
+      subcategories: posterSubcategories(category, { title, url }),
       sourceSite: sourceSite as SourceSite,
       price,
       eraTag,
@@ -742,6 +748,7 @@ export async function quickAddFind(
       images: [],
       sourceImages: [],
       status: "DRAFT",
+      origin: "HUMAN",
       submittedBy: staff.id,
     },
   });

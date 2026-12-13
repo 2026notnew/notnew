@@ -52,7 +52,7 @@ enum SourceSite {
 }
 
 enum Category {
-  ROCK_POSTERS
+  POSTERS // children (rock, advertising) live in Find/QueueItem.subcategories
   AUTOMOTIVE
   PETROLIANA
   GARAGE_TOOLS
@@ -64,6 +64,12 @@ enum Category {
 
 // The daily finds queue (src/lib/sourcing): POOL is everything that passed
 // the filters; each day's best go to QUEUED for you to approve or skip.
+// Who put a find or candidate in: a person on the site, or the importer/sourcing code.
+enum Origin {
+  HUMAN
+  AUTOMATED
+}
+
 enum QueueStatus {
   POOL
   QUEUED
@@ -124,6 +130,9 @@ model Find {
   expiresAt    DateTime?
   featured     Boolean      @default(false)
   autoIngested Boolean      @default(false)
+  origin       Origin       @default(HUMAN)
+  // Child slugs under the category (Posters: rock, advertising). Empty = parent only.
+  subcategories String[]    @default([])
   externalId   String?
   // Listing checks (src/lib/ingest/check.ts): when the source was last asked,
   // when and why it said the listing is gone, and Craigslist relistings.
@@ -215,6 +224,8 @@ model QueueItem {
   queuedAt     DateTime?
   reviewedAt   DateTime?
   voice        String?
+  origin       Origin      @default(AUTOMATED)
+  subcategories String[]   @default([])
   sourceName   String? // shop name when source is OTHER, shown as the source label
   theme        String? // e.g. "movie posters"; a theme that reaches ~15 finds becomes a category
 
@@ -226,6 +237,7 @@ model QueueItem {
 
   @@unique([source, externalId])
   @@index([status, queuedAt])
+  @@index([status, origin, queuedAt])
   @@index([fingerprint])
   @@index([theme])
   @@index([searchId, status])

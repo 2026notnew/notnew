@@ -21,7 +21,7 @@ const SEED_FINDS: {
     description:
       "An original first-printing Family Dog handbill from the Avalon, not a reproduction. The registration on the orange ink is crisp and the corners are clean. These rarely surface outside of serious collections.",
     price: 850,
-    category: "ROCK_POSTERS",
+    category: "POSTERS",
     sourceSite: "EBAY",
     eraTag: "1960s",
     featured: true,
@@ -98,7 +98,7 @@ const SEED_FINDS: {
     description:
       "Lee Conklin artwork in full first-print saturation. Pinholes only, no tape, no trimming. A cornerstone Bill Graham piece.",
     price: 425,
-    category: "ROCK_POSTERS",
+    category: "POSTERS",
     sourceSite: "ETSY",
     eraTag: "1960s",
     featured: false,

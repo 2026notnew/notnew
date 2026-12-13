@@ -39,16 +39,16 @@ export const CATEGORIES: {
     blurb: "Vintage bikes, parts, and two-wheeled curiosities.",
   },
   {
+    value: "POSTERS",
+    slug: "posters",
+    label: "Posters",
+    blurb: "Rock, advertising, film and travel posters, and the odd broadside.",
+  },
+  {
     value: "PETROLIANA",
     slug: "petroliana",
     label: "Petroliana",
     blurb: "Gas station signs, pumps, oil cans, and garage advertising.",
-  },
-  {
-    value: "ROCK_POSTERS",
-    slug: "rock-posters",
-    label: "Rock Posters",
-    blurb: "Concert posters, handbills, and music memorabilia.",
   },
   {
     value: "WATCHES",

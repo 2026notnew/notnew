@@ -20,6 +20,7 @@ const findCardSelect = {
   images: true,
   sourceImages: true,
   category: true,
+  subcategories: true,
   eraTag: true,
   location: true,
   availability: true,
@@ -50,9 +51,9 @@ export async function getHotFinds(limit = 24) {
     .slice(0, limit);
 }
 
-export async function getFindsByCategory(category: Category, limit = 48) {
+export async function getFindsByCategory(category: Category, sub?: string, limit = 48) {
   return prisma.find.findMany({
-    where: { status: "APPROVED", category },
+    where: { status: "APPROVED", category, ...(sub ? { subcategories: { has: sub } } : {}) },
     orderBy: [{ score: "desc" }, { createdAt: "desc" }],
     take: limit,
     select: findCardSelect,

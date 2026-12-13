@@ -17,7 +17,7 @@
     { "source": "CRAIGSLIST", "match": ["craigslist.org"], "currency": "USD", "country": "US" }
   ],
   "categories": [
-    { "category": "ROCK_POSTERS", "keywords": ["concert poster", "gig poster", "handbill", "fillmore", "avalon ballroom", "family dog", "tour poster", "rock poster"] },
+    { "category": "POSTERS", "keywords": ["concert poster", "gig poster", "handbill", "fillmore", "avalon ballroom", "family dog", "tour poster", "rock poster"] },
     { "category": "WATCHES", "keywords": ["watch", "wristwatch", "chronograph", "rolex", "omega", "seamaster", "speedmaster", "heuer", "longines", "pocket watch"] },
     { "category": "MOTORCYCLES", "keywords": ["motorcycle", "harley", "triumph bonneville", "norton", "bsa", "indian chief", "motorbike"] },
     { "category": "PETROLIANA", "keywords": ["gas pump", "petrol pump", "oil can", "gas station", "porcelain sign", "texaco", "mobilgas", "gilmore", "shell oil"] },

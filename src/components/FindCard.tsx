@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CATEGORY_BY_VALUE, sourceLabel } from "@/lib/categories";
 import { effectiveAvailability } from "@/lib/availability";
 import type { FindCardData } from "@/lib/queries";
+import { posterChildLabel } from "@/lib/posters";
 
 function formatPrice(price: number | null): string {
   if (price == null) return "—";
@@ -72,6 +73,11 @@ export function FindCard({ find, featured = false }: { find: FindCardData; featu
               {category.label}
             </Link>
           )}
+          {find.subcategories.map((s) => (
+            <Link key={s} href={`/categories/posters/${s}`} className="font-medium uppercase tracking-wide hover:text-zinc-900 dark:hover:text-zinc-100">
+              · {posterChildLabel(s)}
+            </Link>
+          ))}
           {find.eraTag && <span>· {find.eraTag}</span>}
         </div>
 

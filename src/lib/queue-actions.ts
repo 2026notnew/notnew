@@ -40,6 +40,7 @@ export async function approveQueueItem(formData: FormData): Promise<void> {
       title: item.title,
       description: "", // written in the background, below
       category: item.category,
+      subcategories: item.subcategories,
       sourceSite: item.source,
       sourceName: item.sourceName,
       theme: item.theme,
@@ -50,6 +51,7 @@ export async function approveQueueItem(formData: FormData): Promise<void> {
       sourceImages: hero ? item.sourceImages : [item.imageUrl, ...item.sourceImages],
       externalId: item.externalId,
       autoIngested: true,
+      origin: item.origin,
       status: "DRAFT",
       voice: voice.id,
       submittedBy: botId,

@@ -15,6 +15,15 @@ import dotenv from "dotenv";
 import { readFileSync, readdirSync, mkdirSync, renameSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, basename } from "node:path";
+import {
+  imageFromPage,
+  shopifyCatalogImages,
+  shopifyHandle,
+  shopifyImage,
+  shopifyJsUrl,
+  type NoImageWhy,
+} from "../src/lib/ingest/page-images";
+import { withPosterRules } from "../src/lib/posters";
 dotenv.config({ path: ".env.local" });
 
 type InboxItem = {
@@ -36,7 +45,11 @@ type Rules = {
 };
 
 const IMAGE_TIMEOUT_MS = 15_000;
-const IMAGE_CONCURRENCY = 4;
+// One request at a time per shop, a short pause between them; shops run side by side.
+const PER_HOST_PAUSE_MS = 1_500;
+const HOSTS_AT_ONCE = 6;
+const RETRY_429_DEFAULT_MS = 20_000;
+const RETRY_429_MAX_MS = 60_000;
 const UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 
@@ -121,39 +134,155 @@ function themeFor(given: string, text: string): string | null {
   return null;
 }
 
-async function ogImage(pageUrl: string): Promise<string | null> {
-  try {
-    const res = await fetch(pageUrl, {
-      headers: { "User-Agent": UA, Accept: "text/html", "Accept-Language": "en-US,en;q=0.9" },
-      redirect: "follow",
-      signal: AbortSignal.timeout(IMAGE_TIMEOUT_MS),
-    });
-    if (!res.ok) return null;
-    const html = (await res.text()).slice(0, 800_000);
-    const m =
-      html.match(/<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]*content=["']([^"']+)/i) ??
-      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]*property=["']og:image["']/i);
-    if (!m) return null;
-    const src = m[1].replace(/&amp;/g, "&").trim();
-    return new URL(src, res.url || pageUrl).href.replace(/^http:/, "https:");
-  } catch {
-    return null;
+type Fetched = { status: number; body: string; finalUrl: string } | null;
+
+/** GET with one retry after a 429, waiting what Retry-After asks (capped). */
+async function get(url: string, accept: string): Promise<Fetched> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(url, {
+        headers: { "User-Agent": UA, Accept: accept, "Accept-Language": "en-US,en;q=0.9" },
+        redirect: "follow",
+        signal: AbortSignal.timeout(IMAGE_TIMEOUT_MS),
+      });
+      if (res.status === 429 && attempt === 0) {
+        const ra = Number(res.headers.get("retry-after"));
+        await sleep(Number.isFinite(ra) && ra > 0 ? Math.min(ra * 1000, RETRY_429_MAX_MS) : RETRY_429_DEFAULT_MS);
+        continue;
+      }
+      return { status: res.status, body: (await res.text()).slice(0, 800_000), finalUrl: res.url || url };
+    } catch {
+      return null;
+    }
   }
+  return null;
 }
 
-/** Run fn over items, `limit` at a time. */
-async function pool<T, R>(items: T[], limit: number, fn: (x: T) => Promise<R>): Promise<R[]> {
-  const out: R[] = new Array(items.length);
+function whyText(w: Partial<Record<NoImageWhy, number>>): string {
+  return Object.entries(w)
+    .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
+    .map(([k, n]) => `${k} ${n}`)
+    .join(", ");
+}
+
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/**
+ * The listing's photo: Shopify product JSON first (for /products/ URLs), then
+ * the page's og:image, then its JSON-LD Product image. Requests to one host
+ * are made by the caller one at a time; `pause` spaces out the second one.
+ */
+async function findImage(
+  pageUrl: string,
+  pause: () => Promise<void>,
+): Promise<{ image: string } | { why: NoImageWhy }> {
+  const js = shopifyJsUrl(pageUrl);
+  if (js) {
+    const r = await get(js, "application/json");
+    if (r && r.status === 200) {
+      let body: unknown = null;
+      try {
+        body = JSON.parse(r.body);
+      } catch {}
+      const image = shopifyImage(body, pageUrl);
+      if (image) return { image };
+    }
+    await pause();
+  }
+  const r = await get(pageUrl, "text/html,application/xhtml+xml");
+  if (!r) return { why: "no response" };
+  return imageFromPage(r.status, r.body, r.finalUrl);
+}
+
+/**
+ * Fill in missing photos. Items are grouped by host: each host's items go one
+ * after another with a pause between requests, and up to HOSTS_AT_ONCE hosts
+ * run in parallel. Returns why each item still has no photo.
+ */
+// Shopify rate-limits by IP across all its shops, so a shop's whole catalog is
+// read in a few bulk requests (250 products each) instead of one per item.
+const CATALOG_PAGES_MAX = 12;
+const catalogs = new Map<string, Promise<Map<string, string> | null>>();
+// A shop that blocks twice in a row is left alone for the rest of the run.
+const BLOCKS_BEFORE_GIVING_UP = 2;
+const givenUp = new Set<string>();
+
+function shopifyCatalog(origin: string): Promise<Map<string, string> | null> {
+  let c = catalogs.get(origin);
+  if (!c) {
+    c = (async () => {
+      const all = new Map<string, string>();
+      for (let page = 1; page <= CATALOG_PAGES_MAX; page++) {
+        if (page > 1) await sleep(PER_HOST_PAUSE_MS);
+        const r = await get(`${origin}/products.json?limit=250&page=${page}`, "application/json");
+        if (!r || r.status !== 200) return page === 1 ? null : all;
+        let body: unknown = null;
+        try {
+          body = JSON.parse(r.body);
+        } catch {
+          return page === 1 ? null : all;
+        }
+        const got = shopifyCatalogImages(body, origin);
+        for (const [k, v] of got) all.set(k, v);
+        if (got.size < 250) break;
+      }
+      return all;
+    })();
+    catalogs.set(origin, c);
+  }
+  return c;
+}
+
+async function fillImages<T extends { url: string; imageUrl: string | null }>(
+  items: T[],
+): Promise<Map<T, NoImageWhy>> {
+  const why = new Map<T, NoImageWhy>();
+  const byHost = new Map<string, T[]>();
+  for (const it of items) {
+    if (it.imageUrl) continue;
+    const host = new URL(it.url).hostname.replace(/^www\./, "");
+    byHost.set(host, [...(byHost.get(host) ?? []), it]);
+  }
+  const hosts = [...byHost.values()];
   let next = 0;
   await Promise.all(
-    Array.from({ length: Math.min(limit, items.length) }, async () => {
-      while (next < items.length) {
-        const i = next++;
-        out[i] = await fn(items[i]);
+    Array.from({ length: Math.min(HOSTS_AT_ONCE, hosts.length) }, async () => {
+      while (next < hosts.length) {
+        const all = hosts[next++];
+        const host = new URL(all[0].url).hostname;
+        let queue = all;
+        if (all.some((it) => shopifyJsUrl(it.url)) && !givenUp.has(host)) {
+          const cat = await shopifyCatalog(new URL(all[0].url).origin);
+          if (cat) {
+            for (const it of all) {
+              const img = cat.get(shopifyHandle(it.url) ?? "");
+              if (img) it.imageUrl = img;
+            }
+            queue = all.filter((it) => !it.imageUrl);
+          }
+          await sleep(PER_HOST_PAUSE_MS);
+        }
+        let blocks = 0;
+        for (let k = 0; k < queue.length; k++) {
+          if (givenUp.has(host)) {
+            why.set(queue[k], "blocked");
+            continue;
+          }
+          if (k > 0) await sleep(PER_HOST_PAUSE_MS);
+          const r = await findImage(queue[k].url, () => sleep(PER_HOST_PAUSE_MS));
+          if ("image" in r) {
+            queue[k].imageUrl = r.image;
+            blocks = 0;
+          } else {
+            why.set(queue[k], r.why);
+            blocks = r.why === "blocked" ? blocks + 1 : 0;
+            if (blocks >= BLOCKS_BEFORE_GIVING_UP) givenUp.add(host);
+          }
+        }
       }
     }),
   );
-  return out;
+  return why;
 }
 
 type Totals = { read: number; queued: number; dupes: number; noImage: number; errors: number };
@@ -183,6 +312,8 @@ async function main() {
   }
 
   const all: Totals = { read: 0, queued: 0, dupes: 0, noImage: 0, errors: 0 };
+  // Per shop: photos looked for, found, and why the rest had none.
+  const hostStats: Record<string, { tried: number; got: number; why: Partial<Record<NoImageWhy, number>> }> = {};
   let badFiles = 0;
   for (const file of files) {
     const path = join(INBOX, file);
@@ -209,6 +340,7 @@ async function main() {
       country: string | null;
       price: ReturnType<typeof parsePrice>;
       category: string;
+      subcategories: string[];
       theme: string | null;
       imageUrl: string | null;
     };
@@ -249,8 +381,13 @@ async function main() {
         externalId,
         country: shop.country ?? null,
         price: parsePrice(raw.price, shop.currency ?? "USD"),
-        category: categoryFor(str(raw.category), text, validCategories),
         theme: themeFor(str(raw.theme), text),
+        ...withPosterRules(categoryFor(str(raw.category), text, validCategories), {
+          title,
+          note: str(raw?.note),
+          url,
+          theme: themeFor(str(raw.theme), text),
+        }),
         imageUrl: /^https?:\/\//i.test(given) ? given : null,
       });
     }
@@ -280,14 +417,23 @@ async function main() {
       return !dupe;
     });
 
-    await pool(fresh, IMAGE_CONCURRENCY, async (p) => {
-      if (!p.imageUrl) p.imageUrl = await ogImage(p.url);
-    });
+    const needPhoto = fresh.filter((p) => !p.imageUrl);
+    const noImageWhy = await fillImages(fresh);
+    for (const p of needPhoto) {
+      const h = (hostStats[new URL(p.url).hostname.replace(/^www\./, "")] ??= { tried: 0, got: 0, why: {} });
+      h.tried++;
+      if (p.imageUrl) h.got++;
+    }
+    const fileWhy: Partial<Record<NoImageWhy, number>> = {};
 
     const now = new Date();
     for (const p of fresh) {
       if (!p.imageUrl) {
         t.noImage++;
+        const w = noImageWhy.get(p) ?? "no response";
+        const h = hostStats[new URL(p.url).hostname.replace(/^www\./, "")];
+        if (h) h.why[w] = (h.why[w] ?? 0) + 1;
+        fileWhy[w] = (fileWhy[w] ?? 0) + 1;
         continue;
       }
       const usd = p.price ? toUsd(p.price.amount, p.price.currency) : null;
@@ -303,7 +449,7 @@ async function main() {
       if (dryRun) {
         t.queued++;
         console.log(
-          `  would queue: [${p.source}${p.sourceName ? `: ${p.sourceName}` : ""}] ${p.category}` +
+          `  would queue: [${p.source}${p.sourceName ? `: ${p.sourceName}` : ""}] ${p.category}${p.subcategories.length ? `>${p.subcategories.join("+")}` : ""}` +
             `${p.theme ? ` / ${p.theme}` : ""} · ${p.price ? p.price.text : "no price"}` +
             `${usd != null && p.price?.currency !== "USD" ? ` (~$${usd})` : ""} · ${p.title.slice(0, 70)}`,
         );
@@ -319,6 +465,7 @@ async function main() {
           abroad: !!p.country && p.country !== "US",
           imageUrl: p.imageUrl,
           category: p.category as never,
+          subcategories: p.subcategories,
           fingerprint: fp,
           sourceName: p.sourceName,
           theme: p.theme,
@@ -330,6 +477,7 @@ async function main() {
             source: p.source as never,
             externalId: p.externalId,
             status: "QUEUED",
+            origin: "AUTOMATED",
             queuedAt: now,
             firstSeenAt: now,
             lastSeenAt: now,
@@ -344,7 +492,9 @@ async function main() {
     }
 
     console.log(
-      `${file}: read ${t.read}, queued ${t.queued}, dupes ${t.dupes}, no image ${t.noImage}, errors ${t.errors}`,
+      `${file}: read ${t.read}, queued ${t.queued}, dupes ${t.dupes}, no image ${t.noImage}` +
+        (t.noImage ? ` (${whyText(fileWhy)})` : "") +
+        `, errors ${t.errors}`,
     );
     for (const k of Object.keys(all) as (keyof Totals)[]) all[k] += t[k];
     if (!dryRun) {
@@ -358,6 +508,13 @@ async function main() {
       `no image ${all.noImage}, errors ${all.errors}` +
       (badFiles ? `, ${badFiles} unreadable file(s) left in the inbox` : ""),
   );
+  const zero = Object.entries(hostStats).filter(([, h]) => h.tried > 0 && h.got === 0);
+  if (zero.length) {
+    console.log("Shops that gave no photos this run:");
+    for (const [host, h] of zero.sort((a, b) => b[1].tried - a[1].tried)) {
+      console.log(`  ${host}: 0 of ${h.tried} (${whyText(h.why)})`);
+    }
+  }
   await prisma.$disconnect();
   if (badFiles) process.exitCode = 1;
 }

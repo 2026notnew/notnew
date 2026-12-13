@@ -6,6 +6,7 @@ import { SignInButton } from "@clerk/nextjs";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { CATEGORY_BY_VALUE, sourceLabel as labelFor } from "@/lib/categories";
+import { posterChildLabel } from "@/lib/posters";
 import { setFeatured, unpublishFind, setAvailability } from "@/lib/actions";
 import { effectiveAvailability, unavailableLine } from "@/lib/availability";
 import { checkFindOnView } from "@/lib/ingest/check";
@@ -85,6 +86,12 @@ export default async function FindDetailPage({
             {category.label}
           </Link>
         )}
+        {find.subcategories.map((s) => (
+          <Link key={s} href={`/categories/posters/${s}`} className="hover:underline">
+            {" "}
+            · {posterChildLabel(s)}
+          </Link>
+        ))}
         {find.eraTag && <span> · {find.eraTag}</span>}
       </div>
 

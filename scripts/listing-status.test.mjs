@@ -304,3 +304,83 @@ test("shopify product json", () => {
   assert.equal(classifyShopifyProduct(429, null).blocked, true);
   assert.equal(goneText("RESERVED"), "is on hold for another buyer");
 });
+
+// ---------------------------------------------------------------- photos for the importer
+import {
+  imageFromPage,
+  jsonLdImage,
+  shopifyCatalogImages,
+  shopifyHandle,
+  shopifyImage,
+  shopifyJsUrl,
+} from "../src/lib/ingest/page-images.ts";
+
+test("shopify: product JSON url and first image", () => {
+  assert.equal(
+    shopifyJsUrl("https://posterplus.com/products/some-poster-ppp042?variant=1"),
+    "https://posterplus.com/products/some-poster-ppp042.js",
+  );
+  assert.equal(shopifyJsUrl("https://shop.example/collections/all"), null);
+  assert.equal(
+    shopifyImage({ featured_image: "//cdn.shopify.com/s/files/a.jpg" }, "https://posterplus.com/"),
+    "https://cdn.shopify.com/s/files/a.jpg",
+  );
+  assert.equal(shopifyImage({ images: ["//cdn.shopify.com/b.jpg"] }, "https://x.example/"), "https://cdn.shopify.com/b.jpg");
+  assert.equal(shopifyImage({}, "https://x.example/"), null);
+});
+
+test("page photo: og:image first, then JSON-LD Product image", () => {
+  const pad = " ".repeat(5000);
+  const og = `<meta property="og:image" content="/img/a.jpg">${pad}`;
+  assert.deepEqual(imageFromPage(200, og, "https://s.example/item/1"), { image: "https://s.example/img/a.jpg" });
+  const ld = `<script type="application/ld+json">${JSON.stringify({
+    "@type": "Product",
+    image: [{ "@type": "ImageObject", url: "https://cdn.example/p.jpg" }],
+  })}</script>${pad}`;
+  assert.deepEqual(imageFromPage(200, ld, "https://s.example/"), { image: "https://cdn.example/p.jpg" });
+  assert.equal(jsonLdImage(`<script type="application/ld+json">{"@type":"Product","image":"p.jpg"}</script>`, "https://s.example/a/"), "https://s.example/a/p.jpg");
+});
+
+test("page photo: says why when there isn't one", () => {
+  const pad = " ".repeat(5000);
+  assert.deepEqual(imageFromPage(403, "", "https://s.example/"), { why: "blocked" });
+  assert.deepEqual(imageFromPage(200, "<title>Just a moment...</title>", "https://s.example/"), { why: "blocked" });
+  assert.deepEqual(imageFromPage(202, "", "https://s.example/"), { why: "holding page" });
+  assert.deepEqual(imageFromPage(200, "<html></html>", "https://s.example/"), { why: "holding page" });
+  assert.deepEqual(imageFromPage(404, "", "https://s.example/"), { why: "gone" });
+  assert.deepEqual(imageFromPage(200, `<html>${pad}</html>`, "https://s.example/"), { why: "no image on page" });
+});
+
+// ---------------------------------------------------------------- posters
+import { POSTER_RULES, classifyPoster } from "../src/lib/posters.ts";
+
+const P = (title, url = "https://shop.example/x") => classifyPoster(POSTER_RULES, { title, url });
+
+test("posters: children, both, and parent only", () => {
+  assert.deepEqual(P("1967 Fillmore concert poster, Grateful Dead").subcategories, ["rock"]);
+  assert.deepEqual(P("Pan Am travel poster, 1950s").subcategories, ["advertising"]);
+  assert.deepEqual(P("Bill Graham concert poster sponsored by Coca-Cola").subcategories, ["rock", "advertising"]);
+  const film = P("For a Few Dollars More, 1965 British quad");
+  assert.equal(film.poster, true);
+  assert.deepEqual(film.subcategories, []);
+});
+
+test("posters: look-alikes are not posters, poster shops are", () => {
+  assert.equal(P("Mahogany four poster bed, c.1840").poster, false);
+  assert.equal(P("Lot of 12 vintage postcards").poster, false);
+  assert.equal(P("Omega Speedmaster, ice cream dial").poster, false);
+  const shop = P("Zim Lines, Enjoy Your Trip, Go By Ship", "https://posterplus.com/products/zim");
+  assert.equal(shop.poster, true);
+  assert.ok(shop.subcategories.includes("advertising"));
+  assert.ok(shop.unsure.some((u) => u.includes("shop")));
+});
+
+test("shopify catalog: handle to first photo", () => {
+  assert.equal(shopifyHandle("https://x.example/collections/new/products/Big-Poster?v=1"), "big-poster");
+  const m = shopifyCatalogImages(
+    { products: [{ handle: "Big-Poster", images: [{ src: "//cdn.shopify.com/a.jpg" }] }, { handle: "none", images: [] }] },
+    "https://x.example",
+  );
+  assert.equal(m.get("big-poster"), "https://cdn.shopify.com/a.jpg");
+  assert.equal(m.has("none"), false);
+});
