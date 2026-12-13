@@ -52,7 +52,14 @@ export const HOT_VARIETY = {
   steepness: 2,
 };
 
-type Varied = { score: number; createdAt: Date; category: string; sourceSite: string; sourceName: string | null };
+type Varied = {
+  score: number;
+  createdAt: Date;
+  category: string;
+  sourceSite: string;
+  sourceName: string | null;
+  subcategories?: string[];
+};
 
 export const shopOf = (f: { sourceSite: string; sourceName: string | null }) =>
   `${f.sourceSite}:${(f.sourceName ?? "").toLowerCase()}`;
@@ -170,4 +177,89 @@ export function pickFeatured<T extends { id: string }>(
     }
   }
   return out;
+}
+
+// ---------------------------------------------------------------- favorites bias
+
+/** Share of Hot Finds given to a signed-in user's favorite categories, where enough exist. */
+export const FAVORITE_SHARE = 0.5;
+
+type Node = { key: string; parentKey: string | null; slug?: string };
+
+/** Categories a find counts toward: by key, or by a child's tag (Posters' Rock/Advertising). */
+export type Scope = { keys: Set<string>; slugs: Set<string> };
+export const inScope = (f: { category: string; subcategories?: string[] }, s: Scope) =>
+  s.keys.has(f.category) || (f.subcategories ?? []).some((t) => s.slugs.has(t));
+
+function below(all: Node[], key: string): string[] {
+  const out = [key];
+  for (let i = 0; i < out.length; i++) for (const c of all) if (c.parentKey === out[i]) out.push(c.key);
+  return out;
+}
+
+/**
+ * Which categories count as a user's favorites (each favorite and everything
+ * under it) and which as related: the configured cross-links of each favorite,
+ * plus its parent and the parent's other children, each with everything
+ * under it, minus the favorites themselves.
+ */
+export function favoriteScope(all: Node[], favoriteKeys: readonly string[], related: Record<string, string[]>) {
+  const exists = new Set(all.map((c) => c.key));
+  const fav = new Set(favoriteKeys.filter((k) => exists.has(k)).flatMap((k) => below(all, k)));
+  const rel = new Set<string>();
+  for (const k of favoriteKeys) {
+    if (!exists.has(k)) continue;
+    for (const r of related[k] ?? []) if (exists.has(r)) below(all, r).forEach((x) => rel.add(x));
+    const parent = all.find((c) => c.key === k)?.parentKey;
+    if (parent) below(all, parent).forEach((x) => rel.add(x));
+  }
+  for (const k of fav) rel.delete(k);
+  // Tags only mean something for nested categories (a top-level slug never appears as a tag).
+  const slugs = (keys: Set<string>) =>
+    new Set(all.filter((c) => keys.has(c.key) && c.parentKey && c.slug).map((c) => c.slug as string));
+  return { fav: { keys: fav, slugs: slugs(fav) }, rel: { keys: rel, slugs: slugs(rel) } };
+}
+
+/**
+ * Hot Finds for a user with favorites: about half the available slots from
+ * their favorite categories; if those run short, the rest of that half from
+ * related categories; the remaining slots from the usual varied mix. Within
+ * the favorites' half the per-category cap loosens only as far as needed to
+ * fill it (capped() tops up past caps when short). Shuffle, shop caps,
+ * interleaving and "sold or expired last" are as in variedHot. No favorites:
+ * exactly variedHot.
+ */
+export function variedHotFor<T extends Varied>(
+  finds: T[],
+  isAvailable: (f: T) => boolean,
+  scope: { fav: Scope; rel: Scope },
+  now: Date = new Date(),
+  limit = 24,
+  rand: () => number = Math.random,
+  v = HOT_VARIETY,
+  share = FAVORITE_SHARE,
+): T[] {
+  if (!scope.fav.keys.size) return variedHot(finds, isAvailable, now, limit, rand, v);
+  const ranked = rankHot(finds, isAvailable, now, finds.length);
+  const live = weightedShuffle(ranked.filter(isAvailable), v.pool, v.softness, rand, v.steepness);
+  const gone = ranked.filter((f) => !isAvailable(f));
+  const half = Math.round(limit * share);
+
+  const favCats = new Set(live.filter((f) => inScope(f, scope.fav)).map((f) => f.category)).size || 1;
+  const favPart = capped(live.filter((f) => inScope(f, scope.fav)), half, Math.max(v.perCategory, Math.ceil(half / favCats)), v.perShop);
+  const taken = new Set<T>(favPart);
+  const relPart = capped(live.filter((f) => inScope(f, scope.rel) && !taken.has(f)), half - favPart.length, v.perCategory, v.perShop);
+  relPart.forEach((f) => taken.add(f));
+  const restPart = capped(
+    live.filter((f) => !taken.has(f) && !inScope(f, scope.fav) && !inScope(f, scope.rel)),
+    limit - taken.size,
+    v.perCategory,
+    v.perShop,
+  );
+  restPart.forEach((f) => taken.add(f));
+  // Not enough of anything else: fill from what's left, favorites included.
+  const fill = capped(live.filter((f) => !taken.has(f)), limit - taken.size, v.perCategory, v.perShop);
+  const liveOut = interleave([...favPart, ...relPart, ...restPart, ...fill]);
+  const goneOut = interleave(capped(gone, limit - liveOut.length, v.perCategory, v.perShop));
+  return [...liveOut, ...goneOut];
 }

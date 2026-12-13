@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { effectiveAvailability } from "@/lib/availability";
-import { HOT_CANDIDATES, pickFeatured, rankHot, variedHot } from "@/lib/hot";
+import { HOT_CANDIDATES, favoriteScope, pickFeatured, rankHot, variedHot, variedHotFor } from "@/lib/hot";
+import RELATED from "../../config/related-categories.json";
 
 
 const findCardSelect = {
@@ -33,7 +34,7 @@ export const listable = (staff = false) => ({ status: "APPROVED" as const, ...(s
  * Home page: Featured (a random pick each load, src/lib/hot.ts pickFeatured)
  * and Hot Finds (ranked, varied, lightly shuffled: variedHot). Never cached.
  */
-export async function getHomeFinds(staff = false) {
+export async function getHomeFinds(staff = false, favoriteKeys: readonly string[] = []) {
   const [featured, recent] = await Promise.all([
     prisma.find.findMany({
       where: { status: "APPROVED", hasPhoto: true, featured: true },
@@ -53,7 +54,9 @@ export async function getHomeFinds(staff = false) {
   const now = new Date();
   return {
     featured: pickFeatured(featured, rankHot(recent, live, now, recent.length), (f) => live(f) && f.hasPhoto, 4),
-    hot: variedHot(recent, live, now, 24),
+    hot: favoriteKeys.length
+      ? variedHotFor(recent, live, favoriteScope(await prisma.category.findMany({ select: { key: true, parentKey: true, slug: true } }), favoriteKeys, RELATED.related), now, 24)
+      : variedHot(recent, live, now, 24),
   };
 }
 

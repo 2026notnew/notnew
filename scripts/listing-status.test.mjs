@@ -759,3 +759,84 @@ test("favorites: listed first under a heading, the full list after as before", (
   assert.deepEqual(ex.map((g) => g.options.map((o) => o.key)), [["POSTERS"], ["AUTOMOTIVE", "POSTERS", "POSTERS_ROCK"]]);
   assert.deepEqual(optionGroups(all, ["CAMERAS"], "CAMERAS"), [{ label: null, options: all.filter((c) => c.key !== "CAMERAS") }]);
 });
+
+// ---------------------------------------------------------------- hot finds: favorites bias
+import { favoriteScope, variedHotFor } from "../src/lib/hot.ts";
+import RELATED from "../config/related-categories.json" with { type: "json" };
+
+const TREE = [
+  { key: "AUTOMOTIVE", parentKey: null },
+  { key: "GARAGE_TOOLS", parentKey: null },
+  { key: "MOTORCYCLES", parentKey: null },
+  { key: "WATCHES", parentKey: null },
+  { key: "ANTIQUES", parentKey: null },
+  { key: "CLOCKS_INSTRUMENTS", parentKey: "ANTIQUES" },
+  { key: "PENS", parentKey: "ANTIQUES" },
+  { key: "POSTERS", parentKey: null },
+  { key: "POSTERS_ROCK", parentKey: "POSTERS", slug: "rock" },
+  { key: "POSTERS_ADVERTISING", parentKey: "POSTERS", slug: "advertising" },
+  { key: "CURIOSITIES", parentKey: null },
+  { key: "CAMERAS", parentKey: null },
+];
+
+test("favorites scope: Chris's examples are related", () => {
+  const sorted = (s) => [...s].sort();
+  let s = favoriteScope(TREE, ["AUTOMOTIVE"], RELATED.related);
+  assert.deepEqual(sorted(s.fav.keys), ["AUTOMOTIVE"]);
+  assert.deepEqual(sorted(s.rel.keys), ["GARAGE_TOOLS", "MOTORCYCLES"]);
+  s = favoriteScope(TREE, ["POSTERS_ROCK"], RELATED.related);
+  assert.deepEqual(sorted(s.rel.keys), ["POSTERS", "POSTERS_ADVERTISING"]); // rock posters -> all posters
+  s = favoriteScope(TREE, ["WATCHES"], RELATED.related);
+  assert.deepEqual(sorted(s.rel.keys), ["CLOCKS_INSTRUMENTS"]);
+  s = favoriteScope(TREE, ["POSTERS"], RELATED.related);
+  assert.deepEqual(sorted(s.fav.keys), ["POSTERS", "POSTERS_ADVERTISING", "POSTERS_ROCK"]); // a parent covers its children
+  assert.deepEqual(sorted(s.rel.keys), []);
+  assert.deepEqual(sorted(favoriteScope(TREE, ["GONE"], RELATED.related).fav.keys), []);
+  assert.deepEqual(sorted(favoriteScope(TREE, ["POSTERS_ROCK"], RELATED.related).fav.slugs), ["rock"]);
+});
+
+test("hot finds favorites: half from favorites, related tops up, rest the usual mix", () => {
+  const now = new Date("2026-12-13T12:00:00Z");
+  let n = 0;
+  const mk = (category, shopNo, hoursAgo, live = true) => ({
+    id: `f${n++}`, category, sourceSite: "OTHER", sourceName: `${category}-${shopNo % 4}`, score: 0, live,
+    createdAt: new Date(now.getTime() - hoursAgo * 36e5),
+  });
+  const many = (category, count, start) => Array.from({ length: count }, (_, i) => mk(category, i, start + i));
+  const base = [...many("CURIOSITIES", 40, 0), ...many("CAMERAS", 10, 1), ...many("POSTERS_ADVERTISING", 10, 2), ...many("PENS", 10, 3)];
+  const live = (f) => f.live;
+  const inCats = (out, cats) => out.filter((f) => cats.includes(f.category)).length;
+
+  // Plenty of favorites: 12 of 24 from them, though they're older than the rest.
+  const withAuto = [...base, ...many("AUTOMOTIVE", 30, 50)];
+  const a = variedHotFor(withAuto, live, favoriteScope(TREE, ["AUTOMOTIVE"], RELATED.related), now, 24, seeded(4));
+  assert.equal(a.length, 24);
+  assert.equal(inCats(a, ["AUTOMOTIVE"]), 12);
+
+  // Few favorites: related categories fill the rest of the half.
+  const fewAuto = [...base, ...many("AUTOMOTIVE", 5, 50), ...many("GARAGE_TOOLS", 4, 60), ...many("MOTORCYCLES", 10, 70)];
+  const b = variedHotFor(fewAuto, live, favoriteScope(TREE, ["AUTOMOTIVE"], RELATED.related), now, 24, seeded(4));
+  assert.equal(inCats(b, ["AUTOMOTIVE"]), 5);
+  assert.equal(inCats(b, ["AUTOMOTIVE", "GARAGE_TOOLS", "MOTORCYCLES"]), 12);
+  // The other half keeps the usual caps.
+  for (const c of ["CURIOSITIES", "CAMERAS", "PENS", "POSTERS_ADVERTISING"]) assert.ok(inCats(b, [c]) <= 4, c);
+
+  // Rock posters favored, none exist: all posters stand in.
+  const c = variedHotFor(base, live, favoriteScope(TREE, ["POSTERS_ROCK"], RELATED.related), now, 24, seeded(4));
+  assert.equal(inCats(c, ["POSTERS_ADVERTISING"]), 10);
+  // Rock posters are filed under Posters with a "rock" tag: those count as the favorite.
+  const tagged = [...base, ...many("POSTERS", 6, 80).map((f) => ({ ...f, subcategories: ["rock"] })), ...many("POSTERS", 8, 90)];
+  const rock = variedHotFor(tagged, live, favoriteScope(TREE, ["POSTERS_ROCK"], RELATED.related), now, 24, seeded(4));
+  assert.equal(rock.filter((f) => f.subcategories?.includes("rock")).length, 6);
+  assert.equal(inCats(rock, ["POSTERS", "POSTERS_ADVERTISING"]), 12); // the other 6 of the half: all posters
+
+  // Sold or expired still last, and no favorites means the normal list.
+  const d = variedHotFor([...withAuto, mk("AUTOMOTIVE", 0, 0, false)], live, favoriteScope(TREE, ["AUTOMOTIVE"], RELATED.related), now, 30, seeded(4));
+  assert.equal(d[d.length - 1].live, true, "30 live ones exist, so the sold one doesn't show");
+  const e = variedHotFor(withAuto, live, favoriteScope(TREE, [], RELATED.related), now, 24, seeded(4));
+  assert.deepEqual(e.map((f) => f.id), variedHot(withAuto, live, now, 24, seeded(4)).map((f) => f.id));
+  // Neighbours still differ where possible.
+  let same = 0;
+  for (let i = 1; i < a.length; i++) if (a[i].category === a[i - 1].category) same++;
+  assert.ok(same <= 2, `same-category neighbours: ${same}`);
+});

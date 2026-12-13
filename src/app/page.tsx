@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FindCard } from "@/components/FindCard";
+import { favoriteCategoryKeys } from "@/lib/categories-db";
 import { viewerIsStaff } from "@/lib/auth";
 import { getHomeFinds } from "@/lib/queries";
 
@@ -7,7 +8,8 @@ import { getHomeFinds } from "@/lib/queries";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const { featured, hot } = await getHomeFinds(await viewerIsStaff());
+  const [staff, favorites] = await Promise.all([viewerIsStaff(), favoriteCategoryKeys()]);
+  const { featured, hot } = await getHomeFinds(staff, favorites);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
