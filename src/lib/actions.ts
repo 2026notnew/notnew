@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { inferCountry, normalizeCountry } from "@/lib/country";
 import { hasPhoto, NO_PHOTO_MSG } from "@/lib/photos";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -143,6 +144,7 @@ export async function submitFind(
       price,
       eraTag,
       location,
+      country: inferCountry({ place: location, url }),
       expiresAt,
       images,
       sourceImages,
@@ -634,6 +636,8 @@ export async function updateFind(
       price,
       eraTag,
       location,
+      // Typed code wins; blank means work it out again from the place and link.
+      country: normalizeCountry(formData.get("country")) ?? inferCountry({ place: location, url }),
       expiresAt,
       images,
       sourceImages,
@@ -754,6 +758,7 @@ export async function quickAddFind(
       price,
       eraTag,
       location,
+      country: inferCountry({ place: location, url }),
       images: [],
       sourceImages: [],
       status: "DRAFT",

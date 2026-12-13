@@ -937,3 +937,31 @@ test("fillsCanvas needs both width and height (photos are cropped to fill, never
   assert.equal(fillsCanvas({ width: 1200, height: 400 }, tile), false); // too short: a 4:3 tile would enlarge it
   assert.equal(fillsCanvas({ width: 500, height: 800 }, tile), false);
 });
+
+// ---------------------------------------------------------------- country of origin
+import { inferCountry, isInternational, flagEmoji, countryName, normalizeCountry, countryFromPlace } from "../src/lib/country.ts";
+
+test("country: codes, flags and what counts as international", () => {
+  assert.equal(normalizeCountry("uk"), "GB");
+  assert.equal(normalizeCountry("fr"), "FR");
+  assert.equal(normalizeCountry("XX"), null);
+  assert.equal(normalizeCountry("France"), null);
+  assert.equal(flagEmoji("GB"), "🇬🇧");
+  assert.equal(countryName("JP"), "Japan");
+  assert.equal(isInternational("GB"), true);
+  assert.equal(isInternational("US"), false);
+  assert.equal(isInternational(null), false); // unknown is not flagged
+});
+
+test("country: inferred most-specific first (listing, shop, place, domain, currency)", () => {
+  assert.equal(inferCountry({ given: "IT", shop: "GB", url: "https://x.co.uk/a" }), "IT");
+  assert.equal(inferCountry({ shop: "NL", url: "https://x.fr/a" }), "NL");
+  assert.equal(inferCountry({ place: "Paris, France", url: "https://x.com" }), "FR");
+  assert.equal(inferCountry({ url: "https://antikbar.co.uk/products/x" }), "GB");
+  assert.equal(inferCountry({ url: "https://shop.example.com/x", currency: "JPY" }), "JP");
+  assert.equal(inferCountry({ url: "https://shop.example.com/x", currency: "EUR" }), null); // EUR alone says nothing
+  assert.equal(countryFromPlace("Austin, TX"), "US");
+  assert.equal(countryFromPlace("London, UK"), "GB");
+  assert.equal(countryFromPlace("Tokyo, Japan"), "JP");
+  assert.equal(countryFromPlace("Brooklyn"), null);
+});

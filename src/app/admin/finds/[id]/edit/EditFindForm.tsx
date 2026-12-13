@@ -20,6 +20,7 @@ export type EditFind = {
   price: number | null;
   eraTag: string | null;
   location: string | null;
+  country: string | null;
   expiresAt: string | null; // yyyy-mm-dd
   images: string[];
   sourceImages: string[];
@@ -157,6 +158,17 @@ export function EditFindForm({
             value={location}
             onChange={(e) => setLocation(e.target.value)}
             className={inputClass}
+          />
+        </label>
+
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          Country (2-letter code)
+          <input
+            name="country"
+            defaultValue={find.country ?? ""}
+            maxLength={2}
+            placeholder="worked out from location and link"
+            className={`${inputClass} uppercase`}
           />
         </label>
 

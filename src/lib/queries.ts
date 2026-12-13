@@ -12,6 +12,7 @@ const findCardSelect = {
   price: true,
   sourceSite: true,
   sourceName: true,
+  country: true,
   images: true,
   sourceImages: true,
   hasPhoto: true,

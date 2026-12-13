@@ -4,7 +4,7 @@
  * Plain HTTP and string rules; no AI anywhere.
  *
  * Input: ~/notnew-server/inbox/finds-*.json, each an array of
- *   { url, title, note?, price, shop, category?, imageUrl?, theme? }
+ *   { url, title, note?, price, shop, category?, imageUrl?, theme?, country?, location? }
  * Rules (shop -> source, keywords -> category/theme, currency rates):
  *   config/import-finds.json
  * Each file is moved to inbox/done/ once read.
@@ -24,6 +24,7 @@ import {
   type NoImageWhy,
 } from "../src/lib/ingest/page-images";
 import { withPosterRules } from "../src/lib/posters";
+import { inferCountry } from "../src/lib/country";
 import { fillsCanvas, probeImageSize, type Canvas, type ImageSize } from "../src/lib/image-size";
 import { SUGGEST, themeOf } from "../src/lib/children";
 dotenv.config({ path: ".env.local" });
@@ -37,11 +38,14 @@ type InboxItem = {
   category?: unknown;
   imageUrl?: unknown;
   theme?: unknown;
+  country?: unknown;
+  location?: unknown;
 };
 type ShopRule = { source: string; match: string[]; currency?: string; country?: string };
 type Rules = {
   usdPer: Record<string, number>;
   heroImage?: Canvas;
+  shopCountries?: Record<string, string>;
   shops: ShopRule[];
   categories: { category: string; keywords: string[] }[];
   themes: { theme: string; keywords: string[] }[];
@@ -402,14 +406,15 @@ async function main() {
       seenInFile.add(key);
       const text = words(`${title} ${str(raw.note)}`);
       const given = str(raw.imageUrl);
+      const price = parsePrice(raw.price, shop.currency ?? "USD");
       prepared.push({
         url: u.href,
         title,
         source: shop.source,
         sourceName: shop.sourceName,
         externalId,
-        country: shop.country ?? null,
-        price: parsePrice(raw.price, shop.currency ?? "USD"),
+        country: inferCountry({ given: raw.country, shop: shop.country ?? RULES.shopCountries?.[u.hostname.replace(/^www\./, "")], place: str(raw.location), url: u.href, currency: price?.currency }),
+        price,
         theme: themeFor(str(raw.theme), text),
         ...withPosterRules(categoryFor(str(raw.category), text, validCategories), {
           title,

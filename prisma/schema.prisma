@@ -112,6 +112,7 @@ model Find {
   price       Float?
   sourceSite  SourceSite
   sourceName  String? // shop name when sourceSite is OTHER, shown as the source label
+  country     String? // ISO 3166-1 alpha-2 of where the item is (src/lib/country.ts); null = unknown
   theme       String?
   images       String[]
   sourceImages String[]

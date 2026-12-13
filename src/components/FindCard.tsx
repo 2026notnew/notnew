@@ -4,6 +4,7 @@ import { isPhotoUrl } from "@/lib/photos";
 import { effectiveAvailability } from "@/lib/availability";
 import type { FindCardData } from "@/lib/queries";
 import { CoverImage } from "@/components/CoverImage";
+import { countryName, flagEmoji, isInternational } from "@/lib/country";
 import { childLabel } from "@/lib/children";
 
 function formatPrice(price: number | null): string {
@@ -43,6 +44,14 @@ export function FindCard({ find, featured = false }: { find: FindCardData; featu
             <div className="flex h-full items-center justify-center text-zinc-400">
               <span className="text-sm">No image</span>
             </div>
+          )}
+          {isInternational(find.country) && (
+            <span
+              title={`From ${countryName(find.country!)}`}
+              className="absolute bottom-2 left-2 rounded bg-white/90 px-1.5 py-0.5 text-xs font-semibold text-zinc-800 shadow-sm dark:bg-zinc-900/90 dark:text-zinc-100"
+            >
+              <span aria-hidden>{flagEmoji(find.country!)}</span> {find.country}
+            </span>
           )}
           {!find.hasPhoto && (
             <span className="absolute right-2 top-2 rounded bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
