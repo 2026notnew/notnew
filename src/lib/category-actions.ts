@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { runCategorySuggestions } from "@/lib/suggest-run";
 import type { Prisma, User } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, requireStaff } from "@/lib/admin";
@@ -398,4 +400,22 @@ export async function decideUserSuggestions(formData: FormData): Promise<void> {
     });
   });
   done();
+}
+
+// ---------------------------------------------------------------- on-demand suggestion run
+
+/** "Check for new categories": the nightly suggestion job, now. Logged; one run at a time. */
+export async function checkForNewCategories(): Promise<void> {
+  const staff = await requireStaff();
+  const run = await runCategorySuggestions(prisma);
+  if (run.busy) redirect("/admin/categories?checked=busy");
+  await prisma.$transaction((tx) =>
+    log(tx, staff, "CHECK_SUGGESTIONS", null, {
+      themes: run.themes.length,
+      newlyShown: run.newlyShown,
+      dropped: run.dropped,
+    }),
+  );
+  done();
+  redirect(`/admin/categories?checked=${run.newlyShown.length}`);
 }

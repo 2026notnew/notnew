@@ -718,3 +718,20 @@ test("featured: random from qualifying featured, hero first, topped up from hot 
   const many = Array.from({ length: 10 }, (_, i) => q(`m${i}`));
   assert.ok(pickFeatured(many, hot, (f) => f.ok, 4, seeded(5)).every((f) => f.id.startsWith("m")));
 });
+
+// ---------------------------------------------------------------- on-demand suggestion check
+import { suggestionDiff } from "../src/lib/suggest-diff.ts";
+
+test("suggestion check: counts only themes that newly show up", () => {
+  const prev = [
+    { theme: "cameras", status: "OPEN", count: 23 }, // still shown: not new
+    { theme: "ceramics", status: "OPEN", count: 0 }, // fell under before, back now: new
+    { theme: "clocks", status: "DISMISSED", count: 18 }, // dismissed stays dismissed
+    { theme: "pens", status: "CREATED", count: 20 }, // already a category
+    { theme: "radios", status: "OPEN", count: 16 }, // under the threshold now: dropped
+  ];
+  const { newlyShown, dropped } = suggestionDiff(prev, ["cameras", "ceramics", "clocks", "pens", "typewriters"], 15);
+  assert.deepEqual(newlyShown, ["ceramics", "typewriters"]);
+  assert.deepEqual(dropped, ["radios"]);
+  assert.deepEqual(suggestionDiff([], [], 15), { newlyShown: [], dropped: [] });
+});

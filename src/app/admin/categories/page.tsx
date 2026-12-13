@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { PendingButton } from "@/components/PendingButton";
 import { groupSuggestions, USER_SUGGEST } from "@/lib/user-suggestions";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/admin";
@@ -10,6 +11,7 @@ import { DRAFT, draftCounts } from "@/lib/category-draft";
 import {
   acceptSuggestion,
   applyDraft,
+  checkForNewCategories,
   createCategory,
   decideUserSuggestions,
   dismissSuggestion,
@@ -32,10 +34,10 @@ const h2 = "mb-3 text-sm font-bold uppercase tracking-wider text-zinc-500";
 export default async function CategoriesAdminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ cat?: string }>;
+  searchParams: Promise<{ cat?: string; checked?: string }>;
 }) {
   const staff = await requireStaff();
-  const { cat } = await searchParams;
+  const { cat, checked } = await searchParams;
   const all = await getCategories();
   const depth = (key: string | null): number => {
     let d = 0;
@@ -125,7 +127,23 @@ export default async function CategoriesAdminPage({
 
       {/* ---------------------------------------------------------- suggestions */}
       <section className="mb-10">
-        <h2 className={h2}>Suggested categories ({suggestions.length})</h2>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 className={`${h2} mb-0`}>Suggested categories ({suggestions.length})</h2>
+          <form action={checkForNewCategories}>
+            <PendingButton className={btn} pendingText="Checking…">
+              Check for new categories
+            </PendingButton>
+          </form>
+        </div>
+        {checked && (
+          <p role="status" className="mb-3 rounded-md border border-green-300 bg-green-50 px-3 py-2 text-sm text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-300">
+            {checked === "busy"
+              ? "A check is already running. Try again in a minute."
+              : checked === "0"
+                ? "Checked just now: no new suggestions."
+                : `Checked just now: ${checked} new ${checked === "1" ? "suggestion" : "suggestions"}.`}
+          </p>
+        )}
         <p className="mb-3 text-xs text-zinc-500">
           Importer themes with {SUGGEST.threshold}+ items, counted nightly. Accept creates a top-level
           category and moves the items now in {SUGGEST.moveFrom.join(", ").toLowerCase()} into it; items
