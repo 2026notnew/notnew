@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { FindCard } from "@/components/FindCard";
 import { viewerIsStaff } from "@/lib/auth";
-import { getFeaturedFinds, getHotFinds } from "@/lib/queries";
+import { getHomeFinds } from "@/lib/queries";
+
+// A fresh Featured pick and Hot Finds shuffle on every load.
+export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const staff = await viewerIsStaff();
-  const [featured, hot] = await Promise.all([
-    getFeaturedFinds(4, staff),
-    getHotFinds(24, staff),
-  ]);
+  const { featured, hot } = await getHomeFinds(await viewerIsStaff());
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">

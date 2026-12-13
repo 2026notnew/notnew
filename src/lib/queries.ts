@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { effectiveAvailability } from "@/lib/availability";
-import { HOT_CANDIDATES, rankHot } from "@/lib/hot";
+import { HOT_CANDIDATES, pickFeatured, rankHot, variedHot } from "@/lib/hot";
 
 
 const findCardSelect = {
@@ -29,13 +29,32 @@ const findCardSelect = {
 /** Public lists show only finds with a photo; staff see all (flagged on the card). */
 export const listable = (staff = false) => ({ status: "APPROVED" as const, ...(staff ? {} : { hasPhoto: true }) });
 
-export async function getFeaturedFinds(limit = 4, staff = false) {
-  return prisma.find.findMany({
-    where: { ...listable(staff), featured: true },
-    orderBy: { createdAt: "desc" },
-    take: limit,
-    select: findCardSelect,
-  });
+/**
+ * Home page: Featured (a random pick each load, src/lib/hot.ts pickFeatured)
+ * and Hot Finds (ranked, varied, lightly shuffled: variedHot). Never cached.
+ */
+export async function getHomeFinds(staff = false) {
+  const [featured, recent] = await Promise.all([
+    prisma.find.findMany({
+      where: { status: "APPROVED", hasPhoto: true, featured: true },
+      orderBy: { createdAt: "desc" },
+      take: 200,
+      select: findCardSelect,
+    }),
+    prisma.find.findMany({
+      where: listable(staff),
+      orderBy: { createdAt: "desc" },
+      take: HOT_CANDIDATES,
+      select: findCardSelect,
+    }),
+  ]);
+  const live = (f: { availability: FindCardData["availability"]; expiresAt: Date | null }) =>
+    effectiveAvailability(f) === "AVAILABLE";
+  const now = new Date();
+  return {
+    featured: pickFeatured(featured, rankHot(recent, live, now, recent.length), (f) => live(f) && f.hasPhoto, 4),
+    hot: variedHot(recent, live, now, 24),
+  };
 }
 
 /**
@@ -50,7 +69,7 @@ export async function getHotFinds(limit = 24, staff = false) {
     take: HOT_CANDIDATES,
     select: findCardSelect,
   });
-  return rankHot(recent, (f) => effectiveAvailability(f) === "AVAILABLE", new Date(), limit);
+  return variedHot(recent, (f) => effectiveAvailability(f) === "AVAILABLE", new Date(), limit);
 }
 
 /** Finds in a category or anything nested under it (keys), or tagged with one of those children (slugs). */

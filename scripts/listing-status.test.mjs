@@ -634,3 +634,87 @@ test("user suggestions: grouped by name with counts and suggesters", () => {
   assert.equal(groups[0].parentKey, "DESIGN"); // most suggested parent
   assert.equal(groups[0].name, "Typewriters"); // as first typed
 });
+
+// ---------------------------------------------------------------- hot finds variety + featured
+import { variedHot, capped, interleave, weightedShuffle, pickFeatured } from "../src/lib/hot.ts";
+
+// mulberry32: a small seeded random for repeatable tests.
+const seeded = (seed) => () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+  return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+};
+
+test("hot variety: caps, interleave, too-late last, changes on reload", () => {
+  const now = new Date("2026-12-13T12:00:00Z");
+  let n = 0;
+  const mk = (category, shop, hoursAgo, live = true, score = 0) => ({
+    id: `f${n++}`, category, sourceSite: "OTHER", sourceName: shop, score, live,
+    createdAt: new Date(now.getTime() - hoursAgo * 36e5),
+  });
+  // A moderator approved a batch of 20 arcade machines from one shop just now.
+  const finds = [
+    ...Array.from({ length: 20 }, (_, i) => mk("ARCADE", "Vintage Arcade", i * 0.01)),
+    ...["WATCHES", "CAMERAS", "POSTERS", "MUSIC", "DESIGN", "BOOKS"].flatMap((c, j) =>
+      Array.from({ length: 5 }, (_, i) => mk(c, `${c} shop ${i % 3}`, 2 + j + i)),
+    ),
+    mk("WATCHES", "Gone shop", 0, false, 50),
+  ];
+  const out = variedHot(finds, (f) => f.live, now, 24, seeded(7));
+  assert.equal(out.length, 24);
+  const count = (key) => out.reduce((m, f) => m.set(key(f), (m.get(key(f)) ?? 0) + 1), new Map());
+  assert.ok(Math.max(...count((f) => f.category).values()) <= 4);
+  assert.ok(Math.max(...count((f) => f.sourceName).values()) <= 4);
+  assert.ok(out.every((f) => f.live), "the sold one stays out while 24 live ones exist");
+  for (let i = 1; i < out.length; i++) assert.notEqual(out[i].category, out[i - 1].category, `neighbours ${i}`);
+  const again = variedHot(finds, (f) => f.live, now, 24, seeded(99));
+  assert.notDeepEqual(out.map((f) => f.id), again.map((f) => f.id));
+
+  // Too-late finds still come after every available one when they are needed.
+  const few = [mk("A", "s1", 1), mk("B", "s2", 2), mk("C", "s3", 0, false, 99)];
+  assert.deepEqual(variedHot(few, (f) => f.live, now, 24, seeded(1)).map((f) => f.live), [true, true, false]);
+});
+
+test("hot variety: better scored lead on average", () => {
+  const ranked = Array.from({ length: 60 }, (_, i) => i);
+  const rand = seeded(3);
+  let topInFirst6 = 0;
+  for (let k = 0; k < 400; k++) if (weightedShuffle(ranked, 60, 4, rand, 2).slice(0, 6).includes(0)) topInFirst6++;
+  let lastInFirst6 = 0;
+  for (let k = 0; k < 400; k++) if (weightedShuffle(ranked, 60, 4, rand, 2).slice(0, 6).includes(59)) lastInFirst6++;
+  assert.ok(topInFirst6 > 300, `best in top 6: ${topInFirst6}/400`);
+  assert.ok(lastInFirst6 < 20, `worst in top 6: ${lastInFirst6}/400`);
+  assert.deepEqual(weightedShuffle([1, 2, 3, 4], 2, 4, seeded(1)).slice(2), [3, 4]); // past the pool keeps order
+});
+
+test("hot variety helpers: caps top up when short; interleave keeps order otherwise", () => {
+  const f = (id, category, shop = id) => ({ id, category, sourceSite: "OTHER", sourceName: shop, score: 0, createdAt: new Date(0) });
+  const allA = [f("1", "A"), f("2", "A"), f("3", "A")];
+  assert.deepEqual(capped(allA, 3, 1, 4).map((x) => x.id), ["1", "2", "3"]);
+  // Short of categories: the top-up still spreads shops.
+  const fewCats = [f("1", "A", "s1"), f("2", "A", "s1"), f("3", "A", "s2"), f("4", "A", "s1"), f("5", "A", "s3")];
+  assert.deepEqual(capped(fewCats, 3, 1, 1).map((x) => x.id), ["1", "3", "5"]);
+  assert.deepEqual(capped([f("1", "A"), f("2", "A"), f("3", "B")], 2, 1, 4).map((x) => x.id), ["1", "3"]);
+  assert.deepEqual(capped([f("1", "A", "s"), f("2", "B", "s"), f("3", "C")], 2, 4, 1).map((x) => x.id), ["1", "3"]);
+  assert.deepEqual(interleave([f("1", "A"), f("2", "A"), f("3", "B"), f("4", "C")]).map((x) => x.id), ["1", "3", "2", "4"]);
+});
+
+test("featured: random from qualifying featured, hero first, topped up from hot without duplicates", () => {
+  const q = (id, ok = true) => ({ id, ok });
+  const featured = [q("a"), q("b"), q("sold", false), q("c")];
+  const hot = [q("b"), q("h1"), q("nophoto", false), q("h2"), q("h3")];
+  const picks = new Set();
+  for (let s = 1; s <= 30; s++) {
+    const out = pickFeatured(featured, hot, (f) => f.ok, 4, seeded(s));
+    assert.equal(out.length, 4);
+    assert.equal(new Set(out.map((f) => f.id)).size, 4);
+    assert.deepEqual(out.slice(0, 3).map((f) => f.id).sort(), ["a", "b", "c"]); // all 3 featured, random order
+    assert.equal(out[3].id, "h1"); // top hot that qualifies and isn't already in
+    picks.add(out[0].id);
+  }
+  assert.equal(picks.size, 3, "every featured find gets to be the hero");
+  assert.deepEqual(pickFeatured([], hot, (f) => f.ok, 4, seeded(1)).map((f) => f.id), ["b", "h1", "h2", "h3"]);
+  const many = Array.from({ length: 10 }, (_, i) => q(`m${i}`));
+  assert.ok(pickFeatured(many, hot, (f) => f.ok, 4, seeded(5)).every((f) => f.id.startsWith("m")));
+});
