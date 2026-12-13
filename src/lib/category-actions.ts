@@ -7,6 +7,8 @@ import { requireAdmin, requireStaff } from "@/lib/admin";
 import { DEFAULT_CATEGORY, descendantKeys } from "@/lib/categories";
 import { SUGGEST, keyOf, labelOf, slugOf, themeOf } from "@/lib/children";
 import { DRAFT, placeInDraft } from "@/lib/category-draft";
+import { getCurrentUser } from "@/lib/auth";
+import { cleanName, readSuggestion, underLimit, USER_SUGGEST } from "@/lib/user-suggestions";
 
 type Tx = Prisma.TransactionClient;
 
@@ -29,6 +31,9 @@ function cleanSlug(s: string): string {
 }
 
 /** Items a theme would move: those in the feeder whose theme (stored or by rule) matches. */
+/** Rock/Advertising tags belong to Posters; moving anywhere else drops them. */
+const tagsFor = (to: string) => (to === "POSTERS" ? {} : { subcategories: [] as string[] });
+
 async function feederItemsForTheme(tx: Tx, theme: string) {
   const [finds, queue] = await Promise.all([
     tx.find.findMany({
@@ -200,8 +205,8 @@ export async function moveItems(formData: FormData): Promise<void> {
       ...(await tx.find.findMany({ where: { id: { in: finds } }, select: { id: true, category: true } })).map((f) => ({ kind: "find", ...f })),
       ...(await tx.queueItem.findMany({ where: { id: { in: queue } }, select: { id: true, category: true } })).map((q) => ({ kind: "queue", ...q })),
     ];
-    await tx.find.updateMany({ where: { id: { in: finds } }, data: { category: to } });
-    await tx.queueItem.updateMany({ where: { id: { in: queue } }, data: { category: to } });
+    await tx.find.updateMany({ where: { id: { in: finds } }, data: { category: to, ...tagsFor(to) } });
+    await tx.queueItem.updateMany({ where: { id: { in: queue } }, data: { category: to, ...tagsFor(to) } });
     await log(tx, staff, "MOVE_ITEMS", to, { count: before.length, items: before });
   });
   done();
@@ -260,5 +265,137 @@ export async function applyDraft(): Promise<void> {
     },
     { timeout: 60_000 },
   );
+  done();
+}
+
+// ---------------------------------------------------------------- flags
+
+/** Resolve a flag, moving the find to another category first when one is picked. */
+export async function resolveFlagWithCategory(formData: FormData): Promise<void> {
+  const staff = await requireStaff();
+  const id = str(formData, "id");
+  const to = str(formData, "to");
+  const flag = id ? await prisma.flag.findUnique({ where: { id }, select: { status: true, reason: true, findId: true } }) : null;
+  if (!flag || flag.status !== "OPEN") return;
+  await prisma.$transaction(async (tx) => {
+    const find = await tx.find.findUnique({ where: { id: flag.findId }, select: { category: true } });
+    let moved: { from: string; to: string } | null = null;
+    if (to && find && find.category !== to && (await tx.category.findUnique({ where: { key: to } }))) {
+      await tx.find.update({ where: { id: flag.findId }, data: { category: to, ...tagsFor(to) } });
+      moved = { from: find.category, to };
+      await log(tx, staff, "MOVE_ITEMS", to, { count: 1, via: "flag", flagId: id, items: [{ kind: "find", id: flag.findId, category: find.category }] });
+    }
+    await tx.flag.update({ where: { id }, data: { status: "RESOLVED" } });
+    await log(tx, staff, "RESOLVE_FLAG", moved?.to ?? null, { flagId: id, reason: flag.reason, findId: flag.findId, moved });
+  });
+  revalidatePath("/admin");
+  revalidatePath(`/finds/${flag.findId}`);
+  done();
+}
+
+// ---------------------------------------------------------------- suggestions from users
+
+export type UserSuggestState = { error?: string; ok?: string } | null;
+
+/** A signed-in user suggests another existing category, or a new one, for a find. */
+export async function suggestCategoryForFind(_prev: UserSuggestState, formData: FormData): Promise<UserSuggestState> {
+  const user = await getCurrentUser();
+  if (!user) return { error: "Sign in to suggest a category." };
+  if (user.status !== "ACTIVE") return { error: "Your account can't make suggestions right now." };
+  const findId = str(formData, "findId");
+  const find = findId
+    ? await prisma.find.findFirst({ where: { id: findId, status: "APPROVED" }, select: { category: true } })
+    : null;
+  if (!find) return { error: "That find isn't available." };
+
+  const cats = await prisma.category.findMany({ select: { key: true, slug: true, label: true } });
+  const read = readSuggestion(
+    { to: str(formData, "to"), name: str(formData, "name"), parent: str(formData, "parent") },
+    cats,
+    find.category,
+  );
+  if (!read.ok) return { error: read.error };
+
+  const mine = await prisma.userCategorySuggestion.findFirst({ where: { findId, userId: user.id, status: "OPEN" } });
+  const data = { targetKey: read.targetKey, name: read.name, parentKey: read.parentKey, groupKey: read.groupKey };
+  if (mine) {
+    await prisma.userCategorySuggestion.update({ where: { id: mine.id }, data });
+    return { ok: "Updated your suggestion. A moderator will look at it." };
+  }
+  const today = await prisma.userCategorySuggestion.count({
+    where: { userId: user.id, createdAt: { gte: new Date(Date.now() - 864e5) } },
+  });
+  if (!underLimit(today)) return { error: `That's ${USER_SUGGEST.perDay} suggestions in a day. Try again tomorrow.` };
+  await prisma.userCategorySuggestion.create({ data: { ...data, findId, userId: user.id } });
+  revalidatePath("/admin/categories");
+  return { ok: "Thanks. A moderator will look at it." };
+}
+
+/**
+ * A moderator's call on one group of open suggestions: accept (move the finds
+ * to the suggested category, creating a new one if needed), merge (a new name
+ * goes into an existing category instead) or dismiss.
+ */
+export async function decideUserSuggestions(formData: FormData): Promise<void> {
+  const staff = await requireStaff();
+  const groupKey = str(formData, "group");
+  const decision = str(formData, "decision");
+  if (!groupKey || !["accept", "merge", "dismiss"].includes(decision)) return;
+  const rows = await prisma.userCategorySuggestion.findMany({
+    where: { groupKey, status: "OPEN" },
+    include: { user: { select: { username: true } } },
+  });
+  if (!rows.length) return;
+
+  await prisma.$transaction(async (tx) => {
+    let resultKey: string | null = null;
+    let created = false;
+    if (decision === "merge") {
+      const into = str(formData, "into");
+      if (!(await tx.category.findUnique({ where: { key: into } }))) return;
+      resultKey = into;
+    } else if (decision === "accept") {
+      if (rows[0].targetKey) {
+        if (!(await tx.category.findUnique({ where: { key: rows[0].targetKey } }))) return;
+        resultKey = rows[0].targetKey;
+      } else {
+        const label = cleanName(str(formData, "label") || rows[0].name || "");
+        const key = label ? keyOf(label) : "";
+        const slug = label ? slugOf(label) : "";
+        if (!label || !key || !slug) return;
+        const parent = str(formData, "parent");
+        const parentKey = parent && (await tx.category.findUnique({ where: { key: parent } })) ? parent : null;
+        const same = await tx.category.findFirst({ where: { OR: [{ key }, { slug }] } });
+        if (same) {
+          resultKey = same.key;
+        } else {
+          await tx.category.create({ data: { key, slug, label, parentKey, createdByName: staff.username } });
+          await log(tx, staff, "CREATE", key, { label, slug, parentKey, via: "user suggestions" });
+          resultKey = key;
+          created = true;
+        }
+      }
+    }
+    const status = decision === "dismiss" ? "DISMISSED" : decision === "merge" ? "MERGED" : "ACCEPTED";
+    const findIds = [...new Set(rows.map((r) => r.findId))];
+    let moved: { id: string; category: string }[] = [];
+    if (resultKey) {
+      moved = (await tx.find.findMany({ where: { id: { in: findIds } }, select: { id: true, category: true } })).filter(
+        (f) => f.category !== resultKey,
+      );
+      await tx.find.updateMany({ where: { id: { in: moved.map((f) => f.id) } }, data: { category: resultKey, ...tagsFor(resultKey) } });
+    }
+    await tx.userCategorySuggestion.updateMany({
+      where: { id: { in: rows.map((r) => r.id) } },
+      data: { status, decidedAt: new Date(), decidedByName: staff.username, resultKey },
+    });
+    await log(tx, staff, `USER_SUGGESTIONS_${status}`, resultKey, {
+      group: groupKey,
+      suggestions: rows.length,
+      suggestedBy: [...new Set(rows.map((r) => r.user.username))],
+      created,
+      moved: moved.map((f) => ({ kind: "find", id: f.id, category: f.category })),
+    });
+  });
   done();
 }

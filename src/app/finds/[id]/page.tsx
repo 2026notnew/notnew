@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CategoryPicker } from "@/components/CategoryPicker";
+import { SuggestCategory } from "@/components/SuggestCategory";
+import { categoryOptions } from "@/lib/categories-db";
 import { viewerIsStaff } from "@/lib/auth";
 import { isPhotoUrl } from "@/lib/photos";
 import type { Metadata } from "next";
@@ -70,6 +73,7 @@ export default async function FindDetailPage({
     : null;
 
   const category = find.categoryRef;
+  const categoryOpts = await categoryOptions();
   const cover = find.images.find(isPhotoUrl);
   const isStaff = user?.role === "ADMIN" || user?.role === "MODERATOR";
   const avail = effectiveAvailability(find);
@@ -121,6 +125,7 @@ export default async function FindDetailPage({
       {isStaff && (
         <div className="mt-3 flex flex-wrap items-center gap-2 rounded-md border border-zinc-200 bg-zinc-50 p-2 text-xs dark:border-zinc-800 dark:bg-zinc-900">
           <span className="font-semibold text-zinc-500">Staff:</span>
+          <CategoryPicker item={`f:${find.id}`} current={find.category} options={categoryOpts} />
           <Link
             href={`/admin/finds/${find.id}/edit`}
             className="rounded border border-zinc-300 px-2 py-1 font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
@@ -240,8 +245,9 @@ export default async function FindDetailPage({
         <SourceGallery images={find.sourceImages} />
       )}
 
-      <div className="mt-6">
+      <div className="mt-6 flex flex-col items-start gap-2">
         <FlagButton findId={find.id} canFlag={!!user} />
+        {user && <SuggestCategory findId={find.id} current={find.category} options={categoryOpts} />}
       </div>
 
       <section className="mt-12 border-t border-zinc-200 pt-6 dark:border-zinc-800">

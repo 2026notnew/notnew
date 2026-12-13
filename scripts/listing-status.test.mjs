@@ -584,3 +584,53 @@ test("photo gate: only http(s) URLs count as photos", () => {
   assert.equal(hasPhoto({ images: [], sourceImages: ["https://i.ebayimg.com/x.jpg"] }), true);
   assert.equal(hasPhoto({ images: [gif, "https://cdn/x.jpg"], sourceImages: [] }), true);
 });
+
+// ---------------------------------------------------------------- user category suggestions
+import { cleanName, existingFor, readSuggestion, underLimit, groupSuggestions, groupKeyOf } from "../src/lib/user-suggestions.ts";
+
+test("user suggestions: names, existing matches, validation", () => {
+  const cats = [
+    { key: "CURIOSITIES", slug: "curiosities", label: "Curiosities" },
+    { key: "GAMES_TOYS", slug: "games-toys", label: "Games & Toys" },
+    { key: "CAMERAS", slug: "cameras", label: "Cameras" },
+  ];
+  assert.equal(cleanName("  Café   Racers!! "), "Café Racers");
+  assert.equal(cleanName("<b>x</b>"), "b x b");
+  assert.equal(cleanName("!! ?"), null);
+  assert.equal(cleanName("a".repeat(60)).length, 40);
+  assert.equal(existingFor("games and toys", cats), "GAMES_TOYS");
+  assert.equal(existingFor("CAMERAS", cats), "CAMERAS");
+  assert.equal(existingFor("Typewriters", cats), null);
+  // A typed name that matches an existing category becomes a move suggestion.
+  assert.deepEqual(readSuggestion({ to: "", name: "cameras", parent: "" }, cats, "CURIOSITIES"), {
+    ok: true, targetKey: "CAMERAS", name: null, parentKey: null, groupKey: "cat:CAMERAS",
+  });
+  assert.deepEqual(readSuggestion({ to: "", name: "Typewriters", parent: "CURIOSITIES" }, cats, "CURIOSITIES"), {
+    ok: true, targetKey: null, name: "Typewriters", parentKey: "CURIOSITIES", groupKey: "new:typewriters",
+  });
+  assert.equal(readSuggestion({ to: "CAMERAS", name: "", parent: "" }, cats, "CAMERAS").ok, false);
+  assert.equal(readSuggestion({ to: "NOPE", name: "", parent: "" }, cats, "CAMERAS").ok, false);
+  assert.equal(readSuggestion({ to: "", name: "Typewriters", parent: "NOPE" }, cats, "CAMERAS").ok, false);
+  assert.equal(readSuggestion({ to: "", name: "", parent: "" }, cats, "CAMERAS").ok, false);
+  assert.equal(underLimit(9, 10), true);
+  assert.equal(underLimit(10, 10), false);
+  assert.equal(groupKeyOf({ targetKey: null, name: "Typewriters" }), "new:typewriters");
+});
+
+test("user suggestions: grouped by name with counts and suggesters", () => {
+  const t = (m) => new Date(Date.UTC(2026, 11, 13, 0, m));
+  const row = (id, groupKey, findId, username, m, extra = {}) => ({
+    id, groupKey, targetKey: null, name: "Typewriters", parentKey: null, findId, findTitle: findId, findCategory: "CURIOSITIES", username, createdAt: t(m), ...extra,
+  });
+  const groups = groupSuggestions([
+    row("1", "new:typewriters", "f1", "ann", 1, { parentKey: "CURIOSITIES" }),
+    row("2", "new:typewriters", "f2", "bob", 2, { name: "typewriters", parentKey: "DESIGN" }),
+    row("3", "new:typewriters", "f1", "cy", 3, { parentKey: "DESIGN" }),
+    row("4", "cat:CAMERAS", "f9", "ann", 9, { targetKey: "CAMERAS", name: null }),
+  ]);
+  assert.deepEqual(groups.map((g) => [g.groupKey, g.count]), [["new:typewriters", 3], ["cat:CAMERAS", 1]]);
+  assert.deepEqual(groups[0].users, ["ann", "bob", "cy"]);
+  assert.deepEqual(groups[0].finds.map((f) => f.id), ["f1", "f2"]);
+  assert.equal(groups[0].parentKey, "DESIGN"); // most suggested parent
+  assert.equal(groups[0].name, "Typewriters"); // as first typed
+});

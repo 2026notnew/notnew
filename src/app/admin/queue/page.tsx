@@ -1,5 +1,8 @@
 import Link from "next/link";
 import type { Origin, QueueItem } from "@prisma/client";
+import { CategoryPicker } from "@/components/CategoryPicker";
+import { categoryOptions } from "@/lib/categories-db";
+import type { CategoryOption } from "@/lib/categories";
 import { NO_PHOTO_MSG } from "@/lib/photos";
 import { childLabel } from "@/lib/children";
 import type { Metadata } from "next";
@@ -49,6 +52,7 @@ export default async function QueuePage({
   searchParams: Promise<{ page?: string; origin?: string; nophoto?: string }>;
 }) {
   const labels = new Map((await categoryMaps()).all.map((c) => [c.key, c.label]));
+  const options = await categoryOptions();
   await requireAdmin();
   const { page: pageRaw, origin: originRaw, nophoto } = await searchParams;
   const page = Math.max(1, Number(pageRaw) || 1);
@@ -174,6 +178,7 @@ export default async function QueuePage({
                         Open listing
                       </a>
                     </p>
+                    <CategoryPicker item={`f:${f.id}`} current={f.category} options={options} className="mt-2" />
 
                     {f.description === "" ? (
                       <p className="mt-3 text-sm italic text-zinc-500">
@@ -267,7 +272,7 @@ export default async function QueuePage({
           ) : (
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {humanQueued.map((q) => (
-                <QueueCard key={q.id} q={q} now={now} labels={labels} />
+                <QueueCard key={q.id} q={q} now={now} labels={labels} options={options} />
               ))}
             </ul>
           )}
@@ -290,7 +295,7 @@ export default async function QueuePage({
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {queued.map((q) => (
-              <QueueCard key={q.id} q={q} now={now} labels={labels} />
+              <QueueCard key={q.id} q={q} now={now} labels={labels} options={options} />
             ))}
           </ul>
         )}
@@ -334,7 +339,17 @@ function OriginLabel({ origin }: { origin: Origin }) {
   );
 }
 
-function QueueCard({ q, now, labels }: { q: QueueItem; now: Date; labels: Map<string, string> }) {
+function QueueCard({
+  q,
+  now,
+  labels,
+  options,
+}: {
+  q: QueueItem;
+  now: Date;
+  labels: Map<string, string>;
+  options: CategoryOption[];
+}) {
   const era = eraLabel(q.eraYear);
   const ago = listedAgo(q.listedAt, now);
   return (
@@ -372,6 +387,7 @@ function QueueCard({ q, now, labels }: { q: QueueItem; now: Date; labels: Map<st
           {ago && ` · listed ${ago}`}
           {q.sourceImages.length > 0 && ` · ${q.sourceImages.length + 1} photos`}
         </p>
+        <CategoryPicker item={`q:${q.id}`} current={q.category} options={options} className="mt-2" />
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
           <form action={approveQueueItem} className="flex items-center gap-2">
             <input type="hidden" name="id" value={q.id} />

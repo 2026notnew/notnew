@@ -2,6 +2,14 @@
   "_why": "scripts/suggest-categories.ts: an importer theme with at least `threshold` items (counted across categories) is suggested as a new top-level category on /admin/categories. Nothing is created until a moderator or admin accepts it; accepting moves only the items in `moveFrom` (the feeder), so e.g. porcelain signs tagged 'ceramics' stay in Petroliana. `ignoreThemes` are already covered by Posters' children.",
   "threshold": 15,
   "examples": 5,
-  "moveFrom": ["CURIOSITIES"],
-  "ignoreThemes": ["rock posters", "advertising posters", "movie posters"]
+  "moveFrom": [
+    "CURIOSITIES"
+  ],
+  "ignoreThemes": [
+    "rock posters",
+    "advertising posters",
+    "movie posters"
+  ],
+  "userPerDay": 10,
+  "userNameMax": 40
 }

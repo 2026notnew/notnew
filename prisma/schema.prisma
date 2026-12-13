@@ -98,6 +98,7 @@ model User {
   votes    Vote[]
   flags    Flag[]
 
+  categorySuggestions UserCategorySuggestion[]
   @@index([clerkId])
   @@index([username])
 }
@@ -149,6 +150,7 @@ model Find {
   revisions FindRevision[]
   queueItem QueueItem?
 
+  categorySuggestions UserCategorySuggestion[]
   @@index([status, category])
   @@index([status, featured])
   @@index([theme])
@@ -349,4 +351,35 @@ model CategoryLog {
 
   @@index([createdAt])
   @@index([categoryKey])
+}
+
+enum UserSuggestionStatus {
+  OPEN
+  ACCEPTED
+  MERGED
+  DISMISSED
+}
+
+/// A signed-in user's suggestion for one find: an existing category (targetKey)
+/// or a new name (name, optional parentKey). Grouped on /admin/categories by
+/// groupKey ("cat:KEY" or "new:<name lower case>").
+model UserCategorySuggestion {
+  id            String               @id @default(cuid())
+  findId        String
+  find          Find                 @relation(fields: [findId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetKey     String?
+  name          String?
+  parentKey     String?
+  groupKey      String
+  status        UserSuggestionStatus @default(OPEN)
+  createdAt     DateTime             @default(now())
+  decidedAt     DateTime?
+  decidedByName String?
+  resultKey     String?
+
+  @@index([status, groupKey])
+  @@index([userId, createdAt])
+  @@index([findId])
 }

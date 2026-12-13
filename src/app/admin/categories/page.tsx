@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { groupSuggestions, USER_SUGGEST } from "@/lib/user-suggestions";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/admin";
 import { DEFAULT_CATEGORY, descendantKeys, pathLabel } from "@/lib/categories";
@@ -10,6 +11,7 @@ import {
   acceptSuggestion,
   applyDraft,
   createCategory,
+  decideUserSuggestions,
   dismissSuggestion,
   mergeCategory,
   moveItems,
@@ -41,7 +43,7 @@ export default async function CategoriesAdminPage({
     return d;
   };
 
-  const [findCounts, queueCounts, suggestions, logs, feederFinds, feederQueue] = await Promise.all([
+  const [findCounts, queueCounts, suggestions, logs, feederFinds, feederQueue, userRows] = await Promise.all([
     prisma.find.groupBy({ by: ["category"], where: { status: { not: "REJECTED" } }, _count: true }),
     prisma.queueItem.groupBy({ by: ["category"], where: { status: { in: ["POOL", "QUEUED"] } }, _count: true }),
     prisma.categorySuggestion.findMany({
@@ -57,7 +59,26 @@ export default async function CategoriesAdminPage({
       where: { category: DEFAULT_CATEGORY, status: { in: ["POOL", "QUEUED"] } },
       select: { title: true, url: true, theme: true },
     }),
+    prisma.userCategorySuggestion.findMany({
+      where: { status: "OPEN" },
+      include: { find: { select: { title: true, category: true } }, user: { select: { username: true } } },
+    }),
   ]);
+  const userGroups = groupSuggestions(
+    userRows.map((r) => ({
+      id: r.id,
+      groupKey: r.groupKey,
+      targetKey: r.targetKey,
+      name: r.name,
+      parentKey: r.parentKey,
+      findId: r.findId,
+      findTitle: r.find.title,
+      findCategory: r.find.category,
+      username: r.user.username,
+      createdAt: r.createdAt,
+    })),
+  );
+  const labelOfKey = (k: string | null) => (k ? (all.some((c) => c.key === k) ? pathLabel(all, k) : k) : "");
   const own = new Map<string, number>();
   for (const r of [...findCounts, ...queueCounts]) own.set(r.category, (own.get(r.category) ?? 0) + r._count);
   const total = (key: string) => descendantKeys(all, key).reduce((s, k) => s + (own.get(k) ?? 0), 0);
@@ -137,6 +158,91 @@ export default async function CategoriesAdminPage({
                   </form>
                   <form action={dismissSuggestion}>
                     <input type="hidden" name="id" value={s.id} />
+                    <button className={btn}>Dismiss</button>
+                  </form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* ---------------------------------------------------------- user suggestions */}
+      <section className="mb-10">
+        <h2 className={h2}>Suggestions from users ({userRows.length})</h2>
+        <p className="mb-3 text-xs text-zinc-500">
+          Signed-in users suggest a category from a find page, up to {USER_SUGGEST.perDay} a day each. Grouped by
+          what they suggested. Accept moves the finds (creating the category if it&apos;s new); merge sends a new
+          name&apos;s finds to an existing category instead.
+        </p>
+        {userGroups.length === 0 ? (
+          <p className="text-sm text-zinc-500">None right now.</p>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {userGroups.map((g) => (
+              <li key={g.groupKey} className="rounded-lg border border-zinc-200 p-3 text-sm dark:border-zinc-800">
+                <p className="font-semibold">
+                  {g.targetKey ? (
+                    <>Move to {labelOfKey(g.targetKey)}</>
+                  ) : (
+                    <>
+                      New: “{g.name}”
+                      {g.parentKey && <span className="font-normal text-zinc-500"> under {labelOfKey(g.parentKey)}</span>}
+                    </>
+                  )}{" "}
+                  <span className="font-normal text-zinc-500">
+                    · {g.count} {g.count === 1 ? "suggestion" : "suggestions"} by {g.users.join(", ")}
+                  </span>
+                </p>
+                <ul className="mt-1 text-xs text-zinc-500">
+                  {g.finds.map((f) => (
+                    <li key={f.id}>
+                      <Link href={`/finds/${f.id}`} className="hover:underline">
+                        {f.title}
+                      </Link>{" "}
+                      (now in {labelOfKey(f.category)})
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  {g.targetKey ? (
+                    <form action={decideUserSuggestions}>
+                      <input type="hidden" name="group" value={g.groupKey} />
+                      <input type="hidden" name="decision" value="accept" />
+                      <button className="rounded-md bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-500">
+                        Accept: move {g.finds.length}
+                      </button>
+                    </form>
+                  ) : (
+                    <>
+                      <form action={decideUserSuggestions} className="flex items-center gap-1">
+                        <input type="hidden" name="group" value={g.groupKey} />
+                        <input type="hidden" name="decision" value="accept" />
+                        <input name="label" defaultValue={g.name ?? ""} className={`${input} w-36`} aria-label="Name" />
+                        <select name="parent" defaultValue={g.parentKey ?? ""} className={`${input} w-40`} aria-label="Parent">
+                          <option value="">Top level</option>
+                          {options}
+                        </select>
+                        <button className="rounded-md bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-500">
+                          Create and move {g.finds.length}
+                        </button>
+                      </form>
+                      <form action={decideUserSuggestions} className="flex items-center gap-1">
+                        <input type="hidden" name="group" value={g.groupKey} />
+                        <input type="hidden" name="decision" value="merge" />
+                        <select name="into" required defaultValue="" className={`${input} w-40`} aria-label="Merge into">
+                          <option value="" disabled>
+                            Merge into…
+                          </option>
+                          {options}
+                        </select>
+                        <button className={btn}>Merge</button>
+                      </form>
+                    </>
+                  )}
+                  <form action={decideUserSuggestions}>
+                    <input type="hidden" name="group" value={g.groupKey} />
+                    <input type="hidden" name="decision" value="dismiss" />
                     <button className={btn}>Dismiss</button>
                   </form>
                 </div>
