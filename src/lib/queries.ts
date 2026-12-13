@@ -1,12 +1,7 @@
 import { prisma } from "@/lib/prisma";
+import { effectiveAvailability } from "@/lib/availability";
+import { HOT_CANDIDATES, rankHot } from "@/lib/hot";
 
-// Hot score: net score decayed by age. Recent + well-voted floats up.
-// We sort approximately in SQL by (score, createdAt); true decay is applied
-// in-memory for the small front-page set.
-function hotScore(score: number, createdAt: Date): number {
-  const ageHours = (Date.now() - createdAt.getTime()) / 36e5;
-  return score / Math.pow(ageHours + 2, 0.6);
-}
 
 const findCardSelect = {
   id: true,
@@ -39,16 +34,19 @@ export async function getFeaturedFinds(limit = 4) {
   });
 }
 
+/**
+ * Front-page Hot Finds: the most recent approved finds, ranked by votes decayed
+ * with age, with every sold or expired find after every available one
+ * (src/lib/hot.ts).
+ */
 export async function getHotFinds(limit = 24) {
-  const finds = await prisma.find.findMany({
+  const recent = await prisma.find.findMany({
     where: { status: "APPROVED" },
-    orderBy: [{ score: "desc" }, { createdAt: "desc" }],
-    take: limit * 2,
+    orderBy: { createdAt: "desc" },
+    take: HOT_CANDIDATES,
     select: findCardSelect,
   });
-  return finds
-    .sort((a, b) => hotScore(b.score, b.createdAt) - hotScore(a.score, a.createdAt))
-    .slice(0, limit);
+  return rankHot(recent, (f) => effectiveAvailability(f) === "AVAILABLE", new Date(), limit);
 }
 
 /** Finds in a category or anything nested under it (keys), or tagged with one of those children (slugs). */

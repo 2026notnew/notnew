@@ -430,3 +430,43 @@ test("category tree helpers", () => {
   assert.deepEqual(descendantKeys(rows, "P").sort(), ["A", "P", "R"]);
   assert.equal(pathLabel(rows.map((r) => ({ ...r, slug: "", blurb: "", theme: null, sortOrder: 0 })), "R"), "Posters › Rock");
 });
+
+// ---------------------------------------------------------------- hot finds
+import { hotScore, rankHot } from "../src/lib/hot.ts";
+
+test("hot finds: decay, too-late last, newest breaks ties", () => {
+  const now = new Date("2026-12-13T12:00:00Z");
+  const ago = (h) => new Date(now.getTime() - h * 36e5);
+  const f = (id, score, hoursAgo, live = true) => ({ id, score, createdAt: ago(hoursAgo), live });
+  const finds = [
+    f("old-popular", 3, 24 * 30), // a month old, a few votes
+    f("fresh", 0, 1), // brand new, no votes yet
+    f("day-voted", 4, 24),
+    f("sold-hot", 20, 1, false), // highly voted but too late
+    f("expired", 0, 2, false),
+    f("tie-older", 0, 5),
+    f("tie-newer", 0, 5),
+    f("downvoted", -3, 1),
+  ];
+  finds[6].createdAt = new Date(finds[5].createdAt.getTime() + 1000); // newer by a second, same hour bucket
+  const ranked = rankHot(finds, (x) => x.live, now, 10).map((x) => x.id);
+
+  // Every available find comes before every sold/expired one.
+  const firstGone = ranked.findIndex((id) => id === "sold-hot" || id === "expired");
+  assert.ok(ranked.slice(firstGone).every((id) => id === "sold-hot" || id === "expired"), ranked.join(","));
+  assert.deepEqual(ranked.slice(firstGone), ["sold-hot", "expired"]);
+  // A fresh unvoted find beats a month-old one with votes; votes still count within a day.
+  assert.ok(ranked.indexOf("fresh") < ranked.indexOf("old-popular"));
+  assert.ok(ranked.indexOf("day-voted") < ranked.indexOf("old-popular"));
+  assert.ok(hotScore(4, ago(1), now) > hotScore(0, ago(1), now));
+  // Equal votes, near-equal age: the newer one first.
+  assert.ok(ranked.indexOf("tie-newer") < ranked.indexOf("tie-older"));
+  // Net-downvoted sinks below unvoted available finds but stays above too-late ones.
+  assert.ok(ranked.indexOf("downvoted") > ranked.indexOf("tie-older"));
+  assert.ok(ranked.indexOf("downvoted") < firstGone);
+  // Exact ties fall back to newest first.
+  const same = [f("a", 0, 3), f("b", 0, 3)];
+  same[1].createdAt = same[0].createdAt;
+  same[0].createdAt = new Date(same[0].createdAt.getTime() - 1);
+  assert.deepEqual(rankHot(same, () => true, now).map((x) => x.id), ["b", "a"]);
+});
