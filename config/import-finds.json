@@ -19,18 +19,20 @@
   "categories": [
     { "category": "POSTERS", "keywords": ["concert poster", "gig poster", "handbill", "fillmore", "avalon ballroom", "family dog", "tour poster", "rock poster"] },
     { "category": "WATCHES", "keywords": ["watch", "wristwatch", "chronograph", "rolex", "omega", "seamaster", "speedmaster", "heuer", "longines", "pocket watch"] },
-    { "category": "MOTORCYCLES", "keywords": ["motorcycle", "harley", "triumph bonneville", "norton", "bsa", "indian chief", "motorbike"] },
+    { "category": "MOTORCYCLES", "keywords": ["motorcycle", "harley", "triumph bonneville", "norton", "bsa", "indian chief", "motorbike", "scooter", "vespa", "lambretta"] },
     { "category": "PETROLIANA", "keywords": ["gas pump", "petrol pump", "oil can", "gas station", "porcelain sign", "texaco", "mobilgas", "gilmore", "shell oil"] },
     { "category": "GARAGE_TOOLS", "keywords": ["tool chest", "toolbox", "workbench", "anvil", "machinist", "lathe", "wrench", "snap-on", "garage"] },
-    { "category": "AUTOMOTIVE", "keywords": ["hot rod", "car", "automobile", "hubcap", "carburetor", "dashboard", "license plate", "ford model"] },
-    { "category": "MID_CENTURY_MODERN", "keywords": ["mid-century", "mid century", "midcentury", "eames", "danish modern", "teak", "1950s chair", "1960s chair", "sideboard", "credenza", "lounge chair"] }
+    { "category": "AUTOMOTIVE", "keywords": ["hot rod", "car", "automobile", "hubcap", "carburetor", "dashboard", "license plate", "ford model", "porsche", "speedster", "isetta", "citroen", "bugatti", "convertible", "coupe", "roadster"] },
+    { "category": "TOYS", "keywords": ["tin toy", "tin robot", "space robot", "robot", "battery operated", "wind-up", "windup"] },
+    { "category": "LIGHTING", "keywords": ["lamp", "chandelier", "sconce", "pendant light", "ceiling light", "floor lamp", "table lamp"] },
+    { "category": "MID_CENTURY_MODERN", "keywords": ["mid-century", "mid century", "midcentury", "eames", "danish modern", "teak", "jet age", "space age", "atomic", "sputnik", "pan am", "twa", "jet clipper", "boeing", "1950s chair", "1960s chair", "sideboard", "credenza", "lounge chair"] }
   ],
   "themes": [
     { "theme": "rock posters", "keywords": ["concert poster", "gig poster", "handbill", "fillmore", "tour poster"] },
     { "theme": "movie posters", "keywords": ["movie poster", "film poster", "one sheet", "one-sheet", "lobby card", "quad poster", "half sheet"] },
     { "theme": "advertising posters", "keywords": ["advertising poster", "travel poster", "railway poster", "airline poster", "lithograph poster", "poster"] },
     { "theme": "keyboards", "keywords": ["keyboard", "synthesizer", "synth", "mellotron", "moog", "minimoog", "arp", "oberheim", "prophet-5", "organ", "hammond", "vox continental", "farfisa", "electric piano", "electric grand", "rhodes", "wurlitzer", "clavinet", "drum machine", "sequencer", "tr-808", "tr-909", "tb-303", "sh-101", "juno", "jupiter-8", "cp-70", "cp-80"] },
-    { "theme": "guitars", "keywords": ["guitar", "bass guitar", "electric bass", "precision bass", "jazz bass", "p-bass", "j-bass", "stratocaster", "telecaster", "les paul", "gibson", "fender", "epiphone", "gretsch", "rickenbacker", "guitar amp", "guitar amplifier", "bass amp", "bassamp", "bassman", "ampeg", "portaflex", "combo amp", "combo", "tweed", "amp head", "1x12", "2x12", "4x10"] },
+    { "theme": "guitars", "keywords": ["guitar", "bass guitar", "electric bass", "precision bass", "jazz bass", "p-bass", "j-bass", "stratocaster", "telecaster", "les paul", "gibson", "fender", "epiphone", "gretsch", "rickenbacker", "strat", "archtop", "effects pedal", "pedal", "guitar amp", "guitar amplifier", "bass amp", "bassamp", "bassman", "ampeg", "portaflex", "combo amp", "combo", "tweed", "amp head", "1x12", "2x12", "4x10"] },
     { "theme": "hifi", "keywords": ["hi-fi", "hifi", "amplifier", "power amplifier", "integrated amplifier", "preamp", "preamplifier", "receiver", "tuner", "turntable", "record player", "tape deck", "reel to reel", "reel-to-reel", "cassette deck", "cassette player", "walkman", "boombox", "loudspeaker", "loudspeakers", "speakers", "mcintosh", "marantz", "emotiva", "nakamichi", "quad esl"] },
     { "theme": "records", "keywords": ["lp", "vinyl", "45 rpm", "78 rpm", "record", "album"] },
     { "theme": "cameras", "keywords": ["camera", "leica", "rolleiflex", "hasselblad", "nikon", "canon", "lens", "contax", "polaroid", "sx-70"] },

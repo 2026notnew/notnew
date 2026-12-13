@@ -878,3 +878,31 @@ test("keyword rules: keyboards beat guitars, bare 'bass' and amplifiers aren't g
   assert.equal(t("Striped bass fishing lure, 1920s"), null); // "bass" alone is no longer a guitar
   assert.equal(t("Beatles Abbey Road LP, first press"), "records");
 });
+
+// ---------------------------------------------------------------- focus keyword rules
+import importRules from "../config/import-finds.json" with { type: "json" };
+import { hasKeyword as hasKw } from "../src/lib/posters.ts";
+
+test("keyword rules: cars, scooters, lamps, jet age and tin toys get their own categories", () => {
+  const norm = (s) => ` ${s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9&:+-]+/g, " ").trim()} `;
+  const cat = (title) => importRules.categories.find((r) => r.keywords.some((k) => hasKw(norm(title), k)))?.category ?? "CURIOSITIES";
+  const cases = {
+    "1959 Porsche 356 Convertible D, Meissen Blue": "AUTOMOTIVE",
+    "1958 BMW Isetta, blue and gray": "AUTOMOTIVE",
+    "1964 Citroen DS convertible, indigo blue": "AUTOMOTIVE",
+    "1964 Vespa 125": "MOTORCYCLES",
+    "1960 Lambretta 150 Li": "MOTORCYCLES",
+    "Septima 5 ceiling lamp by Poul Henningsen for Louis Poulsen": "LIGHTING",
+    "10-light Sputnik chandelier by Lobmeyr": "LIGHTING",
+    "Japanese battery tin space robot with guns": "TOYS",
+    "Sonicon Rocket tin toy by Modern Toys, Japan, with box": "TOYS",
+    "Space age daybed by Marc Berthier for Roche Bobois": "MID_CENTURY_MODERN",
+    "Pan Am Jet Clipper inaugural flight rocks glass": "MID_CENTURY_MODERN",
+  };
+  for (const [title, want] of Object.entries(cases)) assert.equal(cat(title), want, title);
+});
+
+test("keyword rules: strats, archtops and pedals are guitars", () => {
+  for (const title of ["GVCG '57 Black Strat", "1950s Leven / Carlo Robelli archtop", "Vox Satchurator pedal signed by Joe Satriani"])
+    assert.equal(themeOfMusic({ title }), "guitars", title);
+});
