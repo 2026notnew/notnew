@@ -7,7 +7,8 @@
 #   1. create a private bucket notnew-inbox-<account id> in us-west-2
 #   2. add GitHub's OIDC provider if it's missing
 #   3. create role notnew-inbox-uploader for repo 2026notnew/notnew-inbox,
-#      branch main only: s3:PutObject on inbox/*, s3:ListBucket on inbox/
+#      branch main only (either GitHub subject format): s3:PutObject on
+#      inbox/*, s3:ListBucket on inbox/
 #   4. let Minimalist read inbox/ (GetObject, ListBucket), using its existing
 #      IAM user if it has one; otherwise a new user notnew-inbox-reader whose
 #      key you paste into a hidden prompt
@@ -19,6 +20,11 @@ set -euo pipefail
 REGION=us-west-2
 REPO=2026notnew/notnew-inbox
 BRANCH=main
+# GitHub sends the OIDC "sub" in one of two shapes, depending on the repo's
+# OIDC subject settings: plain names, or names with their immutable ids
+# (owner 294352919, repo 1495415604). Trust both, still main only.
+SUB_PLAIN="repo:$REPO:ref:refs/heads/$BRANCH"
+SUB_WITH_IDS="repo:2026notnew@294352919/notnew-inbox@1495415604:ref:refs/heads/$BRANCH"
 ROLE=notnew-inbox-uploader
 READER_USER=notnew-inbox-reader
 READER_PROFILE_NEW=notnew-inbox
@@ -73,7 +79,7 @@ TRUST=$(cat <<JSON
  "Action":"sts:AssumeRoleWithWebIdentity",
  "Condition":{"StringEquals":{
    "$OIDC_HOST:aud":"sts.amazonaws.com",
-   "$OIDC_HOST:sub":"repo:$REPO:ref:refs/heads/$BRANCH"}}}]}
+   "$OIDC_HOST:sub":["$SUB_PLAIN","$SUB_WITH_IDS"]}}}]}
 JSON
 )
 LIST_INBOX="{\"Effect\":\"Allow\",\"Action\":\"s3:ListBucket\",\"Resource\":\"arn:aws:s3:::$BUCKET\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"inbox/\",\"inbox/*\"]}}}"
