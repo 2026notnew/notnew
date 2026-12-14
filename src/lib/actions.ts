@@ -799,3 +799,29 @@ export async function quickAddFind(
   revalidatePath("/admin/drafts");
   return { ok: true, title, id: find.id };
 }
+
+// --- Comment moderation ---
+
+export async function approveComment(formData: FormData): Promise<void> {
+  await requireStaff();
+  const id = String(formData.get("commentId") ?? "");
+  const c = await prisma.comment.update({ where: { id }, data: { approved: true }, select: { findId: true } });
+  revalidatePath(`/finds/${c.findId}`);
+  revalidatePath("/admin/comments");
+}
+
+/** Removes a comment and any replies to it (replies would otherwise be orphaned). */
+export async function deleteComment(formData: FormData): Promise<void> {
+  await requireStaff();
+  const id = String(formData.get("commentId") ?? "");
+  const c = await prisma.comment.findUnique({ where: { id }, select: { findId: true } });
+  if (!c) return;
+  const ids = [id];
+  for (let i = 0; i < ids.length; i++) {
+    const kids = await prisma.comment.findMany({ where: { parentId: ids[i] }, select: { id: true } });
+    ids.push(...kids.map((k) => k.id));
+  }
+  await prisma.comment.deleteMany({ where: { id: { in: ids } } });
+  revalidatePath(`/finds/${c.findId}`);
+  revalidatePath("/admin/comments");
+}

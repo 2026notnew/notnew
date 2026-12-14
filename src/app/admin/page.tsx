@@ -37,7 +37,7 @@ export default async function AdminPage() {
   const options = await categoryOptions();
   const favorites = await favoriteCategoryKeys();
 
-  const [pending, openFlags, published, suggestions, userSuggestions] = await Promise.all([
+  const [pending, openFlags, published, suggestions, userSuggestions, waitingComments] = await Promise.all([
     prisma.find.findMany({
       where: { status: "PENDING" },
       orderBy: { createdAt: "asc" },
@@ -58,6 +58,7 @@ export default async function AdminPage() {
     }),
     prisma.categorySuggestion.count({ where: { status: "OPEN", count: { gte: SUGGEST.threshold } } }),
     prisma.userCategorySuggestion.count({ where: { status: "OPEN" } }),
+    prisma.comment.count({ where: { approved: false } }),
   ]);
 
   return (
@@ -75,6 +76,16 @@ export default async function AdminPage() {
             className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
           >
             Categories →
+          </Link>
+          <Link
+            href="/admin/comments"
+            className={`rounded-md px-3 py-1.5 text-sm font-semibold ${
+              waitingComments
+                ? "bg-amber-500 text-black hover:bg-amber-400"
+                : "border border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+            }`}
+          >
+            Comments{waitingComments ? ` (${waitingComments} waiting)` : ""} →
           </Link>
           {staff.role === "ADMIN" && (
           <>
