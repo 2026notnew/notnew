@@ -1,3 +1,4 @@
+import { loadThemes } from "@/lib/themes-db";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { CategoryOptions } from "@/components/CategoryOptions";
@@ -85,6 +86,7 @@ export default async function CategoriesAdminPage({
   const own = new Map<string, number>();
   for (const r of [...findCounts, ...queueCounts]) own.set(r.category, (own.get(r.category) ?? 0) + r._count);
   const total = (key: string) => descendantKeys(all, key).reduce((s, k) => s + (own.get(k) ?? 0), 0);
+  await loadThemes(prisma);
   const draft = draftCounts([...feederFinds, ...feederQueue]);
   const draftDepth = (k?: string): number =>
     k ? 1 + draftDepth(DRAFT.nodes.find((n) => n.key === k)?.parentKey) : 0;

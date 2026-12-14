@@ -21,7 +21,8 @@ async function main() {
   }
   console.log(
     `${now} threshold ${SUGGEST.threshold}: ${run.themes.length} theme(s), ${run.newlyShown.length} new` +
-      `${run.newlyShown.length ? ` (${run.newlyShown.join(", ")})` : ""}${dry ? " (dry run)" : ""}`,
+      `${run.newlyShown.length ? ` (${run.newlyShown.join(", ")})` : ""}` +
+      `${run.discovered.length ? `; word count found ${run.discovered.join(", ")}` : ""}${dry ? " (dry run)" : ""}`,
   );
   for (const t of run.themes) {
     console.log(`  ${t.theme}: ${t.count} (${t.breakdown.join(", ")}; ${t.movable} would move)  e.g. ${t.examples.slice(0, 3).join(" | ")}`);

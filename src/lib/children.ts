@@ -1,6 +1,6 @@
 /**
- * Category suggestions from importer themes (config/import-finds.json).
- * Pure helpers; no database, no AI.
+ * Category suggestions from importer themes (the Theme table, seeded from
+ * config/import-finds.json). Pure helpers; no database, no AI.
  */
 import importRules from "../../config/import-finds.json" with { type: "json" };
 import suggestConfig from "../../config/category-suggestions.json" with { type: "json" };
@@ -11,15 +11,66 @@ export const SUGGEST = suggestConfig as {
   examples: number;
   moveFrom: string[];
   ignoreThemes: string[];
+  discover: { minItems: number; minLength: number; stopwords: string[] };
 };
 
-const THEMES = (importRules as { themes: { theme: string; keywords: string[] }[] }).themes;
+export type ThemeRule = { theme: string; keywords: string[] };
+
+/** The config's themes, the seed for the Theme table and the fallback before it's filled. */
+export const CONFIG_THEMES: ThemeRule[] = (importRules as { themes: ThemeRule[] }).themes;
+
+let THEMES: ThemeRule[] = CONFIG_THEMES;
+
+/** Swap in the live list (the Theme table, via themes-db.ts). */
+export function setThemes(rules: ThemeRule[]): void {
+  if (rules.length) THEMES = rules;
+}
+
+export function currentThemes(): ThemeRule[] {
+  return THEMES;
+}
 
 /** The stored theme, else the first theme rule whose keywords are in the title. */
-export function themeOf(item: { title: string; theme?: string | null }): string | null {
+export function themeOf(item: { title: string; theme?: string | null }, rules: ThemeRule[] = THEMES): string | null {
   if (item.theme) return item.theme.toLowerCase();
   const text = words(item.title);
-  return THEMES.find((r) => r.keywords.some((k) => hasKeyword(text, k)))?.theme ?? null;
+  return rules.find((r) => r.keywords.some((k) => hasKeyword(text, k)))?.theme ?? null;
+}
+
+/**
+ * New themes from plain word counts: a word that keeps turning up in feeder
+ * (Curiosities) titles no theme claims yet becomes a one-word theme once it
+ * names at least minItems of them. Words naming mostly the same items are
+ * folded into one theme as extra keywords. Free and dumb: it finds
+ * "hiroshige", never "japanese art"; the Claude scout does the grouping.
+ */
+export function discoverWordThemes(
+  items: { category: string; title: string; theme?: string | null }[],
+  rules: ThemeRule[],
+  cfg: Pick<typeof SUGGEST, "moveFrom" | "discover"> = SUGGEST,
+): ThemeRule[] {
+  const stop = new Set(cfg.discover.stopwords);
+  const taken = new Set(rules.flatMap((r) => [r.theme, ...r.keywords.map((k) => k.toLowerCase())]));
+  const byWord = new Map<string, Set<number>>();
+  items.forEach((it, i) => {
+    if (!cfg.moveFrom.includes(it.category) || themeOf(it, rules)) return;
+    for (const w of new Set(words(it.title).trim().split(" "))) {
+      if (w.length < cfg.discover.minLength || !/^[a-z][a-z-]*[a-z]$/.test(w) || stop.has(w) || taken.has(w)) continue;
+      const set = byWord.get(w) ?? new Set<number>();
+      set.add(i);
+      byWord.set(w, set);
+    }
+  });
+  const big = [...byWord.entries()]
+    .filter(([, ids]) => ids.size >= cfg.discover.minItems)
+    .sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]));
+  const out: { rule: ThemeRule; ids: Set<number> }[] = [];
+  for (const [w, ids] of big) {
+    const home = out.find((o) => [...ids].filter((i) => o.ids.has(i)).length >= 0.8 * ids.size);
+    if (home) home.rule.keywords.push(w);
+    else out.push({ rule: { theme: w, keywords: [w] }, ids });
+  }
+  return out.map((o) => o.rule);
 }
 
 export function slugOf(theme: string): string {
@@ -58,11 +109,12 @@ export function themeCounts(
   items: { category: string; title: string; theme?: string | null }[],
   existing: { key: string; slug: string; theme: string | null }[],
   cfg: Pick<typeof SUGGEST, "threshold" | "examples" | "moveFrom" | "ignoreThemes"> = SUGGEST,
+  rules: ThemeRule[] = THEMES,
 ): ThemeCount[] {
   const taken = new Set(existing.flatMap((c) => [c.theme ?? "", c.slug, c.key]));
   const buckets = new Map<string, ThemeCount>();
   for (const it of items) {
-    const theme = themeOf(it);
+    const theme = themeOf(it, rules);
     if (!theme || cfg.ignoreThemes.includes(theme)) continue;
     if (taken.has(theme) || taken.has(slugOf(theme)) || taken.has(keyOf(theme))) continue;
     const b = buckets.get(theme) ?? { theme, count: 0, breakdown: {}, movable: 0, examples: [] };

@@ -1027,3 +1027,20 @@ test("descriptions that narrate the brief are caught, real ones pass", () => {
     "Somewhere between the track and the sky, a white sports prototype sits.",
   ]) assert.ok(!looksLikeMeta(ok), ok);
 });
+
+import { discoverWordThemes } from "../src/lib/children.ts";
+
+test("word count: recurring unthemed Curiosities words become themes, junk and claimed words don't", () => {
+  const cfg = { moveFrom: ["CURIOSITIES"], discover: { minItems: 3, minLength: 4, stopwords: ["antique", "silk", "black", "with", "minimum", "price", "open", "sale"] } };
+  const items = [
+    "Antique silk haori, black with camellias", "Antique silk haori, blue with maple", "Silk haori, ivory",
+    "Hiroshige, Koume Embankment", "Hiroshige, Oji Inari Shrine", "Hiroshige II, Ochiai Bridge",
+    "War shield (open sale, minimum price)", "Buffalo mask (open sale, minimum price)", "Comb (open sale, minimum price)",
+    "Leica M3 camera", "Leica M2 camera", "Leica IIIf camera",
+  ].map((title) => ({ category: "CURIOSITIES", title }));
+  items.push({ category: "TOYS", title: "Haori doll" });
+  const found = discoverWordThemes(items, [{ theme: "cameras", keywords: ["camera", "leica"] }], cfg);
+  const names = found.map((f) => f.theme).sort();
+  assert.ok(names.includes("haori") && names.includes("hiroshige"), names.join());
+  assert.ok(!names.includes("leica") && !names.includes("minimum") && !names.includes("silk"));
+});

@@ -409,3 +409,13 @@ model FxRate {
   usdPer   Float
   asOf     DateTime
 }
+
+/// Importer themes (keyword groups) the category suggester counts. Seeded from
+/// config/import-finds.json; grows from the nightly word count and Claude scout.
+model Theme {
+  theme     String   @id // lowercase, e.g. "japanese art"
+  keywords  String[] // whole words or phrases matched in titles, any case
+  source    String   // config | words | claude | staff
+  position  Int // first matching theme wins, in this order
+  createdAt DateTime @default(now())
+}

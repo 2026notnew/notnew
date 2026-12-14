@@ -6,7 +6,8 @@
  * advisory lock held for the run's transaction; a second caller gets "busy".
  */
 import type { PrismaClient } from "@prisma/client";
-import { SUGGEST, themeCounts } from "./children";
+import { SUGGEST, discoverWordThemes, themeCounts } from "./children";
+import { addThemes, loadThemes } from "./themes-db";
 import { suggestionDiff } from "./suggest-diff";
 
 const LOCK_ID = 7_310_315; // arbitrary, this job's own
@@ -18,6 +19,7 @@ export type SuggestRun =
       themes: { theme: string; count: number; breakdown: string[]; movable: number; examples: string[] }[];
       newlyShown: string[];
       dropped: string[];
+      discovered: string[]; // new one-word themes from the word count
     };
 
 export async function runCategorySuggestions(db: PrismaClient, opts: { dry?: boolean } = {}): Promise<SuggestRun> {
@@ -31,7 +33,11 @@ export async function runCategorySuggestions(db: PrismaClient, opts: { dry?: boo
         tx.category.findMany({ select: { key: true, slug: true, theme: true } }),
         tx.categorySuggestion.findMany({ select: { theme: true, status: true, count: true } }),
       ]);
-      const found = themeCounts([...finds, ...queue], existing);
+      let rules = await loadThemes(tx, { fresh: true });
+      const words = discoverWordThemes([...finds, ...queue], rules);
+      const discovered = opts.dry ? words.map((w) => w.theme) : await addThemes(tx, words, "words");
+      if (discovered.length && !opts.dry) rules = await loadThemes(tx, { fresh: true });
+      const found = themeCounts([...finds, ...queue], existing, SUGGEST, opts.dry ? [...rules, ...words] : rules);
       const themes = found.map((t) => ({
         theme: t.theme,
         count: t.count,
@@ -56,7 +62,7 @@ export async function runCategorySuggestions(db: PrismaClient, opts: { dry?: boo
           data: { count: 0, computedAt: now },
         });
       }
-      return { busy: false, themes, newlyShown, dropped } as const;
+      return { busy: false, themes, newlyShown, dropped, discovered } as const;
     },
     { timeout: 120_000, maxWait: 10_000 },
   );

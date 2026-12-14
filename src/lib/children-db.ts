@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { posterSubcategories } from "@/lib/posters";
 import { SUGGEST, themeOf } from "@/lib/children";
+import { loadThemes } from "@/lib/themes-db";
 
 /** Child slugs for an item (Posters: rock, advertising). */
 export async function subcategoriesFor(
@@ -25,5 +26,6 @@ export function routeByTheme(
 }
 
 export async function themedCategories() {
+  await loadThemes(prisma);
   return prisma.category.findMany({ where: { theme: { not: null } }, select: { key: true, theme: true } });
 }

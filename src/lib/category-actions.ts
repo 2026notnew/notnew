@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin, requireStaff } from "@/lib/admin";
 import { DEFAULT_CATEGORY, descendantKeys } from "@/lib/categories";
 import { SUGGEST, keyOf, labelOf, slugOf, themeOf } from "@/lib/children";
+import { loadThemes } from "@/lib/themes-db";
 import { DRAFT, placeInDraft } from "@/lib/category-draft";
 import { getCurrentUser } from "@/lib/auth";
 import { cleanName, readSuggestion, underLimit, USER_SUGGEST } from "@/lib/user-suggestions";
@@ -47,6 +48,7 @@ async function feederItemsForTheme(tx: Tx, theme: string) {
       select: { id: true, title: true, theme: true },
     }),
   ]);
+  await loadThemes(tx);
   const match = (x: { title: string; theme: string | null }) => themeOf(x) === theme;
   return { finds: finds.filter(match).map((f) => f.id), queue: queue.filter(match).map((q) => q.id) };
 }

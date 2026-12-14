@@ -27,7 +27,8 @@ import {
 import { withPosterRules } from "../src/lib/posters";
 import { inferCountry } from "../src/lib/country";
 import { fillsCanvas, probeImageSize, type Canvas, type ImageSize } from "../src/lib/image-size";
-import { SUGGEST, themeOf } from "../src/lib/children";
+import { SUGGEST, currentThemes, themeOf } from "../src/lib/children";
+import { loadThemes } from "../src/lib/themes-db";
 dotenv.config({ path: ".env.local" });
 
 type InboxItem = {
@@ -112,7 +113,7 @@ function categoryFor(given: string, text: string, valid: Set<string>): string {
 
 function themeFor(given: string, text: string): string | null {
   if (given) return given.toLowerCase();
-  for (const r of RULES.themes) {
+  for (const r of currentThemes()) {
     if (r.keywords.some((k) => hasKeyword(text, k))) return r.theme;
   }
   return null;
@@ -300,6 +301,7 @@ async function main() {
   const { prisma } = await import("../src/lib/prisma");
   // Today's ECB rates (scripts/refresh-fx.ts) over the fixed ones in the rules.
   for (const r of await prisma.fxRate.findMany()) RULES.usdPer[r.currency] = r.usdPer;
+  await loadThemes(prisma, { fresh: true });
   const themed = await prisma.category.findMany({ where: { theme: { not: null } }, select: { key: true, theme: true } });
   const { fingerprint } = await import("../src/lib/sourcing/filters");
   const { SourceSite } = await import("@prisma/client");
