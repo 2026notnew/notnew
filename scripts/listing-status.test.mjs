@@ -11,6 +11,7 @@ import {
   ebayItemPath,
   etsyListingId,
   goneText,
+  isBlocked,
   parseCraigslistUrl,
   parseSearchResults,
   pickRelisting,
@@ -73,6 +74,21 @@ test("craigslist: blocks, rate limits and odd pages never count as gone", () => 
     assert.equal(v.state, "unknown", `HTTP ${status}`);
   }
   assert.equal(classifyCraigslistPage(403, "").blocked, true);
+});
+
+test("craigslist: its 'request has been blocked' page is a block, even with a 404", () => {
+  const page =
+    '<!DOCTYPE html><html><head><title>blocked</title></head><body>Your request has been blocked.' +
+    '<br><br>If you have questions, please <a href="https://www.craigslist.org/contact">contact us</a></body></html>';
+  for (const status of [200, 403, 404, 410]) {
+    const v = classifyCraigslistPage(status, page);
+    assert.equal(v.state, "unknown", `HTTP ${status}`);
+    assert.equal(v.blocked, true, `HTTP ${status}`);
+  }
+  assert.equal(classifyCraigslistPage(404, fixture("cl-blocked.html")).state, "unknown");
+  assert.equal(isBlocked(200, page), true);
+  assert.equal(isBlocked(200, fixture("cl-live.html")), false);
+  assert.equal(isBlocked(404, fixture("cl-not-found.html")), false);
 });
 
 test("craigslist: posting URLs", () => {
@@ -185,7 +201,8 @@ test("etsy: listing ids and states", () => {
   assert.deepEqual(classifyEtsyListing(200, { state: "sold_out" }), { state: "gone", reason: "SOLD_OUT" });
   assert.deepEqual(classifyEtsyListing(200, { state: "expired" }), { state: "gone", reason: "EXPIRED" });
   assert.deepEqual(classifyEtsyListing(200, { state: "inactive" }), { state: "gone", reason: "ENDED" });
-  assert.deepEqual(classifyEtsyListing(404, null), { state: "gone", reason: "NOT_FOUND" });
+  assert.deepEqual(classifyEtsyListing(404, { error: "Listing not found" }), { state: "gone", reason: "NOT_FOUND" });
+  assert.equal(classifyEtsyListing(404, null).state, "unknown"); // not Etsy's own answer
   assert.equal(classifyEtsyListing(200, { state: "edit" }).state, "unknown");
   assert.equal(classifyEtsyListing(403, null).blocked, true);
 });

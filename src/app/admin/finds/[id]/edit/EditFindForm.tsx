@@ -7,6 +7,7 @@ import {
   CATEGORIES,
   CATEGORY_BY_VALUE,
   SOURCE_LABELS,
+  FIND_SOURCE_OPTIONS,
 } from "@/lib/categories";
 import { ImageManager } from "@/components/ImageManager";
 
@@ -124,7 +125,7 @@ export function EditFindForm({ find }: { find: EditFind }) {
             onChange={(e) => setSourceSite(e.target.value)}
             className={inputClass}
           >
-            {Object.entries(SOURCE_LABELS).map(([v, l]) => (
+            {FIND_SOURCE_OPTIONS.map(([v, l]) => (
               <option key={v} value={v}>
                 {l}
               </option>

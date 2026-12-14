@@ -1,4 +1,5 @@
 import type { Category, SourceSite } from "@prisma/client";
+import { feedSiteFor, hostOf } from "@/lib/sourcing/feeds";
 
 // Keep this list alphabetical by label — it drives nav, the categories index,
 // the submit dropdown, and find cards, so order here is order everywhere.
@@ -33,6 +34,12 @@ export const CATEGORIES: {
     blurb: "Vintage bikes, parts, and two-wheeled curiosities.",
   },
   {
+    value: "MUSIC",
+    slug: "music",
+    label: "Music",
+    blurb: "Guitars, amps, drums, vintage hi-fi, and records.",
+  },
+  {
     value: "PETROLIANA",
     slug: "petroliana",
     label: "Petroliana",
@@ -63,4 +70,31 @@ export const SOURCE_LABELS: Record<SourceSite, string> = {
   HAMB: "The HAMB",
   GARAGE_JOURNAL: "Garage Journal",
   OTHER: "Other",
+  REVERB: "Reverb",
+  GSA_AUCTIONS: "GSA Auctions",
+  FORUMS: "Forums & niche sites",
 };
+
+/** Sources a find can name (not FORUMS, which only groups saved searches). */
+export const FIND_SOURCE_OPTIONS = Object.entries(SOURCE_LABELS).filter(
+  ([v]) => v !== "FORUMS",
+) as [SourceSite, string][];
+
+/** Sources the daily queue can search, for Admin > Sources. */
+export const SEARCH_SOURCES: SourceSite[] = [
+  "EBAY",
+  "ETSY",
+  "REVERB",
+  "CRAIGSLIST",
+  "GSA_AUCTIONS",
+  "FORUMS",
+];
+
+/**
+ * Where a find was seen, for "Seen on …": the source's name, or for "Other"
+ * the niche site's own name (src/lib/sourcing/feeds.ts) or its web address.
+ */
+export function sourceLabel(site: SourceSite, url?: string | null): string {
+  if (site !== "OTHER" && site !== "FORUMS") return SOURCE_LABELS[site];
+  return feedSiteFor(url)?.name ?? hostOf(url) ?? SOURCE_LABELS[site];
+}

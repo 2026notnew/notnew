@@ -7,7 +7,7 @@
 import Anthropic, { BadRequestError } from "@anthropic-ai/sdk";
 import type { Category, SourceSite } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { CATEGORY_BY_VALUE, SOURCE_LABELS } from "@/lib/categories";
+import { CATEGORY_BY_VALUE, sourceLabel } from "@/lib/categories";
 import {
   VOICES,
   VOICE_BY_ID,
@@ -49,6 +49,7 @@ export function factsOf(find: {
   title: string;
   category: Category;
   sourceSite: SourceSite;
+  url?: string | null;
   eraTag: string | null;
   price: number | null;
   location: string | null;
@@ -58,7 +59,7 @@ export function factsOf(find: {
   return {
     title: find.title,
     category: CATEGORY_BY_VALUE.get(find.category)?.label ?? find.category,
-    source: SOURCE_LABELS[find.sourceSite] ?? find.sourceSite,
+    source: sourceLabel(find.sourceSite, find.url),
     era: find.eraTag,
     price: usd && find.priceText ? `${usd} (listed as ${find.priceText})` : usd,
     location: find.location,

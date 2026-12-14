@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { quickAddFind, type QuickAddState } from "@/lib/actions";
-import { CATEGORIES, SOURCE_LABELS } from "@/lib/categories";
+import { CATEGORIES, FIND_SOURCE_OPTIONS } from "@/lib/categories";
 
 const inputClass =
   "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-zinc-100";
@@ -72,7 +72,7 @@ export function RapidAddForm({ defaultCategory }: { defaultCategory: string }) {
                 onChange={(e) => setSourceSite(e.target.value)}
                 className={inputClass}
               >
-                {Object.entries(SOURCE_LABELS).map(([v, l]) => (
+                {FIND_SOURCE_OPTIONS.map(([v, l]) => (
                   <option key={v} value={v}>
                     {l}
                   </option>

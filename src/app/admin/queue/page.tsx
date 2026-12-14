@@ -10,7 +10,7 @@ import {
   postAllReady,
   dropQueueFind,
 } from "@/lib/queue-actions";
-import { CATEGORY_BY_VALUE, SOURCE_LABELS } from "@/lib/categories";
+import { CATEGORY_BY_VALUE, sourceLabel } from "@/lib/categories";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { QueueRefresher } from "@/components/QueueRefresher";
 import { QUEUE } from "@/lib/sourcing/config";
@@ -136,7 +136,7 @@ export default async function QueuePage({
                   <div className="min-w-0 flex-1">
                     <h3 className="font-semibold">{f.title}</h3>
                     <p className="mt-0.5 text-xs text-zinc-500">
-                      {CATEGORY_BY_VALUE.get(f.category)?.label} · {SOURCE_LABELS[f.sourceSite]} ·{" "}
+                      {CATEGORY_BY_VALUE.get(f.category)?.label} · {sourceLabel(f.sourceSite, f.url)} ·{" "}
                       {priceLine(f.price, f.queueItem?.priceText) ?? "no price"}
                       {f.eraTag && ` · ${f.eraTag}`}
                       {author && ` · by ${author}`} ·{" "}
@@ -248,7 +248,7 @@ export default async function QueuePage({
                       <strong className="text-zinc-700 dark:text-zinc-300">
                         {priceLine(q.priceUsd, q.priceText) ?? "no price"}
                       </strong>{" "}
-                      · {SOURCE_LABELS[q.source]}
+                      · {sourceLabel(q.source, q.url)}
                       {q.location && ` · ${q.location}`}
                     </p>
                     <p className="mt-0.5 text-xs text-zinc-500">

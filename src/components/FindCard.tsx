@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CATEGORY_BY_VALUE, SOURCE_LABELS } from "@/lib/categories";
+import { CATEGORY_BY_VALUE, sourceLabel } from "@/lib/categories";
 import { effectiveAvailability } from "@/lib/availability";
 import type { FindCardData } from "@/lib/queries";
 
@@ -96,7 +96,7 @@ export function FindCard({ find, featured = false }: { find: FindCardData; featu
             {formatPrice(find.price)}
           </span>
           <span className="text-right text-xs text-zinc-500">
-            Seen on {SOURCE_LABELS[find.sourceSite]} on{" "}
+            Seen on {sourceLabel(find.sourceSite, find.url)} on{" "}
             {formatDate(find.createdAt)}
             {find.location && (
               <span className="mt-0.5 block text-zinc-400">📍 {find.location}</span>
