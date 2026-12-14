@@ -95,8 +95,22 @@ export type FindFacts = {
   location: string | null;
 };
 
+/** Featured finds get the long version: same voice and rules, more room. */
+export const FEATURED_LENGTH = `This find is featured on the home page, so it gets the long write-up instead: 150 to 250 words of plain text in two to four paragraphs. Cover what it is and how it was made or used, the details the photo shows that a collector would look at, where things like it sit in their field, and what a buyer should check. Stay in your voice throughout. The earlier short description, if given, was written from the same photo and facts: you may keep its observations but write afresh.`;
+
+/** Long enough that it's already a featured write-up (by the writer or by hand). */
+export const FEATURED_MIN_WORDS = 140;
+
+export function wordCount(text: string): number {
+  return text.split(/\s+/).filter(Boolean).length;
+}
+
 /** The model's instructions and the item, as plain text. */
-export function buildPrompt(facts: FindFacts, voice: Voice): { system: string; text: string } {
+export function buildPrompt(
+  facts: FindFacts,
+  voice: Voice,
+  featured?: { earlier: string | null },
+): { system: string; text: string } {
   const lines = [
     `Title: ${facts.title}`,
     `Category: ${facts.category}`,
@@ -105,21 +119,22 @@ export function buildPrompt(facts: FindFacts, voice: Voice): { system: string; t
     `Location: ${facts.location ?? "not stated"}`,
     `Listed on: ${facts.source}`,
   ];
+  if (featured?.earlier) lines.push("", `Earlier short description: ${featured.earlier}`);
   return {
-    system: `${HOUSE_RULES}\n\nYour voice: ${voice.prompt}`,
+    system: `${HOUSE_RULES}${featured ? `\n\n${FEATURED_LENGTH}` : ""}\n\nYour voice: ${voice.prompt}`,
     text: `Write the description for this find.\n\n${lines.join("\n")}`,
   };
 }
 
 /** Tidy a model reply into plain description text. */
-export function cleanDescription(raw: string): string {
+export function cleanDescription(raw: string, max = 900): string {
   return raw
     .replace(/^\s*(description|here'?s[^:]*):\s*/i, "")
     .replace(/[*_#`>]+/g, "")
     .replace(/^["'“]+|["'”]+$/g, "")
     .replace(/\n{3,}/g, "\n\n")
     .trim()
-    .slice(0, 900);
+    .slice(0, max);
 }
 
 /** Used when no model is set up, or the call fails. Never under 20 chars. */

@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { describeFeatured } from "@/lib/sourcing/describe";
 import { inferCountry, normalizeCountry } from "@/lib/country";
 import { convert, normalizeCurrency } from "@/lib/money";
 import { getRates } from "@/lib/fx";
@@ -225,6 +227,8 @@ export async function setFeatured(formData: FormData): Promise<void> {
   if (!id) return;
 
   await prisma.find.update({ where: { id }, data: { featured } });
+  // Pages read cookies, so they render fresh; nothing to revalidate afterwards.
+  if (featured) after(() => describeFeatured(id));
   revalidatePath("/admin");
   revalidatePath("/");
   revalidatePath(`/finds/${id}`);

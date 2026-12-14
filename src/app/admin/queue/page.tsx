@@ -158,7 +158,7 @@ export default async function QueuePage({
                   <div className="aspect-square w-full shrink-0 overflow-hidden rounded-md bg-zinc-100 sm:w-40 dark:bg-zinc-900">
                     {cover && (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={cover} alt={f.title} className="h-full w-full object-cover" />
+                      <img src={cover} alt={f.title} loading="lazy" className="h-full w-full object-cover" />
                     )}
                   </div>
                   <div className="min-w-0 flex-1">

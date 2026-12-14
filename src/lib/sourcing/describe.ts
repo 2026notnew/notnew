@@ -8,6 +8,7 @@ import Anthropic, { BadRequestError } from "@anthropic-ai/sdk";
 import type { SourceSite } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { SOURCE_LABELS } from "@/lib/categories";
+import { snapshotOf } from "@/lib/find-snapshot";
 import {
   VOICES,
   VOICE_BY_ID,
@@ -15,6 +16,8 @@ import {
   cleanDescription,
   plainDescription,
   rotateVoice,
+  wordCount,
+  FEATURED_MIN_WORDS,
   type FindFacts,
   type Voice,
 } from "./voices";
@@ -71,11 +74,12 @@ export async function writeDescription(
   facts: FindFacts,
   voice: Voice,
   imageUrl: string | null,
+  featured?: { earlier: string | null },
 ): Promise<{ text: string; written: boolean }> {
   const fallback = { text: plainDescription(facts), written: false };
   if (!descriptionsEnabled()) return fallback;
 
-  const { system, text } = buildPrompt(facts, voice);
+  const { system, text } = buildPrompt(facts, voice, featured);
 
   const full = () =>
     anthropic().beta.messages.create({
@@ -122,6 +126,7 @@ export async function writeDescription(
         .filter((b) => b.type === "text" && typeof b.text === "string")
         .map((b) => b.text)
         .join("\n"),
+      featured ? 2400 : 900,
     );
     return out.length >= 20 ? { text: out, written: true } : fallback;
   } catch (e) {
@@ -157,4 +162,34 @@ export async function describeFind(findId: string): Promise<void> {
     where: { id: findId, status: "DRAFT", description: "" },
     data: { description: text, voice: voice.id },
   });
+}
+
+/**
+ * The long write-up for a featured find, in its own voice. Skips finds whose
+ * description is already long (written before, or by hand), keeps the old
+ * text in revision history, and leaves the find alone if the call fails.
+ */
+export async function describeFeatured(findId: string, opts: { force?: boolean } = {}): Promise<"written" | "skipped" | "failed"> {
+  const find = await prisma.find.findUnique({
+    where: { id: findId },
+    include: {
+      queueItem: { select: { priceText: true, imageUrl: true } },
+      categoryRef: { select: { label: true } },
+    },
+  });
+  if (!find || !find.featured) return "skipped";
+  if (!opts.force && wordCount(find.description) >= FEATURED_MIN_WORDS) return "skipped";
+
+  const voice = await chooseVoice(find.voice);
+  const facts = factsOf({ ...find, categoryLabel: find.categoryRef.label, priceText: find.queueItem?.priceText ?? null });
+  const photo = find.images[0] ?? find.sourceImages[0] ?? find.queueItem?.imageUrl ?? null;
+  const { text, written } = await writeDescription(facts, voice, photo, { earlier: find.description || null });
+  if (!written || wordCount(text) < 100) return "failed";
+
+  const before = find.description;
+  await prisma.$transaction([
+    prisma.findRevision.create({ data: { findId, snapshot: snapshotOf(find), editorName: "featured write-up" } }),
+    prisma.find.updateMany({ where: { id: findId, description: before }, data: { description: text, voice: voice.id } }),
+  ]);
+  return "written";
 }

@@ -33,8 +33,10 @@ export async function approveQueueItem(formData: FormData): Promise<void> {
     redirect(`/admin/queue?nophoto=${encodeURIComponent(item.title.slice(0, 80))}`);
   }
 
-  const [hero, voice, botId] = await Promise.all([
-    cacheExternalImage(item.imageUrl),
+  // The photo copy (a download from the shop, then S3) can take seconds, so it
+  // runs after the response like the description; until then the draft shows
+  // the shop's own photo.
+  const [voice, botId] = await Promise.all([
     chooseVoice(picked === "rotate" ? null : picked),
     botUserId(),
   ]);
@@ -55,8 +57,8 @@ export async function approveQueueItem(formData: FormData): Promise<void> {
       priceCurrency: item.priceCurrency,
       location: item.location,
       eraTag: eraLabel(item.eraYear),
-      images: hero ? [hero] : [],
-      sourceImages: hero ? item.sourceImages : [item.imageUrl, ...item.sourceImages],
+      images: [],
+      sourceImages: [item.imageUrl, ...item.sourceImages],
       externalId: item.externalId,
       autoIngested: true,
       origin: item.origin,
@@ -71,7 +73,19 @@ export async function approveQueueItem(formData: FormData): Promise<void> {
     data: { status: "APPROVED", reviewedAt: new Date(), findId: find.id, voice: voice.id },
   });
 
-  after(() => describeFind(find.id));
+  after(() =>
+    Promise.all([
+      describeFind(find.id),
+      cacheExternalImage(item.imageUrl).then((hero) =>
+        hero
+          ? prisma.find.updateMany({
+              where: { id: find.id, images: { isEmpty: true } },
+              data: { images: [hero], sourceImages: item.sourceImages },
+            })
+          : null,
+      ),
+    ]),
+  );
   done();
 }
 
