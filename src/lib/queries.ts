@@ -130,3 +130,49 @@ export async function styleChips(keys: string[], staff = false, min = 2) {
   for (const r of rows) for (const s of r.styles) n.set(s, (n.get(s) ?? 0) + 1);
   return STYLE_CONFIG.styles.map((s) => ({ slug: s.slug, label: s.label, count: n.get(s.slug) ?? 0 })).filter((s) => s.count >= min);
 }
+
+const SEARCH_POOL = 600;
+
+/**
+ * Finds for /search. Every word must appear in the title, description or
+ * shop name. Region and price filters drop finds whose country or price is
+ * unknown. minUsd/maxUsd are already in dollars (Find.price).
+ */
+export async function searchFinds(
+  f: { words: string[]; countries: string[] | null; sort: "relevant" | "newest" | "price-asc" | "price-desc" },
+  minUsd: number | null,
+  maxUsd: number | null,
+  staff = false,
+  limit = 96,
+) {
+  const price = minUsd !== null || maxUsd !== null ? { price: { ...(minUsd !== null ? { gte: minUsd } : {}), ...(maxUsd !== null ? { lte: maxUsd } : {}) } } : {};
+  const where = {
+    ...listable(staff),
+    ...(f.countries ? { country: { in: f.countries } } : {}),
+    ...price,
+    AND: f.words.map((w) => ({
+      OR: [
+        { title: { contains: w, mode: "insensitive" as const } },
+        { description: { contains: w, mode: "insensitive" as const } },
+        { sourceName: { contains: w, mode: "insensitive" as const } },
+      ],
+    })),
+  };
+  const orderBy =
+    f.sort === "price-asc" ? [{ price: { sort: "asc" as const, nulls: "last" as const } }, { createdAt: "desc" as const }]
+    : f.sort === "price-desc" ? [{ price: { sort: "desc" as const, nulls: "last" as const } }, { createdAt: "desc" as const }]
+    : f.sort === "newest" ? [{ createdAt: "desc" as const }]
+    : [{ score: "desc" as const }, { createdAt: "desc" as const }];
+  const [total, rows] = await Promise.all([
+    prisma.find.count({ where }),
+    prisma.find.findMany({ where, orderBy, take: f.sort === "relevant" && f.words.length ? SEARCH_POOL : limit, select: findCardSelect }),
+  ]);
+  if (f.sort !== "relevant" || !f.words.length) return { total, finds: rows };
+  // Words in the title count for more than words only in the description.
+  const hits = (t: string) => f.words.reduce((n, w) => n + (t.toLowerCase().includes(w) ? 1 : 0), 0);
+  const ranked = rows
+    .map((r, i) => ({ r, k: hits(r.title) * 1000 - i }))
+    .sort((a, b) => b.k - a.k)
+    .map((x) => x.r);
+  return { total, finds: ranked.slice(0, limit) };
+}

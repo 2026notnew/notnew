@@ -1167,3 +1167,25 @@ test("ffordes: the basket button means live; 404 and sold text still mean gone",
   assert.deepEqual(shopRulesFor("OTHER", "https://example.com/x"), {});
   assert.deepEqual(shopRulesFor("POSTERPLUS", url), { shopify: true });
 });
+
+import { parseSearch, regionCountries, searchWords, toUsd, hasFilters } from "../src/lib/search.ts";
+
+test("search: words, phrases and wildcards", () => {
+  assert.deepEqual(searchWords('Gibson  "Les Paul" 1959 a 50%_off'), ["gibson", "les paul", "1959", "50off"]);
+  assert.deepEqual(searchWords(""), []);
+});
+
+test("search: regions and price bounds", () => {
+  assert.deepEqual(regionCountries("near", "gb"), ["GB"]);
+  assert.ok(regionCountries("europe", "US").includes("GB"));
+  assert.deepEqual(regionCountries("jp", "US"), ["JP"]);
+  assert.equal(regionCountries("atlantis", "US"), null);
+  const f = parseSearch({ q: "rolex", region: "asia", min: "5,000", max: "1000", sort: "bogus" }, "US");
+  assert.equal(f.min, 1000);
+  assert.equal(f.max, 5000);
+  assert.equal(f.sort, "relevant");
+  assert.equal(toUsd(100, 1.27), 127);
+  assert.equal(toUsd(100, undefined), null);
+  assert.equal(hasFilters(parseSearch({}, "US")), false);
+  assert.equal(parseSearch({ region: "atlantis" }, "US").region, "");
+});

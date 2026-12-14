@@ -1,0 +1,88 @@
+/**
+ * Search filters, parsed from the /search query string. Plain database
+ * filters: words match the title or description, region is a set of
+ * country codes, and the price bounds are in the viewer's currency.
+ *
+ * Distance isn't offered: listings carry a country but no town or
+ * coordinates, so "within 50 miles" would be a guess.
+ */
+
+export const REGIONS: Record<string, { label: string; countries: string[] }> = {
+  "north-america": { label: "North America", countries: ["US", "CA", "MX"] },
+  "uk-ireland": { label: "UK & Ireland", countries: ["GB", "IE"] },
+  europe: {
+    label: "Europe (incl. UK)",
+    countries: [
+      "GB", "IE", "FR", "DE", "NL", "BE", "LU", "CH", "AT", "IT", "ES", "PT", "DK", "SE", "NO", "FI", "IS",
+      "PL", "CZ", "SK", "HU", "RO", "BG", "GR", "HR", "SI", "EE", "LV", "LT", "MT", "CY", "MC",
+    ],
+  },
+  asia: { label: "Asia", countries: ["JP", "KR", "CN", "HK", "TW", "SG", "TH", "IN", "MY", "ID", "PH", "VN", "IL", "AE"] },
+  oceania: { label: "Australia & NZ", countries: ["AU", "NZ"] },
+  "latin-america": { label: "Latin America", countries: ["MX", "BR", "AR", "CL", "CO", "PE", "UY"] },
+};
+
+export const SORTS = { relevant: "Best", newest: "Newest", "price-asc": "Price: low to high", "price-desc": "Price: high to low" } as const;
+export type Sort = keyof typeof SORTS;
+
+export type SearchQuery = { q?: string; region?: string; min?: string; max?: string; sort?: string };
+
+export type SearchFilters = {
+  q: string;
+  words: string[];
+  region: string;
+  countries: string[] | null;
+  min: number | null;
+  max: number | null;
+  sort: Sort;
+};
+
+const MAX_WORDS = 8;
+
+/** Lowercased words of 2+ characters; quotes keep a phrase together ("art deco"). */
+export function searchWords(q: string): string[] {
+  const out: string[] = [];
+  for (const m of q.toLowerCase().matchAll(/"([^"]+)"|(\S+)/g)) {
+    const w = (m[1] ?? m[2]).replace(/[%_\\]/g, "").trim();
+    if (w.length >= 2 && !out.includes(w)) out.push(w);
+  }
+  return out.slice(0, MAX_WORDS);
+}
+
+function amount(v: string | undefined): number | null {
+  if (!v) return null;
+  const n = Number(v.replace(/[^\d.]/g, ""));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/**
+ * Region values: "" (anywhere), "near" (the viewer's own country), a key of
+ * REGIONS, or a two-letter country code.
+ */
+export function regionCountries(region: string, viewerCountry: string): string[] | null {
+  if (!region) return null;
+  if (region === "near") return [viewerCountry.toUpperCase()];
+  if (REGIONS[region]) return REGIONS[region].countries;
+  return /^[A-Za-z]{2}$/.test(region) ? [region.toUpperCase()] : null;
+}
+
+export function parseSearch(p: SearchQuery, viewerCountry: string): SearchFilters {
+  const q = (p.q ?? "").trim().slice(0, 200);
+  let min = amount(p.min);
+  let max = amount(p.max);
+  if (min !== null && max !== null && min > max) [min, max] = [max, min];
+  const sort = (p.sort && p.sort in SORTS ? p.sort : "relevant") as Sort;
+  const region = (p.region ?? "").trim();
+  const countries = regionCountries(region, viewerCountry);
+  return { q, words: searchWords(q), region: countries ? region : "", countries, min, max, sort };
+}
+
+/** A bound in the viewer's currency as US dollars, the unit Find.price is stored in. */
+export function toUsd(value: number | null, usdPerUnit: number | undefined): number | null {
+  return value === null || !usdPerUnit ? null : value * usdPerUnit;
+}
+
+/** True when a search asks for anything; an empty /search shows the form only. */
+export function hasFilters(f: SearchFilters): boolean {
+  return f.words.length > 0 || !!f.countries || f.min !== null || f.max !== null;
+}
