@@ -191,7 +191,7 @@ export default async function QueuePage({
                         <textarea
                           name="description"
                           defaultValue={f.description}
-                          rows={4}
+                          rows={f.featured ? 10 : 4}
                           required
                           minLength={20}
                           className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
@@ -206,7 +206,7 @@ export default async function QueuePage({
                           </button>
                           {!f.hasPhoto && <span className="text-xs font-semibold text-red-700 dark:text-red-400">No photo</span>}
                           <label className="flex items-center gap-1 text-xs text-zinc-500">
-                            <input type="checkbox" name="featured" />
+                            <input type="checkbox" name="featured" defaultChecked={f.featured} />
                             Feature
                           </label>
                         </div>
@@ -398,6 +398,10 @@ function QueueCard({
             <button className="rounded-md bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-500">
               Approve
             </button>
+            <label className="flex items-center gap-1 text-xs text-zinc-500" title="Featured on the home page, with the long write-up">
+              <input type="checkbox" name="featured" />
+              Feature
+            </label>
           </form>
           <form action={skipQueueItem}>
             <input type="hidden" name="id" value={q.id} />

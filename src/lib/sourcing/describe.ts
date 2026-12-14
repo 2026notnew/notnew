@@ -156,7 +156,8 @@ export async function describeFind(findId: string): Promise<void> {
     priceText: find.queueItem?.priceText ?? null,
   });
   const photo = find.images[0] ?? find.queueItem?.imageUrl ?? null;
-  const { text } = await writeDescription(facts, voice, photo);
+  // Ticked Feature at Approve: write the long version from the start.
+  const { text } = await writeDescription(facts, voice, photo, find.featured ? { earlier: null } : undefined);
 
   await prisma.find.updateMany({
     where: { id: findId, status: "DRAFT", description: "" },

@@ -8,7 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 import { cacheExternalImage, deleteImages } from "@/lib/s3";
 import { botUserId } from "@/lib/sourcing/run";
-import { chooseVoice, describeFind } from "@/lib/sourcing/describe";
+import { chooseVoice, describeFeatured, describeFind } from "@/lib/sourcing/describe";
 import { eraLabel } from "@/lib/sourcing/voices";
 import { STARTER_SEARCHES } from "@/lib/sourcing/starter-searches";
 
@@ -25,6 +25,7 @@ export async function approveQueueItem(formData: FormData): Promise<void> {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const picked = String(formData.get("voice") ?? "rotate");
+  const featured = formData.get("featured") === "on";
   if (!id) return;
 
   const item = await prisma.queueItem.findUnique({ where: { id } });
@@ -63,6 +64,7 @@ export async function approveQueueItem(formData: FormData): Promise<void> {
       autoIngested: true,
       origin: item.origin,
       status: "DRAFT",
+      featured,
       voice: voice.id,
       submittedBy: botId,
     },
@@ -124,7 +126,7 @@ export async function rewriteQueueFind(formData: FormData): Promise<void> {
 export async function postQueueFind(formData: FormData): Promise<void> {
   await requireAdmin();
   const findId = String(formData.get("findId") ?? "");
-  const description = String(formData.get("description") ?? "").trim().slice(0, 2000);
+  const description = String(formData.get("description") ?? "").trim().slice(0, 2400);
   const featured = formData.get("featured") === "on";
   if (!findId || description.length < 20) return;
   const draft = await prisma.find.findUnique({ where: { id: findId }, select: { title: true, hasPhoto: true } });
@@ -134,6 +136,9 @@ export async function postQueueFind(formData: FormData): Promise<void> {
     where: { id: findId, status: "DRAFT", queueItem: { isNot: null }, hasPhoto: true },
     data: { description, featured, status: "APPROVED" },
   });
+  // Ticked at Post rather than Approve: the short text goes up now and the
+  // long write-up replaces it in the background (kept as a revision).
+  if (featured) after(() => describeFeatured(findId));
   done();
   revalidatePath("/");
 }
