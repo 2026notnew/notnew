@@ -1301,3 +1301,24 @@ test("saved units and distance fill in search's starting values", () => {
   assert.equal(parseSearch({ within: "10" }, "US", { within: 250 }).within, 10);
   assert.equal(parseSearch({}, "US", { within: 7 }).within, 50);
 });
+
+import { priceBands } from "../src/lib/price-band.ts";
+
+test("price arrows compare with the most specific group that has enough finds", () => {
+  const parents = new Map([["ROLEX", "WATCHES"], ["WATCHES", null], ["POSTERS", null]]);
+  const pts = (cat, model, prices) => prices.map((price, i) => ({ id: `${cat}-${model}-${i}`, category: cat, model, price }));
+  const subs = pts("ROLEX", "sub", [9000, 9500, 10000, 10500, 11000, 6000, 16000]);
+  const posters = pts("POSTERS", null, [100, 300, 900, 2700, 8100, 24000]);
+  const few = pts("WATCHES", "rare", [1000, 50000]);
+  const bands = priceBands([...subs, ...posters, ...few], parents);
+  assert.equal(bands.get("ROLEX-sub-5")?.dir, "low");
+  assert.equal(bands.get("ROLEX-sub-5")?.model, "sub");
+  assert.equal(bands.get("ROLEX-sub-6")?.dir, "high");
+  assert.equal(bands.get("ROLEX-sub-6")?.n, 6);
+  assert.equal(bands.get("ROLEX-sub-2"), undefined);
+  // Too spread out to say what typical is.
+  assert.equal(bands.get("POSTERS-null-5"), undefined);
+  // Only two in its model, so it is judged against all watches.
+  assert.equal(bands.get("WATCHES-rare-0")?.categoryKey, "WATCHES");
+  assert.equal(bands.get("WATCHES-rare-0")?.dir, "low");
+});

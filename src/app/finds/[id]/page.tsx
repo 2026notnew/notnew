@@ -23,6 +23,7 @@ import { CommentForm } from "@/components/CommentForm";
 import { FlagButton } from "@/components/FlagButton";
 import { SourceGallery } from "@/components/SourceGallery";
 import { Price } from "@/components/Price";
+import { PriceArrow } from "@/components/PriceArrow";
 
 async function getFind(id: string, staff: boolean) {
   return prisma.find.findFirst({
@@ -209,6 +210,7 @@ export default async function FindDetailPage({
           <p className="text-2xl font-bold">
             <Price find={find} empty="Price on listing" askedClassName="text-base font-normal text-zinc-500" />
           </p>
+          <PriceArrow findId={find.id} detail />
           <LocationLine find={find} />
           <p className="mb-2 text-sm text-zinc-500">
             Seen on {seenOn} · submitted by{" "}
