@@ -85,8 +85,9 @@ export function childSuggestions(items: Item[], cats: Cat[], themeKeywords: Map<
   const out: ChildSuggestion[] = [];
 
   for (const cat of cats) {
-    // Pages go two levels deep, so a child category can't have children of its own.
-    if (cfg.skipCategories.includes(cat.key) || cat.parentKey) continue;
+    // Pages go three levels deep, so a third-level category can't have children of its own.
+    const parent = cat.parentKey ? cats.find((c) => c.key === cat.parentKey) : undefined;
+    if (cfg.skipCategories.includes(cat.key) || parent?.parentKey) continue;
     const own = byCat.get(cat.key) ?? [];
     if (own.length < cfg.minParent) continue;
     // Names already covered: the category's own words and its children's themes and keywords.

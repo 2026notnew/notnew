@@ -516,5 +516,11 @@
       "wilhelm",
       "william"
     ]
+  },
+  "_crossRoutes": "An item in the key category that matches a themed category under one of the listed categories moves there (a guitar the finder filed as Music goes to Musical Instruments > Guitars & Basses > Gibson). Used by the importer and refile-themed.",
+  "crossRoutes": {
+    "MUSIC": [
+      "MUSICAL_INSTRUMENTS"
+    ]
   }
 }

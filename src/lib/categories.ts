@@ -75,3 +75,39 @@ export const SOURCE_LABELS: Record<SourceSite, string> = {
 export function sourceLabel(site: SourceSite, sourceName?: string | null): string {
   return site === "OTHER" && sourceName ? sourceName : SOURCE_LABELS[site];
 }
+
+/** A category's page path through its ancestors: /categories/musical-instruments/guitars/gibson. */
+export function categoryPath(all: { key: string; slug: string; parentKey: string | null }[], key: string): string {
+  const slugs: string[] = [];
+  for (let k: string | null = key, n = 0; k && n < 6; n++) {
+    const c = all.find((x) => x.key === k);
+    if (!c) break;
+    slugs.unshift(c.slug);
+    k = c.parentKey;
+  }
+  return `/categories/${slugs.join("/")}`;
+}
+
+/** The category's ancestors, top first (not including itself). */
+export function ancestorsOf<T extends { key: string; parentKey: string | null }>(all: T[], key: string): T[] {
+  const out: T[] = [];
+  let k = all.find((c) => c.key === key)?.parentKey ?? null;
+  for (let n = 0; k && n < 6; n++) {
+    const c = all.find((x) => x.key === k);
+    if (!c) break;
+    out.unshift(c);
+    k = c.parentKey;
+  }
+  return out;
+}
+
+/** Category pages go three levels deep: /categories/a/b/c. */
+export const MAX_DEPTH = 3;
+
+/** Whether `key` (and everything under it) fits under `parentKey` without passing MAX_DEPTH. */
+export function fitsUnder(all: { key: string; parentKey: string | null }[], key: string | null, parentKey: string | null): boolean {
+  if (!parentKey) return true;
+  const parentLevel = ancestorsOf(all, parentKey).length + 1;
+  const height = (k: string | null): number => (k ? 1 + Math.max(0, ...all.filter((c) => c.parentKey === k).map((c) => height(c.key))) : 1);
+  return parentLevel + height(key) <= MAX_DEPTH;
+}

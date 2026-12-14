@@ -7,7 +7,7 @@ import { runCategorySuggestions } from "@/lib/suggest-run";
 import type { Prisma, User } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, requireStaff } from "@/lib/admin";
-import { DEFAULT_CATEGORY, descendantKeys } from "@/lib/categories";
+import { DEFAULT_CATEGORY, descendantKeys, fitsUnder } from "@/lib/categories";
 import { SUGGEST, keyOf, labelOf, slugOf, themeOf } from "@/lib/children";
 import { addThemes, loadThemes } from "@/lib/themes-db";
 import { hasKeyword, words } from "@/lib/posters";
@@ -170,6 +170,7 @@ export async function createCategory(formData: FormData): Promise<void> {
   await prisma.$transaction(async (tx) => {
     if (await tx.category.findFirst({ where: { OR: [{ key }, { slug }] } })) return;
     if (parentKey && !(await tx.category.findUnique({ where: { key: parentKey } }))) return;
+    if (parentKey && !fitsUnder(await tx.category.findMany({ select: { key: true, parentKey: true } }), null, parentKey)) return;
     await tx.category.create({
       data: { key, slug, label, blurb: str(formData, "blurb").slice(0, 300), parentKey, createdByName: staff.username },
     });
@@ -210,6 +211,7 @@ export async function nestCategory(formData: FormData): Promise<void> {
     const c = all.find((x) => x.key === key);
     if (!c) return;
     if (parentKey && (!all.some((x) => x.key === parentKey) || descendantKeys(all, key).includes(parentKey))) return;
+    if (!fitsUnder(all, key, parentKey)) return;
     await tx.category.update({ where: { key }, data: { parentKey } });
     await log(tx, staff, "NEST", key, { from: c.parentKey, to: parentKey });
   });

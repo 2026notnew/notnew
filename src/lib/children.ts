@@ -12,6 +12,7 @@ export const SUGGEST = suggestConfig as {
   moveFrom: string[];
   ignoreThemes: string[];
   discover: { minItems: number; minLength: number; stopwords: string[] };
+  crossRoutes?: Record<string, string[]>;
 };
 
 export type ThemeRule = { theme: string; keywords: string[] };
@@ -150,9 +151,16 @@ export function routeToThemed(
     const hit = theme ? themed.find((c) => c.theme === theme) : undefined;
     return hit ? routeToThemed(hit.key, { title: item.title }, themed, rules) : category;
   }
+  // Into the matching child, then on down (Musical Instruments > Guitars & Basses > Gibson).
   const kids = themed.filter((c) => c.parentKey === category && c.theme);
-  if (!kids.length) return category;
   const kidRules = rules.filter((r) => kids.some((k) => k.theme === r.theme));
-  const theme = themeOf({ title: item.title }, kidRules);
-  return (theme && kids.find((k) => k.theme === theme)?.key) || category;
+  const theme = kids.length ? themeOf({ title: item.title }, kidRules) : null;
+  const hit = theme ? kids.find((k) => k.theme === theme)?.key : undefined;
+  if (hit) return routeToThemed(hit, { title: item.title }, themed, rules);
+  // Items the finder files broadly (a guitar sent as "Music") hop to the right tree.
+  for (const to of SUGGEST.crossRoutes?.[category] ?? []) {
+    const there = routeToThemed(to, { title: item.title }, themed, rules);
+    if (there !== to) return there;
+  }
+  return category;
 }

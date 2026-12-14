@@ -1126,3 +1126,31 @@ test("styles: a teak sideboard is Mid-Century and Scandinavian; Memphis is Postm
   assert.deepEqual(stylesOf("Oak farmhouse table"), []);
   assert.deepEqual(stylesOf("Lounge chair", "Designed by Børge Mogensen in Denmark"), ["scandinavian"]);
 });
+
+import { categoryPath, fitsUnder } from "../src/lib/categories.ts";
+
+test("three levels: paths, depth guard, routing down and across trees", () => {
+  const all = [
+    { key: "MI", slug: "musical-instruments", parentKey: null },
+    { key: "G", slug: "guitars", parentKey: "MI" },
+    { key: "GIB", slug: "gibson", parentKey: "G" },
+    { key: "MUSIC", slug: "records-audio", parentKey: null },
+  ];
+  assert.equal(categoryPath(all, "GIB"), "/categories/musical-instruments/guitars/gibson");
+  assert.equal(fitsUnder(all, null, "G"), true);
+  assert.equal(fitsUnder(all, null, "GIB"), false);
+  assert.equal(fitsUnder(all, "G", "MUSIC"), true);
+  assert.equal(fitsUnder(all, "MI", "MUSIC"), false);
+  const themed = [
+    { key: "G", theme: "guitars", parentKey: "MI" },
+    { key: "AMP", theme: "amps", parentKey: "MI" },
+    { key: "GIB", theme: "gibson", parentKey: "G" },
+  ];
+  const rules = [
+    { theme: "amps", keywords: ["amp", "combo"] },
+    { theme: "guitars", keywords: ["guitar", "gibson"] },
+    { theme: "gibson", keywords: ["gibson"] },
+  ];
+  assert.equal(routeToThemed("MI", { title: "Gibson 1959 Les Paul guitar" }, themed, rules), "GIB");
+  assert.equal(routeToThemed("MI", { title: "Gibson GA-20 combo" }, themed, rules), "AMP");
+});

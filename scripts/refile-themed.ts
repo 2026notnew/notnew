@@ -19,7 +19,7 @@ async function main() {
   const rules = await loadThemes(prisma, { fresh: true });
   const themed = await prisma.category.findMany({ where: { theme: { not: null } }, select: { key: true, theme: true, parentKey: true } });
   const parents = [...new Set(themed.map((c) => c.parentKey).filter((k): k is string => !!k))];
-  const from = [...SUGGEST.moveFrom, ...parents];
+  const from = [...SUGGEST.moveFrom, ...parents, ...Object.keys(SUGGEST.crossRoutes ?? {})];
   const [finds, queue] = await Promise.all([
     prisma.find.findMany({ where: { category: { in: from }, status: { not: "REJECTED" } }, select: { id: true, title: true, theme: true, category: true } }),
     prisma.queueItem.findMany({ where: { category: { in: from }, status: { in: ["POOL", "QUEUED"] } }, select: { id: true, title: true, theme: true, category: true } }),

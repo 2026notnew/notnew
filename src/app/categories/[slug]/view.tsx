@@ -4,15 +4,17 @@ import { FavoriteStar } from "@/components/FavoriteStar";
 import { viewerIsStaff } from "@/lib/auth";
 import { getFindsInCategory, modelChips, styleChips } from "@/lib/queries";
 import { STYLE_CONFIG, inStyleScope } from "@/lib/styles";
-import { descendantKeys, type CategoryRow } from "@/lib/categories";
+import { ancestorsOf, categoryPath, descendantKeys, type CategoryRow } from "@/lib/categories";
 import { favoriteState, getCategories } from "@/lib/categories-db";
 
 /** One category page: the node, its children as filters, and everything under it. */
 export async function CategoryView({ node, model: wanted, style: wantedStyle }: { node: CategoryRow; model?: string | null; style?: string | null }) {
   const [all, fav, staff] = await Promise.all([getCategories(), favoriteState(), viewerIsStaff()]);
   const parent = node.parentKey ? all.find((c) => c.key === node.parentKey) : undefined;
-  // Filters are the node's own children; on a child page, its siblings.
-  const base = parent ?? node;
+  const trail = ancestorsOf(all, node.key);
+  // Filters are the node's own children; on a page with none, its siblings.
+  const hasKids = all.some((c) => c.parentKey === node.key);
+  const base = hasKids ? node : (parent ?? node);
   const kids = all.filter((c) => c.parentKey === base.key);
   const keys = descendantKeys(all, node.key);
   const slugs = all.filter((c) => keys.includes(c.key)).map((c) => c.slug);
@@ -24,17 +26,25 @@ export async function CategoryView({ node, model: wanted, style: wantedStyle }: 
   const styles = styled ? await styleChips(keys, staff) : [];
   const style = wantedStyle && STYLE_CONFIG.styles.some((s) => s.slug === wantedStyle) ? wantedStyle : null;
   const finds = await getFindsInCategory(keys, slugs, 48, staff, model, style);
-  const here = parent ? `/categories/${parent.slug}/${node.slug}` : `/categories/${node.slug}`;
+  const here = categoryPath(all, node.key);
   // "Rock Posters" reads well for Posters' children; elsewhere the child's own label.
   const label = parent?.key === "POSTERS" ? `${node.label} ${parent.label}` : node.label;
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
       <header className="mb-8">
-        {parent && (
-          <Link href={`/categories/${parent.slug}`} className="text-sm text-zinc-500 hover:underline">
-            ← {parent.label}
-          </Link>
+        {trail.length > 0 && (
+          <nav aria-label="Breadcrumb" className="text-sm text-zinc-500">
+            {trail.map((c, i) => (
+              <span key={c.key}>
+                {i > 0 && " › "}
+                <Link href={categoryPath(all, c.key)} className="hover:underline">
+                  {i === 0 && trail.length === 1 ? "← " : ""}
+                  {c.label}
+                </Link>
+              </span>
+            ))}
+          </nav>
         )}
         <h1 className="flex items-center gap-2 text-3xl font-black tracking-tight">
           {label}
@@ -48,7 +58,7 @@ export async function CategoryView({ node, model: wanted, style: wantedStyle }: 
               return (
                 <Link
                   key={c.key}
-                  href={`/categories/${base.slug}${c.slug ? `/${c.slug}` : ""}`}
+                  href={categoryPath(all, c.slug ? c.key : base.key)}
                   className={`rounded-full border px-3 py-1 ${
                     active
                       ? "border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-black"

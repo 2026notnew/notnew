@@ -48,7 +48,8 @@ export async function runCategorySuggestions(db: PrismaClient, opts: { dry?: boo
         if (!tax && (sources.get(t.theme) ?? "words") === "words") return [];
         // Rings go under Jewelry: an existing top-level Jewelry, or a new one made on accept.
         const parent = tax ? byLabel.get(tax.parent.toLowerCase()) : undefined;
-        if (parent?.parentKey) return []; // its parent is already a child; pages stop at two levels
+        // Pages stop at three levels: the parent can be top-level or second-level, no deeper.
+        if (parent?.parentKey && existing.find((c) => c.key === parent.parentKey)?.parentKey) return [];
         return [{
           theme: t.theme,
           count: t.count,

@@ -43,6 +43,22 @@ export default async function CategoriesIndexPage() {
                       <Link href={`/categories/${c.slug}/${k.slug}`} className="text-zinc-500 hover:underline">
                         {k.label}
                       </Link>
+                      {all.some((g) => g.parentKey === k.key) && (
+                        <span className="text-xs text-zinc-400">
+                          (
+                          {all
+                            .filter((g) => g.parentKey === k.key)
+                            .map((g, i) => (
+                              <span key={g.slug}>
+                                {i > 0 && ", "}
+                                <Link href={`/categories/${c.slug}/${k.slug}/${g.slug}`} className="hover:underline">
+                                  {g.label}
+                                </Link>
+                              </span>
+                            ))}
+                          )
+                        </span>
+                      )}
                       {star(k.key, k.label)}
                     </span>
                   ))}
