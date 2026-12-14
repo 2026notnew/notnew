@@ -30,7 +30,7 @@ export default async function Home() {
           </h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((find, i) => (
-              <FindCard key={find.id} find={find} featured={i === 0} />
+              <FindCard key={find.id} find={find} featured={i === 0} excerpt />
             ))}
           </div>
         </section>

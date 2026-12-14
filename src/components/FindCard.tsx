@@ -16,7 +16,15 @@ function formatDate(date: Date): string {
   }).format(date);
 }
 
-export function FindCard({ find, featured = false }: { find: FindCardData; featured?: boolean }) {
+export function FindCard({
+  find,
+  featured = false,
+  excerpt = false,
+}: {
+  find: FindCardData;
+  featured?: boolean;
+  excerpt?: boolean; // a few lines of the description, for the smaller Featured cards
+}) {
   const category = find.categoryRef;
   const cover = [...find.images, ...find.sourceImages].find(isPhotoUrl);
   const avail = effectiveAvailability(find);
@@ -91,8 +99,8 @@ export function FindCard({ find, featured = false }: { find: FindCardData; featu
           </h3>
         </Link>
 
-        {featured && (
-          <p className="line-clamp-3 text-sm text-zinc-600 dark:text-zinc-400">
+        {(featured || excerpt) && find.description && (
+          <p className={`${featured ? "" : "line-clamp-4 "}whitespace-pre-line text-sm text-zinc-600 dark:text-zinc-400`}>
             {find.description}
           </p>
         )}
