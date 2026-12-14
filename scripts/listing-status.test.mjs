@@ -1008,3 +1008,22 @@ test("ECB rates become dollars per unit", () => {
   assert.ok(Math.abs(r.EUR - 1.08) < 1e-9);
   assert.ok(Math.abs(r.GBP - 1.35) < 1e-9);
 });
+
+import { looksLikeMeta } from "../src/lib/sourcing/voices.ts";
+
+test("descriptions that narrate the brief are caught, real ones pass", () => {
+  for (const bad of [
+    "This is a featured find, so the long write-up applies: 150 to 250 words.",
+    "Skeptic voice: open with doubts, then grudgingly admit it's great. Facts: title says first edition.",
+    "Written as the time traveler: living in the era of the poster.",
+    "I can't pin down an exact year from the facts given, so I'll write this as the sign.",
+    "Draft check: the listing title says 1967.\n\nWriting now.",
+    "Open with doubts: the haori is a short coat.",
+  ]) assert.ok(looksLikeMeta(bad), bad);
+  for (const ok of [
+    "Here is a hand-coloured engraved map of Quebec, with a cartouche in the corner.",
+    "Let's start with the doubts. The tan vinyl is scuffed at the corners.",
+    "Fresh off the press, this poster carries the Simplon Orient Express to Aleppo.",
+    "Somewhere between the track and the sky, a white sports prototype sits.",
+  ]) assert.ok(!looksLikeMeta(ok), ok);
+});
