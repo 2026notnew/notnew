@@ -639,6 +639,19 @@
     "antiquities": "ANTIQUES",
     "pens": "PENS",
     "typewriters": "OFFICE_WRITING_TYPEWRITERS",
-    "desk": "OFFICE_WRITING"
+    "desk": "OFFICE_WRITING",
+    "clothing": "CLOTHING_FASHION",
+    "fashion": "CLOTHING_FASHION",
+    "vintage clothing": "CLOTHING_FASHION",
+    "apparel": "CLOTHING_FASHION",
+    "coins & currency": "COINS_CURRENCY",
+    "coins": "COINS_CURRENCY",
+    "coins & banknotes": "COINS_CURRENCY",
+    "currency": "COINS_CURRENCY",
+    "banknotes": "COINS_CURRENCY",
+    "numismatics": "COINS_CURRENCY",
+    "nautical": "NAUTICAL",
+    "maritime": "NAUTICAL",
+    "marine": "NAUTICAL"
   }
 }
