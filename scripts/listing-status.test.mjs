@@ -1154,3 +1154,16 @@ test("three levels: paths, depth guard, routing down and across trees", () => {
   assert.equal(routeToThemed("MI", { title: "Gibson 1959 Les Paul guitar" }, themed, rules), "GIB");
   assert.equal(routeToThemed("MI", { title: "Gibson GA-20 combo" }, themed, rules), "AMP");
 });
+
+import { shopRulesFor } from "../src/lib/ingest/shop-checks.ts";
+
+test("ffordes: the basket button means live; 404 and sold text still mean gone", () => {
+  const url = "https://www.ffordes.com/p/SH-28-084275/rollei-twin-lens/t-black-metered";
+  const rules = shopRulesFor("OTHER", url);
+  const live = '<div class="productBuy"><a href="javascript:;" title="Add to basket" class="large btn add_to_basket">';
+  assert.deepEqual(classifyShopPage(200, url, url, live, rules), { state: "live" });
+  assert.equal(classifyShopPage(404, url, url, "<title>oops... sorry we couldn't find what you're looking for</title>", rules).state, "gone");
+  assert.equal(classifyShopPage(200, url, url, "<p>no button here</p>", rules).state, "unknown");
+  assert.deepEqual(shopRulesFor("OTHER", "https://example.com/x"), {});
+  assert.deepEqual(shopRulesFor("POSTERPLUS", url), { shopify: true });
+});

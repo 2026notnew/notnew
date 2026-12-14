@@ -17,7 +17,7 @@ import {
   type SearchResult,
   type Verdict,
 } from "./listing-status";
-import { SHOP_CHECKS, shopifyProductJs } from "./shop-checks";
+import { shopRulesFor, shopifyProductJs } from "./shop-checks";
 import { REFUSED, browserGet } from "./browser-fetch";
 
 /**
@@ -185,7 +185,7 @@ async function fetchOrBrowser(
 }
 
 async function shopVerdict(find: Find): Promise<Verdict & { viaBrowser?: boolean }> {
-  const rules = SHOP_CHECKS[find.sourceSite] ?? {};
+  const rules = shopRulesFor(find.sourceSite, find.url);
   const js = rules.shopify ? shopifyProductJs(find.url) : null;
   if (js) {
     return fetchOrBrowser(js, { "User-Agent": BROWSER_UA, Accept: "application/json" }, (status, body) =>

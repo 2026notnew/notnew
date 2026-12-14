@@ -376,6 +376,8 @@ export type ShopRules = {
   /** Extra "gone" text, only for shops whose sold pages were seen to use it. */
   soldText?: RegExp[];
   reservedText?: RegExp[];
+  /** Text only a buyable page shows (an "Add to basket" button), for shops with no machine-readable availability. Sold/reserved text and 404s still win. */
+  liveText?: RegExp[];
 };
 
 const SCHEMA_GONE = /^(SoldOut|OutOfStock|Discontinued)$/i;
@@ -504,6 +506,9 @@ export function classifyShopPage(
   const woo = wooStockStatus(html);
   if (woo === "gone") return { state: "gone", reason: "SOLD_OUT" };
   if (woo === "live") return { state: "live" };
+  for (const re of rules.liveText ?? []) {
+    if (re.test(html)) return { state: "live" };
+  }
   // Last generic resort: the shop put SOLD / RESERVED / ON HOLD in the page title.
   const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "";
   // Only as a status tag at either end ("SOLD - ...", "... (Reserved)"): a
