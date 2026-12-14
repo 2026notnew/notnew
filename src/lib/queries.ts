@@ -140,6 +140,7 @@ const SEARCH_POOL = 600;
  */
 export async function searchFinds(
   f: { words: string[]; countries: string[] | null; sort: "relevant" | "newest" | "price-asc" | "price-desc" },
+  cats: { keys: string[]; slugs: string[] } | null,
   minUsd: number | null,
   maxUsd: number | null,
   staff = false,
@@ -150,13 +151,16 @@ export async function searchFinds(
     ...listable(staff),
     ...(f.countries ? { country: { in: f.countries } } : {}),
     ...price,
-    AND: f.words.map((w) => ({
+    AND: [
+      ...(cats ? [{ OR: [{ category: { in: cats.keys } }, { subcategories: { hasSome: cats.slugs } }] }] : []),
+      ...f.words.map((w) => ({
       OR: [
         { title: { contains: w, mode: "insensitive" as const } },
         { description: { contains: w, mode: "insensitive" as const } },
         { sourceName: { contains: w, mode: "insensitive" as const } },
       ],
     })),
+    ],
   };
   const orderBy =
     f.sort === "price-asc" ? [{ price: { sort: "asc" as const, nulls: "last" as const } }, { createdAt: "desc" as const }]

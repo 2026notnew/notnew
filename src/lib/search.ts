@@ -25,7 +25,7 @@ export const REGIONS: Record<string, { label: string; countries: string[] }> = {
 export const SORTS = { relevant: "Best", newest: "Newest", "price-asc": "Price: low to high", "price-desc": "Price: high to low" } as const;
 export type Sort = keyof typeof SORTS;
 
-export type SearchQuery = { q?: string; region?: string; min?: string; max?: string; sort?: string };
+export type SearchQuery = { q?: string; region?: string; min?: string; max?: string; sort?: string; cat?: string | string[] };
 
 export type SearchFilters = {
   q: string;
@@ -35,6 +35,7 @@ export type SearchFilters = {
   min: number | null;
   max: number | null;
   sort: Sort;
+  cats: string[];
 };
 
 const MAX_WORDS = 8;
@@ -74,7 +75,8 @@ export function parseSearch(p: SearchQuery, viewerCountry: string): SearchFilter
   const sort = (p.sort && p.sort in SORTS ? p.sort : "relevant") as Sort;
   const region = (p.region ?? "").trim();
   const countries = regionCountries(region, viewerCountry);
-  return { q, words: searchWords(q), region: countries ? region : "", countries, min, max, sort };
+  const cats = [...new Set((Array.isArray(p.cat) ? p.cat : p.cat ? [p.cat] : []).map((c) => c.trim().toLowerCase()).filter(Boolean))].slice(0, 40);
+  return { q, words: searchWords(q), region: countries ? region : "", countries, min, max, sort, cats };
 }
 
 /** A bound in the viewer's currency as US dollars, the unit Find.price is stored in. */
@@ -84,5 +86,23 @@ export function toUsd(value: number | null, usdPerUnit: number | undefined): num
 
 /** True when a search asks for anything; an empty /search shows the form only. */
 export function hasFilters(f: SearchFilters): boolean {
-  return f.words.length > 0 || !!f.countries || f.min !== null || f.max !== null;
+  return f.words.length > 0 || !!f.countries || f.min !== null || f.max !== null || f.cats.length > 0;
+}
+
+/**
+ * Picked category slugs to the keys and child slugs a find can match. A
+ * picked parent takes in everything under it. Unknown slugs are dropped.
+ */
+export function categoryScope(
+  all: { key: string; slug: string; parentKey: string | null }[],
+  picked: string[],
+): { keys: string[]; slugs: string[]; picked: string[] } | null {
+  const roots = all.filter((c) => picked.includes(c.slug));
+  if (!roots.length) return null;
+  const keys = new Set(roots.map((c) => c.key));
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const c of all) if (c.parentKey && keys.has(c.parentKey) && !keys.has(c.key)) grew = !!keys.add(c.key);
+  }
+  return { keys: [...keys], slugs: all.filter((c) => keys.has(c.key)).map((c) => c.slug), picked: roots.map((c) => c.slug) };
 }

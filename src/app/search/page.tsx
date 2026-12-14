@@ -5,7 +5,9 @@ import { getRates, getViewer } from "@/lib/fx";
 import { countryName, flagEmoji, shortCountryName } from "@/lib/country";
 import { prisma } from "@/lib/prisma";
 import { listable, searchFinds } from "@/lib/queries";
-import { REGIONS, SORTS, hasFilters, parseSearch, toUsd, type SearchQuery } from "@/lib/search";
+import { getCategories } from "@/lib/categories-db";
+import { orderTree } from "@/lib/categories";
+import { REGIONS, SORTS, categoryScope, hasFilters, parseSearch, toUsd, type SearchQuery } from "@/lib/search";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +29,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     _count: { _all: true },
     orderBy: { _count: { country: "desc" } },
   });
-  const results = hasFilters(f) ? await searchFinds(f, toUsd(f.min, usdPer), toUsd(f.max, usdPer), staff) : null;
+  const all = await getCategories();
+  const tree = orderTree(all);
+  const depth = (key: string | null, d = 0): number => (key ? depth(all.find((c) => c.key === key)?.parentKey ?? null, d + 1) : d - 1);
+  const scope = categoryScope(all, f.cats);
+  const picked = new Set(scope?.picked ?? []);
+  const results = hasFilters(f) ? await searchFinds(f, scope, toUsd(f.min, usdPer), toUsd(f.max, usdPer), staff) : null;
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
@@ -76,6 +83,24 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             </option>
           ))}
         </select>
+        <details className="relative sm:col-span-5" open={picked.size > 0 && !results}>
+          <summary className="cursor-pointer select-none text-sm font-medium text-zinc-600 dark:text-zinc-400">
+            Categories{picked.size ? `: ${all.filter((c) => picked.has(c.slug)).map((c) => c.label).join(", ")}` : " (all)"}
+          </summary>
+          <fieldset className="mt-2 grid max-h-80 grid-cols-1 gap-x-6 gap-y-1 overflow-y-auto rounded-md border border-zinc-200 p-3 text-sm sm:grid-cols-3 dark:border-zinc-800">
+            <legend className="sr-only">Categories</legend>
+            {tree.map((c) => {
+              const d = depth(c.key);
+              return (
+                <label key={c.key} className={`flex items-center gap-2 ${d === 0 ? "font-semibold" : "text-zinc-600 dark:text-zinc-400"}`} style={{ paddingLeft: `${d * 1}rem` }}>
+                  <input type="checkbox" name="cat" value={c.slug} defaultChecked={picked.has(c.slug)} />
+                  {c.label}
+                </label>
+              );
+            })}
+          </fieldset>
+          <p className="mt-1 text-xs text-zinc-500">Pick as many as you like. A top category includes everything under it.</p>
+        </details>
         <button className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-700 dark:bg-white dark:text-black dark:hover:bg-zinc-200">
           Search
         </button>

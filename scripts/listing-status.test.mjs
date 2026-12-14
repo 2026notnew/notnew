@@ -1189,3 +1189,20 @@ test("search: regions and price bounds", () => {
   assert.equal(hasFilters(parseSearch({}, "US")), false);
   assert.equal(parseSearch({ region: "atlantis" }, "US").region, "");
 });
+
+import { categoryScope } from "../src/lib/search.ts";
+
+test("search: picked categories take in their children", () => {
+  const all = [
+    { key: "MI", slug: "musical-instruments", parentKey: null },
+    { key: "G", slug: "guitars", parentKey: "MI" },
+    { key: "GIB", slug: "gibson", parentKey: "G" },
+    { key: "W", slug: "watches", parentKey: null },
+    { key: "P", slug: "posters", parentKey: null },
+  ];
+  const s = categoryScope(all, ["musical-instruments", "watches", "nope"]);
+  assert.deepEqual(s.keys.sort(), ["G", "GIB", "MI", "W"]);
+  assert.deepEqual(s.picked, ["musical-instruments", "watches"]);
+  assert.equal(categoryScope(all, ["nope"]), null);
+  assert.deepEqual(parseSearch({ cat: ["Watches", "watches", "posters"] }, "US").cats, ["watches", "posters"]);
+});
