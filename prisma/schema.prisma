@@ -49,6 +49,9 @@ enum SourceSite {
   VINTAGEANDRARE
   RAPTIS
   JAPANCAMERAHUNTER
+  REVERB
+  GSA_AUCTIONS
+  FORUMS // saved searches only: niche forums and sites in src/lib/sourcing/feeds.ts
 }
 
 
@@ -204,6 +207,16 @@ model SavedSearch {
   queueItems QueueItem[]
 
   @@index([active])
+}
+
+// Whether a source is answering this server or blocking it, from its most
+// recent request (listing checks and searches). Shown on Admin > Sources.
+model SourceHealth {
+  source    SourceSite @id
+  blocked   Boolean    @default(false)
+  since     DateTime   @default(now()) // when the current state began
+  checkedAt DateTime   @default(now()) // most recent request
+  note      String? // e.g. "HTTP 403 on sfbay search"
 }
 
 model QueueItem {

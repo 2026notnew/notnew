@@ -1,4 +1,5 @@
 import type { SourceSite } from "@prisma/client";
+import { feedSiteFor, hostOf } from "@/lib/sourcing/feeds";
 
 export type CategoryRow = {
   key: string;
@@ -69,11 +70,34 @@ export const SOURCE_LABELS: Record<SourceSite, string> = {
   VINTAGEANDRARE: "Vintage & Rare",
   RAPTIS: "Raptis Rare Books",
   JAPANCAMERAHUNTER: "Japan Camera Hunter",
+  REVERB: "Reverb",
+  GSA_AUCTIONS: "GSA Auctions",
+  FORUMS: "Forums & niche sites",
 };
 
-/** Label for where a find came from: an OTHER find shows its shop's own name. */
-export function sourceLabel(site: SourceSite, sourceName?: string | null): string {
-  return site === "OTHER" && sourceName ? sourceName : SOURCE_LABELS[site];
+/** Sources a find can name (not FORUMS, which only groups saved searches). */
+export const FIND_SOURCE_OPTIONS = Object.entries(SOURCE_LABELS).filter(
+  ([v]) => v !== "FORUMS",
+) as [SourceSite, string][];
+
+/** Sources the daily queue can search, for Admin > Sources. */
+export const SEARCH_SOURCES: SourceSite[] = [
+  "EBAY",
+  "ETSY",
+  "REVERB",
+  "CRAIGSLIST",
+  "GSA_AUCTIONS",
+  "FORUMS",
+];
+
+/**
+ * Where a find was seen, for "Seen on …": the source's name; for "Other" and
+ * "Forums" the shop's own name when known, else the niche site's name
+ * (src/lib/sourcing/feeds.ts), else its web address.
+ */
+export function sourceLabel(site: SourceSite, sourceName?: string | null, url?: string | null): string {
+  if (site !== "OTHER" && site !== "FORUMS") return SOURCE_LABELS[site];
+  return sourceName || feedSiteFor(url)?.name || hostOf(url) || SOURCE_LABELS[site];
 }
 
 /** A category's page path through its ancestors: /categories/musical-instruments/guitars/gibson. */

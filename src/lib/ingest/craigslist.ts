@@ -1,10 +1,12 @@
 import type { Candidate, SearchParams, SourceAdapter } from "./types";
 import {
   cleanTitle,
+  isBlocked,
   parseLocation,
   parsePrice,
   parseRssItems,
 } from "./listing-status";
+import { noteSourceHealth } from "./health";
 
 // Craigslist has no API, but every search publishes an RSS feed. That's a
 // supported, public format — far more stable than scraping the HTML. It's
@@ -44,8 +46,15 @@ export const craigslistAdapter: SourceAdapter = {
           Accept: "application/rss+xml, application/xml, text/xml",
         },
       });
-      if (!res.ok) return [];
       const xml = await res.text();
+      // A block says nothing about the search: no results, and a note for
+      // the "Craigslist: blocked" badge on Admin > Sources.
+      if (isBlocked(res.status, xml)) {
+        await noteSourceHealth("CRAIGSLIST", true, `HTTP ${res.status} on ${site} search`);
+        return [];
+      }
+      if (!res.ok) return [];
+      await noteSourceHealth("CRAIGSLIST", false);
 
       return parseRssItems(xml)
         .slice(0, Math.min(limit, 50))

@@ -25,6 +25,7 @@ import { extractLocation, extractListing, type ListingMeta } from "@/lib/scrape"
 import type { SourceSite } from "@prisma/client";
 import { snapshotOf, type FindSnapshot } from "@/lib/find-snapshot";
 import { parseWords } from "@/lib/sourcing/format";
+import { ABROAD_SOURCES } from "@/lib/sourcing/config";
 
 // Shown to paused/banned users when they attempt to contribute.
 const BLOCKED_MSG =
@@ -506,7 +507,7 @@ export async function createSavedSearch(formData: FormData): Promise<void> {
       minPrice,
       excludeWords: parseWords(String(formData.get("excludeWords") ?? "")),
       boostWords: parseWords(String(formData.get("boostWords") ?? "")),
-      international: source !== "CRAIGSLIST" && formData.get("international") === "on",
+      international: ABROAD_SOURCES.includes(source) && formData.get("international") === "on",
     },
   });
   revalidatePath("/admin/sources");
@@ -537,7 +538,7 @@ export async function updateSavedSearch(formData: FormData): Promise<void> {
       minPrice: Math.max(100, Number(formData.get("minPrice") ?? 100) || 100),
       excludeWords: parseWords(String(formData.get("excludeWords") ?? "")),
       boostWords: parseWords(String(formData.get("boostWords") ?? "")),
-      international: s.source !== "CRAIGSLIST" && formData.get("international") === "on",
+      international: ABROAD_SOURCES.includes(s.source) && formData.get("international") === "on",
     },
   });
   revalidatePath("/admin/sources");

@@ -7,7 +7,7 @@ import {
   fetchListingMeta,
   type SubmitState,
 } from "@/lib/actions";
-import { SOURCE_LABELS, type CategoryOption } from "@/lib/categories";
+import { FIND_SOURCE_OPTIONS, type CategoryOption } from "@/lib/categories";
 import { ImageUploader } from "@/components/ImageUploader";
 
 const inputClass =
@@ -137,7 +137,7 @@ export function SubmitForm({ categories, favorites = [] }: { categories: Categor
             <option value="" disabled>
               Choose…
             </option>
-            {Object.entries(SOURCE_LABELS).map(([value, label]) => (
+            {FIND_SOURCE_OPTIONS.map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>

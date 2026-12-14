@@ -190,6 +190,9 @@ export async function dropQueueFind(formData: FormData): Promise<void> {
 }
 
 /** Add the starter searches you don't already have. */
+/** Where retired categories went (scripts/retire-mcm.ts). */
+const STARTER_FALLBACK: Record<string, string> = { MID_CENTURY_MODERN: "DESIGN" };
+
 export async function addStarterSearches(): Promise<void> {
   await requireAdmin();
   const existing = await prisma.savedSearch.findMany({
@@ -200,11 +203,16 @@ export async function addStarterSearches(): Promise<void> {
     (s) => !have.has(`${s.source}|${s.query.toLowerCase()}|${s.category}`),
   );
   if (missing.length) {
+    // Categories live in the database now: a starter search naming one that was
+    // retired goes where that category went, else to Curiosities.
+    const keys = new Set((await prisma.category.findMany({ select: { key: true } })).map((c) => c.key));
+    const categoryFor = (k: string) =>
+      keys.has(k) ? k : keys.has(STARTER_FALLBACK[k] ?? "") ? STARTER_FALLBACK[k] : "CURIOSITIES";
     await prisma.savedSearch.createMany({
       data: missing.map((s) => ({
         source: s.source,
         query: s.query,
-        category: s.category,
+        category: categoryFor(s.category),
         minPrice: s.minPrice ?? 100,
         excludeWords: s.excludeWords ?? [],
         boostWords: s.boostWords ?? [],

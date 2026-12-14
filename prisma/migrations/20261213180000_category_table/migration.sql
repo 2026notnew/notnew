@@ -41,6 +41,7 @@ INSERT INTO "Category" ("key", "slug", "label", "blurb", "parentKey", "sortOrder
   ('POSTERS', 'posters', 'Posters', 'Rock, advertising, film and travel posters, and the odd broadside.', NULL, 60),
   ('PETROLIANA', 'petroliana', 'Petroliana', 'Gas station signs, pumps, oil cans, and garage advertising.', NULL, 70),
   ('WATCHES', 'watches', 'Watches', 'Vintage and collectible timepieces.', NULL, 80),
+  ('MUSIC', 'music', 'Music', 'Guitars, amps, drums, vintage hi-fi, and records.', NULL, 90),
   ('POSTERS_ROCK', 'rock', 'Rock', 'Concert posters, gig posters and handbills.', 'POSTERS', 10),
   ('POSTERS_ADVERTISING', 'advertising', 'Advertising', 'Travel, product and brand posters made to sell something.', 'POSTERS', 20);
 

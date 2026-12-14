@@ -106,7 +106,7 @@ export function FindCard({
             <Price find={find} askedClassName="text-xs font-normal text-zinc-500" />
           </span>
           <span className="text-right text-xs text-zinc-500">
-            Seen on {sourceLabel(find.sourceSite, find.sourceName)} on{" "}
+            Seen on {sourceLabel(find.sourceSite, find.sourceName, find.url)} on{" "}
             {formatDate(find.createdAt)}
           </span>
         </div>

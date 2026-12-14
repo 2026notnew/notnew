@@ -11,7 +11,7 @@ import { after } from "next/server";
 import { SignInButton } from "@clerk/nextjs";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { sourceLabel as labelFor } from "@/lib/categories";
+import { sourceLabel } from "@/lib/categories";
 import { childLabel } from "@/lib/children";
 import { setFeatured, unpublishFind, setAvailability } from "@/lib/actions";
 import { effectiveAvailability, unavailableLine } from "@/lib/availability";
@@ -71,7 +71,7 @@ export default async function FindDetailPage({
   const isStaff = user?.role === "ADMIN" || user?.role === "MODERATOR";
   const avail = effectiveAvailability(find);
   const unavailable = avail !== "AVAILABLE";
-  const sourceLabel = labelFor(find.sourceSite, find.sourceName);
+  const seenOn = sourceLabel(find.sourceSite, find.sourceName, find.url);
 
   // Once the page is sent, ask the source whether the listing is still up
   // (throttled per find inside); the next view shows the answer.
@@ -99,7 +99,7 @@ export default async function FindDetailPage({
 
       {unavailable && (
         <div className="mt-3 rounded-md bg-zinc-900 px-3 py-2 text-sm font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900">
-          {unavailableLine(avail, sourceLabel, find.sourceGoneReason)}{" "}
+          {unavailableLine(avail, seenOn, find.sourceGoneReason)}{" "}
           <span className="font-normal opacity-80">
             We keep the listing here as a record.
           </span>
@@ -207,12 +207,12 @@ export default async function FindDetailPage({
           </p>
           <LocationLine find={find} />
           <p className="mb-2 text-sm text-zinc-500">
-            Seen on {sourceLabel} · submitted by{" "}
+            Seen on {seenOn} · submitted by{" "}
             {find.submittedByUser.username}
           </p>
           {find.relistedAt && !unavailable && (
             <p className="mb-2 text-xs text-zinc-500">
-              The seller relisted this on {sourceLabel}; the link goes to the
+              The seller relisted this on {seenOn}; the link goes to the
               new posting.
             </p>
           )}

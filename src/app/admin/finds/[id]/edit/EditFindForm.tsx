@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { CategoryOptions } from "@/components/CategoryOptions";
 import Link from "next/link";
 import { updateFind, type EditState } from "@/lib/actions";
-import { SOURCE_LABELS, type CategoryOption } from "@/lib/categories";
+import { FIND_SOURCE_OPTIONS, SOURCE_LABELS, type CategoryOption } from "@/lib/categories";
 import { ImageManager } from "@/components/ImageManager";
 
 const inputClass =
@@ -129,7 +129,7 @@ export function EditFindForm({
             onChange={(e) => setSourceSite(e.target.value)}
             className={inputClass}
           >
-            {Object.entries(SOURCE_LABELS).map(([v, l]) => (
+            {FIND_SOURCE_OPTIONS.map(([v, l]) => (
               <option key={v} value={v}>
                 {l}
               </option>

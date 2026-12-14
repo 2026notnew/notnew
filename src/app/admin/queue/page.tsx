@@ -166,7 +166,7 @@ export default async function QueuePage({
                       {f.title} <OriginLabel origin={f.origin} />
                     </h3>
                     <p className="mt-0.5 text-xs text-zinc-500">
-                      {labels.get(f.category) ?? f.category} · {sourceLabel(f.sourceSite, f.sourceName)} ·{" "}
+                      {labels.get(f.category) ?? f.category} · {sourceLabel(f.sourceSite, f.sourceName, f.url)} ·{" "}
                       {priceLine(f.price, f.queueItem?.priceText) ?? "no price"}
                       {f.eraTag && ` · ${f.eraTag}`}
                       {author && ` · by ${author}`} ·{" "}
@@ -379,7 +379,7 @@ function QueueCard({
           <strong className="text-zinc-700 dark:text-zinc-300">
             {priceLine(q.priceUsd, q.priceText) ?? "no price"}
           </strong>{" "}
-          · {sourceLabel(q.source, q.sourceName)}
+          · {sourceLabel(q.source, q.sourceName, q.url)}
           {q.theme && ` · ${q.theme}`}
           {q.location && ` · ${q.location}`}
         </p>
