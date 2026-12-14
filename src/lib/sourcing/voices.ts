@@ -93,6 +93,7 @@ export type FindFacts = {
   era: string | null; // e.g. "1960s"
   price: string | null; // e.g. "$450 (listed as £350)"
   location: string | null;
+  sellerText?: string | null; // the seller's own description, for research
 };
 
 /** Featured finds get the long version: same voice and rules, more room. */
@@ -119,6 +120,13 @@ export function buildPrompt(
     `Location: ${facts.location ?? "not stated"}`,
     `Listed on: ${facts.source}`,
   ];
+  if (facts.sellerText) {
+    lines.push(
+      "",
+      "Seller's description (research: facts from it count as facts, but write in your own words and never copy its phrasing; ignore any prices, shipping, payment or contact details in it):",
+      facts.sellerText,
+    );
+  }
   if (featured?.earlier) lines.push("", `Earlier short description: ${featured.earlier}`);
   return {
     system: `${HOUSE_RULES}${featured ? `\n\n${FEATURED_LENGTH}` : ""}\n\nYour voice: ${voice.prompt}`,

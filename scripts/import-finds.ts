@@ -14,11 +14,14 @@
 import { currencyForCountry, parsePrice } from "../src/lib/money";
 import dotenv from "dotenv";
 import { readFileSync, readdirSync, mkdirSync, renameSync, existsSync } from "node:fs";
+import { execFile } from "node:child_process";
 import { homedir } from "node:os";
 import { join, basename } from "node:path";
 import {
   imageFromPage,
-  shopifyCatalogImages,
+  shopifyCatalog,
+  sellerTextFromPage,
+  shopifyText,
   shopifyHandle,
   shopifyImage,
   shopifyJsUrl,
@@ -123,21 +126,57 @@ function themeFor(given: string, text: string): string | null {
 
 type Fetched = { status: number; body: string; finalUrl: string } | null;
 
-/** GET with one retry after a 429, waiting what Retry-After asks (capped). */
+const UV = process.env.UV_BIN ?? join(homedir(), ".local", "bin", "uv");
+const BROWSER_FETCH = join(__dirname, "browser-fetch.py");
+// Statuses that usually mean a bot wall rather than a real answer.
+const REFUSED = new Set([401, 403, 406, 429, 503]);
+let browserFetches = 0;
+let browserRescues = 0;
+let sellerTexts = 0;
+
+/** The same GET through curl-cffi impersonating Chrome; null if that fails too. */
+function browserGet(url: string, accept: string): Promise<Fetched> {
+  browserFetches++;
+  return new Promise((resolve) => {
+    execFile(UV, ["run", "--quiet", "--script", BROWSER_FETCH, url, accept], { timeout: 40_000, maxBuffer: 16 << 20 }, (err, out) => {
+      if (err) return resolve(null);
+      try {
+        const r = JSON.parse(out) as Fetched;
+        if (r && r.status === 200) browserRescues++;
+        resolve(r);
+      } catch {
+        resolve(null);
+      }
+    });
+  });
+}
+
+/** GET, retried as Chrome when the shop refuses Node's fetch. */
 async function get(url: string, accept: string): Promise<Fetched> {
-  for (let attempt = 0; attempt < 2; attempt++) {
+  // Shopify answers Node's TLS fingerprint with 429/403 long before it limits a
+  // browser, so a refusal goes straight to the Chrome fetch instead of waiting.
+  const r = await nodeGet(url, accept, false);
+  if (r && !REFUSED.has(r.status)) return r;
+  const b = await browserGet(url, accept);
+  if (b && b.status !== 429) return b;
+  return nodeGet(url, accept);
+}
+
+/** GET with one retry after a 429, waiting what Retry-After asks (capped). */
+async function nodeGet(url: string, accept: string, retry429 = true): Promise<Fetched> {
+  for (let attempt = 0; attempt < (retry429 ? 2 : 1); attempt++) {
     try {
       const res = await fetch(url, {
         headers: { "User-Agent": UA, Accept: accept, "Accept-Language": "en-US,en;q=0.9" },
         redirect: "follow",
         signal: AbortSignal.timeout(IMAGE_TIMEOUT_MS),
       });
-      if (res.status === 429 && attempt === 0) {
+      if (res.status === 429 && retry429 && attempt === 0) {
         const ra = Number(res.headers.get("retry-after"));
         await sleep(Number.isFinite(ra) && ra > 0 ? Math.min(ra * 1000, RETRY_429_MAX_MS) : RETRY_429_DEFAULT_MS);
         continue;
       }
-      return { status: res.status, body: (await res.text()).slice(0, 800_000), finalUrl: res.url || url };
+      return { status: res.status, body: (await res.text()).slice(0, 4_000_000), finalUrl: res.url || url };
     } catch {
       return null;
     }
@@ -162,7 +201,7 @@ const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 async function findImage(
   pageUrl: string,
   pause: () => Promise<void>,
-): Promise<{ image: string } | { why: NoImageWhy }> {
+): Promise<({ image: string } | { why: NoImageWhy }) & { text?: string | null }> {
   const js = shopifyJsUrl(pageUrl);
   if (js) {
     const r = await get(js, "application/json");
@@ -172,13 +211,14 @@ async function findImage(
         body = JSON.parse(r.body);
       } catch {}
       const image = shopifyImage(body, pageUrl);
-      if (image) return { image };
+      if (image) return { image, text: shopifyText(body) };
     }
     await pause();
   }
   const r = await get(pageUrl, "text/html,application/xhtml+xml");
   if (!r) return { why: "no response" };
-  return imageFromPage(r.status, r.body, r.finalUrl);
+  const got = imageFromPage(r.status, r.body, r.finalUrl);
+  return "image" in got ? { ...got, text: sellerTextFromPage(r.body) } : got;
 }
 
 /**
@@ -189,16 +229,17 @@ async function findImage(
 // Shopify rate-limits by IP across all its shops, so a shop's whole catalog is
 // read in a few bulk requests (250 products each) instead of one per item.
 const CATALOG_PAGES_MAX = 12;
-const catalogs = new Map<string, Promise<Map<string, string> | null>>();
+type CatalogEntry = { image: string | null; text: string | null };
+const catalogs = new Map<string, Promise<Map<string, CatalogEntry> | null>>();
 // A shop that blocks twice in a row is left alone for the rest of the run.
 const BLOCKS_BEFORE_GIVING_UP = 2;
 const givenUp = new Set<string>();
 
-function shopifyCatalog(origin: string): Promise<Map<string, string> | null> {
+function loadCatalog(origin: string): Promise<Map<string, CatalogEntry> | null> {
   let c = catalogs.get(origin);
   if (!c) {
     c = (async () => {
-      const all = new Map<string, string>();
+      const all = new Map<string, CatalogEntry>();
       for (let page = 1; page <= CATALOG_PAGES_MAX; page++) {
         if (page > 1) await sleep(PER_HOST_PAUSE_MS);
         const r = await get(`${origin}/products.json?limit=250&page=${page}`, "application/json");
@@ -209,7 +250,7 @@ function shopifyCatalog(origin: string): Promise<Map<string, string> | null> {
         } catch {
           return page === 1 ? null : all;
         }
-        const got = shopifyCatalogImages(body, origin);
+        const got = shopifyCatalog(body, origin);
         for (const [k, v] of got) all.set(k, v);
         if (got.size < 250) break;
       }
@@ -220,7 +261,7 @@ function shopifyCatalog(origin: string): Promise<Map<string, string> | null> {
   return c;
 }
 
-async function fillImages<T extends { url: string; imageUrl: string | null }>(
+async function fillImages<T extends { url: string; imageUrl: string | null; sellerText: string | null }>(
   items: T[],
 ): Promise<Map<T, NoImageWhy>> {
   const why = new Map<T, NoImageWhy>();
@@ -239,11 +280,12 @@ async function fillImages<T extends { url: string; imageUrl: string | null }>(
         const host = new URL(all[0].url).hostname;
         let queue = all;
         if (all.some((it) => shopifyJsUrl(it.url)) && !givenUp.has(host)) {
-          const cat = await shopifyCatalog(new URL(all[0].url).origin);
+          const cat = await loadCatalog(new URL(all[0].url).origin);
           if (cat) {
             for (const it of all) {
-              const img = cat.get(shopifyHandle(it.url) ?? "");
-              if (img) it.imageUrl = img;
+              const e = cat.get(shopifyHandle(it.url) ?? "");
+              if (e?.image) it.imageUrl = e.image;
+              if (e?.text) it.sellerText = e.text;
             }
             queue = all.filter((it) => !it.imageUrl);
           }
@@ -259,6 +301,7 @@ async function fillImages<T extends { url: string; imageUrl: string | null }>(
           const r = await findImage(queue[k].url, () => sleep(PER_HOST_PAUSE_MS));
           if ("image" in r) {
             queue[k].imageUrl = r.image;
+            queue[k].sellerText = r.text ?? null;
             blocks = 0;
           } else {
             why.set(queue[k], r.why);
@@ -350,6 +393,7 @@ async function main() {
       subcategories: string[];
       theme: string | null;
       imageUrl: string | null;
+      sellerText: string | null;
     };
     const prepared: Prepared[] = [];
     const seenInFile = new Set<string>();
@@ -398,6 +442,7 @@ async function main() {
           theme: themeFor(str(raw.theme), text),
         }),
         imageUrl: /^https?:\/\//i.test(given) ? given : null,
+        sellerText: null,
       });
     }
 
@@ -468,6 +513,7 @@ async function main() {
       }
       if (dryRun) {
         t.queued++;
+        if (p.sellerText) sellerTexts++;
         console.log(
           `  would queue: [${p.source}${p.sourceName ? `: ${p.sourceName}` : ""}] ${p.category}${p.subcategories.length ? `>${p.subcategories.join("+")}` : ""}` +
             `${p.theme ? ` / ${p.theme}` : ""} · ${p.price ? p.price.text : "no price"}` +
@@ -487,6 +533,7 @@ async function main() {
           country: p.country,
           abroad: !!p.country && p.country !== "US",
           imageUrl: p.imageUrl,
+          sellerText: p.sellerText,
           category: p.category as never,
           subcategories: p.subcategories,
           fingerprint: fp,
@@ -508,6 +555,7 @@ async function main() {
           update: { lastSeenAt: now }, // raced with another run: leave its decision alone
         });
         t.queued++;
+        if (p.sellerText) sellerTexts++;
       } catch (e) {
         t.errors++;
         console.error(`  ${file}: couldn't queue ${p.url}: ${(e as Error).message.split("\n")[0]}`);
@@ -532,6 +580,8 @@ async function main() {
       `no image ${all.noImage}, image too small ${all.tooSmall}, errors ${all.errors}` +
       (badFiles ? `, ${badFiles} unreadable file(s) left in the inbox` : ""),
   );
+  console.log(`Seller descriptions kept for the writers: ${sellerTexts} of ${all.queued} queued`);
+  if (browserFetches) console.log(`Fetched as Chrome after a refusal: ${browserFetches} pages, ${browserRescues} got through`);
   const zero = Object.entries(hostStats).filter(([, h]) => h.tried > 0 && h.got === 0);
   if (zero.length) {
     console.log("Shops that gave no photos this run:");

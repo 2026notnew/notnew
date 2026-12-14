@@ -58,6 +58,7 @@ export function factsOf(find: {
   price: number | null;
   location: string | null;
   priceText?: string | null;
+  sellerText?: string | null;
 }): FindFacts {
   const usd = find.price !== null ? `$${Math.round(find.price).toLocaleString("en-US")}` : null;
   return {
@@ -67,6 +68,7 @@ export function factsOf(find: {
     era: find.eraTag,
     price: usd && find.priceText ? `${usd} (listed as ${find.priceText})` : usd,
     location: find.location,
+    sellerText: find.sellerText ?? null,
   };
 }
 
@@ -151,7 +153,7 @@ export async function describeFind(findId: string): Promise<void> {
   const find = await prisma.find.findUnique({
     where: { id: findId },
     include: {
-      queueItem: { select: { priceText: true, imageUrl: true } },
+      queueItem: { select: { priceText: true, imageUrl: true, sellerText: true } },
       categoryRef: { select: { label: true } },
     },
   });
@@ -162,6 +164,7 @@ export async function describeFind(findId: string): Promise<void> {
     ...find,
     categoryLabel: find.categoryRef.label,
     priceText: find.queueItem?.priceText ?? null,
+    sellerText: find.sellerText ?? find.queueItem?.sellerText ?? null,
   });
   const photo = find.images[0] ?? find.queueItem?.imageUrl ?? null;
   // Ticked Feature at Approve: write the long version from the start.
@@ -182,7 +185,7 @@ export async function describeFeatured(findId: string, opts: { force?: boolean }
   const find = await prisma.find.findUnique({
     where: { id: findId },
     include: {
-      queueItem: { select: { priceText: true, imageUrl: true } },
+      queueItem: { select: { priceText: true, imageUrl: true, sellerText: true } },
       categoryRef: { select: { label: true } },
     },
   });
@@ -190,7 +193,7 @@ export async function describeFeatured(findId: string, opts: { force?: boolean }
   if (!opts.force && wordCount(find.description) >= FEATURED_MIN_WORDS) return "skipped";
 
   const voice = await chooseVoice(find.voice);
-  const facts = factsOf({ ...find, categoryLabel: find.categoryRef.label, priceText: find.queueItem?.priceText ?? null });
+  const facts = factsOf({ ...find, categoryLabel: find.categoryRef.label, priceText: find.queueItem?.priceText ?? null, sellerText: find.sellerText ?? find.queueItem?.sellerText ?? null });
   const photo = find.images[0] ?? find.sourceImages[0] ?? find.queueItem?.imageUrl ?? null;
   const { text, written } = await writeDescription(facts, voice, photo, { earlier: find.description || null });
   if (!written || wordCount(text) < 100) return "failed";
@@ -211,13 +214,13 @@ export async function redescribe(findId: string): Promise<"written" | "failed"> 
   const find = await prisma.find.findUnique({
     where: { id: findId },
     include: {
-      queueItem: { select: { priceText: true, imageUrl: true } },
+      queueItem: { select: { priceText: true, imageUrl: true, sellerText: true } },
       categoryRef: { select: { label: true } },
     },
   });
   if (!find) return "failed";
   const voice = await chooseVoice(find.voice);
-  const facts = factsOf({ ...find, categoryLabel: find.categoryRef.label, priceText: find.queueItem?.priceText ?? null });
+  const facts = factsOf({ ...find, categoryLabel: find.categoryRef.label, priceText: find.queueItem?.priceText ?? null, sellerText: find.sellerText ?? find.queueItem?.sellerText ?? null });
   const photo = find.images[0] ?? find.sourceImages[0] ?? find.queueItem?.imageUrl ?? null;
   const earlier = find.description && !looksLikeMeta(find.description) ? find.description : null;
   const { text, written } = await writeDescription(facts, voice, photo, find.featured ? { earlier } : undefined);

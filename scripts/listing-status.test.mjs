@@ -1098,3 +1098,22 @@ test("models: longest matching keyword within the maker wins", () => {
   assert.equal(modelOf("WATCHES_OMEGA", "Omega Explorer", rules), null);
   assert.equal(modelOf("WATCHES_ROLEX", "Rolex Cellini", rules), null);
 });
+
+import { cleanSellerText, sellerTextFromPage } from "../src/lib/ingest/page-images.ts";
+
+test("seller text: tags and shop policy lines stripped, thin text dropped", () => {
+  const html =
+    "<p>A rare 1960s Italian bar cabinet in walnut and parchment, designed by Guglielmo Ulrich for Arca Milano.</p>" +
+    "<ul><li>Brass hardware, original</li><li>Interior mirrored &amp; lit</li></ul>" +
+    "<p>Free shipping worldwide. Please contact us for a quote.</p><script>var x=1</script>";
+  const t = cleanSellerText(html);
+  assert.ok(t.includes("Guglielmo Ulrich") && t.includes("- Interior mirrored & lit"));
+  assert.ok(!/shipping|contact us|var x/.test(t));
+  assert.equal(cleanSellerText("<p>Lovely item.</p>"), null);
+  const page =
+    '<meta property="og:description" content="Short">' +
+    '<script type="application/ld+json">{"@type":"Product","description":"' +
+    "Original 1973 Polish film poster for Iluminacja, designed by Jan Lenica, printed offset on thin paper, folded as issued, with light wear at the folds and corners." +
+    '"}</script>';
+  assert.match(sellerTextFromPage(page), /Jan Lenica/);
+});
