@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { runCategorySuggestions } from "@/lib/suggest-run";
 import type { Prisma, User } from "@prisma/client";
@@ -9,6 +10,7 @@ import { requireAdmin, requireStaff } from "@/lib/admin";
 import { DEFAULT_CATEGORY, descendantKeys } from "@/lib/categories";
 import { SUGGEST, keyOf, labelOf, slugOf, themeOf } from "@/lib/children";
 import { loadThemes } from "@/lib/themes-db";
+import { assignModels } from "@/lib/models-db";
 import { DRAFT, placeInDraft } from "@/lib/category-draft";
 import { getCurrentUser } from "@/lib/auth";
 import { cleanName, readSuggestion, underLimit, USER_SUGGEST } from "@/lib/user-suggestions";
@@ -22,6 +24,8 @@ async function log(tx: Tx, staff: User, action: string, categoryKey: string | nu
 }
 
 function done() {
+  // Items may have changed maker, so their model chip may have too.
+  after(() => assignModels(prisma).then(() => undefined));
   revalidatePath("/admin/categories");
   revalidatePath("/categories", "layout");
   revalidatePath("/", "layout");

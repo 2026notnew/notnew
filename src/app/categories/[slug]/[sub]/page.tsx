@@ -19,9 +19,15 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return { title: `${r.node.label} — ${r.parent.label} — NotNew`, description: r.node.blurb || r.parent.blurb };
 }
 
-export default async function SubcategoryPage({ params }: { params: Params }) {
+export default async function SubcategoryPage({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: Promise<{ model?: string }>;
+}) {
   const { slug, sub } = await params;
   const r = await resolve(slug, sub);
   if (!r) notFound();
-  return <CategoryView node={r.node} />;
+  return <CategoryView node={r.node} model={(await searchParams).model ?? null} />;
 }

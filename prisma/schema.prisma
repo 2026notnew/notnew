@@ -115,6 +115,7 @@ model Find {
   sourceSite  SourceSite
   sourceName  String? // shop name when sourceSite is OTHER, shown as the source label
   country     String? // ISO 3166-1 alpha-2 of where the item is (src/lib/country.ts); null = unknown
+  model       String? // model slug within its maker category (CategoryModel), e.g. "submariner"
   theme       String?
   images       String[]
   sourceImages String[]
@@ -156,6 +157,7 @@ model Find {
 
   categorySuggestions UserCategorySuggestion[]
   @@index([status, category])
+  @@index([category, model])
   @@index([status, featured])
   @@index([theme])
   @@index([score, createdAt])
@@ -209,6 +211,7 @@ model QueueItem {
   priceAmount   Float? // the asking price in the seller's currency
   priceCurrency String? // ISO 4217 of priceAmount
   country      String? // ISO code of where the item is
+  model        String? // model slug within its maker category (CategoryModel)
   abroad       Boolean     @default(false)
   location     String?
   imageUrl     String
@@ -418,4 +421,18 @@ model Theme {
   source    String   // config | words | claude | staff
   position  Int // first matching theme wins, in this order
   createdAt DateTime @default(now())
+}
+
+/// Models within a maker category (Watches > Rolex: Submariner, GMT-Master),
+/// matched in titles; shown as filter chips on the maker page. Longest keyword wins.
+model CategoryModel {
+  categoryKey String
+  slug        String
+  label       String
+  keywords    String[]
+  position    Int      @default(0)
+  source      String   @default("staff")
+  createdAt   DateTime @default(now())
+
+  @@id([categoryKey, slug])
 }

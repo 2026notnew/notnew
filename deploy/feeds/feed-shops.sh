@@ -23,3 +23,5 @@ node ../deploy/with-env.mjs . ../tools/node_modules/.bin/tsx scripts/feed-shops.
 if compgen -G "$FEEDS/finds-*.json" >/dev/null; then
   node ../deploy/with-env.mjs . ../tools/node_modules/.bin/tsx scripts/import-finds.ts --inbox "$FEEDS" >>"$LOG" 2>&1
 fi
+# Model chips (Rolex > Submariner) for anything the day's imports, moves and edits missed.
+node ../deploy/with-env.mjs . ../tools/node_modules/.bin/tsx scripts/models.ts --assign >>"$LOG" 2>&1 || true

@@ -50,6 +50,10 @@ async function main() {
     ]);
   }
   console.log(`${total} items${apply ? " moved" : " would move (dry run)"}`);
+  if (apply) {
+    const { assignModels } = await import("../src/lib/models-db");
+    console.log(`models: ${await assignModels(prisma)} items changed`);
+  }
   await prisma.$disconnect();
 }
 

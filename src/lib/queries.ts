@@ -79,11 +79,12 @@ export async function getHotFinds(limit = 24, staff = false) {
 }
 
 /** Finds in a category or anything nested under it (keys), or tagged with one of those children (slugs). */
-export async function getFindsInCategory(keys: string[], slugs: string[], limit = 48, staff = false) {
+export async function getFindsInCategory(keys: string[], slugs: string[], limit = 48, staff = false, model: string | null = null) {
   return prisma.find.findMany({
     where: {
       ...listable(staff),
       OR: [{ category: { in: keys } }, ...(slugs.length ? [{ subcategories: { hasSome: slugs } }] : [])],
+      ...(model ? { model } : {}),
     },
     orderBy: [{ score: "desc" }, { createdAt: "desc" }],
     take: limit,
@@ -92,3 +93,13 @@ export async function getFindsInCategory(keys: string[], slugs: string[], limit 
 }
 
 export type FindCardData = Awaited<ReturnType<typeof getHotFinds>>[number];
+
+/** Model chips for a maker category: its models with at least `min` listable finds, in list order. */
+export async function modelChips(categoryKey: string, staff = false, min = 2) {
+  const [models, counts] = await Promise.all([
+    prisma.categoryModel.findMany({ where: { categoryKey }, orderBy: { position: "asc" }, select: { slug: true, label: true } }),
+    prisma.find.groupBy({ by: ["model"], where: { ...listable(staff), category: categoryKey, model: { not: null } }, _count: true }),
+  ]);
+  const n = new Map(counts.map((c) => [c.model, c._count]));
+  return models.map((m) => ({ ...m, count: n.get(m.slug) ?? 0 })).filter((m) => m.count >= min);
+}

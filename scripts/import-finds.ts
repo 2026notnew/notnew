@@ -28,6 +28,8 @@ import { withPosterRules } from "../src/lib/posters";
 import { inferCountry } from "../src/lib/country";
 import { fillsCanvas, probeImageSize, type Canvas, type ImageSize } from "../src/lib/image-size";
 import { currentThemes, routeToThemed } from "../src/lib/children";
+import { modelOf } from "../src/lib/models";
+import { loadModels } from "../src/lib/models-db";
 import { loadThemes } from "../src/lib/themes-db";
 dotenv.config({ path: ".env.local" });
 
@@ -292,6 +294,7 @@ async function main() {
   // Today's ECB rates (scripts/refresh-fx.ts) over the fixed ones in the rules.
   for (const r of await prisma.fxRate.findMany()) RULES.usdPer[r.currency] = r.usdPer;
   await loadThemes(prisma, { fresh: true });
+  const modelRules = await loadModels(prisma, { fresh: true });
   const themed = await prisma.category.findMany({ where: { theme: { not: null } }, select: { key: true, theme: true, parentKey: true } });
   const { fingerprint } = await import("../src/lib/sourcing/filters");
   const { SourceSite } = await import("@prisma/client");
@@ -478,6 +481,7 @@ async function main() {
           title: p.title,
           priceUsd: usd,
           priceText: p.price && p.price.currency !== "USD" ? p.price.text : null,
+          model: modelOf(p.category, p.title, modelRules),
           priceAmount: p.price?.amount ?? null,
           priceCurrency: p.price?.currency.toUpperCase() ?? null,
           country: p.country,

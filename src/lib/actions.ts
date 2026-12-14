@@ -6,6 +6,8 @@ import { describeFeatured } from "@/lib/sourcing/describe";
 import { inferCountry, normalizeCountry } from "@/lib/country";
 import { convert, normalizeCurrency } from "@/lib/money";
 import { getRates } from "@/lib/fx";
+import { modelOf } from "@/lib/models";
+import { loadModels } from "@/lib/models-db";
 import { hasPhoto, NO_PHOTO_MSG } from "@/lib/photos";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -662,6 +664,7 @@ export async function updateFind(
       location,
       // Typed code wins; blank means work it out again from the place and link.
       country: normalizeCountry(formData.get("country")) ?? inferCountry({ place: location, url }),
+      model: modelOf(category, title, await loadModels(prisma)),
       expiresAt,
       images,
       sourceImages,

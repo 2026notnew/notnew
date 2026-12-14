@@ -1081,3 +1081,20 @@ test("routing: Curiosities by theme, a parent into its matching child", () => {
   assert.equal(routeToThemed("CURIOSITIES", { title: "Tudor oak chest" }, themed, rules), "CURIOSITIES");
   assert.equal(routeToThemed("GUITARS", { title: "Rolex" }, themed, rules), "GUITARS");
 });
+
+import { modelOf } from "../src/lib/models.ts";
+
+test("models: longest matching keyword within the maker wins", () => {
+  const rules = [
+    { categoryKey: "WATCHES_ROLEX", slug: "explorer", label: "Explorer", keywords: ["explorer"] },
+    { categoryKey: "WATCHES_ROLEX", slug: "explorer-ii", label: "Explorer II", keywords: ["explorer ii"] },
+    { categoryKey: "WATCHES_ROLEX", slug: "gmt-master", label: "GMT-Master", keywords: ["gmt-master"] },
+    { categoryKey: "GUITARS_GIBSON", slug: "explorer-firebird", label: "Explorer", keywords: ["explorer"] },
+  ];
+  assert.equal(modelOf("WATCHES_ROLEX", "Rolex Explorer II 16570, polar dial", rules), "explorer-ii");
+  assert.equal(modelOf("WATCHES_ROLEX", "Rolex Explorer 1016", rules), "explorer");
+  assert.equal(modelOf("WATCHES_ROLEX", "1971 Rolex GMT-Master 1675", rules), "gmt-master");
+  assert.equal(modelOf("GUITARS_GIBSON", "Gibson Explorer Korina", rules), "explorer-firebird");
+  assert.equal(modelOf("WATCHES_OMEGA", "Omega Explorer", rules), null);
+  assert.equal(modelOf("WATCHES_ROLEX", "Rolex Cellini", rules), null);
+});

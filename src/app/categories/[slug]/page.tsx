@@ -16,8 +16,10 @@ export async function generateMetadata({
 
 export default async function CategoryPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ model?: string }>;
 }) {
   const { slug } = await params;
   // Rock Posters became Posters > Rock; keep old links working.
@@ -28,5 +30,5 @@ export default async function CategoryPage({
   // A nested category's canonical URL is under its parent.
   const parent = node.parentKey ? byKey.get(node.parentKey) : undefined;
   if (parent) permanentRedirect(`/categories/${parent.slug}/${node.slug}`);
-  return <CategoryView node={node} />;
+  return <CategoryView node={node} model={(await searchParams).model ?? null} />;
 }
