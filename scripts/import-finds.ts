@@ -55,6 +55,7 @@ type Rules = {
   shopCountries?: Record<string, string>;
   shops: ShopRule[];
   categories: { category: string; keywords: string[] }[];
+  labels?: Record<string, string>;
   themes: { theme: string; keywords: string[] }[];
 };
 
@@ -107,9 +108,11 @@ function toUsd(amount: number, currency: string): number | null {
 const CATEGORY_LABELS: Record<string, string> = {};
 
 function categoryFor(given: string, text: string, valid: Set<string>): string {
+  const label = RULES.labels?.[given.trim().toLowerCase()];
+  if (label && valid.has(label)) return label;
   const key = given.toUpperCase().replace(/[^A-Z]+/g, "_").replace(/^_|_$/g, "");
   if (valid.has(key)) return key;
-  if (CATEGORY_LABELS[given.toLowerCase()]) return CATEGORY_LABELS[given.toLowerCase()];
+  if (CATEGORY_LABELS[given.trim().toLowerCase()]) return CATEGORY_LABELS[given.trim().toLowerCase()];
   for (const r of RULES.categories) {
     if (valid.has(r.category) && r.keywords.some((k) => hasKeyword(text, k))) return r.category;
   }

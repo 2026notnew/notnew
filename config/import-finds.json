@@ -1,58 +1,644 @@
 {
   "_about": "Rules for scripts/import-finds.ts. Shops: first entry whose match appears in the item's shop name or URL host wins; anything else becomes OTHER with the shop name kept as its label. Categories and themes: first rule with a keyword in the title or note wins (whole words, any case); no category match means CURIOSITIES, no theme match means no theme. usdPer: fixed rates for showing and filtering prices in dollars.",
-  "usdPer": { "USD": 1, "GBP": 1.27, "EUR": 1.08 },
+  "usdPer": {
+    "USD": 1,
+    "GBP": 1.27,
+    "EUR": 1.08
+  },
   "_heroImage": "Smallest cover photo the importer accepts, in pixels: it must be at least this wide AND this tall. 268x201 is a Hot Finds tile (4:3) on a desktop screen; only true thumbnails fall below it. Anything shown bigger than its photo (wider tiles on tablets and phones, the Featured hero up to 992x744, the find page) is matted at the photo's own size instead of stretched, so nothing pixelates. Raise this to reject more: 608x456 is the largest tile, 742x556 the desktop hero. Photos whose size can't be read are let through.",
   "_shopCountries": "Where single-location dealers are based (site host -> ISO country), for the country-of-origin flag. Marketplaces whose sellers vary (Etsy, eBay, Pamono sellers, 1stDibs, Classic Trader, AutoScout24, Antiques.com, gbase, Propstore) are left out so the listing's own data decides.",
   "shopCountries": {
-    "elbe.paris": "FR", "laffichiste.com": "CA", "ffordes.com": "GB", "bulangandsons.com": "NL", "antikbar.co.uk": "GB",
-    "chairish.com": "US", "chicagovintageposters.com": "US", "vintagearcade.net": "US", "tropicalwatch.com": "US",
-    "gamersgoretro.com": "US", "maindragmusic.com": "US", "apollospace.com": "US", "brooklynfilmcamera.com": "US",
-    "retrofret.com": "US", "retrospekt.com": "US", "craftandtailored.com": "US", "4thmoontoys.com": "US",
-    "roguetoys.com": "US", "chicagomusicexchange.com": "US", "destroyallguitars.com": "US", "classics.autotrader.com": "US",
-    "fleaglass.com": "US", "brianstoys.com": "US", "grandprixclassics.com": "US", "auralhifi.com": "US",
-    "cyclelimited.com": "US", "samys.com": "US", "betweenthecovers.com": "US", "vintageinstantcamera.com": "US",
-    "truevintageguitar.com": "US", "raidermoto.com": "US", "analogshift.com": "US"
+    "elbe.paris": "FR",
+    "laffichiste.com": "CA",
+    "ffordes.com": "GB",
+    "bulangandsons.com": "NL",
+    "antikbar.co.uk": "GB",
+    "chairish.com": "US",
+    "chicagovintageposters.com": "US",
+    "vintagearcade.net": "US",
+    "tropicalwatch.com": "US",
+    "gamersgoretro.com": "US",
+    "maindragmusic.com": "US",
+    "apollospace.com": "US",
+    "brooklynfilmcamera.com": "US",
+    "retrofret.com": "US",
+    "retrospekt.com": "US",
+    "craftandtailored.com": "US",
+    "4thmoontoys.com": "US",
+    "roguetoys.com": "US",
+    "chicagomusicexchange.com": "US",
+    "destroyallguitars.com": "US",
+    "classics.autotrader.com": "US",
+    "fleaglass.com": "US",
+    "brianstoys.com": "US",
+    "grandprixclassics.com": "US",
+    "auralhifi.com": "US",
+    "cyclelimited.com": "US",
+    "samys.com": "US",
+    "betweenthecovers.com": "US",
+    "vintageinstantcamera.com": "US",
+    "truevintageguitar.com": "US",
+    "raidermoto.com": "US",
+    "analogshift.com": "US"
   },
-  "heroImage": { "minWidth": 268, "minHeight": 201 },
+  "heroImage": {
+    "minWidth": 268,
+    "minHeight": 201
+  },
   "shops": [
-    { "source": "LOVEANTIQUES", "match": ["loveantiques"], "currency": "GBP", "country": "GB" },
-    { "source": "SELLINGANTIQUES", "match": ["sellingantiques"], "currency": "GBP", "country": "GB" },
-    { "source": "PAMONO", "match": ["pamono"], "currency": "EUR", "country": "DE" },
-    { "source": "METROPOLIS", "match": ["metropolis"], "currency": "USD", "country": "US" },
-    { "source": "POSTERPLUS", "match": ["posterplus", "poster plus"], "currency": "USD", "country": "US" },
-    { "source": "DUSTYGROOVE", "match": ["dustygroove", "dusty groove"], "currency": "USD", "country": "US" },
-    { "source": "ANALOGSHIFT", "match": ["analogshift", "analog shift", "analog:shift"], "currency": "USD", "country": "US" },
-    { "source": "VINTAGEANDRARE", "match": ["vintageandrare", "vintage & rare", "vintage and rare"], "currency": "EUR", "country": "GB" },
-    { "source": "RAPTIS", "match": ["raptisrarebooks", "raptis"], "currency": "USD", "country": "US" },
-    { "source": "JAPANCAMERAHUNTER", "match": ["japancamerahunter", "japan camera hunter"], "currency": "USD", "country": "JP" },
-    { "source": "EBAY", "match": ["ebay."], "currency": "USD" },
-    { "source": "ETSY", "match": ["etsy.com"], "currency": "USD" },
-    { "source": "CRAIGSLIST", "match": ["craigslist.org"], "currency": "USD", "country": "US" }
+    {
+      "source": "LOVEANTIQUES",
+      "match": [
+        "loveantiques"
+      ],
+      "currency": "GBP",
+      "country": "GB"
+    },
+    {
+      "source": "SELLINGANTIQUES",
+      "match": [
+        "sellingantiques"
+      ],
+      "currency": "GBP",
+      "country": "GB"
+    },
+    {
+      "source": "PAMONO",
+      "match": [
+        "pamono"
+      ],
+      "currency": "EUR",
+      "country": "DE"
+    },
+    {
+      "source": "METROPOLIS",
+      "match": [
+        "metropolis"
+      ],
+      "currency": "USD",
+      "country": "US"
+    },
+    {
+      "source": "POSTERPLUS",
+      "match": [
+        "posterplus",
+        "poster plus"
+      ],
+      "currency": "USD",
+      "country": "US"
+    },
+    {
+      "source": "DUSTYGROOVE",
+      "match": [
+        "dustygroove",
+        "dusty groove"
+      ],
+      "currency": "USD",
+      "country": "US"
+    },
+    {
+      "source": "ANALOGSHIFT",
+      "match": [
+        "analogshift",
+        "analog shift",
+        "analog:shift"
+      ],
+      "currency": "USD",
+      "country": "US"
+    },
+    {
+      "source": "VINTAGEANDRARE",
+      "match": [
+        "vintageandrare",
+        "vintage & rare",
+        "vintage and rare"
+      ],
+      "currency": "EUR",
+      "country": "GB"
+    },
+    {
+      "source": "RAPTIS",
+      "match": [
+        "raptisrarebooks",
+        "raptis"
+      ],
+      "currency": "USD",
+      "country": "US"
+    },
+    {
+      "source": "JAPANCAMERAHUNTER",
+      "match": [
+        "japancamerahunter",
+        "japan camera hunter"
+      ],
+      "currency": "USD",
+      "country": "JP"
+    },
+    {
+      "source": "EBAY",
+      "match": [
+        "ebay."
+      ],
+      "currency": "USD"
+    },
+    {
+      "source": "ETSY",
+      "match": [
+        "etsy.com"
+      ],
+      "currency": "USD"
+    },
+    {
+      "source": "CRAIGSLIST",
+      "match": [
+        "craigslist.org"
+      ],
+      "currency": "USD",
+      "country": "US"
+    }
   ],
   "categories": [
-    { "category": "POSTERS", "keywords": ["concert poster", "gig poster", "handbill", "fillmore", "avalon ballroom", "family dog", "tour poster", "rock poster"] },
-    { "category": "WATCHES", "keywords": ["watch", "wristwatch", "chronograph", "rolex", "omega", "seamaster", "speedmaster", "heuer", "longines", "pocket watch"] },
-    { "category": "MOTORCYCLES", "keywords": ["motorcycle", "harley", "triumph bonneville", "norton", "bsa", "indian chief", "motorbike", "scooter", "vespa", "lambretta"] },
-    { "category": "PETROLIANA", "keywords": ["gas pump", "petrol pump", "oil can", "gas station", "porcelain sign", "texaco", "mobilgas", "gilmore", "shell oil"] },
-    { "category": "GARAGE_TOOLS", "keywords": ["tool chest", "toolbox", "workbench", "anvil", "machinist", "lathe", "wrench", "snap-on", "garage"] },
-    { "category": "AUTOMOTIVE", "keywords": ["hot rod", "car", "automobile", "hubcap", "carburetor", "dashboard", "license plate", "ford model", "porsche", "speedster", "isetta", "citroen", "bugatti", "convertible", "coupe", "roadster"] },
-    { "category": "TOYS", "keywords": ["tin toy", "tin robot", "space robot", "robot", "battery operated", "wind-up", "windup"] },
-    { "category": "LIGHTING", "keywords": ["lamp", "chandelier", "sconce", "pendant light", "ceiling light", "floor lamp", "table lamp"] },
-    { "category": "MID_CENTURY_MODERN", "keywords": ["mid-century", "mid century", "midcentury", "eames", "danish modern", "teak", "jet age", "space age", "atomic", "sputnik", "pan am", "twa", "jet clipper", "boeing", "1950s chair", "1960s chair", "sideboard", "credenza", "lounge chair"] }
+    {
+      "category": "POSTERS",
+      "keywords": [
+        "concert poster",
+        "gig poster",
+        "handbill",
+        "fillmore",
+        "avalon ballroom",
+        "family dog",
+        "tour poster",
+        "rock poster"
+      ]
+    },
+    {
+      "category": "WATCHES",
+      "keywords": [
+        "watch",
+        "wristwatch",
+        "chronograph",
+        "rolex",
+        "omega",
+        "seamaster",
+        "speedmaster",
+        "heuer",
+        "longines",
+        "pocket watch"
+      ]
+    },
+    {
+      "category": "MOTORCYCLES",
+      "keywords": [
+        "motorcycle",
+        "harley",
+        "triumph bonneville",
+        "norton",
+        "bsa",
+        "indian chief",
+        "motorbike",
+        "scooter",
+        "vespa",
+        "lambretta"
+      ]
+    },
+    {
+      "category": "PETROLIANA",
+      "keywords": [
+        "gas pump",
+        "petrol pump",
+        "oil can",
+        "gas station",
+        "porcelain sign",
+        "texaco",
+        "mobilgas",
+        "gilmore",
+        "shell oil"
+      ]
+    },
+    {
+      "category": "GARAGE_TOOLS",
+      "keywords": [
+        "tool chest",
+        "toolbox",
+        "workbench",
+        "anvil",
+        "machinist",
+        "lathe",
+        "wrench",
+        "snap-on",
+        "garage"
+      ]
+    },
+    {
+      "category": "AUTOMOTIVE",
+      "keywords": [
+        "hot rod",
+        "car",
+        "automobile",
+        "hubcap",
+        "carburetor",
+        "dashboard",
+        "license plate",
+        "ford model",
+        "porsche",
+        "speedster",
+        "isetta",
+        "citroen",
+        "bugatti",
+        "convertible",
+        "coupe",
+        "roadster"
+      ]
+    },
+    {
+      "category": "TOYS",
+      "keywords": [
+        "tin toy",
+        "tin robot",
+        "space robot",
+        "robot",
+        "battery operated",
+        "wind-up",
+        "windup"
+      ]
+    },
+    {
+      "category": "LIGHTING",
+      "keywords": [
+        "lamp",
+        "chandelier",
+        "sconce",
+        "pendant light",
+        "ceiling light",
+        "floor lamp",
+        "table lamp"
+      ]
+    },
+    {
+      "category": "MID_CENTURY_MODERN",
+      "keywords": [
+        "mid-century",
+        "mid century",
+        "midcentury",
+        "eames",
+        "danish modern",
+        "teak",
+        "jet age",
+        "space age",
+        "atomic",
+        "sputnik",
+        "pan am",
+        "twa",
+        "jet clipper",
+        "boeing",
+        "1950s chair",
+        "1960s chair",
+        "sideboard",
+        "credenza",
+        "lounge chair"
+      ]
+    }
   ],
   "themes": [
-    { "theme": "rock posters", "keywords": ["concert poster", "gig poster", "handbill", "fillmore", "tour poster"] },
-    { "theme": "movie posters", "keywords": ["movie poster", "film poster", "one sheet", "one-sheet", "lobby card", "quad poster", "half sheet"] },
-    { "theme": "advertising posters", "keywords": ["advertising poster", "travel poster", "railway poster", "airline poster", "lithograph poster", "poster"] },
-    { "theme": "keyboards", "keywords": ["keyboard", "synthesizer", "synth", "mellotron", "moog", "minimoog", "arp", "oberheim", "prophet-5", "organ", "hammond", "vox continental", "farfisa", "electric piano", "electric grand", "rhodes", "wurlitzer", "clavinet", "drum machine", "sequencer", "tr-808", "tr-909", "tb-303", "sh-101", "juno", "jupiter-8", "cp-70", "cp-80"] },
-    { "theme": "guitars", "keywords": ["guitar", "bass guitar", "electric bass", "precision bass", "jazz bass", "p-bass", "j-bass", "stratocaster", "telecaster", "les paul", "gibson", "fender", "epiphone", "gretsch", "rickenbacker", "strat", "archtop", "effects pedal", "pedal", "guitar amp", "guitar amplifier", "bass amp", "bassamp", "bassman", "ampeg", "portaflex", "combo amp", "combo", "tweed", "amp head", "1x12", "2x12", "4x10"] },
-    { "theme": "hifi", "keywords": ["hi-fi", "hifi", "amplifier", "power amplifier", "integrated amplifier", "preamp", "preamplifier", "receiver", "tuner", "turntable", "record player", "tape deck", "reel to reel", "reel-to-reel", "cassette deck", "cassette player", "walkman", "boombox", "loudspeaker", "loudspeakers", "speakers", "mcintosh", "marantz", "emotiva", "nakamichi", "quad esl"] },
-    { "theme": "records", "keywords": ["lp", "vinyl", "45 rpm", "78 rpm", "record", "album"] },
-    { "theme": "cameras", "keywords": ["camera", "leica", "rolleiflex", "hasselblad", "nikon", "canon", "lens", "contax", "polaroid", "sx-70"] },
-    { "theme": "rare books", "keywords": ["first edition", "autograph", "manuscript", "book", "letter signed"] },
-    { "theme": "clocks", "keywords": ["clock", "carriage clock", "longcase", "mantel clock", "regulator"] },
-    { "theme": "japanese art", "keywords": ["japanese", "yokohama-e", "ukiyo-e", "ukiyo e", "ukiyoe", "woodblock", "hanga", "shin hanga", "shin-hanga", "hiroshige", "hokusai", "kuniyoshi", "kunisada", "yoshitoshi", "yoshiiku", "hasui", "utamaro", "satsuma", "imari", "kutani", "oribe", "bizen", "hagi", "mashiko", "rengetsu", "chawan", "teabowl", "haori", "kimono", "obi", "netsuke", "inro", "tsuba", "katana", "wakizashi", "kakejiku", "byobu", "tansu", "mingei", "meiji", "edo period", "edo-period", "taisho", "showa era", "juban", "michiyuki", "tomesode", "komon", "natsume", "maki-e", "raden", "noh mask", "noh", "kagura", "hannya", "hyottoko", "kabuto", "yoroi", "samurai", "momoyama", "tenmoku", "seto"] },
-    { "theme": "ceramics", "keywords": ["porcelain", "pottery", "stoneware", "staffordshire", "worcester", "majolica", "vase"] },
-    { "theme": "folk art", "keywords": ["folk art", "decoy", "weathervane", "trade sign"] }
-  ]
+    {
+      "theme": "rock posters",
+      "keywords": [
+        "concert poster",
+        "gig poster",
+        "handbill",
+        "fillmore",
+        "tour poster"
+      ]
+    },
+    {
+      "theme": "movie posters",
+      "keywords": [
+        "movie poster",
+        "film poster",
+        "one sheet",
+        "one-sheet",
+        "lobby card",
+        "quad poster",
+        "half sheet"
+      ]
+    },
+    {
+      "theme": "advertising posters",
+      "keywords": [
+        "advertising poster",
+        "travel poster",
+        "railway poster",
+        "airline poster",
+        "lithograph poster",
+        "poster"
+      ]
+    },
+    {
+      "theme": "keyboards",
+      "keywords": [
+        "keyboard",
+        "synthesizer",
+        "synth",
+        "mellotron",
+        "moog",
+        "minimoog",
+        "arp",
+        "oberheim",
+        "prophet-5",
+        "organ",
+        "hammond",
+        "vox continental",
+        "farfisa",
+        "electric piano",
+        "electric grand",
+        "rhodes",
+        "wurlitzer",
+        "clavinet",
+        "drum machine",
+        "sequencer",
+        "tr-808",
+        "tr-909",
+        "tb-303",
+        "sh-101",
+        "juno",
+        "jupiter-8",
+        "cp-70",
+        "cp-80"
+      ]
+    },
+    {
+      "theme": "guitars",
+      "keywords": [
+        "guitar",
+        "bass guitar",
+        "electric bass",
+        "precision bass",
+        "jazz bass",
+        "p-bass",
+        "j-bass",
+        "stratocaster",
+        "telecaster",
+        "les paul",
+        "gibson",
+        "fender",
+        "epiphone",
+        "gretsch",
+        "rickenbacker",
+        "strat",
+        "archtop",
+        "effects pedal",
+        "pedal",
+        "guitar amp",
+        "guitar amplifier",
+        "bass amp",
+        "bassamp",
+        "bassman",
+        "ampeg",
+        "portaflex",
+        "combo amp",
+        "combo",
+        "tweed",
+        "amp head",
+        "1x12",
+        "2x12",
+        "4x10"
+      ]
+    },
+    {
+      "theme": "hifi",
+      "keywords": [
+        "hi-fi",
+        "hifi",
+        "amplifier",
+        "power amplifier",
+        "integrated amplifier",
+        "preamp",
+        "preamplifier",
+        "receiver",
+        "tuner",
+        "turntable",
+        "record player",
+        "tape deck",
+        "reel to reel",
+        "reel-to-reel",
+        "cassette deck",
+        "cassette player",
+        "walkman",
+        "boombox",
+        "loudspeaker",
+        "loudspeakers",
+        "speakers",
+        "mcintosh",
+        "marantz",
+        "emotiva",
+        "nakamichi",
+        "quad esl"
+      ]
+    },
+    {
+      "theme": "records",
+      "keywords": [
+        "lp",
+        "vinyl",
+        "45 rpm",
+        "78 rpm",
+        "record",
+        "album"
+      ]
+    },
+    {
+      "theme": "cameras",
+      "keywords": [
+        "camera",
+        "leica",
+        "rolleiflex",
+        "hasselblad",
+        "nikon",
+        "canon",
+        "lens",
+        "contax",
+        "polaroid",
+        "sx-70"
+      ]
+    },
+    {
+      "theme": "rare books",
+      "keywords": [
+        "first edition",
+        "autograph",
+        "manuscript",
+        "book",
+        "letter signed"
+      ]
+    },
+    {
+      "theme": "clocks",
+      "keywords": [
+        "clock",
+        "carriage clock",
+        "longcase",
+        "mantel clock",
+        "regulator"
+      ]
+    },
+    {
+      "theme": "japanese art",
+      "keywords": [
+        "japanese",
+        "yokohama-e",
+        "ukiyo-e",
+        "ukiyo e",
+        "ukiyoe",
+        "woodblock",
+        "hanga",
+        "shin hanga",
+        "shin-hanga",
+        "hiroshige",
+        "hokusai",
+        "kuniyoshi",
+        "kunisada",
+        "yoshitoshi",
+        "yoshiiku",
+        "hasui",
+        "utamaro",
+        "satsuma",
+        "imari",
+        "kutani",
+        "oribe",
+        "bizen",
+        "hagi",
+        "mashiko",
+        "rengetsu",
+        "chawan",
+        "teabowl",
+        "haori",
+        "kimono",
+        "obi",
+        "netsuke",
+        "inro",
+        "tsuba",
+        "katana",
+        "wakizashi",
+        "kakejiku",
+        "byobu",
+        "tansu",
+        "mingei",
+        "meiji",
+        "edo period",
+        "edo-period",
+        "taisho",
+        "showa era",
+        "juban",
+        "michiyuki",
+        "tomesode",
+        "komon",
+        "natsume",
+        "maki-e",
+        "raden",
+        "noh mask",
+        "noh",
+        "kagura",
+        "hannya",
+        "hyottoko",
+        "kabuto",
+        "yoroi",
+        "samurai",
+        "momoyama",
+        "tenmoku",
+        "seto"
+      ]
+    },
+    {
+      "theme": "ceramics",
+      "keywords": [
+        "porcelain",
+        "pottery",
+        "stoneware",
+        "staffordshire",
+        "worcester",
+        "majolica",
+        "vase"
+      ]
+    },
+    {
+      "theme": "folk art",
+      "keywords": [
+        "folk art",
+        "decoy",
+        "weathervane",
+        "trade sign"
+      ]
+    }
+  ],
+  "_labels": "The finder's own category label (lower-case) -> category key, for labels that don't match a category's label or slug. Checked first; unknown labels fall through to keyword rules, then Curiosities.",
+  "labels": {
+    "books": "BOOKS_PAPER",
+    "books & paper": "BOOKS_PAPER",
+    "ephemera": "BOOKS_PAPER",
+    "documents": "BOOKS_PAPER",
+    "prints & ephemera": "BOOKS_PAPER",
+    "americana & ephemera": "BOOKS_PAPER",
+    "books & curios": "BOOKS_PAPER",
+    "cards": "BOOKS_PAPER",
+    "comics": "COMICS",
+    "maps": "MAPS_GLOBES",
+    "globes": "MAPS_GLOBES",
+    "prints & maps": "MAPS_GLOBES",
+    "maps & prints": "MAPS_GLOBES",
+    "maps & ephemera": "MAPS_GLOBES",
+    "prints": "ART_PRINTS",
+    "natural history prints": "ART_PRINTS",
+    "photographs": "ART",
+    "photography": "ART",
+    "asian art": "ART",
+    "sculpture": "ART_SCULPTURE",
+    "toys": "GAMES_TOYS",
+    "toys & games": "GAMES_TOYS",
+    "toys and games": "GAMES_TOYS",
+    "games": "GAMES_TOYS",
+    "toy trains": "TOYS",
+    "model trains": "TOYS",
+    "dolls & bears": "TOYS",
+    "toys & models": "TOYS",
+    "toys \\& dolls": "TOYS",
+    "pinball": "ARCADE_PINBALL",
+    "arcade": "ARCADE_PINBALL",
+    "records": "MUSIC_RECORDS",
+    "music": "MUSIC",
+    "hi-fi": "MUSIC_HIFI",
+    "audio": "MUSIC_HIFI",
+    "radios": "MUSIC_HIFI",
+    "electronics": "MUSIC_HIFI",
+    "synths": "MUSIC_INSTRUMENTS",
+    "guitars": "GUITARS",
+    "furniture": "FURNITURE",
+    "lighting": "LIGHTING",
+    "glass": "DESIGN_GLASS",
+    "mid-century": "DESIGN",
+    "decor": "DESIGN_OBJECTS",
+    "mirrors": "FURNITURE",
+    "ceramics and glass": "CERAMICS",
+    "art & ceramics": "CERAMICS",
+    "bottles": "GLASS_CERAMICS",
+    "bottles & glass": "GLASS_CERAMICS",
+    "brocante": "ANTIQUES",
+    "silver": "SILVER_METALWARE",
+    "metalware": "SILVER_METALWARE",
+    "clocks": "CLOCKS_INSTRUMENTS",
+    "scientific": "SCIENTIFIC_INSTRUMENTS",
+    "advertising": "SIGNS",
+    "breweriana": "SIGNS",
+    "automobilia": "AUTOMOTIVE",
+    "tools": "GARAGE_TOOLS",
+    "knives & tools": "GARAGE_TOOLS",
+    "industrial": "GARAGE_TOOLS",
+    "sports": "SPORTS",
+    "bicycles": "SPORTS",
+    "aviation": "MEMORABILIA",
+    "medals & curios": "MILITARIA",
+    "antiquities": "ANTIQUES",
+    "pens": "PENS",
+    "typewriters": "OFFICE_WRITING_TYPEWRITERS",
+    "desk": "OFFICE_WRITING"
+  }
 }
