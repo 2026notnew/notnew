@@ -51,6 +51,8 @@ export async function approveQueueItem(formData: FormData): Promise<void> {
       country: item.country,
       theme: item.theme,
       price: item.priceUsd,
+      priceAmount: item.priceAmount,
+      priceCurrency: item.priceCurrency,
       location: item.location,
       eraTag: eraLabel(item.eraYear),
       images: hero ? [hero] : [],

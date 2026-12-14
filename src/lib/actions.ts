@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { inferCountry, normalizeCountry } from "@/lib/country";
+import { convert, normalizeCurrency } from "@/lib/money";
+import { getRates } from "@/lib/fx";
 import { hasPhoto, NO_PHOTO_MSG } from "@/lib/photos";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -92,8 +94,15 @@ export async function submitFind(
   if (!VALID_SOURCES.has(sourceSite as SourceSite))
     return { error: "Pick a source site." };
 
-  const price = priceRaw ? Number(priceRaw) : null;
-  if (price !== null && (Number.isNaN(price) || price < 100))
+  const rates = await getRates();
+  const priceCurrency = normalizeCurrency(formData.get("priceCurrency") || "USD", rates);
+  if (!priceCurrency) return { error: "Use a 3-letter currency code like USD, EUR or GBP." };
+  const priceAmount = priceRaw ? Number(priceRaw) : null;
+  if (priceAmount !== null && (Number.isNaN(priceAmount) || priceAmount <= 0))
+    return { error: "Enter the asking price as a number." };
+  const usd = priceAmount === null ? null : convert(priceAmount, priceCurrency, "USD", rates);
+  const price = usd === null ? null : Math.round(usd * 100) / 100;
+  if (price !== null && price < 100)
     return { error: "NotNew is for items $100 and up." };
 
   // Durable hero/gallery images we host (uploaded to our own bucket/CDN).
@@ -142,6 +151,8 @@ export async function submitFind(
       subcategories: await subcategoriesFor(category, { title, url }),
       sourceSite: sourceSite as SourceSite,
       price,
+      priceAmount,
+      priceCurrency: priceAmount === null ? null : priceCurrency,
       eraTag,
       location,
       country: inferCountry({ place: location, url }),
@@ -589,8 +600,15 @@ export async function updateFind(
   if (!/^https?:\/\//.test(url))
     return { error: "Enter a valid link starting with http(s)://" };
 
-  const price = priceRaw ? Number(priceRaw) : null;
-  if (price !== null && (Number.isNaN(price) || price < 100))
+  const rates = await getRates();
+  const priceCurrency = normalizeCurrency(formData.get("priceCurrency") || "USD", rates);
+  if (!priceCurrency) return { error: "Use a 3-letter currency code like USD, EUR or GBP." };
+  const priceAmount = priceRaw ? Number(priceRaw) : null;
+  if (priceAmount !== null && (Number.isNaN(priceAmount) || priceAmount <= 0))
+    return { error: "Enter the asking price as a number." };
+  const usd = priceAmount === null ? null : convert(priceAmount, priceCurrency, "USD", rates);
+  const price = usd === null ? null : Math.round(usd * 100) / 100;
+  if (price !== null && price < 100)
     return { error: "NotNew is for items $100 and up." };
 
   let expiresAt: Date | null = null;
@@ -634,6 +652,8 @@ export async function updateFind(
       sourceSite: sourceSite as SourceSite,
       url,
       price,
+      priceAmount,
+      priceCurrency: priceAmount === null ? null : priceCurrency,
       eraTag,
       location,
       // Typed code wins; blank means work it out again from the place and link.
@@ -700,6 +720,8 @@ export async function restoreRevision(formData: FormData): Promise<void> {
       subcategories: await subcategoriesFor(snap.category, { title: snap.title, url: snap.url }),
       sourceSite: snap.sourceSite as SourceSite,
       price: snap.price,
+      priceAmount: snap.priceAmount ?? snap.price,
+      priceCurrency: snap.priceAmount != null ? (snap.priceCurrency ?? null) : snap.price != null ? "USD" : null,
       eraTag: snap.eraTag,
       location: snap.location,
       expiresAt: snap.expiresAt ? new Date(snap.expiresAt) : null,

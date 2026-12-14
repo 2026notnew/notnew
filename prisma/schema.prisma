@@ -109,7 +109,9 @@ model Find {
   url         String
   title       String
   description String
-  price       Float?
+  price       Float? // US dollars, for sorting and filtering; refreshed nightly from priceAmount/priceCurrency
+  priceAmount   Float? // the asking price in the seller's currency
+  priceCurrency String? // ISO 4217 of priceAmount; null = USD
   sourceSite  SourceSite
   sourceName  String? // shop name when sourceSite is OTHER, shown as the source label
   country     String? // ISO 3166-1 alpha-2 of where the item is (src/lib/country.ts); null = unknown
@@ -204,6 +206,8 @@ model QueueItem {
   title        String
   priceUsd     Float?
   priceText    String? // the price as listed when it isn't dollars, e.g. "£350"
+  priceAmount   Float? // the asking price in the seller's currency
+  priceCurrency String? // ISO 4217 of priceAmount
   country      String? // ISO code of where the item is
   abroad       Boolean     @default(false)
   location     String?
@@ -397,4 +401,11 @@ model FavoriteCategory {
 
   @@id([userId, categoryKey])
   @@index([categoryKey])
+}
+
+/// Dollars per one unit of each currency, from the ECB reference rates (scripts/refresh-fx.ts, nightly).
+model FxRate {
+  currency String   @id
+  usdPer   Float
+  asOf     DateTime
 }

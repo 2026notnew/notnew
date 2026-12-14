@@ -11,6 +11,7 @@
  *
  * Usage: npx tsx scripts/import-finds.ts [--dry-run] [--inbox DIR]
  */
+import { currencyForCountry, parsePrice } from "../src/lib/money";
 import dotenv from "dotenv";
 import { readFileSync, readdirSync, mkdirSync, renameSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
@@ -90,30 +91,6 @@ function shopFor(shop: string, url: URL): ShopRule & { sourceName: string | null
 function externalIdFor(url: URL): string {
   const path = decodeURIComponent(url.pathname).replace(/\/+$/, "") || "/";
   return `${url.hostname.replace(/^www\./, "").toLowerCase()}${path.toLowerCase()}`;
-}
-
-const SYMBOL: Record<string, string> = { "£": "GBP", "€": "EUR", $: "USD" };
-
-/** "£1,250", "1.250,00 €", "EUR 900", 450 -> amount and currency. */
-export function parsePrice(
-  raw: unknown,
-  fallbackCurrency = "USD",
-): { amount: number; currency: string; text: string } | null {
-  if (typeof raw === "number" && Number.isFinite(raw) && raw > 0) {
-    return { amount: raw, currency: fallbackCurrency, text: String(raw) };
-  }
-  const text = str(raw);
-  if (!text) return null;
-  const sym = text.match(/[£€$]/)?.[0];
-  const code = text.toUpperCase().match(/\b(USD|GBP|EUR)\b/)?.[1];
-  const currency = code ?? (sym ? SYMBOL[sym] : fallbackCurrency);
-  const num = text.match(/\d[\d.,\s]*/)?.[0].replace(/\s/g, "");
-  if (!num) return null;
-  // The last separator followed by exactly two digits is the decimal point.
-  const dec = num.match(/[.,](\d{2})$/);
-  const whole = (dec ? num.slice(0, -3) : num).replace(/[.,]/g, "");
-  const amount = Number(dec ? `${whole}.${dec[1]}` : whole);
-  return Number.isFinite(amount) && amount > 0 ? { amount, currency, text } : null;
 }
 
 function toUsd(amount: number, currency: string): number | null {
@@ -321,6 +298,8 @@ async function photoSizes<T extends { imageUrl: string | null }>(items: T[]): Pr
 
 async function main() {
   const { prisma } = await import("../src/lib/prisma");
+  // Today's ECB rates (scripts/refresh-fx.ts) over the fixed ones in the rules.
+  for (const r of await prisma.fxRate.findMany()) RULES.usdPer[r.currency] = r.usdPer;
   const themed = await prisma.category.findMany({ where: { theme: { not: null } }, select: { key: true, theme: true } });
   const { fingerprint } = await import("../src/lib/sourcing/filters");
   const { SourceSite } = await import("@prisma/client");
@@ -406,14 +385,15 @@ async function main() {
       seenInFile.add(key);
       const text = words(`${title} ${str(raw.note)}`);
       const given = str(raw.imageUrl);
-      const price = parsePrice(raw.price, shop.currency ?? "USD");
+      const hostCountry = RULES.shopCountries?.[u.hostname.replace(/^www\./, "")];
+      const price = parsePrice(raw.price, shop.currency ?? currencyForCountry(hostCountry, RULES.usdPer) ?? "USD");
       prepared.push({
         url: u.href,
         title,
         source: shop.source,
         sourceName: shop.sourceName,
         externalId,
-        country: inferCountry({ given: raw.country, shop: shop.country ?? RULES.shopCountries?.[u.hostname.replace(/^www\./, "")], place: str(raw.location), url: u.href, currency: price?.currency }),
+        country: inferCountry({ given: raw.country, shop: shop.country ?? hostCountry, place: str(raw.location), url: u.href, currency: price?.currency }),
         price,
         theme: themeFor(str(raw.theme), text),
         ...withPosterRules(categoryFor(str(raw.category), text, validCategories), {
@@ -506,6 +486,8 @@ async function main() {
           title: p.title,
           priceUsd: usd,
           priceText: p.price && p.price.currency !== "USD" ? p.price.text : null,
+          priceAmount: p.price?.amount ?? null,
+          priceCurrency: p.price?.currency.toUpperCase() ?? null,
           country: p.country,
           abroad: !!p.country && p.country !== "US",
           imageUrl: p.imageUrl,

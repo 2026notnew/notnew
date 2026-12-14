@@ -18,6 +18,8 @@ export type EditFind = {
   sourceSite: string;
   url: string;
   price: number | null;
+  priceAmount: number | null;
+  priceCurrency: string | null;
   eraTag: string | null;
   location: string | null;
   country: string | null;
@@ -42,7 +44,8 @@ export function EditFindForm({
 
   // Live-preview state for the card.
   const [title, setTitle] = useState(find.title);
-  const [price, setPrice] = useState(find.price?.toString() ?? "");
+  const [price, setPrice] = useState((find.priceAmount ?? find.price)?.toString() ?? "");
+  const [currency, setCurrency] = useState(find.priceCurrency ?? "USD");
   const [location, setLocation] = useState(find.location ?? "");
   const [category, setCategory] = useState(find.category);
   const [sourceSite, setSourceSite] = useState(find.sourceSite);
@@ -51,7 +54,7 @@ export function EditFindForm({
   const priceLabel = price
     ? new Intl.NumberFormat("en-US", {
         style: "currency",
-        currency: "USD",
+        currency: /^[A-Za-z]{3}$/.test(currency) ? currency.toUpperCase() : "USD",
         maximumFractionDigits: 0,
       }).format(Number(price))
     : "—";
@@ -135,15 +138,26 @@ export function EditFindForm({
         </label>
 
         <label className="flex flex-col gap-1 text-sm font-medium">
-          Price (USD)
-          <input
-            name="price"
-            type="number"
-            min={100}
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-            className={inputClass}
-          />
+          Asking price
+          <span className="flex gap-2">
+            <input
+              name="price"
+              type="number"
+              min={1}
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              className={inputClass}
+            />
+            <input
+              name="priceCurrency"
+              aria-label="Currency"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
+              maxLength={3}
+              className={`${inputClass} w-20 uppercase`}
+            />
+          </span>
+          <span className="text-xs font-normal text-zinc-500">In the seller&apos;s currency (USD, EUR, GBP…); shown converted to each visitor&apos;s.</span>
         </label>
 
         <label className="flex flex-col gap-1 text-sm font-medium">

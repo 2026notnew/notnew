@@ -4,17 +4,9 @@ import { isPhotoUrl } from "@/lib/photos";
 import { effectiveAvailability } from "@/lib/availability";
 import type { FindCardData } from "@/lib/queries";
 import { CoverImage } from "@/components/CoverImage";
+import { Price } from "@/components/Price";
 import { countryName, flagEmoji, isInternational } from "@/lib/country";
 import { childLabel } from "@/lib/children";
-
-function formatPrice(price: number | null): string {
-  if (price == null) return "—";
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(price);
-}
 
 function formatDate(date: Date): string {
   return new Intl.DateTimeFormat("en-US", {
@@ -107,7 +99,7 @@ export function FindCard({ find, featured = false }: { find: FindCardData; featu
 
         <div className="mt-auto flex items-end justify-between pt-2 text-sm">
           <span className="font-semibold text-zinc-900 dark:text-zinc-100">
-            {formatPrice(find.price)}
+            <Price find={find} askedClassName="text-xs font-normal text-zinc-500" />
           </span>
           <span className="text-right text-xs text-zinc-500">
             Seen on {sourceLabel(find.sourceSite, find.sourceName)} on{" "}

@@ -20,6 +20,7 @@ import { VoteButtons } from "@/components/VoteButtons";
 import { CommentForm } from "@/components/CommentForm";
 import { FlagButton } from "@/components/FlagButton";
 import { SourceGallery } from "@/components/SourceGallery";
+import { Price } from "@/components/Price";
 
 async function getFind(id: string, staff: boolean) {
   return prisma.find.findFirst({
@@ -34,15 +35,6 @@ async function getFind(id: string, staff: boolean) {
       },
     },
   });
-}
-
-function formatPrice(price: number | null): string {
-  if (price == null) return "Price on listing";
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(price);
 }
 
 export async function generateMetadata({
@@ -210,7 +202,9 @@ export default async function FindDetailPage({
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-2xl font-bold">{formatPrice(find.price)}</p>
+          <p className="text-2xl font-bold">
+            <Price find={find} empty="Price on listing" askedClassName="text-base font-normal text-zinc-500" />
+          </p>
           <p className="mb-2 text-sm text-zinc-500">
             Seen on {sourceLabel}
             {isInternational(find.country) && (

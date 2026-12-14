@@ -10,6 +10,8 @@ const findCardSelect = {
   title: true,
   description: true,
   price: true,
+  priceAmount: true,
+  priceCurrency: true,
   sourceSite: true,
   sourceName: true,
   country: true,

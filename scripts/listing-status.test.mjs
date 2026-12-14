@@ -965,3 +965,46 @@ test("country: inferred most-specific first (listing, shop, place, domain, curre
   assert.equal(countryFromPlace("Tokyo, Japan"), "JP");
   assert.equal(countryFromPlace("Brooklyn"), null);
 });
+
+import { viewerFor, displayPrice, parsePrice as parseMoney, ratesFromEcb, currencyForCountry } from "../src/lib/money.ts";
+
+const R = { USD: 1, EUR: 1.08, GBP: 1.3, CAD: 0.7, JPY: 0.0062 };
+
+test("viewer currency: picked cookie, then browser region, then dollars", () => {
+  assert.equal(viewerFor("gbp", "en-US", R).currency, "GBP");
+  assert.equal(viewerFor(null, "en-GB,en;q=0.9", R).currency, "GBP");
+  assert.equal(viewerFor(null, "de", R).currency, "EUR");
+  assert.equal(viewerFor(null, "fr-CA", R).currency, "CAD");
+  assert.equal(viewerFor(null, "", R).currency, "USD");
+  assert.equal(viewerFor("XYZ", "pt-BR", R).currency, "USD"); // no BRL rate in R
+  assert.equal(viewerFor(null, "en-GB", R).locale, "en-GB");
+});
+
+test("price shows the viewer's currency with the seller's in parens", () => {
+  const us = { currency: "USD", locale: "en-US" };
+  const uk = { currency: "GBP", locale: "en-GB" };
+  assert.deepEqual(displayPrice({ price: 455, priceAmount: 350, priceCurrency: "GBP" }, us, R), { main: "$455", asked: "£350" });
+  assert.deepEqual(displayPrice({ price: 455, priceAmount: 350, priceCurrency: "GBP" }, uk, R), { main: "£350", asked: null });
+  assert.deepEqual(displayPrice({ price: 1300, priceAmount: null, priceCurrency: null }, uk, R), { main: "£1,000", asked: "US$1,300" });
+  assert.deepEqual(displayPrice({ price: 700, priceAmount: 1000, priceCurrency: "CAD" }, us, R), { main: "$700", asked: "CA$1,000" });
+  assert.equal(displayPrice({ price: null }, us, R), null);
+});
+
+test("asking prices in many currencies", () => {
+  assert.deepEqual(parseMoney("CA$1,200").currency, "CAD");
+  assert.deepEqual(parseMoney("US$900").currency, "USD");
+  assert.deepEqual(parseMoney("$900", "CAD").currency, "CAD");
+  assert.deepEqual(parseMoney("$900", "EUR").currency, "USD");
+  assert.equal(parseMoney("¥120,000").amount, 120000);
+  assert.equal(parseMoney("CHF 2'400".replace("'", ",")).currency, "CHF");
+  assert.equal(parseMoney("1.250,00 €").amount, 1250);
+  assert.equal(currencyForCountry("FR", R), "EUR");
+  assert.equal(currencyForCountry("SE", R), null);
+});
+
+test("ECB rates become dollars per unit", () => {
+  const r = ratesFromEcb("<Cube currency='USD' rate='1.08'/><Cube currency='GBP' rate='0.8'/>");
+  assert.equal(r.USD, 1);
+  assert.ok(Math.abs(r.EUR - 1.08) < 1e-9);
+  assert.ok(Math.abs(r.GBP - 1.35) < 1e-9);
+});
