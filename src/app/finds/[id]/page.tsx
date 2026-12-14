@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { countryName, flagEmoji, isInternational } from "@/lib/country";
+import { LocationLine } from "@/components/ItemLocation";
 import { notFound } from "next/navigation";
 import { CategoryPicker } from "@/components/CategoryPicker";
 import { SuggestCategory } from "@/components/SuggestCategory";
@@ -205,14 +205,9 @@ export default async function FindDetailPage({
           <p className="text-2xl font-bold">
             <Price find={find} empty="Price on listing" askedClassName="text-base font-normal text-zinc-500" />
           </p>
+          <LocationLine find={find} />
           <p className="mb-2 text-sm text-zinc-500">
-            Seen on {sourceLabel}
-            {isInternational(find.country) && (
-              <>
-                {" "}· <span aria-hidden>{flagEmoji(find.country!)}</span> From {countryName(find.country!)}
-              </>
-            )}
-            {find.location && <> · 📍 {find.location}</>} · submitted by{" "}
+            Seen on {sourceLabel} · submitted by{" "}
             {find.submittedByUser.username}
           </p>
           {find.relistedAt && !unavailable && (

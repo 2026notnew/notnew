@@ -5,7 +5,7 @@ import { effectiveAvailability } from "@/lib/availability";
 import type { FindCardData } from "@/lib/queries";
 import { CoverImage } from "@/components/CoverImage";
 import { Price } from "@/components/Price";
-import { countryName, flagEmoji, isInternational } from "@/lib/country";
+import { LocationBadge } from "@/components/ItemLocation";
 import { childLabel } from "@/lib/children";
 
 function formatDate(date: Date): string {
@@ -45,14 +45,7 @@ export function FindCard({
               <span className="text-sm">No image</span>
             </div>
           )}
-          {isInternational(find.country) && (
-            <span
-              title={`From ${countryName(find.country!)}`}
-              className="absolute bottom-2 left-2 rounded bg-white/90 px-1.5 py-0.5 text-xs font-semibold text-zinc-800 shadow-sm dark:bg-zinc-900/90 dark:text-zinc-100"
-            >
-              <span aria-hidden>{flagEmoji(find.country!)}</span> {find.country}
-            </span>
-          )}
+          <LocationBadge find={find} />
           {!find.hasPhoto && (
             <span className="absolute right-2 top-2 rounded bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
               No photo · hidden
@@ -112,9 +105,6 @@ export function FindCard({
           <span className="text-right text-xs text-zinc-500">
             Seen on {sourceLabel(find.sourceSite, find.sourceName)} on{" "}
             {formatDate(find.createdAt)}
-            {find.location && (
-              <span className="mt-0.5 block text-zinc-400">📍 {find.location}</span>
-            )}
           </span>
         </div>
       </div>

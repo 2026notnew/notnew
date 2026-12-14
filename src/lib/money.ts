@@ -5,7 +5,7 @@
  */
 
 export type Rates = Record<string, number>;
-export type Viewer = { currency: string; locale: string };
+export type Viewer = { currency: string; locale: string; country: string };
 
 export const HOME_CURRENCY = "USD";
 /** Used only until the first nightly refresh has filled FxRate. */
@@ -57,7 +57,7 @@ export function viewerFor(
   }
   const currency =
     normalizeCurrency(picked, rates) ?? currencyForCountry(region, rates) ?? HOME_CURRENCY;
-  return { currency, locale };
+  return { currency, locale, country: region ?? "US" };
 }
 
 export function convert(amount: number, from: string, to: string, rates: Rates): number | null {

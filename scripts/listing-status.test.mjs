@@ -1044,3 +1044,17 @@ test("word count: recurring unthemed Curiosities words become themes, junk and c
   assert.ok(names.includes("haori") && names.includes("hiroshige"), names.join());
   assert.ok(!names.includes("leica") && !names.includes("minimum") && !names.includes("silk"));
 });
+
+import { itemPlace } from "../src/lib/country.ts";
+
+test("item place: listing place or country, abroad relative to the viewer", () => {
+  assert.deepEqual(itemPlace({ country: "JP", location: null }, "US"), { flag: "🇯🇵", short: "Japan", full: "Japan", abroad: true });
+  assert.equal(itemPlace({ country: "US", location: null }, "US").short, "USA");
+  assert.equal(itemPlace({ country: "US", location: null }, "US").abroad, false);
+  assert.equal(itemPlace({ country: "US", location: null }, "GB").abroad, true);
+  assert.equal(itemPlace({ country: "FR", location: "Paris" }, "US").full, "Paris, France");
+  assert.equal(itemPlace({ country: "FR", location: "Paris, France" }, "US").full, "Paris, France");
+  assert.equal(itemPlace({ country: null, location: null }, "US"), null);
+  assert.equal(viewerFor(null, "en-GB", R).country, "GB");
+  assert.equal(viewerFor(null, "", R).country, "US");
+});
