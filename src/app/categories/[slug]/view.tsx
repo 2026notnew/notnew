@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { FindCard } from "@/components/FindCard";
 import { FavoriteStar } from "@/components/FavoriteStar";
+import { MuteButton } from "@/components/MuteButton";
+import { getAccount, muteFilter } from "@/lib/prefs";
 import { viewerIsStaff } from "@/lib/auth";
 import { getFindsInCategory, modelChips, styleChips } from "@/lib/queries";
 import { STYLE_CONFIG, inStyleScope } from "@/lib/styles";
@@ -9,7 +11,8 @@ import { favoriteState, getCategories } from "@/lib/categories-db";
 
 /** One category page: the node, its children as filters, and everything under it. */
 export async function CategoryView({ node, model: wanted, style: wantedStyle }: { node: CategoryRow; model?: string | null; style?: string | null }) {
-  const [all, fav, staff] = await Promise.all([getCategories(), favoriteState(), viewerIsStaff()]);
+  const [all, fav, staff, account, hide] = await Promise.all([getCategories(), favoriteState(), viewerIsStaff(), getAccount(), muteFilter(node.key)]);
+  const muted = !!account?.muted.includes(node.key);
   const parent = node.parentKey ? all.find((c) => c.key === node.parentKey) : undefined;
   const trail = ancestorsOf(all, node.key);
   // Filters are the node's own children; on a page with none, its siblings.
@@ -25,7 +28,7 @@ export async function CategoryView({ node, model: wanted, style: wantedStyle }: 
   const styled = inStyleScope(node.key, (k) => all.find((c) => c.key === k)?.parentKey ?? null);
   const styles = styled ? await styleChips(keys, staff) : [];
   const style = wantedStyle && STYLE_CONFIG.styles.some((s) => s.slug === wantedStyle) ? wantedStyle : null;
-  const finds = await getFindsInCategory(keys, slugs, 48, staff, model, style);
+  const finds = await getFindsInCategory(keys, slugs, 48, staff, model, style, hide);
   const here = categoryPath(all, node.key);
   // "Rock Posters" reads well for Posters' children; elsewhere the child's own label.
   const label = parent?.key === "POSTERS" ? `${node.label} ${parent.label}` : node.label;
@@ -49,7 +52,13 @@ export async function CategoryView({ node, model: wanted, style: wantedStyle }: 
         <h1 className="flex items-center gap-2 text-3xl font-black tracking-tight">
           {label}
           <FavoriteStar categoryKey={node.key} label={label} isFavorite={fav.keys.includes(node.key)} signedIn={fav.signedIn} />
+          <MuteButton categoryKey={node.key} label={label} muted={muted} signedIn={fav.signedIn} />
         </h1>
+        {muted && (
+          <p className="mt-1 text-xs text-zinc-500">
+            Muted: hidden from Hot Finds and other category pages. Search still shows it.
+          </p>
+        )}
         <p className="mt-1 text-zinc-600 dark:text-zinc-400">{node.blurb || parent?.blurb}</p>
         {kids.length > 0 && (
           <nav className="mt-4 flex flex-wrap gap-2 text-sm">
@@ -124,7 +133,7 @@ export async function CategoryView({ node, model: wanted, style: wantedStyle }: 
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {finds.map((find) => (
-            <FindCard key={find.id} find={find} />
+            <FindCard key={find.id} find={find} saved={account?.saved.has(find.id)} />
           ))}
         </div>
       )}

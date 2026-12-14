@@ -754,7 +754,7 @@ test("suggestion check: counts only themes that newly show up", () => {
 });
 
 // ---------------------------------------------------------------- favorite categories
-import { splitFavorites, optionGroups } from "../src/lib/favorites.ts";
+import { splitFavorites, optionGroups, mutedScope } from "../src/lib/favorites.ts";
 
 test("favorites: listed first under a heading, the full list after as before", () => {
   const all = [
@@ -1274,4 +1274,30 @@ test("place: typed post codes", () => {
   assert.deepEqual(postcodeOf("10115", "DE"), { country: "de", tries: ["10115"] });
   assert.equal(postcodeOf("Leeds", "GB"), null);
   assert.equal(postcodeOf("A1", "US"), null);
+});
+
+test("muted categories hide their whole branch, except where you're looking", () => {
+  const all = [
+    { key: "COMICS", slug: "comics", parentKey: null },
+    { key: "MARVEL", slug: "marvel", parentKey: "COMICS" },
+    { key: "XMEN", slug: "x-men", parentKey: "MARVEL" },
+    { key: "WATCHES", slug: "watches", parentKey: null },
+  ];
+  assert.equal(mutedScope(all, []), null);
+  assert.deepEqual(mutedScope(all, ["MARVEL"]), { keys: ["MARVEL", "XMEN"], slugs: ["marvel", "x-men"] });
+  // On Comics, the muted Marvel branch stays hidden.
+  assert.deepEqual(mutedScope(all, ["MARVEL"], "COMICS")?.keys, ["MARVEL", "XMEN"]);
+  // On Marvel itself, or X-Men under it, nothing is hidden.
+  assert.equal(mutedScope(all, ["MARVEL"], "MARVEL"), null);
+  assert.equal(mutedScope(all, ["MARVEL"], "XMEN"), null);
+  assert.equal(mutedScope(all, ["GONE"]), null);
+});
+
+test("saved units and distance fill in search's starting values", () => {
+  assert.equal(parseSearch({}, "US").unit, "mi");
+  assert.equal(parseSearch({}, "US", { unit: "km" }).unit, "km");
+  assert.equal(parseSearch({}, "DE", { unit: null }).unit, "km");
+  assert.equal(parseSearch({}, "US", { within: 250 }).within, 250);
+  assert.equal(parseSearch({ within: "10" }, "US", { within: 250 }).within, 10);
+  assert.equal(parseSearch({}, "US", { within: 7 }).within, 50);
 });

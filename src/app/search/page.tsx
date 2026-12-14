@@ -9,6 +9,7 @@ import { getCategories } from "@/lib/categories-db";
 import { orderTree } from "@/lib/categories";
 import { geocodeSearch } from "@/lib/geocode";
 import { RADII, REGIONS, SORTS, categoryScope, fromKm, hasFilters, parseSearch, toKm, toUsd, type SearchQuery } from "@/lib/search";
+import { getAccount } from "@/lib/prefs";
 
 export const dynamic = "force-dynamic";
 
@@ -21,8 +22,11 @@ const field =
   "rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950";
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<SearchQuery> }) {
-  const [p, staff, viewer, rates] = await Promise.all([searchParams, viewerIsStaff(), getViewer(), getRates()]);
-  const f = parseSearch(p, viewer.country);
+  const [p, staff, viewer, rates, account] = await Promise.all([searchParams, viewerIsStaff(), getViewer(), getRates(), getAccount()]);
+  const pref = account?.pref;
+  const f = parseSearch(p, viewer.country, { unit: pref?.units === "mi" || pref?.units === "km" ? pref.units : null, within: pref?.radius });
+  // A saved home place fills in "near" until the form is sent; it never filters on its own.
+  const nearStart = p.near === undefined ? (pref?.homePlace ?? "") : f.near;
   const usdPer = rates[viewer.currency];
   const countries = await prisma.find.groupBy({
     by: ["country"],
@@ -110,7 +114,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <span className="text-sm text-zinc-600 dark:text-zinc-400">of</span>
           <input
             name="near"
-            defaultValue={f.near}
+            defaultValue={nearStart}
             placeholder={viewer.country === "GB" ? "Town or postcode, e.g. Leeds or SK11 6AA" : viewer.country === "US" ? "Town or ZIP, e.g. Oakland or 94110" : "Town or post code"}
             aria-label="Near a town or post code"
             className={`${field} min-w-56 flex-1`}
@@ -160,7 +164,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           </p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {results.finds.map((find) => (
-              <FindCard key={find.id} find={find} away={away(find.id)} />
+              <FindCard key={find.id} find={find} away={away(find.id)} saved={account?.saved.has(find.id)} />
             ))}
           </div>
         </>

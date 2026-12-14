@@ -1,4 +1,5 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import type { User } from "@prisma/client";
 
@@ -6,7 +7,7 @@ import type { User } from "@prisma/client";
  * Returns the NotNew User row for the signed-in Clerk user, creating it on
  * first sight. Returns null when no one is signed in.
  */
-export async function getCurrentUser(): Promise<User | null> {
+export const getCurrentUser = cache(async (): Promise<User | null> => {
   const { userId } = await auth();
   if (!userId) return null;
 
@@ -31,10 +32,11 @@ export async function getCurrentUser(): Promise<User | null> {
     username = `${baseUsername}${Math.floor(Math.random() * 9000) + 1000}`;
   }
 
-  return prisma.user.create({
-    data: { clerkId: userId, email, username },
-  });
-}
+  // Another request may have made the row a moment ago (first page load fires several).
+  return prisma.user
+    .create({ data: { clerkId: userId, email, username } })
+    .catch(async (e) => (await prisma.user.findUnique({ where: { clerkId: userId } })) ?? Promise.reject(e));
+});
 
 /** Moderators and admins see photo-less finds (flagged "No photo") so they can fix them. */
 export async function viewerIsStaff(): Promise<boolean> {

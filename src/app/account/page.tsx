@@ -1,0 +1,150 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { SignInButton } from "@clerk/nextjs";
+import { prisma } from "@/lib/prisma";
+import { getRates, getViewer } from "@/lib/fx";
+import { getAccount } from "@/lib/prefs";
+import { savePreferences } from "@/lib/pref-actions";
+import { getCategories } from "@/lib/categories-db";
+import { categoryPath, pathLabel } from "@/lib/categories";
+import { RADII, unitFor } from "@/lib/search";
+import { findCardSelect } from "@/lib/queries";
+import { FindCard } from "@/components/FindCard";
+import { MuteButton } from "@/components/MuteButton";
+
+export const metadata: Metadata = { title: "Account — NotNew" };
+export const dynamic = "force-dynamic";
+
+const FIRST = ["USD", "EUR", "GBP", "CAD", "AUD", "JPY", "CHF"];
+const field = "rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950";
+const heading = "mb-3 text-sm font-bold uppercase tracking-wider text-zinc-500";
+
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string; place?: string }> }) {
+  const [sp, account] = await Promise.all([searchParams, getAccount()]);
+  if (!account) {
+    return (
+      <main className="mx-auto max-w-3xl px-4 py-16 text-center">
+        <p className="mb-4 text-zinc-600 dark:text-zinc-400">Sign in to keep your settings, saved finds and muted categories.</p>
+        <SignInButton mode="modal">
+          <button className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white dark:bg-white dark:text-black">Sign in</button>
+        </SignInButton>
+      </main>
+    );
+  }
+  const { user, pref } = account;
+  const [rates, viewer, all, saved] = await Promise.all([
+    getRates(),
+    getViewer(),
+    getCategories(),
+    prisma.savedFind.findMany({
+      where: { userId: user.id, find: { status: "APPROVED" } },
+      orderBy: { createdAt: "desc" },
+      select: { find: { select: findCardSelect } },
+    }),
+  ]);
+  const currencies = [...FIRST.filter((c) => rates[c]), ...Object.keys(rates).filter((c) => !FIRST.includes(c)).sort()];
+  const autoUnit = unitFor(viewer.country);
+  const finds = saved.map((s) => s.find);
+
+  return (
+    <main className="mx-auto max-w-6xl px-4 py-8">
+      <h1 className="mb-1 text-3xl font-black tracking-tight">Account</h1>
+      <p className="mb-8 text-sm text-zinc-500">Signed in as {user.username}. These follow you to any device you sign in on.</p>
+
+      <section className="mb-12 max-w-2xl">
+        <h2 className={heading}>Preferences</h2>
+        {sp.saved && <p className="mb-3 text-sm text-green-700 dark:text-green-400">Saved.</p>}
+        {sp.error && (
+          <p className="mb-3 text-sm text-red-700 dark:text-red-400">
+            {sp.error === "place"
+              ? `Couldn't find “${sp.place ?? ""}” on the map. Try a town name or a full post code. Everything else was saved.`
+              : "The place lookup didn't answer just now; try again in a moment. Everything else was saved."}
+          </p>
+        )}
+        <form action={savePreferences} className="grid gap-4 sm:grid-cols-2">
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            Prices in
+            <select name="currency" defaultValue={pref?.currency ?? ""} className={field}>
+              <option value="">Automatic (from your browser)</option>
+              {currencies.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            Distances in
+            <select name="units" defaultValue={pref?.units ?? ""} className={field}>
+              <option value="">Automatic ({autoUnit === "mi" ? "miles" : "kilometres"})</option>
+              <option value="mi">Miles</option>
+              <option value="km">Kilometres</option>
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            Home town or post code
+            <input name="homePlace" defaultValue={sp.place ?? pref?.homePlace ?? ""} placeholder="e.g. Oakland, 94110, Leeds or SK11 6AA" className={field} />
+            {pref?.homeLabel && !sp.place && (
+              <span className="text-xs font-normal text-zinc-500">On the map as {pref.homeLabel.split(", ").slice(0, 3).join(", ")}</span>
+            )}
+          </label>
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            Usual distance
+            <select name="radius" defaultValue={String(pref?.radius ?? 50)} className={field}>
+              {RADII.map((r) => (
+                <option key={r} value={r}>
+                  {r} {pref?.units === "km" || pref?.units === "mi" ? pref.units : autoUnit}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="text-xs text-zinc-500 sm:col-span-2">
+            Home and distance fill in “Within … of …” on{" "}
+            <Link href="/search" className="underline">
+              Search
+            </Link>
+            ; you can change them there for any one search.
+          </p>
+          <div className="sm:col-span-2">
+            <button className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-700 dark:bg-white dark:text-black dark:hover:bg-zinc-200">
+              Save preferences
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section className="mb-12">
+        <h2 className={heading}>Saved finds{finds.length > 0 && ` (${finds.length})`}</h2>
+        {finds.length === 0 ? (
+          <p className="text-sm text-zinc-500">Nothing saved yet. Tap ♡ on any find to keep it here.</p>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {finds.map((find) => (
+              <FindCard key={find.id} find={find} saved />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="max-w-2xl">
+        <h2 className={heading}>Muted categories</h2>
+        {account.muted.length === 0 ? (
+          <p className="text-sm text-zinc-500">None. Mute a category from its page to keep it out of Hot Finds and other category pages; search still shows it.</p>
+        ) : (
+          <ul className="space-y-2 text-sm">
+            {account.muted
+              .filter((k) => all.some((c) => c.key === k))
+              .map((k) => (
+                <li key={k} className="flex items-center gap-3">
+                  <Link href={categoryPath(all, k)} className="hover:underline">
+                    {pathLabel(all, k)}
+                  </Link>
+                  <MuteButton categoryKey={k} label={pathLabel(all, k)} muted signedIn />
+                </li>
+              ))}
+          </ul>
+        )}
+      </section>
+    </main>
+  );
+}

@@ -1,10 +1,11 @@
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { effectiveAvailability } from "@/lib/availability";
 import { HOT_CANDIDATES, favoriteScope, pickFeatured, rankHot, variedHot, variedHotFor } from "@/lib/hot";
 import RELATED from "../../config/related-categories.json";
 
 
-const findCardSelect = {
+export const findCardSelect = {
   id: true,
   url: true,
   title: true,
@@ -37,16 +38,17 @@ export const listable = (staff = false) => ({ status: "APPROVED" as const, ...(s
  * Home page: Featured (a random pick each load, src/lib/hot.ts pickFeatured)
  * and Hot Finds (ranked, varied, lightly shuffled: variedHot). Never cached.
  */
-export async function getHomeFinds(staff = false, favoriteKeys: readonly string[] = []) {
+/** `hide` leaves out the viewer's muted categories (muteFilter in src/lib/prefs.ts). */
+export async function getHomeFinds(staff = false, favoriteKeys: readonly string[] = [], hide: Prisma.FindWhereInput = {}) {
   const [featured, recent] = await Promise.all([
     prisma.find.findMany({
-      where: { status: "APPROVED", hasPhoto: true, featured: true },
+      where: { status: "APPROVED", hasPhoto: true, featured: true, ...hide },
       orderBy: { createdAt: "desc" },
       take: 200,
       select: findCardSelect,
     }),
     prisma.find.findMany({
-      where: listable(staff),
+      where: { ...listable(staff), ...hide },
       orderBy: { createdAt: "desc" },
       take: HOT_CANDIDATES,
       select: findCardSelect,
@@ -66,7 +68,7 @@ export async function getHomeFinds(staff = false, favoriteKeys: readonly string[
   const scope = favoriteScope(await prisma.category.findMany({ select: { key: true, parentKey: true, slug: true } }), favoriteKeys, RELATED.related);
   const inScope = (sc: { keys: Set<string>; slugs: Set<string> }) =>
     prisma.find.findMany({
-      where: { ...listable(staff), OR: [{ category: { in: [...sc.keys] } }, ...(sc.slugs.size ? [{ subcategories: { hasSome: [...sc.slugs] } }] : [])] },
+      where: { ...listable(staff), ...hide, OR: [{ category: { in: [...sc.keys] } }, ...(sc.slugs.size ? [{ subcategories: { hasSome: [...sc.slugs] } }] : [])] },
       orderBy: { createdAt: "desc" },
       take: HOT_CANDIDATES,
       select: findCardSelect,
@@ -96,10 +98,11 @@ export async function getHotFinds(limit = 24, staff = false) {
 }
 
 /** Finds in a category or anything nested under it (keys), or tagged with one of those children (slugs). */
-export async function getFindsInCategory(keys: string[], slugs: string[], limit = 48, staff = false, model: string | null = null, style: string | null = null) {
+export async function getFindsInCategory(keys: string[], slugs: string[], limit = 48, staff = false, model: string | null = null, style: string | null = null, hide: Prisma.FindWhereInput = {}) {
   return prisma.find.findMany({
     where: {
       ...listable(staff),
+      ...hide,
       OR: [{ category: { in: keys } }, ...(slugs.length ? [{ subcategories: { hasSome: slugs } }] : [])],
       ...(model ? { model } : {}),
       ...(style ? { styles: { has: style } } : {}),

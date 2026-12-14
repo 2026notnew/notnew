@@ -7,6 +7,7 @@ import { CoverImage } from "@/components/CoverImage";
 import { Price } from "@/components/Price";
 import { LocationBadge } from "@/components/ItemLocation";
 import { childLabel } from "@/lib/children";
+import { SaveFindButton } from "@/components/SaveFindButton";
 
 function formatDate(date: Date): string {
   return new Intl.DateTimeFormat("en-US", {
@@ -21,11 +22,13 @@ export function FindCard({
   featured = false,
   excerpt = false,
   away = null,
+  saved,
 }: {
   find: FindCardData;
   featured?: boolean;
   excerpt?: boolean; // a few lines of the description, for the smaller Featured cards
   away?: string | null; // "12 mi away", on search results near a place
+  saved?: boolean; // signed in: on their watchlist or not; undefined hides the button
 }) {
   const category = find.categoryRef;
   const cover = [...find.images, ...find.sourceImages].find(isPhotoUrl);
@@ -83,6 +86,11 @@ export function FindCard({
           ))}
           {find.eraTag && <span>· {find.eraTag}</span>}
           {away && <span className="ml-auto whitespace-nowrap font-semibold text-zinc-700 dark:text-zinc-300">📍 {away}</span>}
+          {saved !== undefined && (
+            <span className={`text-base ${away ? "" : "ml-auto"}`}>
+              <SaveFindButton findId={find.id} saved={saved} />
+            </span>
+          )}
         </div>
 
         <Link href={`/finds/${find.id}`}>

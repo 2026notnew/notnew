@@ -53,6 +53,12 @@ export async function SiteHeader() {
             >
               Submit a Find
             </Link>
+            <Link
+              href="/account"
+              className="text-sm font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+            >
+              Account
+            </Link>
             <UserButton />
           </Show>
           <Show when="signed-out">
