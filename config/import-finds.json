@@ -51,6 +51,7 @@
     { "theme": "cameras", "keywords": ["camera", "leica", "rolleiflex", "hasselblad", "nikon", "canon", "lens", "contax", "polaroid", "sx-70"] },
     { "theme": "rare books", "keywords": ["first edition", "autograph", "manuscript", "book", "letter signed"] },
     { "theme": "clocks", "keywords": ["clock", "carriage clock", "longcase", "mantel clock", "regulator"] },
+    { "theme": "japanese art", "keywords": ["japanese", "yokohama-e", "ukiyo-e", "ukiyo e", "ukiyoe", "woodblock", "hanga", "shin hanga", "shin-hanga", "hiroshige", "hokusai", "kuniyoshi", "kunisada", "yoshitoshi", "yoshiiku", "hasui", "utamaro", "satsuma", "imari", "kutani", "oribe", "bizen", "hagi", "mashiko", "rengetsu", "chawan", "teabowl", "haori", "kimono", "obi", "netsuke", "inro", "tsuba", "katana", "wakizashi", "kakejiku", "byobu", "tansu", "mingei", "meiji", "edo period", "taisho", "showa era"] },
     { "theme": "ceramics", "keywords": ["porcelain", "pottery", "stoneware", "staffordshire", "worcester", "majolica", "vase"] },
     { "theme": "folk art", "keywords": ["folk art", "decoy", "weathervane", "trade sign"] }
   ]
