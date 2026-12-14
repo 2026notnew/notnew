@@ -1,0 +1,776 @@
+{
+  "_why": "eBay-style plural names and parents for category suggestions (src/lib/taxonomy.ts). A theme matching keywords here is suggested as label under parent; a parent that doesn't exist yet is created top-level on accept. Word-discovered themes only become suggestions when they match an entry. Edit freely.",
+  "entries": [
+    {
+      "label": "Rings",
+      "parent": "Jewelry",
+      "keywords": [
+        "ring",
+        "rings"
+      ]
+    },
+    {
+      "label": "Necklaces & Pendants",
+      "parent": "Jewelry",
+      "keywords": [
+        "necklace",
+        "necklaces",
+        "pendant",
+        "pendants"
+      ]
+    },
+    {
+      "label": "Bracelets",
+      "parent": "Jewelry",
+      "keywords": [
+        "bracelet",
+        "bracelets",
+        "bangle",
+        "bangles"
+      ]
+    },
+    {
+      "label": "Brooches & Pins",
+      "parent": "Jewelry",
+      "keywords": [
+        "brooch",
+        "brooches"
+      ]
+    },
+    {
+      "label": "Earrings",
+      "parent": "Jewelry",
+      "keywords": [
+        "earring",
+        "earrings"
+      ]
+    },
+    {
+      "label": "Cufflinks",
+      "parent": "Jewelry",
+      "keywords": [
+        "cufflink",
+        "cufflinks"
+      ]
+    },
+    {
+      "label": "Typewriters",
+      "parent": "Office & Writing",
+      "keywords": [
+        "typewriter",
+        "typewriters"
+      ]
+    },
+    {
+      "label": "Pens",
+      "parent": "Office & Writing",
+      "keywords": [
+        "fountain pen",
+        "fountain pens",
+        "pen",
+        "pens"
+      ]
+    },
+    {
+      "label": "Inkwells",
+      "parent": "Office & Writing",
+      "keywords": [
+        "inkwell",
+        "inkwells"
+      ]
+    },
+    {
+      "label": "Desk Accessories",
+      "parent": "Office & Writing",
+      "keywords": [
+        "desk set",
+        "letter opener",
+        "paperweight",
+        "paperweights"
+      ]
+    },
+    {
+      "label": "Taxidermy",
+      "parent": "Natural History",
+      "keywords": [
+        "taxidermy",
+        "mount",
+        "mounted"
+      ]
+    },
+    {
+      "label": "Fossils",
+      "parent": "Natural History",
+      "keywords": [
+        "fossil",
+        "fossils",
+        "ammonite",
+        "trilobite"
+      ]
+    },
+    {
+      "label": "Minerals",
+      "parent": "Natural History",
+      "keywords": [
+        "mineral",
+        "minerals",
+        "crystal specimen",
+        "geode"
+      ]
+    },
+    {
+      "label": "Shells",
+      "parent": "Natural History",
+      "keywords": [
+        "seashell",
+        "seashells"
+      ]
+    },
+    {
+      "label": "Skulls & Bones",
+      "parent": "Natural History",
+      "keywords": [
+        "skull",
+        "skulls"
+      ]
+    },
+    {
+      "label": "Helmets",
+      "parent": "Militaria",
+      "keywords": [
+        "helmet",
+        "helmets"
+      ]
+    },
+    {
+      "label": "Medals",
+      "parent": "Militaria",
+      "keywords": [
+        "medal",
+        "medals"
+      ]
+    },
+    {
+      "label": "Swords & Edged Weapons",
+      "parent": "Militaria",
+      "keywords": [
+        "sword",
+        "swords",
+        "dagger",
+        "daggers",
+        "bayonet",
+        "bayonets"
+      ]
+    },
+    {
+      "label": "Uniforms",
+      "parent": "Militaria",
+      "keywords": [
+        "uniform",
+        "uniforms",
+        "tunic"
+      ]
+    },
+    {
+      "label": "Trading Cards",
+      "parent": "Sports",
+      "keywords": [
+        "trading card",
+        "trading cards",
+        "baseball card",
+        "hockey card",
+        "football card",
+        "rookie card"
+      ]
+    },
+    {
+      "label": "Sports Memorabilia",
+      "parent": "Sports",
+      "keywords": [
+        "signed ball",
+        "game-used",
+        "game used",
+        "jersey",
+        "jerseys"
+      ]
+    },
+    {
+      "label": "Clocks",
+      "parent": "Clocks & Instruments",
+      "keywords": [
+        "clock",
+        "clocks"
+      ]
+    },
+    {
+      "label": "Barometers",
+      "parent": "Clocks & Instruments",
+      "keywords": [
+        "barometer",
+        "barometers"
+      ]
+    },
+    {
+      "label": "Globes",
+      "parent": "Maps & Globes",
+      "keywords": [
+        "globe",
+        "globes"
+      ]
+    },
+    {
+      "label": "Maps",
+      "parent": "Maps & Globes",
+      "keywords": [
+        "map",
+        "maps"
+      ]
+    },
+    {
+      "label": "Radios",
+      "parent": "Electronics",
+      "keywords": [
+        "radio",
+        "radios",
+        "transistor radio"
+      ]
+    },
+    {
+      "label": "Televisions",
+      "parent": "Electronics",
+      "keywords": [
+        "television",
+        "tv set"
+      ]
+    },
+    {
+      "label": "Telephones",
+      "parent": "Electronics",
+      "keywords": [
+        "telephone",
+        "telephones",
+        "rotary phone"
+      ]
+    },
+    {
+      "label": "Computers",
+      "parent": "Electronics",
+      "keywords": [
+        "computer",
+        "computers",
+        "apple ii",
+        "commodore"
+      ]
+    },
+    {
+      "label": "Hi-Fi",
+      "parent": "Electronics",
+      "keywords": [
+        "amplifier",
+        "turntable",
+        "receiver",
+        "speakers",
+        "hi-fi",
+        "hifi",
+        "reel-to-reel"
+      ]
+    },
+    {
+      "label": "Records",
+      "parent": "Music",
+      "keywords": [
+        "vinyl",
+        "lp",
+        "record",
+        "records",
+        "45 rpm"
+      ]
+    },
+    {
+      "label": "Instruments",
+      "parent": "Music",
+      "keywords": [
+        "synthesizer",
+        "drum",
+        "drums",
+        "trumpet",
+        "saxophone",
+        "violin",
+        "banjo",
+        "mandolin",
+        "piano",
+        "organ"
+      ]
+    },
+    {
+      "label": "Effects Pedals",
+      "parent": "Music",
+      "keywords": [
+        "pedal",
+        "pedals",
+        "fuzz",
+        "overdrive"
+      ]
+    },
+    {
+      "label": "Chairs",
+      "parent": "Furniture",
+      "keywords": [
+        "chair",
+        "chairs",
+        "armchair",
+        "armchairs",
+        "stool",
+        "stools"
+      ]
+    },
+    {
+      "label": "Tables",
+      "parent": "Furniture",
+      "keywords": [
+        "table",
+        "tables",
+        "desk",
+        "desks"
+      ]
+    },
+    {
+      "label": "Sofas",
+      "parent": "Furniture",
+      "keywords": [
+        "sofa",
+        "sofas",
+        "daybed",
+        "settee"
+      ]
+    },
+    {
+      "label": "Storage",
+      "parent": "Furniture",
+      "keywords": [
+        "sideboard",
+        "sideboards",
+        "cabinet",
+        "cabinets",
+        "credenza",
+        "bookcase",
+        "dresser",
+        "chest of drawers"
+      ]
+    },
+    {
+      "label": "Mirrors",
+      "parent": "Furniture",
+      "keywords": [
+        "mirror",
+        "mirrors"
+      ]
+    },
+    {
+      "label": "Lamps",
+      "parent": "Lighting",
+      "keywords": [
+        "lamp",
+        "lamps"
+      ]
+    },
+    {
+      "label": "Chandeliers",
+      "parent": "Lighting",
+      "keywords": [
+        "chandelier",
+        "chandeliers"
+      ]
+    },
+    {
+      "label": "Sconces",
+      "parent": "Lighting",
+      "keywords": [
+        "sconce",
+        "sconces"
+      ]
+    },
+    {
+      "label": "Vases",
+      "parent": "Ceramics & Glass",
+      "keywords": [
+        "vase",
+        "vases"
+      ]
+    },
+    {
+      "label": "Art Glass",
+      "parent": "Ceramics & Glass",
+      "keywords": [
+        "art glass",
+        "murano",
+        "glass vase",
+        "blown glass"
+      ]
+    },
+    {
+      "label": "Rugs & Textiles",
+      "parent": "Textiles",
+      "keywords": [
+        "rug",
+        "rugs",
+        "carpet",
+        "kilim",
+        "quilt",
+        "quilts",
+        "tapestry"
+      ]
+    },
+    {
+      "label": "Kimono",
+      "parent": "Textiles",
+      "keywords": [
+        "kimono",
+        "haori",
+        "juban",
+        "obi"
+      ]
+    },
+    {
+      "label": "Paintings",
+      "parent": "Art",
+      "keywords": [
+        "painting",
+        "paintings",
+        "oil on canvas"
+      ]
+    },
+    {
+      "label": "Prints",
+      "parent": "Art",
+      "keywords": [
+        "print",
+        "prints",
+        "lithograph",
+        "woodblock",
+        "etching",
+        "screenprint"
+      ]
+    },
+    {
+      "label": "Sculpture",
+      "parent": "Art",
+      "keywords": [
+        "sculpture",
+        "sculptures",
+        "bust",
+        "statue"
+      ]
+    },
+    {
+      "label": "Photographs",
+      "parent": "Art",
+      "keywords": [
+        "photograph",
+        "photographs",
+        "gelatin silver"
+      ]
+    },
+    {
+      "label": "Signs",
+      "parent": "Advertising",
+      "keywords": [
+        "sign",
+        "signs",
+        "porcelain sign",
+        "neon sign"
+      ]
+    },
+    {
+      "label": "Advertising",
+      "parent": "Advertising",
+      "keywords": [
+        "advertising",
+        "display",
+        "point of sale"
+      ]
+    },
+    {
+      "label": "Tins",
+      "parent": "Advertising",
+      "keywords": [
+        "tin",
+        "tins"
+      ]
+    },
+    {
+      "label": "Comics",
+      "parent": "Books & Paper",
+      "keywords": [
+        "comic",
+        "comics"
+      ]
+    },
+    {
+      "label": "Books",
+      "parent": "Books & Paper",
+      "keywords": [
+        "first edition",
+        "book",
+        "books"
+      ]
+    },
+    {
+      "label": "Autographs",
+      "parent": "Books & Paper",
+      "keywords": [
+        "autograph",
+        "autographs",
+        "signed letter",
+        "autograph letter"
+      ]
+    },
+    {
+      "label": "Postcards",
+      "parent": "Books & Paper",
+      "keywords": [
+        "postcard",
+        "postcards"
+      ]
+    },
+    {
+      "label": "Magazines",
+      "parent": "Books & Paper",
+      "keywords": [
+        "magazine",
+        "magazines"
+      ]
+    },
+    {
+      "label": "Toys",
+      "parent": "Games & Toys",
+      "keywords": [
+        "toy",
+        "toys",
+        "tin toy",
+        "robot",
+        "robots"
+      ]
+    },
+    {
+      "label": "Action Figures",
+      "parent": "Games & Toys",
+      "keywords": [
+        "action figure",
+        "action figures",
+        "figure"
+      ]
+    },
+    {
+      "label": "Dolls",
+      "parent": "Games & Toys",
+      "keywords": [
+        "doll",
+        "dolls"
+      ]
+    },
+    {
+      "label": "Model Trains",
+      "parent": "Games & Toys",
+      "keywords": [
+        "model train",
+        "train set",
+        "locomotive"
+      ]
+    },
+    {
+      "label": "Board Games",
+      "parent": "Games & Toys",
+      "keywords": [
+        "board game",
+        "board games"
+      ]
+    },
+    {
+      "label": "Video Games",
+      "parent": "Games & Toys",
+      "keywords": [
+        "video game",
+        "video games",
+        "nintendo",
+        "sega",
+        "atari cartridge"
+      ]
+    },
+    {
+      "label": "Pinball & Arcade",
+      "parent": "Games & Toys",
+      "keywords": [
+        "pinball",
+        "arcade"
+      ]
+    },
+    {
+      "label": "Knives",
+      "parent": "Garage & Tools",
+      "keywords": [
+        "knife",
+        "knives",
+        "pocket knife"
+      ]
+    },
+    {
+      "label": "Tools",
+      "parent": "Garage & Tools",
+      "keywords": [
+        "plane",
+        "wrench",
+        "anvil",
+        "tool",
+        "tools"
+      ]
+    },
+    {
+      "label": "Bicycles",
+      "parent": "Automotive",
+      "keywords": [
+        "bicycle",
+        "bicycles",
+        "bike"
+      ]
+    },
+    {
+      "label": "Automobilia",
+      "parent": "Automotive",
+      "keywords": [
+        "hubcap",
+        "license plate",
+        "car badge",
+        "grille"
+      ]
+    },
+    {
+      "label": "Lighters",
+      "parent": "Smoking",
+      "keywords": [
+        "lighter",
+        "lighters",
+        "zippo"
+      ]
+    },
+    {
+      "label": "Pipes",
+      "parent": "Smoking",
+      "keywords": [
+        "pipe",
+        "pipes",
+        "meerschaum"
+      ]
+    },
+    {
+      "label": "Barware",
+      "parent": "Kitchen & Bar",
+      "keywords": [
+        "cocktail shaker",
+        "decanter",
+        "barware",
+        "ice bucket"
+      ]
+    },
+    {
+      "label": "Kitchenware",
+      "parent": "Kitchen & Bar",
+      "keywords": [
+        "cookware",
+        "cast iron pan",
+        "kitchen"
+      ]
+    },
+    {
+      "label": "Coins",
+      "parent": "Coins & Currency",
+      "keywords": [
+        "coin",
+        "coins"
+      ]
+    },
+    {
+      "label": "Banknotes",
+      "parent": "Coins & Currency",
+      "keywords": [
+        "banknote",
+        "banknotes"
+      ]
+    },
+    {
+      "label": "Stamps",
+      "parent": "Stamps",
+      "keywords": [
+        "stamp",
+        "stamps"
+      ]
+    },
+    {
+      "label": "Luggage",
+      "parent": "Fashion",
+      "keywords": [
+        "trunk",
+        "suitcase",
+        "luggage",
+        "steamer trunk"
+      ]
+    },
+    {
+      "label": "Handbags",
+      "parent": "Fashion",
+      "keywords": [
+        "handbag",
+        "handbags",
+        "purse"
+      ]
+    },
+    {
+      "label": "Eyewear",
+      "parent": "Fashion",
+      "keywords": [
+        "sunglasses",
+        "eyeglasses"
+      ]
+    },
+    {
+      "label": "Hats",
+      "parent": "Fashion",
+      "keywords": [
+        "hat",
+        "hats",
+        "fedora"
+      ]
+    },
+    {
+      "label": "Fishing",
+      "parent": "Sporting Goods",
+      "keywords": [
+        "fishing reel",
+        "fishing lure",
+        "lure",
+        "lures",
+        "rod and reel"
+      ]
+    },
+    {
+      "label": "Golf",
+      "parent": "Sporting Goods",
+      "keywords": [
+        "golf club",
+        "golf clubs",
+        "putter"
+      ]
+    },
+    {
+      "label": "Scientific Instruments",
+      "parent": "Antiques",
+      "keywords": [
+        "microscope",
+        "telescope",
+        "sextant",
+        "theodolite",
+        "scientific instrument"
+      ]
+    }
+  ]
+}

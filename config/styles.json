@@ -1,0 +1,13 @@
+{
+  "_why": "Style chips across Design and its children (src/lib/styles.ts). An item takes every style whose keywords appear in its title or seller description, so a teak sideboard is Furniture and also Mid-Century. Order is chip order.",
+  "scope": "DESIGN",
+  "styles": [
+    { "slug": "mid-century", "label": "Mid-Century", "keywords": ["mid-century", "mid century", "midcentury", "mcm", "danish modern", "1950s", "1960s", "50s", "60s", "eames", "wegner", "saarinen", "nelson", "noguchi", "knoll", "herman miller", "stilnovo", "arredoluce", "gio ponti", "teak sideboard", "jet age", "atomic"] },
+    { "slug": "space-age", "label": "Space Age", "keywords": ["space age", "space-age", "panton", "joe colombo", "pop art", "1970s", "70s", "eero aarnio", "pierre paulin", "guzzini", "kartell", "ball chair", "globe chair", "ufo"] },
+    { "slug": "scandinavian", "label": "Scandinavian", "keywords": ["scandinavian", "danish", "swedish", "finnish", "norwegian", "nordic", "denmark", "sweden", "finland", "norway", "kaare klint", "borge mogensen", "finn juhl", "arne jacobsen", "alvar aalto", "poul henningsen", "kjaerholm", "ditzel", "iittala", "arabia", "royal copenhagen", "georg jensen", "soholm", "frandsen", "holmegaard", "orrefors", "kosta"] },
+    { "slug": "art-deco", "label": "Art Deco", "keywords": ["art deco", "deco", "1920s", "1930s", "machine age", "streamline", "streamlined", "lalique", "ruhlmann"] },
+    { "slug": "bauhaus", "label": "Bauhaus", "keywords": ["bauhaus", "breuer", "marcel breuer", "mies van der rohe", "tubular steel", "thonet", "rationalist", "wagenfeld", "marianne brandt", "kaiser idell"] },
+    { "slug": "brutalist", "label": "Brutalist", "keywords": ["brutalist", "brutalism", "biosca", "paul evans", "torch-cut", "sculpted bronze"] },
+    { "slug": "postmodern", "label": "Postmodern", "keywords": ["postmodern", "post-modern", "memphis", "sottsass", "ettore sottsass", "matteo thun", "michele de lucchi", "1980s", "80s", "alessi", "michael graves", "studio alchimia"] }
+  ]
+}

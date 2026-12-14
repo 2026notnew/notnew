@@ -1,0 +1,98 @@
+{
+  "WATCHES_ROLEX": [
+    { "slug": "submariner", "label": "Submariner", "keywords": ["submariner"] },
+    { "slug": "sea-dweller", "label": "Sea-Dweller", "keywords": ["sea-dweller", "sea dweller"] },
+    { "slug": "gmt-master", "label": "GMT-Master", "keywords": ["gmt-master", "gmt master"] },
+    { "slug": "gmt-master-ii", "label": "GMT-Master II", "keywords": ["gmt-master ii", "gmt master ii"] },
+    { "slug": "daytona", "label": "Daytona", "keywords": ["daytona", "cosmograph"] },
+    { "slug": "datejust", "label": "Datejust", "keywords": ["datejust"] },
+    { "slug": "day-date", "label": "Day-Date", "keywords": ["day-date", "day date"] },
+    { "slug": "explorer", "label": "Explorer", "keywords": ["explorer"] },
+    { "slug": "explorer-ii", "label": "Explorer II", "keywords": ["explorer ii"] },
+    { "slug": "oyster-perpetual", "label": "Oyster Perpetual", "keywords": ["oyster perpetual"] },
+    { "slug": "cellini", "label": "Cellini", "keywords": ["cellini"] },
+    { "slug": "milgauss", "label": "Milgauss", "keywords": ["milgauss"] },
+    { "slug": "air-king", "label": "Air-King", "keywords": ["air-king", "air king"] },
+    { "slug": "yacht-master", "label": "Yacht-Master", "keywords": ["yacht-master", "yachtmaster"] }
+  ],
+  "WATCHES_OMEGA": [
+    { "slug": "seamaster", "label": "Seamaster", "keywords": ["seamaster"] },
+    { "slug": "constellation", "label": "Constellation", "keywords": ["constellation"] },
+    { "slug": "speedmaster", "label": "Speedmaster", "keywords": ["speedmaster"] },
+    { "slug": "de-ville", "label": "De Ville", "keywords": ["de ville", "deville"] },
+    { "slug": "geneve", "label": "Genève", "keywords": ["geneve"] },
+    { "slug": "ladymatic", "label": "Ladymatic", "keywords": ["ladymatic"] }
+  ],
+  "WATCHES_TUDOR": [
+    { "slug": "submariner", "label": "Submariner", "keywords": ["submariner"] },
+    { "slug": "prince", "label": "Prince", "keywords": ["prince"] },
+    { "slug": "monte-carlo", "label": "Monte Carlo", "keywords": ["monte carlo"] }
+  ],
+  "WATCHES_PATEK": [
+    { "slug": "calatrava", "label": "Calatrava", "keywords": ["calatrava"] },
+    { "slug": "gondolo", "label": "Gondolo", "keywords": ["gondolo"] },
+    { "slug": "nautilus", "label": "Nautilus", "keywords": ["nautilus"] },
+    { "slug": "complications", "label": "Complications", "keywords": ["perpetual calendar", "chronograph", "minute repeater"] }
+  ],
+  "WATCHES_SEIKO": [
+    { "slug": "grand-seiko", "label": "Grand Seiko", "keywords": ["grand seiko"] },
+    { "slug": "king-seiko", "label": "King Seiko", "keywords": ["king seiko"] },
+    { "slug": "divers", "label": "Divers", "keywords": ["diver", "divers"] },
+    { "slug": "seiko-5", "label": "Seiko 5", "keywords": ["seiko 5"] }
+  ],
+  "CAMERAS_LEICA": [
+    { "slug": "m-series", "label": "M series", "keywords": ["m2", "m3", "m4", "m5", "m6", "m7", "mp"] },
+    { "slug": "screw-mount", "label": "Screw-mount bodies", "keywords": ["if", "ic", "iiia", "iiic", "iiif", "iiig"] },
+    { "slug": "compacts", "label": "Compacts", "keywords": ["cm", "mini zoom", "minilux", "point & shoot"] },
+    { "slug": "lenses", "label": "Lenses", "keywords": ["summaron", "elmar", "summicron", "summilux", "elmarit", "noctilux", "summar", "lens"] }
+  ],
+  "CAMERAS_ROLLEI": [
+    { "slug": "rolleiflex", "label": "Rolleiflex", "keywords": ["rolleiflex"] },
+    { "slug": "rolleicord", "label": "Rolleicord", "keywords": ["rolleicord"] },
+    { "slug": "rollei-35", "label": "Rollei 35", "keywords": ["rollei 35", "rollei 35af", "rollei 35s", "rollei 35t"] }
+  ],
+  "CAMERAS_POLAROID": [
+    { "slug": "sx-70", "label": "SX-70", "keywords": ["sx-70", "pronto"] },
+    { "slug": "600", "label": "600", "keywords": ["polaroid 600", "sun600", "spirit 600"] },
+    { "slug": "packfilm", "label": "Packfilm", "keywords": ["packfilm", "600se"] }
+  ],
+  "CAMERAS_MINOLTA": [
+    { "slug": "cle", "label": "CLE", "keywords": ["cle", "cl"] },
+    { "slug": "point-and-shoot", "label": "Point & shoot", "keywords": ["point & shoot", "point and shoot", "freedom zoom", "af2", "af2-md"] }
+  ],
+  "CAMERAS_CANON": [
+    { "slug": "rangefinders", "label": "Rangefinders", "keywords": ["rangefinder", "ivsb2", "l3", "s-ii", "vt", "7s"] },
+    { "slug": "point-and-shoot", "label": "Point & shoot", "keywords": ["point & shoot", "autoboy", "sure shot"] }
+  ],
+  "CAMERAS_NIKON": [
+    { "slug": "rangefinders", "label": "Rangefinders", "keywords": ["rangefinder", "nikon m", "s2", "s3", "sp"] },
+    { "slug": "lenses", "label": "Lenses", "keywords": ["ai-s", "non-ai", "nikkor", "lens", "finder"] }
+  ],
+  "GUITARS_FENDER": [
+    { "slug": "stratocaster", "label": "Stratocaster", "keywords": ["stratocaster", "strat"] },
+    { "slug": "telecaster", "label": "Telecaster", "keywords": ["telecaster", "nocaster", "broadcaster", "esquire"] },
+    { "slug": "jazzmaster", "label": "Jazzmaster", "keywords": ["jazzmaster"] },
+    { "slug": "mustang", "label": "Mustang", "keywords": ["mustang"] },
+    { "slug": "student", "label": "Student models", "keywords": ["duo-sonic", "musicmaster", "bronco"] },
+    { "slug": "basses", "label": "Basses", "keywords": ["precision bass", "jazz bass", "p-bass", "j-bass"] },
+    { "slug": "amps", "label": "Amps", "keywords": ["amp", "amplifier", "twin", "tremolux", "princeton", "bassman", "deluxe reverb", "champ"] }
+  ],
+  "GUITARS_GIBSON": [
+    { "slug": "les-paul", "label": "Les Paul", "keywords": ["les paul"] },
+    { "slug": "sg", "label": "SG", "keywords": ["sg"] },
+    { "slug": "es-335", "label": "ES-335 / 345 / 355", "keywords": ["es-335", "es-345", "es-355"] },
+    { "slug": "es-330", "label": "ES-330", "keywords": ["es-330"] },
+    { "slug": "archtops", "label": "Other archtops", "keywords": ["es-125", "es-175", "es-225t", "es-300", "l-5", "super 400", "archtop"] },
+    { "slug": "melody-maker", "label": "Melody Maker", "keywords": ["melody maker"] },
+    { "slug": "explorer-firebird", "label": "Explorer & Firebird", "keywords": ["explorer", "firebird", "flying v"] },
+    { "slug": "acoustics", "label": "Acoustics", "keywords": ["lg-2", "j-45", "j-200", "tg-50", "hummingbird", "dove"] },
+    { "slug": "amps", "label": "Amps", "keywords": ["amp", "amplifier", "eh-150"] }
+  ],
+  "GUITARS_EPIPHONE": [
+    { "slug": "archtops", "label": "Archtops", "keywords": ["emperor", "broadway", "century", "riviera", "sheraton", "casino"] },
+    { "slug": "explorer", "label": "Explorer", "keywords": ["explorer"] },
+    { "slug": "acoustics", "label": "Acoustics", "keywords": ["texan", "ft-79", "ft-130", "frontier"] },
+    { "slug": "les-paul", "label": "Les Paul", "keywords": ["les paul"] },
+    { "slug": "coronet", "label": "Coronet", "keywords": ["coronet"] }
+  ]
+}

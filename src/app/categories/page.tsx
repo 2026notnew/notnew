@@ -1,13 +1,19 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { CATEGORIES } from "@/lib/categories";
+import { favoriteState, getCategories } from "@/lib/categories-db";
+import { FavoriteStar } from "@/components/FavoriteStar";
 
 export const metadata: Metadata = {
   title: "Categories — NotNew",
   description: "Browse every NotNew vertical.",
 };
 
-export default function CategoriesIndexPage() {
+export default async function CategoriesIndexPage() {
+  const [all, fav] = await Promise.all([getCategories(), favoriteState()]);
+  const star = (key: string, label: string) => (
+    <FavoriteStar categoryKey={key} label={label} isFavorite={fav.keys.includes(key)} signedIn={fav.signedIn} />
+  );
+  const top = all.filter((c) => !c.parentKey);
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
       <h1 className="text-3xl font-black tracking-tight">Categories</h1>
@@ -16,20 +22,51 @@ export default function CategoriesIndexPage() {
       </p>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {CATEGORIES.map((c) => (
-          <Link
-            key={c.slug}
-            href={`/categories/${c.slug}`}
-            className="group rounded-lg border border-zinc-200 p-5 transition hover:border-zinc-400 hover:shadow-sm dark:border-zinc-800 dark:hover:border-zinc-600"
-          >
-            <h2 className="font-semibold text-zinc-900 group-hover:underline dark:text-zinc-100">
-              {c.label}
-            </h2>
-            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-              {c.blurb}
-            </p>
-          </Link>
-        ))}
+        {top.map((c) => {
+          const kids = all.filter((k) => k.parentKey === c.key);
+          return (
+            <div
+              key={c.slug}
+              className="rounded-lg border border-zinc-200 p-5 transition hover:border-zinc-400 hover:shadow-sm dark:border-zinc-800 dark:hover:border-zinc-600"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <Link href={`/categories/${c.slug}`} className="group">
+                  <h2 className="font-semibold text-zinc-900 group-hover:underline dark:text-zinc-100">{c.label}</h2>
+                  <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{c.blurb}</p>
+                </Link>
+                {star(c.key, c.label)}
+              </div>
+              {kids.length > 0 && (
+                <p className="mt-2 flex flex-wrap gap-x-3 text-sm">
+                  {kids.map((k) => (
+                    <span key={k.slug} className="inline-flex items-center gap-1">
+                      <Link href={`/categories/${c.slug}/${k.slug}`} className="text-zinc-500 hover:underline">
+                        {k.label}
+                      </Link>
+                      {all.some((g) => g.parentKey === k.key) && (
+                        <span className="text-xs text-zinc-400">
+                          (
+                          {all
+                            .filter((g) => g.parentKey === k.key)
+                            .map((g, i) => (
+                              <span key={g.slug}>
+                                {i > 0 && ", "}
+                                <Link href={`/categories/${c.slug}/${k.slug}/${g.slug}`} className="hover:underline">
+                                  {g.label}
+                                </Link>
+                              </span>
+                            ))}
+                          )
+                        </span>
+                      )}
+                      {star(k.key, k.label)}
+                    </span>
+                  ))}
+                </p>
+              )}
+            </div>
+          );
+        })}
       </div>
     </main>
   );

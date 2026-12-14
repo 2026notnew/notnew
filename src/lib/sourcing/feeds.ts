@@ -18,12 +18,12 @@
  * /forums/-/index.rss; `forumNames` keeps only items posted in forums whose
  * name matches. phpBB forums have /feed/forum/<id>.
  */
-import type { Category, SourceSite } from "@prisma/client";
+import type { SourceSite } from "@prisma/client";
 
 export type Feed = {
   url: string;
   /** Which saved searches read this feed: those with this category. */
-  category: Category;
+  category: string; // a Category key
   /** For site-wide feeds: keep items from forums whose name matches. */
   forumNames?: RegExp;
 };

@@ -8,6 +8,8 @@ import {
   isBlocked,
   classifyEbayItem,
   classifyEtsyListing,
+  classifyShopifyProduct,
+  classifyShopPage,
   ebayItemPath,
   etsyListingId,
   parseCraigslistUrl,
@@ -17,6 +19,8 @@ import {
   type SearchResult,
   type Verdict,
 } from "./listing-status";
+import { shopRulesFor, shopifyProductJs } from "./shop-checks";
+import { REFUSED, browserGet } from "./browser-fetch";
 
 /**
  * Listing checks: ask the source whether a find's listing is still up, and if
@@ -28,13 +32,17 @@ import {
  *    and, on a strong match, point the find at the new posting instead.
  *  - eBay: Browse API item lookup.
  *  - Etsy: Open API v3 listing lookup (its "state").
+ *  - Every other shop: fetch the listing page and read it with the generic
+ *    rules in classifyShopPage (404/410, redirect off the listing, schema.org
+ *    availability, WooCommerce stock status), plus small per-shop extras in
+ *    shop-checks.ts (Shopify shops ask /products/<handle>.js instead).
  *
  * A block (403, 429, a block page, even one sent with a 404) is never "gone":
  * the find stays as it is and the block shows on Admin > Sources.
  *
- * Runs two ways: when someone views a find (at most once per
- * LISTING_VIEW_CHECK_MINUTES per find), and in the daily sweep from
- * scripts/ingest.ts for finds nobody looked at.
+ * Runs three ways: when someone clicks through to the listing (/go/<id>),
+ * when someone views a find (both at most once per LISTING_VIEW_CHECK_MINUTES
+ * per find), and in the daily sweep from scripts/ingest.ts.
  */
 
 const VIEW_WINDOW_MIN = Number(process.env.LISTING_VIEW_CHECK_MINUTES ?? 15);
@@ -42,9 +50,12 @@ const SWEEP_RECHECK_HOURS = Number(process.env.LISTING_RECHECK_HOURS ?? 20);
 const SWEEP_MAX = Number(process.env.LISTING_SWEEP_MAX ?? 500);
 
 const BROWSER_UA = "Mozilla/5.0 (compatible; NotNewBot/1.0; +https://notnew.com)";
+// Shop sites tend to serve bots a stripped page without the product data.
+const SHOP_UA =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 const EBAY_API = "https://api.ebay.com";
 const ETSY_API = "https://openapi.etsy.com/v3/application/listings";
-const BOT_NAME = "notnew-bot (listing check)";
+const BOT_NAME = "NotNew Staff (listing check)";
 
 // Pause between requests to one source during the sweep. Craigslist has no
 // API, so it gets the longest gap.
@@ -52,9 +63,14 @@ const SWEEP_GAP_MS: Partial<Record<SourceSite, number>> = {
   CRAIGSLIST: 2000,
   EBAY: 250,
   ETSY: 250,
+  // Small shops: go gently. Shopify answers 429 quickly if asked too often.
+  POSTERPLUS: 3000,
+  ANALOGSHIFT: 3000,
 };
+const SHOP_GAP_MS = 1500;
 
-const CHECKED_SOURCES: SourceSite[] = ["CRAIGSLIST", "EBAY", "ETSY"];
+// Facebook needs a login to see a listing, so it can't be checked.
+const UNCHECKED_SOURCES: SourceSite[] = ["FACEBOOK"];
 
 export type CheckOutcome = "live" | "gone" | "relisted" | "unknown" | "skipped";
 
@@ -62,6 +78,8 @@ export type CheckResult = {
   outcome: CheckOutcome;
   blocked?: boolean;
   note?: string;
+  /** The shop refused Node's fetch and answered the Chrome-like one. */
+  viaBrowser?: boolean;
 };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -76,14 +94,15 @@ export function isCheckable(f: Pick<Find, "sourceSite" | "url" | "externalId">):
     case "ETSY":
       return !!etsyListingId(f.externalId, f.url);
     default:
-      return false;
+      if (UNCHECKED_SOURCES.includes(f.sourceSite)) return false;
+      return /^https?:\/\//i.test(f.url) && !/(^|\.)facebook\.com\//i.test(f.url);
   }
 }
 
 async function request(
   url: string,
   init: { headers: Record<string, string>; timeoutMs?: number },
-): Promise<{ status: number; body: string } | null> {
+): Promise<{ status: number; body: string; finalUrl: string } | null> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), init.timeoutMs ?? 8000);
   try {
@@ -93,7 +112,7 @@ async function request(
       redirect: "follow",
     });
     const body = (await res.text()).slice(0, 600_000);
-    return { status: res.status, body };
+    return { status: res.status, body, finalUrl: res.url || url };
   } catch {
     return null; // network error or timeout: no verdict
   } finally {
@@ -145,6 +164,46 @@ async function etsyVerdict(find: Find): Promise<Verdict> {
   return classifyEtsyListing(res.status, json(res.body));
 }
 
+/**
+ * Fetch, and on a refusal (or no answer) fetch again as Chrome. A verdict
+ * still comes only from what the shop said; the Chrome answer is read by the
+ * same rules, so a challenge page stays "unknown", never "gone".
+ */
+async function fetchOrBrowser(
+  url: string,
+  headers: Record<string, string>,
+  classify: (status: number, body: string, finalUrl: string) => Verdict,
+): Promise<Verdict & { viaBrowser?: boolean }> {
+  const res = await request(url, { headers, timeoutMs: 15000 });
+  const first = res ? classify(res.status, res.body, res.finalUrl) : null;
+  const refused = !res || REFUSED.has(res.status) || (first?.state === "unknown" && first.blocked);
+  if (!refused && first) return first;
+  const b = await browserGet(url, headers.Accept);
+  if (!b) return first ?? { state: "unknown", why: "no response", blocked: true };
+  const second = classify(b.status, b.body, b.finalUrl);
+  // Sent to another site (a consent or bot wall) proves nothing about the listing.
+  const host = (u: string) => URL.canParse(u) ? new URL(u).hostname.replace(/^www\./, "") : u;
+  if (second.state === "gone" && host(b.finalUrl) !== host(url)) {
+    return { state: "unknown", why: `redirected to ${host(b.finalUrl)}`, blocked: true };
+  }
+  return { ...second, viaBrowser: !(second.state === "unknown" && second.blocked) };
+}
+
+async function shopVerdict(find: Find): Promise<Verdict & { viaBrowser?: boolean }> {
+  const rules = shopRulesFor(find.sourceSite, find.url);
+  const js = rules.shopify ? shopifyProductJs(find.url) : null;
+  if (js) {
+    return fetchOrBrowser(js, { "User-Agent": BROWSER_UA, Accept: "application/json" }, (status, body) =>
+      classifyShopifyProduct(status, json(body)),
+    );
+  }
+  return fetchOrBrowser(
+    find.url,
+    { "User-Agent": SHOP_UA, Accept: "text/html,application/xhtml+xml", "Accept-Language": "en-US,en;q=0.9" },
+    (status, body, finalUrl) => classifyShopPage(status, find.url, finalUrl, body, rules),
+  );
+}
+
 /** Search the posting's region for the same item, relisted. */
 async function findRelisting(find: Find): Promise<SearchResult | null> {
   const posting = parseCraigslistUrl(find.url);
@@ -187,12 +246,14 @@ export async function checkFind(find: Find): Promise<CheckResult> {
       return { outcome: "skipped" };
     }
 
-    const verdict =
+    const verdict: Verdict & { viaBrowser?: boolean } =
       find.sourceSite === "CRAIGSLIST"
         ? await craigslistVerdict(find)
         : find.sourceSite === "EBAY"
           ? await ebayVerdict(find)
-          : await etsyVerdict(find);
+          : find.sourceSite === "ETSY"
+            ? await etsyVerdict(find)
+            : await shopVerdict(find);
 
     // Blocked, or a real answer either way: keep the Sources badge current.
     if (verdict.state !== "unknown" || verdict.blocked) {
@@ -206,8 +267,8 @@ export async function checkFind(find: Find): Promise<CheckResult> {
     if (verdict.state !== "gone") {
       await prisma.find.update({ where: { id: find.id }, data: { sourceCheckedAt: now } });
       return verdict.state === "live"
-        ? { outcome: "live" }
-        : { outcome: "unknown", blocked: verdict.blocked, note: verdict.why };
+        ? { outcome: "live", viaBrowser: verdict.viaBrowser }
+        : { outcome: "unknown", blocked: verdict.blocked, note: verdict.why, viaBrowser: verdict.viaBrowser };
     }
 
     if (find.sourceSite === "CRAIGSLIST") {
@@ -257,7 +318,7 @@ export async function checkFind(find: Find): Promise<CheckResult> {
         },
       }),
     ]);
-    return { outcome: "gone", note: verdict.reason };
+    return { outcome: "gone", note: verdict.reason, viaBrowser: verdict.viaBrowser };
   } catch (e) {
     console.error(`listing check failed for find ${find.id}:`, e);
     return { outcome: "unknown", note: "error" };
@@ -305,8 +366,21 @@ export async function checkFindOnView(id: string): Promise<void> {
 export type SweepResult = {
   checked: number;
   bySource: Partial<Record<SourceSite, Record<CheckOutcome, number>>>;
-  stopped: SourceSite[]; // sources we stopped asking because they blocked us
+  /** Sources (or, for OTHER, shop hosts) we stopped asking because they kept blocking us. */
+  stopped: string[];
+  /** Answered only after the Chrome-like retry. */
+  viaBrowser: number;
+  /** Per shop host: checks that got an answer, and refusals even as Chrome. */
+  byHost: Record<string, { answered: number; refused: number; unclear: number; why?: string }>;
   notes: string[];
+};
+
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "?";
+  }
 };
 
 /**
@@ -320,23 +394,42 @@ export async function sweepListings(): Promise<SweepResult> {
     where: {
       availability: "AVAILABLE",
       status: { in: ["APPROVED", "PENDING"] },
-      sourceSite: { in: CHECKED_SOURCES },
+      sourceSite: { notIn: UNCHECKED_SOURCES },
       OR: [{ sourceCheckedAt: null }, { sourceCheckedAt: { lt: cutoff } }],
     },
     orderBy: [{ sourceCheckedAt: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }],
     take: SWEEP_MAX,
   });
 
-  const result: SweepResult = { checked: 0, bySource: {}, stopped: [], notes: [] };
-  const blockedInARow: Partial<Record<SourceSite, number>> = {};
+  const result: SweepResult = { checked: 0, bySource: {}, stopped: [], viaBrowser: 0, byHost: {}, notes: [] };
+  const blockedInARow: Record<string, number> = {};
+  const lastAsked: Record<string, number> = {};
 
-  for (const find of finds) {
+  // Interleave shops so the per-shop gap rarely means waiting.
+  const queue = [...finds];
+  for (let n = 0; queue.length && n < finds.length * 2; n++) {
+    const now = Date.now();
+    const i = Math.max(0, queue.findIndex((f) => now - (lastAsked[hostOf(f.url)] ?? 0) >= (SWEEP_GAP_MS[f.sourceSite] ?? SHOP_GAP_MS)));
+    const find = queue.splice(i, 1)[0];
     if (!isCheckable(find)) continue; // seed/placeholder links: leave alone
     const src = find.sourceSite;
-    if (result.stopped.includes(src)) continue;
+    const host = hostOf(find.url);
+    // Many unrelated shops share OTHER, so a block stops that shop, not the source.
+    const who = src === "OTHER" ? host : src;
+    if (result.stopped.includes(who)) continue;
+    const wait = (lastAsked[host] ?? 0) + (SWEEP_GAP_MS[src] ?? SHOP_GAP_MS) - Date.now();
+    if (wait > 0) await sleep(wait);
+    lastAsked[host] = Date.now();
 
     const r = await checkFind(find);
     result.checked++;
+    if (r.viaBrowser) result.viaBrowser++;
+    const h = (result.byHost[host] ??= { answered: 0, refused: 0, unclear: 0 });
+    if (r.outcome === "unknown" && r.blocked) h.refused++;
+    else if (r.outcome === "unknown") {
+      h.unclear++;
+      h.why ??= r.note;
+    } else if (r.outcome !== "skipped") h.answered++;
     const tally = (result.bySource[src] ??= {
       live: 0,
       gone: 0,
@@ -349,11 +442,9 @@ export async function sweepListings(): Promise<SweepResult> {
       result.notes.push(`${src} ${find.id} "${find.title.slice(0, 60)}": ${r.note ?? r.outcome}`);
     }
 
-    // Three blocks in a row from one source: stop asking it until tomorrow.
-    blockedInARow[src] = r.blocked ? (blockedInARow[src] ?? 0) + 1 : 0;
-    if ((blockedInARow[src] ?? 0) >= 3) result.stopped.push(src);
-
-    await sleep(SWEEP_GAP_MS[src] ?? 500);
+    // Three blocks in a row from one shop (or API source): stop asking it until tomorrow.
+    blockedInARow[who] = r.blocked ? (blockedInARow[who] ?? 0) + 1 : 0;
+    if (blockedInARow[who] >= 3) result.stopped.push(who);
   }
   return result;
 }

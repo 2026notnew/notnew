@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/admin";
-import { CATEGORIES } from "@/lib/categories";
+import { DEFAULT_CATEGORY } from "@/lib/categories";
+import { categoryOptions, favoriteCategoryKeys } from "@/lib/categories-db";
 import { RapidAddForm } from "./RapidAddForm";
 
 export const metadata: Metadata = { title: "Catalog — NotNew" };
@@ -31,7 +32,7 @@ export default async function CatalogPage() {
         </Link>
       </header>
 
-      <RapidAddForm defaultCategory={CATEGORIES[0].value} />
+      <RapidAddForm defaultCategory={DEFAULT_CATEGORY} categories={await categoryOptions()} favorites={await favoriteCategoryKeys()} />
     </main>
   );
 }

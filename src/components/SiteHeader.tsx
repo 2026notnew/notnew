@@ -2,9 +2,15 @@ import Link from "next/link";
 import { Show, SignInButton, UserButton } from "@clerk/nextjs";
 import { CategoryMenu } from "@/components/CategoryMenu";
 import { isStaff } from "@/lib/admin";
+import { favoriteCategoryKeys, getCategories } from "@/lib/categories-db";
+import { pathLabel } from "@/lib/categories";
+import { splitFavorites } from "@/lib/favorites";
 
 export async function SiteHeader() {
   const staff = await isStaff();
+  const all = await getCategories();
+  const top = all.filter((c) => !c.parentKey);
+  const { favorites } = splitFavorites(all, await favoriteCategoryKeys());
 
   return (
     <header className="sticky top-0 z-50 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-black/90">
@@ -13,10 +19,25 @@ export async function SiteHeader() {
           <Link href="/" className="text-xl font-black tracking-tight">
             NotNew
           </Link>
-          <CategoryMenu />
+          <CategoryMenu
+            categories={top.map((c) => ({ slug: c.slug, label: c.label }))}
+            favorites={favorites.map((c) => ({ slug: c.slug, label: pathLabel(all, c.key) }))}
+          />
         </div>
 
         <div className="flex items-center gap-3">
+          <form action="/search" method="get" role="search" className="hidden sm:block">
+            <input
+              type="search"
+              name="q"
+              placeholder="Search finds"
+              aria-label="Search finds"
+              className="w-40 rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm focus:w-56 transition-all dark:border-zinc-700 dark:bg-zinc-950"
+            />
+          </form>
+          <Link href="/search" className="text-sm font-medium text-zinc-600 hover:text-zinc-900 sm:hidden dark:text-zinc-400" aria-label="Search">
+            Search
+          </Link>
           <Show when="signed-in">
             {staff && (
               <Link

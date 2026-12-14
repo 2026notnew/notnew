@@ -39,24 +39,30 @@ enum SourceSite {
   HAMB
   GARAGE_JOURNAL
   OTHER
+  LOVEANTIQUES
+  SELLINGANTIQUES
+  PAMONO
+  METROPOLIS
+  POSTERPLUS
+  DUSTYGROOVE
+  ANALOGSHIFT
+  VINTAGEANDRARE
+  RAPTIS
+  JAPANCAMERAHUNTER
   REVERB
   GSA_AUCTIONS
   FORUMS // saved searches only: niche forums and sites in src/lib/sourcing/feeds.ts
 }
 
-enum Category {
-  ROCK_POSTERS
-  AUTOMOTIVE
-  PETROLIANA
-  GARAGE_TOOLS
-  MOTORCYCLES
-  WATCHES
-  MID_CENTURY_MODERN
-  MUSIC
-}
 
 // The daily finds queue (src/lib/sourcing): POOL is everything that passed
 // the filters; each day's best go to QUEUED for you to approve or skip.
+// Who put a find or candidate in: a person on the site, or the importer/sourcing code.
+enum Origin {
+  HUMAN
+  AUTOMATED
+}
+
 enum QueueStatus {
   POOL
   QUEUED
@@ -95,6 +101,8 @@ model User {
   votes    Vote[]
   flags    Flag[]
 
+  categorySuggestions UserCategorySuggestion[]
+  favoriteCategories FavoriteCategory[]
   @@index([clerkId])
   @@index([username])
 }
@@ -104,17 +112,34 @@ model Find {
   url         String
   title       String
   description String
-  price       Float?
+  price       Float? // US dollars, for sorting and filtering; refreshed nightly from priceAmount/priceCurrency
+  priceAmount   Float? // the asking price in the seller's currency
+  priceCurrency String? // ISO 4217 of priceAmount; null = USD
   sourceSite  SourceSite
+  sourceName  String? // shop name when sourceSite is OTHER, shown as the source label
+  country     String? // ISO 3166-1 alpha-2 of where the item is (src/lib/country.ts); null = unknown
+  model       String? // model slug within its maker category (CategoryModel), e.g. "submariner"
+  sellerText  String? // the seller's own description, cleaned; research for the writers, never shown
+  styles      String[] @default([]) // style slugs across Design (config/styles.json), e.g. "mid-century"
+  theme       String?
   images       String[]
   sourceImages String[]
-  category     Category
+  hasPhoto     Boolean  @default(false) // kept by trigger: any images/sourceImages entry is an http(s) URL
+  category     String @default("CURIOSITIES")
+  categoryRef Category @relation(fields: [category], references: [key], onUpdate: Cascade)
   eraTag       String?
-  location     String?
+  location     String? // the seller's town as listed, e.g. "Macclesfield, Cheshire"
+  postcode     String?
+  lat          Float? // from the listing or a cached geocode of location/postcode (src/lib/geocode.ts)
+  lng          Float?
+  placeFrom    String? // "listing" = this item's page, "shop" = the dealer's own address (ShopPlace)
   availability Availability @default(AVAILABLE)
   expiresAt    DateTime?
   featured     Boolean      @default(false)
   autoIngested Boolean      @default(false)
+  origin       Origin       @default(HUMAN)
+  // Child slugs under the category (Posters: rock, advertising). Empty = parent only.
+  subcategories String[]    @default([])
   externalId   String?
   // Listing checks (src/lib/ingest/check.ts): when the source was last asked,
   // when and why it said the listing is gone, and Craigslist relistings.
@@ -139,11 +164,15 @@ model Find {
   revisions FindRevision[]
   queueItem QueueItem?
 
+  categorySuggestions UserCategorySuggestion[]
   @@index([status, category])
+  @@index([category, model])
   @@index([status, featured])
+  @@index([theme])
   @@index([score, createdAt])
   @@index([submittedBy])
   @@index([externalId])
+  @@index([status, hasPhoto, createdAt])
 }
 
 model FindRevision {
@@ -161,7 +190,8 @@ model SavedSearch {
   id        String     @id @default(cuid())
   source    SourceSite
   query     String
-  category  Category
+  category  String @default("CURIOSITIES")
+  categoryRef Category @relation(fields: [category], references: [key], onUpdate: Cascade)
   region    String? // e.g. Craigslist site subdomain "sfbay"; ignored by API sources
   minPrice  Int        @default(100)
   active    Boolean    @default(true)
@@ -197,12 +227,22 @@ model QueueItem {
   title        String
   priceUsd     Float?
   priceText    String? // the price as listed when it isn't dollars, e.g. "£350"
+  priceAmount   Float? // the asking price in the seller's currency
+  priceCurrency String? // ISO 4217 of priceAmount
   country      String? // ISO code of where the item is
+  model        String? // model slug within its maker category (CategoryModel)
+  sellerText   String? // the seller's own description, cleaned (src/lib/ingest/page-images.ts)
+  styles       String[] @default([]) // style slugs across Design (config/styles.json)
   abroad       Boolean     @default(false)
   location     String?
+  postcode     String?
+  lat          Float?
+  lng          Float?
+  placeFrom    String?
   imageUrl     String
   sourceImages String[]    @default([])
-  category     Category
+  category     String @default("CURIOSITIES")
+  categoryRef Category @relation(fields: [category], references: [key], onUpdate: Cascade)
   eraYear      Int?
   listedAt     DateTime?
   seller       String?
@@ -215,6 +255,10 @@ model QueueItem {
   queuedAt     DateTime?
   reviewedAt   DateTime?
   voice        String?
+  origin       Origin      @default(AUTOMATED)
+  subcategories String[]   @default([])
+  sourceName   String? // shop name when source is OTHER, shown as the source label
+  theme        String? // e.g. "movie posters"; a theme that reaches ~15 finds becomes a category
 
   searchId String?
   search   SavedSearch? @relation(fields: [searchId], references: [id], onDelete: SetNull)
@@ -224,7 +268,9 @@ model QueueItem {
 
   @@unique([source, externalId])
   @@index([status, queuedAt])
+  @@index([status, origin, queuedAt])
   @@index([fingerprint])
+  @@index([theme])
   @@index([searchId, status])
 }
 
@@ -278,4 +324,166 @@ model Flag {
 
   @@index([status])
   @@index([findId])
+}
+
+
+// Categories live here, not in code: add, nest (parentKey) or rename rows and
+// the site follows. key is what items store and never changes; slug is the URL.
+// Curiosities is the default and the feeder that suggestions grow out of.
+model Category {
+  key           String     @id
+  slug          String     @unique
+  label         String
+  blurb         String     @default("")
+  parentKey     String?
+  parent        Category?  @relation("CategoryTree", fields: [parentKey], references: [key], onUpdate: Cascade)
+  children      Category[] @relation("CategoryTree")
+  // The importer theme that feeds it, for categories made from a suggestion.
+  theme         String?    @unique
+  sortOrder     Int        @default(0)
+  createdAt     DateTime   @default(now())
+  createdByName String?
+
+  finds         Find[]
+  queueItems    QueueItem[]
+  savedSearches SavedSearch[]
+
+  favoritedBy FavoriteCategory[]
+  @@index([parentKey])
+}
+
+enum SuggestionStatus {
+  OPEN
+  CREATED
+  DISMISSED
+}
+
+// Written nightly by scripts/suggest-categories.ts; acted on only by a click on /admin.
+model CategorySuggestion {
+  id            String           @id @default(cuid())
+  theme         String           @unique
+  count         Int
+  breakdown     String[] // "CURIOSITIES:14", one per category the items are in now
+  examples      String[]
+  status        SuggestionStatus @default(OPEN)
+  computedAt    DateTime
+  decidedAt     DateTime?
+  decidedByName String?
+  categoryKey   String? // the category the click created
+  parentKey     String? // set for a maker/group found inside this category (Watches > Cartier); null = new top-level
+  label         String? // display casing for child suggestions ("Audemars Piguet", "IWC")
+
+  @@index([status])
+}
+
+// Every change made on /admin/categories: who, when, and what it touched.
+model CategoryLog {
+  id          String   @id @default(cuid())
+  action      String // CREATE, RENAME, NEST, MERGE, MOVE_ITEMS, ACCEPT_SUGGESTION, DISMISS_SUGGESTION, APPLY_DRAFT
+  categoryKey String?
+  detail      Json
+  actorId     String?
+  actorName   String
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([categoryKey])
+}
+
+enum UserSuggestionStatus {
+  OPEN
+  ACCEPTED
+  MERGED
+  DISMISSED
+}
+
+/// A signed-in user's suggestion for one find: an existing category (targetKey)
+/// or a new name (name, optional parentKey). Grouped on /admin/categories by
+/// groupKey ("cat:KEY" or "new:<name lower case>").
+model UserCategorySuggestion {
+  id            String               @id @default(cuid())
+  findId        String
+  find          Find                 @relation(fields: [findId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetKey     String?
+  name          String?
+  parentKey     String?
+  groupKey      String
+  status        UserSuggestionStatus @default(OPEN)
+  createdAt     DateTime             @default(now())
+  decidedAt     DateTime?
+  decidedByName String?
+  resultKey     String?
+
+  @@index([status, groupKey])
+  @@index([userId, createdAt])
+  @@index([findId])
+}
+
+/// A signed-in user's starred category: listed first in their category menus and pickers.
+model FavoriteCategory {
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryKey String
+  category    Category @relation(fields: [categoryKey], references: [key], onDelete: Cascade, onUpdate: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@id([userId, categoryKey])
+  @@index([categoryKey])
+}
+
+/// A dealer's own address, read once from its home or contact page
+/// (scripts/backfill-places.ts). Finds from that host without a place of
+/// their own are located here. Marketplaces are never given one.
+model ShopPlace {
+  host      String   @id
+  location  String?
+  postcode  String?
+  country   String?
+  lat       Float?
+  lng       Float?
+  page      String? // the page the address came from
+  checkedAt DateTime @default(now())
+}
+
+/// Geocoder answers (OpenStreetMap Nominatim), kept so each place is asked
+/// once. lat null = asked and not found.
+model GeoCache {
+  key       String   @id // "country|postcode|town", lowercased
+  lat       Float?
+  lng       Float?
+  label     String?
+  createdAt DateTime @default(now())
+}
+
+/// Dollars per one unit of each currency, from the ECB reference rates (scripts/refresh-fx.ts, nightly).
+model FxRate {
+  currency String   @id
+  usdPer   Float
+  asOf     DateTime
+}
+
+/// Importer themes (keyword groups) the category suggester counts. Seeded from
+/// config/import-finds.json; grows from the nightly word count and Claude scout.
+model Theme {
+  theme     String   @id // lowercase, e.g. "japanese art"
+  keywords  String[] // whole words or phrases matched in titles, any case
+  source    String   // config | words | claude | staff
+  position  Int // first matching theme wins, in this order
+  createdAt DateTime @default(now())
+}
+
+/// Models within a maker category (Watches > Rolex: Submariner, GMT-Master),
+/// matched in titles; shown as filter chips on the maker page. Longest keyword wins.
+model CategoryModel {
+  categoryKey String
+  slug        String
+  label       String
+  keywords    String[]
+  position    Int      @default(0)
+  source      String   @default("staff")
+  createdAt   DateTime @default(now())
+
+  @@id([categoryKey, slug])
 }

@@ -1,4 +1,10 @@
 import Link from "next/link";
+import type { Origin, QueueItem } from "@prisma/client";
+import { CategoryPicker } from "@/components/CategoryPicker";
+import { categoryOptions, favoriteCategoryKeys } from "@/lib/categories-db";
+import type { CategoryOption } from "@/lib/categories";
+import { NO_PHOTO_MSG } from "@/lib/photos";
+import { childLabel } from "@/lib/children";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
@@ -10,7 +16,8 @@ import {
   postAllReady,
   dropQueueFind,
 } from "@/lib/queue-actions";
-import { CATEGORY_BY_VALUE, sourceLabel } from "@/lib/categories";
+import { sourceLabel } from "@/lib/categories";
+import { categoryMaps } from "@/lib/categories-db";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { QueueRefresher } from "@/components/QueueRefresher";
 import { QUEUE } from "@/lib/sourcing/config";
@@ -42,35 +49,51 @@ function VoiceSelect({ defaultValue = "rotate" }: { defaultValue?: string }) {
 export default async function QueuePage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; origin?: string; nophoto?: string }>;
 }) {
+  const labels = new Map((await categoryMaps()).all.map((c) => [c.key, c.label]));
+  const options = await categoryOptions();
+  const favorites = await favoriteCategoryKeys();
   await requireAdmin();
-  const { page: pageRaw } = await searchParams;
+  const { page: pageRaw, origin: originRaw, nophoto } = await searchParams;
   const page = Math.max(1, Number(pageRaw) || 1);
+  const show: "all" | "human" | "automated" =
+    originRaw === "human" || originRaw === "automated" ? originRaw : "all";
 
   const now = new Date();
   const today = new Date(now);
   today.setHours(0, 0, 0, 0);
 
-  const [ready, queued, waiting, approvedToday, skippedToday, searches] = await Promise.all([
+  const [ready, humanQueued, queued, humanWaiting, waiting, approvedToday, skippedToday, searches] = await Promise.all([
     prisma.find.findMany({
       where: { status: "DRAFT", queueItem: { isNot: null } },
       orderBy: { createdAt: "asc" },
       include: { queueItem: { select: { priceText: true, abroad: true } } },
     }),
-    prisma.queueItem.findMany({
-      where: { status: "QUEUED" },
-      orderBy: [{ queuedAt: "desc" }, { score: "desc" }],
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-    }),
-    prisma.queueItem.count({ where: { status: "QUEUED" } }),
+    // People's submissions are few and go first, unpaged.
+    show === "automated"
+      ? Promise.resolve([])
+      : prisma.queueItem.findMany({
+          where: { status: "QUEUED", origin: "HUMAN" },
+          orderBy: [{ queuedAt: "desc" }, { score: "desc" }],
+        }),
+    show === "human"
+      ? Promise.resolve([])
+      : prisma.queueItem.findMany({
+          where: { status: "QUEUED", origin: "AUTOMATED" },
+          orderBy: [{ queuedAt: "desc" }, { score: "desc" }],
+          skip: (page - 1) * PAGE_SIZE,
+          take: PAGE_SIZE,
+        }),
+    prisma.queueItem.count({ where: { status: "QUEUED", origin: "HUMAN" } }),
+    prisma.queueItem.count({ where: { status: "QUEUED", origin: "AUTOMATED" } }),
     prisma.queueItem.count({ where: { status: "APPROVED", reviewedAt: { gte: today } } }),
     prisma.queueItem.count({ where: { status: "SKIPPED", reviewedAt: { gte: today } } }),
     prisma.savedSearch.count({ where: { active: true } }),
   ]);
 
   const pages = Math.ceil(waiting / PAGE_SIZE);
+  const qs = (n: number) => `/admin/queue?page=${n}${show === "all" ? "" : `&origin=${show}`}`;
   const writing = ready.some((f) => f.description === "");
   const usShare = Math.round(QUEUE.usShare * 100);
 
@@ -85,7 +108,7 @@ export default async function QueuePage({
           </Link>
           <h1 className="mt-1 text-3xl font-black tracking-tight">Daily queue</h1>
           <p className="mt-1 text-sm text-zinc-500">
-            {waiting} to review · {approvedToday} approved and {skippedToday} skipped today ·{" "}
+            {waiting + humanWaiting} to review · {approvedToday} approved and {skippedToday} skipped today ·{" "}
             {QUEUE.dailySize} new each morning, {usShare}% US. Unreviewed picks drop off after{" "}
             {QUEUE.reviewDays} days.
           </p>
@@ -95,6 +118,11 @@ export default async function QueuePage({
         </Link>
       </header>
 
+      {nophoto && (
+        <div role="alert" className="mb-6 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-300">
+          <strong>Not posted: “{nophoto}” has no photo.</strong> {NO_PHOTO_MSG} Skip it, or drop the draft and add it by hand with a photo.
+        </div>
+      )}
       {!descriptionsEnabled() && (
         <div className="mb-6 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300">
           Descriptions are a plain line until <code>ANTHROPIC_API_KEY</code> is in{" "}
@@ -130,13 +158,15 @@ export default async function QueuePage({
                   <div className="aspect-square w-full shrink-0 overflow-hidden rounded-md bg-zinc-100 sm:w-40 dark:bg-zinc-900">
                     {cover && (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={cover} alt={f.title} className="h-full w-full object-cover" />
+                      <img src={cover} alt={f.title} loading="lazy" className="h-full w-full object-cover" />
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-semibold">{f.title}</h3>
+                    <h3 className="font-semibold">
+                      {f.title} <OriginLabel origin={f.origin} />
+                    </h3>
                     <p className="mt-0.5 text-xs text-zinc-500">
-                      {CATEGORY_BY_VALUE.get(f.category)?.label} · {sourceLabel(f.sourceSite, f.url)} ·{" "}
+                      {labels.get(f.category) ?? f.category} · {sourceLabel(f.sourceSite, f.sourceName, f.url)} ·{" "}
                       {priceLine(f.price, f.queueItem?.priceText) ?? "no price"}
                       {f.eraTag && ` · ${f.eraTag}`}
                       {author && ` · by ${author}`} ·{" "}
@@ -149,6 +179,7 @@ export default async function QueuePage({
                         Open listing
                       </a>
                     </p>
+                    <CategoryPicker item={`f:${f.id}`} current={f.category} options={options} favorites={favorites} className="mt-2" />
 
                     {f.description === "" ? (
                       <p className="mt-3 text-sm italic text-zinc-500">
@@ -160,17 +191,22 @@ export default async function QueuePage({
                         <textarea
                           name="description"
                           defaultValue={f.description}
-                          rows={4}
+                          rows={f.featured ? 10 : 4}
                           required
                           minLength={20}
                           className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                         />
                         <div className="flex flex-wrap items-center gap-3">
-                          <button className="rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-green-500">
+                          <button
+                            disabled={!f.hasPhoto}
+                            title={f.hasPhoto ? "" : NO_PHOTO_MSG}
+                            className="rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-green-500 disabled:opacity-40"
+                          >
                             Post
                           </button>
+                          {!f.hasPhoto && <span className="text-xs font-semibold text-red-700 dark:text-red-400">No photo</span>}
                           <label className="flex items-center gap-1 text-xs text-zinc-500">
-                            <input type="checkbox" name="featured" />
+                            <input type="checkbox" name="featured" defaultChecked={f.featured} />
                             Feature
                           </label>
                         </div>
@@ -203,9 +239,53 @@ export default async function QueuePage({
         </section>
       )}
 
+      <nav className="mb-6 flex flex-wrap items-center gap-2 text-sm" aria-label="Show">
+        {(
+          [
+            ["all", "All", waiting + humanWaiting],
+            ["human", "Human", humanWaiting],
+            ["automated", "Automated", waiting],
+          ] as const
+        ).map(([key, label, n]) => (
+          <Link
+            key={key}
+            href={key === "all" ? "/admin/queue" : `/admin/queue?origin=${key}`}
+            className={`rounded-full border px-3 py-1 ${
+              show === key
+                ? "border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-black"
+                : "border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+            }`}
+          >
+            {label} ({n})
+          </Link>
+        ))}
+      </nav>
+
+      {show !== "automated" && (
+        <section className="mb-10">
+          <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-zinc-500">
+            Human submissions ({humanWaiting})
+          </h2>
+          {humanQueued.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-zinc-300 py-6 text-center text-sm text-zinc-500 dark:border-zinc-700">
+              No human submissions waiting.
+            </p>
+          ) : (
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {humanQueued.map((q) => (
+                <QueueCard key={q.id} q={q} now={now} labels={labels} options={options} favorites={favorites} />
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {show === "all" && <hr className="mb-10 border-t-2 border-zinc-300 dark:border-zinc-700" />}
+
+      {show !== "human" && (
       <section>
         <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-zinc-500">
-          To review ({waiting})
+          Automated finds ({waiting})
         </h2>
 
         {queued.length === 0 ? (
@@ -215,74 +295,16 @@ export default async function QueuePage({
           </p>
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {queued.map((q) => {
-              const era = eraLabel(q.eraYear);
-              const ago = listedAgo(q.listedAt, now);
-              return (
-                <li
-                  key={q.id}
-                  className="flex flex-col overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800"
-                >
-                  <a
-                    href={q.url}
-                    target="_blank"
-                    rel="noopener noreferrer nofollow"
-                    className="relative block aspect-[4/3] bg-zinc-100 dark:bg-zinc-900"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={q.imageUrl}
-                      alt={q.title}
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                    />
-                    {q.abroad && (
-                      <span className="absolute left-2 top-2 rounded bg-black/70 px-1.5 py-0.5 text-xs font-semibold text-white">
-                        {q.country ?? "Abroad"}
-                      </span>
-                    )}
-                  </a>
-                  <div className="flex flex-1 flex-col p-3">
-                    <h3 className="line-clamp-2 text-sm font-semibold">{q.title}</h3>
-                    <p className="mt-1 text-xs text-zinc-500">
-                      <strong className="text-zinc-700 dark:text-zinc-300">
-                        {priceLine(q.priceUsd, q.priceText) ?? "no price"}
-                      </strong>{" "}
-                      · {sourceLabel(q.source, q.url)}
-                      {q.location && ` · ${q.location}`}
-                    </p>
-                    <p className="mt-0.5 text-xs text-zinc-500">
-                      {CATEGORY_BY_VALUE.get(q.category)?.label}
-                      {era && ` · ${era}`}
-                      {ago && ` · listed ${ago}`}
-                      {q.sourceImages.length > 0 && ` · ${q.sourceImages.length + 1} photos`}
-                    </p>
-                    <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
-                      <form action={approveQueueItem} className="flex items-center gap-2">
-                        <input type="hidden" name="id" value={q.id} />
-                        <VoiceSelect />
-                        <button className="rounded-md bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-500">
-                          Approve
-                        </button>
-                      </form>
-                      <form action={skipQueueItem}>
-                        <input type="hidden" name="id" value={q.id} />
-                        <button className="rounded-md border border-zinc-300 px-3 py-1.5 text-xs font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
-                          Skip
-                        </button>
-                      </form>
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
+            {queued.map((q) => (
+              <QueueCard key={q.id} q={q} now={now} labels={labels} options={options} favorites={favorites} />
+            ))}
           </ul>
         )}
 
         {pages > 1 && (
           <nav className="mt-6 flex items-center justify-between text-sm">
             {page > 1 ? (
-              <Link href={`/admin/queue?page=${page - 1}`} className="hover:underline">
+              <Link href={qs(page - 1)} className="hover:underline">
                 ← Newer
               </Link>
             ) : (
@@ -292,7 +314,7 @@ export default async function QueuePage({
               Page {page} of {pages}
             </span>
             {page < pages ? (
-              <Link href={`/admin/queue?page=${page + 1}`} className="hover:underline">
+              <Link href={qs(page + 1)} className="hover:underline">
                 Older →
               </Link>
             ) : (
@@ -301,6 +323,97 @@ export default async function QueuePage({
           </nav>
         )}
       </section>
+      )}
     </main>
+  );
+}
+
+function OriginLabel({ origin }: { origin: Origin }) {
+  return origin === "HUMAN" ? (
+    <span className="ml-1 rounded bg-sky-100 px-1.5 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-sky-800 dark:bg-sky-950 dark:text-sky-300">
+      Human
+    </span>
+  ) : (
+    <span className="ml-1 rounded bg-zinc-100 px-1.5 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+      Automated
+    </span>
+  );
+}
+
+function QueueCard({
+  q,
+  now,
+  labels,
+  options,
+  favorites,
+}: {
+  q: QueueItem;
+  now: Date;
+  labels: Map<string, string>;
+  options: CategoryOption[];
+  favorites: string[];
+}) {
+  const era = eraLabel(q.eraYear);
+  const ago = listedAgo(q.listedAt, now);
+  return (
+    <li className="flex flex-col overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
+      <a
+        href={q.url}
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        className="relative block aspect-[4/3] bg-zinc-100 dark:bg-zinc-900"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={q.imageUrl} alt={q.title} loading="lazy" className="h-full w-full object-cover" />
+        {q.abroad && (
+          <span className="absolute left-2 top-2 rounded bg-black/70 px-1.5 py-0.5 text-xs font-semibold text-white">
+            {q.country ?? "Abroad"}
+          </span>
+        )}
+      </a>
+      <div className="flex flex-1 flex-col p-3">
+        <h3 className="line-clamp-2 text-sm font-semibold">
+          {q.title} <OriginLabel origin={q.origin} />
+        </h3>
+        <p className="mt-1 text-xs text-zinc-500">
+          <strong className="text-zinc-700 dark:text-zinc-300">
+            {priceLine(q.priceUsd, q.priceText) ?? "no price"}
+          </strong>{" "}
+          · {sourceLabel(q.source, q.sourceName, q.url)}
+          {q.theme && ` · ${q.theme}`}
+          {q.location && ` · ${q.location}`}
+        </p>
+        <p className="mt-0.5 text-xs text-zinc-500">
+          {labels.get(q.category) ?? q.category}
+          {q.subcategories.map((s) => ` › ${childLabel(s)}`).join("")}
+          {era && ` · ${era}`}
+          {ago && ` · listed ${ago}`}
+          {q.sourceImages.length > 0 && ` · ${q.sourceImages.length + 1} photos`}
+        </p>
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <CategoryPicker item={`q:${q.id}`} current={q.category} options={options} favorites={favorites} />
+          {/* Sits by Move but belongs to the Approve form below (forms can't nest). */}
+          <label className="flex items-center gap-1 text-xs text-zinc-500" title="Featured on the home page, with the long write-up">
+            <input type="checkbox" name="featured" form={`approve-${q.id}`} />
+            Feature
+          </label>
+        </div>
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
+          <form id={`approve-${q.id}`} action={approveQueueItem} className="flex items-center gap-2">
+            <input type="hidden" name="id" value={q.id} />
+            <VoiceSelect />
+            <button className="rounded-md bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-500">
+              Approve
+            </button>
+          </form>
+          <form action={skipQueueItem}>
+            <input type="hidden" name="id" value={q.id} />
+            <button className="rounded-md border border-zinc-300 px-3 py-1.5 text-xs font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+              Skip
+            </button>
+          </form>
+        </div>
+      </div>
+    </li>
   );
 }

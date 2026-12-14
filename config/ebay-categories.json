@@ -1,0 +1,1376 @@
+{
+ "_why": "eBay's All Categories page (pasted by Chris, 2026-12-13): top level > second level > a few third-level names. Reference for naming and parenting category suggestions (config/taxonomy.json).",
+ "tree": {
+  "eBay Motors": {
+   "Parts & Accessories": [
+    "Car & Truck Parts & Accessories",
+    "Motorcycle & Scooter Parts & Accessories",
+    "Performance & Racing Parts",
+    "In-Car Technology, GPS & Security Devices",
+    "ATV, Side-by-Side & UTV Parts & Accessories",
+    "Boat Parts"
+   ],
+   "Other Vehicles & Trailers": [
+    "RVs & Campers",
+    "Commercial Trucks",
+    "Buses",
+    "Vehicle Trailers",
+    "Military Vehicles",
+    "Aircraft"
+   ],
+   "Motorcycles": [],
+   "Automotive Tools & Supplies": [
+    "Automotive Hand Tools",
+    "Automotive Shop Equipment & Supplies",
+    "Automotive Tool Boxes & Storage",
+    "Automotive Diagnostic Service Tools",
+    "Automotive Paints & Supplies",
+    "Automotive Air Tools"
+   ],
+   "Powersports": [
+    "ATVs",
+    "UTVs",
+    "Scooters & Mopeds",
+    "Snowmobiles",
+    "Personal Watercraft",
+    "Dune Buggies & Sand Rails"
+   ],
+   "Boats": [
+    "Powerboats & Motorboats",
+    "Fishing Boats",
+    "Sailboats",
+    "Other Boats"
+   ],
+   "Safety & Security Accessories": [
+    "Car & Truck Safety",
+    "Car & Truck Security"
+   ]
+  },
+  "Electronics": {
+   "Computers/Tablets & Networking": [
+    "Laptops & Netbooks",
+    "Computer Components & Parts",
+    "Desktops & All-In-One Computers",
+    "Tablets & eReaders",
+    "Computer Drives, Storage & Blank Media",
+    "Computer Monitors, Projectors & Accessories"
+   ],
+   "Cell Phones & Accessories": [
+    "Cell Phones & Smartphones",
+    "Portable Audio & Headphones",
+    "Cell Phone Accessories",
+    "Smart Watches",
+    "Cell Phone & Smartphone Parts",
+    "Cell Phone Cards & SIM Cards"
+   ],
+   "Video Games & Consoles": [
+    "Video Games",
+    "Video Game Consoles",
+    "Video Game Accessories",
+    "Video Game Merchandise",
+    "Video Game Replacement Parts & Tools",
+    "Video Game Strategy Guides & Cheats"
+   ],
+   "Cameras & Photo": [
+    "Digital Cameras",
+    "Camera Lenses & Filters",
+    "Film Photography Equipment",
+    "Camcorders",
+    "Camera, Drone & Photo Accessories",
+    "Vintage Movie & Photography Equipment"
+   ],
+   "TV, Video & Home Audio": [
+    "Home Audio Equipment",
+    "TV & Video Equipment",
+    "TV, Video & Audio Parts",
+    "TV, Video & Audio Accessories",
+    "Media Streamers",
+    "Other TV, Video & Home Audio Equipment"
+   ],
+   "Major Appliances": [
+    "Major Appliances Parts & Accessories",
+    "Refrigerators, Freezers, Parts & Accessories",
+    "Ranges & Cooking Appliances",
+    "Washers, Dryers, Parts & Accessories",
+    "Dishwashers",
+    "Other Major Home Appliances"
+   ],
+   "Vehicle Electronics & GPS": [
+    "Car Audio in Consumer Electronics",
+    "Car Audio & Video Installation Equipment",
+    "Car Video Monitors & Equipment",
+    "Car Electronics Accessories",
+    "Car GPS Units",
+    "Marine Audio in Consumer Electronics"
+   ],
+   "Surveillance & Smart Home Electronics": [
+    "Home Surveillance Systems",
+    "Smart Speakers, Hubs & Accessories",
+    "Other Smart Home Electronics",
+    "Smart Plugs"
+   ],
+   "Virtual Reality": [
+    "VR Headsets",
+    "Smartphone VR Headsets",
+    "VR Controllers & Motion Sensors",
+    "VR Headset, Controller & Sensor Parts",
+    "VR Cases, Covers & Skins",
+    "Other Virtual Reality Accessories"
+   ]
+  },
+  "Collectibles & Art": {
+   "Sports Mem, Cards & Fan Shop": [
+    "Sports Trading Cards & Accessories",
+    "Sports Fan Apparel & Souvenirs",
+    "Original Sport Autographed Items",
+    "Vintage Sports Memorabilia",
+    "Game Used Sports Memorabilia",
+    "Collectible Sports Stickers, Collections & Albums"
+   ],
+   "Collectibles": [
+    "Comic Books, Manga & Memorabilia",
+    "Collectible Knives, Swords, Blades, Armors & Accessories",
+    "Decorative Collectibles",
+    "Militaria",
+    "Kitchen & Home Collectibles",
+    "Collectible Advertising"
+   ],
+   "Coins & Paper Money": [
+    "World Coins",
+    "US Coins",
+    "US Paper Money",
+    "Bullion",
+    "World Paper Money",
+    "Ancient Coins"
+   ],
+   "Antiques": [
+    "Antique Furniture",
+    "Silver Antiques",
+    "Asian Antiques",
+    "Architectural & Garden Antiques",
+    "Antique Primitives",
+    "Maritime Antiques"
+   ],
+   "Dolls & Bears": [
+    "Dolls, Clothing & Accessories",
+    "Dollhouses & Dollhouse Miniatures",
+    "Teddy Bears, Clothing & Accessories",
+    "Paper Dolls, Paper Doll Clothes & Accessories"
+   ],
+   "Art": [
+    "Art Paintings",
+    "Art Prints",
+    "Art Photographs",
+    "Art Sculptures",
+    "Art Posters",
+    "Art Drawings"
+   ],
+   "Crafts": [
+    "Sewing Tools & Supplies",
+    "Yarn, Sewing & Needlecraft Supplies",
+    "Fabric",
+    "Art Supplies",
+    "Sculpting, Molding & Ceramics Craft Supplies",
+    "Scrapbooking & Paper Craft Supplies"
+   ],
+   "Pottery & Glass": [
+    "Decorative Cookware, Dinnerware & Serveware",
+    "Decorative Pottery & Glassware",
+    "Pottery & Glass Drinkware & Barware",
+    "Pottery & Glass Lamps, Lighting",
+    "Other Pottery & Glass",
+    "Pottery & Glass Price Guides & Publications"
+   ],
+   "Stamps": [
+    "European Stamps",
+    "United States Stamps",
+    "Middle Eastern Stamps",
+    "Asian Stamps",
+    "British Colony & Territory Stamps",
+    "Worldwide Stamps"
+   ],
+   "Entertainment Memorabilia": [
+    "Music Memorabilia",
+    "Movie Memorabilia",
+    "Original Autographed Entertainment Memorabilia",
+    "TV Memorabilia",
+    "Video Game Collectibles",
+    "Theater Memorabilia"
+   ]
+  },
+  "Home & Garden": {
+   "Home Décor": [
+    "Decorative Clocks",
+    "Decorative Accessories",
+    "Vases",
+    "Picture Frames",
+    "Home Décor Mirrors",
+    "Home Décor Plaques & Signs"
+   ],
+   "Yard, Garden & Outdoor Living": [
+    "Outdoor Power Equipment",
+    "Lawn Mowers, Parts & Accessories",
+    "Plants, Seeds & Bulbs",
+    "Pools & Spas",
+    "Patio & Garden Furniture",
+    "Outdoor Heating, Cooking & Eating"
+   ],
+   "Kitchen, Dining & Bar": [
+    "Small Kitchen Appliances",
+    "Dinnerware & Serveware",
+    "Kitchen, Dining & Bar Storage Equipment",
+    "Flatware, Knives & Cutlery",
+    "Kitchen Tools & Gadgets",
+    "Cookware"
+   ],
+   "Furniture": [
+    "Tables",
+    "Sofas, Armchairs & Couches",
+    "Chairs",
+    "Beds & Headboards",
+    "Dining Furniture Sets",
+    "Cabinets & Cupboards"
+   ],
+   "Tools & Workshop Equipment": [
+    "Power Tools",
+    "Hand Tools",
+    "Power Tool & Air Tool Accessories",
+    "Air Tools & Air Compressors",
+    "Tool Boxes & Storage",
+    "Workshop Equipment"
+   ],
+   "Home Improvement": [
+    "Home HVAC, Parts & Accessories",
+    "Building & Hardware Supplies",
+    "Electrical Supplies",
+    "Home Plumbing & Fixtures",
+    "Home Security Equipment",
+    "Other Home Improvement Supplies"
+   ],
+   "Bedding": [
+    "Bed Sheets",
+    "Blankets & Throws",
+    "Quilts, Bedspreads & Coverlets",
+    "Duvet Covers & Bedding Sets",
+    "Comforters & Sets",
+    "Bed Pillows"
+   ],
+   "Lamps, Lighting & Ceiling Fans": [
+    "Lamps",
+    "Chandeliers & Ceiling Fixtures",
+    "Light Bulbs",
+    "Ceiling Fans",
+    "Wall Lighting Fixtures",
+    "Lighting Parts"
+   ],
+   "Household Supplies & Cleaning": [
+    "Vacuum Cleaners",
+    "Home Organization Supplies",
+    "Vacuum Cleaner Parts",
+    "General Household Supplies",
+    "Household Laundry Supplies",
+    "Household Cleaning Products"
+   ],
+   "Bath": [
+    "Bathroom Supplies & Accessories",
+    "Showers, Bathtubs & Parts",
+    "Bathroom Sinks & Vanities",
+    "Shower & Bathtub Accessories",
+    "Toilets & Bidets",
+    "Medicine Cabinets"
+   ],
+   "Greeting Cards & Party Supply": [
+    "Party Supplies",
+    "Gift Wrapping Supplies",
+    "Greeting Cards & Invitations",
+    "Gift Baskets",
+    "Other Gift & Party Supplies",
+    "Personal Stationery & Note Pads"
+   ],
+   "Food & Beverages": [
+    "Pantry",
+    "Coffee, Tea & Soft Drinks",
+    "Beer, Wine & Spirits",
+    "Cheese",
+    "Other Food & Beverages",
+    "Ice Cream"
+   ],
+   "Rugs & Carpets": [
+    "Area Rugs",
+    "Door Mats & Floor Mats",
+    "Leather, Fur & Sheepskin Rugs",
+    "Runner Rugs",
+    "Stair Treads",
+    "Carpet Tiles"
+   ],
+   "Candles & Home Fragrance": [
+    "Candle Holders & Accessories",
+    "Candles",
+    "Home Fragrance"
+   ],
+   "Holiday & Seasonal Décor": [
+    "Seasonal Ornaments",
+    "Christmas Trees",
+    "String Lights",
+    "Advent Calendars",
+    "Seasonal Yard Décor",
+    "Seasonal Figurines"
+   ],
+   "Window Treatments & Hardware": [
+    "Window Curtains & Drapes",
+    "Window Blinds & Shades",
+    "Curtain Rods & Hardware",
+    "Window Film",
+    "Window Shutters",
+    "Window Treatment Replacement Parts"
+   ],
+   "Kids & Teens at Home": [
+    "Kids' & Teens' Furniture",
+    "Kids' & Teens' Bedding",
+    "Kids' & Teens' Home Décor & Organization",
+    "Kids' & Teens' Kitchen & Dining Supplies",
+    "Kids' & Teens' Bathroom Accessories",
+    "Kids' & Teens' Lighting Fixtures"
+   ],
+   "Pillows": [],
+   "Wedding Supplies": [
+    "Wedding Venue Decorations",
+    "Wedding Cake Toppers",
+    "Wedding Centerpieces & Table Décor",
+    "Wedding Cake Stands & Plates",
+    "Wedding Favors",
+    "Wedding Flowers, Petals & Garlands"
+   ],
+   "Kitchen Fixtures": [
+    "Kitchen Faucets",
+    "Kitchen Cabinets",
+    "Kitchen Sinks",
+    "Kitchen Cabinet Doors & Drawer Fronts",
+    "Kitchen Countertops",
+    "Kitchen Sink Parts"
+   ]
+  },
+  "Clothing, Shoes & Accessories": {
+   "Women": [
+    "Women's Clothing",
+    "Women's Bags & Handbags",
+    "Women's Shoes",
+    "Women's Accessories"
+   ],
+   "Men": [
+    "Men's Clothing",
+    "Men's Shoes",
+    "Men's Accessories",
+    "Men's Jewelry"
+   ],
+   "Kids": [
+    "Girls' Clothing, Shoes & Accessories",
+    "Boy's Clothing, Shoes & Accessories",
+    "Unisex Kids",
+    "Kids' Backpacks & Bags"
+   ],
+   "Specialty": [
+    "Vintage Clothing, Shoes & Accessories",
+    "Costume, Reenactment & Theater Apparel",
+    "Wedding & Formal Wear",
+    "Uniforms & Work Clothing",
+    "World & Traditional Clothing",
+    "Dance Specialty Clothing"
+   ]
+  },
+  "Toys & Hobbies": {
+   "Collectible Card Games": [
+    "Collectible Card Game Singles",
+    "Sealed Collectible Card Game Boxes",
+    "Sealed Collectible Card Game Packs",
+    "Sealed Collectible Card Game Decks & Kits",
+    "Sealed Collectible Card Game Cases",
+    "Collectible Card Game Sets"
+   ],
+   "Action Figures & Accessories": [
+    "Action Figures",
+    "Action Figures Playsets",
+    "Action Figures Accessories",
+    "Action Figures Parts",
+    "Action Figures Mixed Lots",
+    "Action Figures Supplies & Storage"
+   ],
+   "Diecast & Toy Vehicles": [
+    "Diecast Cars, Trucks & Vans",
+    "Diecast Racing Cars",
+    "Diecast Farm Vehicles",
+    "Diecast Aircraft & Spacecraft",
+    "Diecast Construction Equipment",
+    "Diecast Motorcycles & ATVs"
+   ],
+   "Building Toys": [
+    "LEGO (R) Building Toys",
+    "Building Toys & Blocks"
+   ],
+   "Games": [
+    "Board & Traditional Games",
+    "Miniatures & War Games",
+    "Electronic Games",
+    "Chess",
+    "Card Games & Poker",
+    "Game Pieces & Parts"
+   ],
+   "Model Railroads & Trains": [
+    "Model Railroads & Trains",
+    "Model Railroad & Train Power & Controls",
+    "Model Railroad & Train Books & Guides",
+    "Model Railroads & Trains Mixed Lots",
+    "Model Railroad & Train Storage & Display"
+   ],
+   "Radio Control & Control Line": [
+    "Hobby RC Model Vehicles & Kits",
+    "Hobby RC Model Vehicle Parts & Accessories",
+    "Remote-Controlled Toys",
+    "Control Line & Freeflight Models & Kits",
+    "Control Line Tether Car Models & Kits",
+    "Hobby RC Simulators"
+   ],
+   "Stuffed Animals": [
+    "Vintage Stuffed Animals",
+    "Other Stuffed Animals",
+    "Jellycat Stuffed Animals",
+    "Webkinz & Lil'Kinz Stuffed Animals",
+    "Disney Stuffed Animals",
+    "Steiff Stuffed Animals"
+   ],
+   "Preschool Toys & Pretend Play": [
+    "Fisher-Price Preschool Toys",
+    "Littlest Pet Shop Toys",
+    "Playmobil Preschool Toys",
+    "Pretend Play Kitchens",
+    "Puppets",
+    "Little Tikes Preschool Toys"
+   ],
+   "Vintage & Antique Toys": [
+    "Other Vintage & Antique Toys",
+    "Vintage & Antique Cap Guns",
+    "Vintage & Antique Play Sets",
+    "Vintage & Antique Tin Toys",
+    "Vintage & Antique Cowboy & Western Toys",
+    "Vintage & Antique Cast Iron Toys"
+   ],
+   "Electronic, Battery & Wind-Up": [
+    "Electronic & Interactive Toys",
+    "Battery Operated Toys",
+    "Wind-Up & Walking Toys",
+    "Friction Toys"
+   ],
+   "Models & Kits": [
+    "Automotive Models & Kits",
+    "Aircraft Models & Kits",
+    "Boat & Ship Models & Kits",
+    "Model & Kit Tools, Supplies & Engines",
+    "Figure Models & Kits",
+    "Spacecraft Models & Kits"
+   ],
+   "Outdoor Toys & Structures": [
+    "Tricycles & Ride On Toys",
+    "Dart Guns & Soft Darts",
+    "Pedal Cars",
+    "Sand & Water Toys",
+    "Inflatable Bouncers",
+    "Outdoor Swings, Slides & Gyms"
+   ],
+   "Beanbag Plush": [
+    "Ty Beanbag Plushies",
+    "Grateful Dead Beanbag Plushies",
+    "Disney Beanbag Plushies",
+    "Bammers & Bamm Beanos",
+    "Meanies Beanbag Plushies",
+    "Other Beanbag Plushies"
+   ],
+   "Slot Cars": [
+    "HO Scale Slot Cars",
+    "1/32 Scale Slot Cars",
+    "1/24 Scale Slot Cars",
+    "1/43 Scale Slot Cars",
+    "Slot Car Accessories",
+    "Other Slot Cars"
+   ],
+   "Puzzles": [
+    "Contemporary Puzzles",
+    "Vintage Puzzles"
+   ],
+   "Fast Food & Cereal Premiums": [
+    "Fast Food Premiums",
+    "Cereal Premiums",
+    "Other Fast Food & Cereal Toys"
+   ],
+   "Robots, Monsters & Space Toys": [
+    "Monster Toys",
+    "Robot Toys",
+    "Space Toys"
+   ],
+   "Educational": [
+    "Electronic Learning Toys",
+    "Science & Nature Educational Toys",
+    "Alphabet & Language Toys",
+    "Other Educational Toys",
+    "Mathematics Toys",
+    "Music & Art Educational Toys"
+   ],
+   "Toy Soldiers": [
+    "Toy Soldiers (1970-Now)",
+    "Toy Soldiers (Pre-1970)"
+   ]
+  },
+  "Sporting Goods": {
+   "Hunting": [
+    "Gun Parts",
+    "Hunting Scopes, Optics & Lasers",
+    "Hunting Holsters, Belts & Pouches",
+    "Hunting Clothing, Shoes & Accessories",
+    "Reloading Press & Equipment",
+    "Vintage Hunting Equipment"
+   ],
+   "Cycling": [
+    "Bikes",
+    "Bike Components & Parts",
+    "Vintage Cycling Equipment",
+    "Bike Frames",
+    "Electric Bikes",
+    "Bicycle Tires, Tubes & Wheels"
+   ],
+   "Golf": [
+    "Golf Clubs & Equipment",
+    "Golf Clothing, Shoes & Accessories",
+    "Golf Club Components",
+    "Golf Accessories",
+    "Vintage Golf Equipment",
+    "Golf Tech"
+   ],
+   "Outdoor Sports": [
+    "Air Guns & Slingshots",
+    "Archery Equipment",
+    "Equestrian Equipment",
+    "Scooters",
+    "Airsoft Equipment",
+    "Skateboarding & Longboarding Equipment"
+   ],
+   "Fishing": [
+    "Fishing Reels",
+    "Fishing Rods & Poles",
+    "Vintage Fishing Equipment",
+    "Fishing Baits, Lures & Flies",
+    "Fishing Equipment",
+    "Fishing Clothing, Shoes & Accessories"
+   ],
+   "Team Sports": [
+    "Baseball & Softball Equipment",
+    "Soccer Equipment",
+    "Football Gear",
+    "Bowling Equipment",
+    "Field, Ice & Roller Hockey Gear",
+    "Basketball Equipment"
+   ],
+   "Fitness, Running & Yoga": [
+    "Cardio Equipment",
+    "Strength Training Equipment",
+    "Fitness Technology",
+    "Fitness Equipment & Gear",
+    "Fitness & Running Shoes",
+    "Exercise Clothing & Accessories"
+   ],
+   "Camping & Hiking": [
+    "Camping Tents & Canopies",
+    "Camping & Hiking Backpacks & Bags",
+    "Camping Cooking Supplies",
+    "Camping & Hiking Lighting",
+    "Camping & Hiking Clothing",
+    "Camping & Hiking Knives & Tools"
+   ],
+   "Winter Sports": [
+    "Skiing, Snowboarding & Snowshoeing",
+    "Winter Sports Clothing",
+    "Ice Skating Equipment",
+    "Sledding Equipment",
+    "Other Winter Sports",
+    "Winter Sports Tech"
+   ],
+   "Water Sports": [
+    "Kayaking, Canoeing & Rafting Equipment",
+    "Scuba & Snorkeling Equipment",
+    "Surfing Equipment",
+    "Wakeboarding & Waterskiing Equipment",
+    "Swimwear & Safety Equipment",
+    "Wetsuits & Drysuits"
+   ],
+   "Boxing, Martial Arts & MMA": [
+    "Boxing & Martial Arts Apparel & Accessories",
+    "Boxing Gloves",
+    "Boxing & MMA Training Equipment & Supplies",
+    "Boxing & MMA Protective Gear",
+    "Martial Arts Weapons",
+    "Martial Arts Gloves"
+   ],
+   "Indoor Games": [
+    "Billiards Equipment",
+    "Table Tennis Equipment",
+    "Dart Equipment",
+    "Foosball Equipment",
+    "Other Indoor Games",
+    "Air Hockey Equipment"
+   ],
+   "Tennis & Racquet Sports": [
+    "Tennis Equipment",
+    "Tennis & Racquet Sport Apparel & Accessories",
+    "Other Tennis & Racquet Sports",
+    "Badminton Equipment",
+    "Racquetball Equipment",
+    "Squash Equipment"
+   ],
+   "Tactical & Duty Gear": [
+    "Tactical Bags & Packs",
+    "Hunting & Tactical Clothing",
+    "Tactical Body Armor & Plates",
+    "Tactical Chest Rigs & Tactical Vests",
+    "Hunting & Tactical Footwear",
+    "Hunting/Tactical Hats & Headwear"
+   ],
+   "Wholesale Lots": [
+    "Golf Equipment Wholesale Lots",
+    "Fishing Equipment Wholesale Lots",
+    "Paintball Equipment Wholesale Lots",
+    "Other Wholesale Sporting Goods",
+    "Hunting Equipment Wholesale Lots",
+    "Cycling Equipment Wholesale Lots"
+   ],
+   "Other Sporting Goods": []
+  },
+  "Books, Movies & Music": {
+   "Musical Instruments & Gear": [
+    "Guitars & Basses",
+    "Pro Audio Equipment",
+    "Pianos, Keyboards & Organs",
+    "Percussion Instruments",
+    "Wind & Woodwind Instruments",
+    "Brass Instruments"
+   ],
+   "Books & Magazines": [
+    "Books",
+    "Magazines",
+    "Antiquarian & Collectible Books",
+    "Textbooks, Educational & Reference Books",
+    "Catalogs",
+    "Audiobooks"
+   ],
+   "Music": [
+    "Vinyl Records",
+    "Music CDs",
+    "Music Cassettes",
+    "Other Music Formats",
+    "Audio Media Accessories",
+    "Music NFTs"
+   ],
+   "Movies & TV": [
+    "DVDs & Blu-ray Discs",
+    "VHS Tapes",
+    "Movie Film Stock",
+    "LaserDisc Movies",
+    "Other Movie Formats",
+    "Movie UMDs"
+   ]
+  },
+  "Health & Beauty": {
+   "Fragrances": [
+    "Fragrances for Women",
+    "Fragrances for Men",
+    "Unisex Fragrances",
+    "Fragrances for Children"
+   ],
+   "Hair Care & Styling": [
+    "Hair Styling Devices",
+    "Hair Extensions & Wigs",
+    "Shampoos & Conditioners",
+    "Hair Styling Products",
+    "Hair Loss Treatments",
+    "Hair Color Products"
+   ],
+   "Makeup": [
+    "Face Makeup Products",
+    "Lip Makeup",
+    "Eye Makeup",
+    "Makeup Bags & Cases",
+    "Makeup Tools & Accessories",
+    "Makeup Sets & Kits"
+   ],
+   "Skin Care": [
+    "Anti-Aging Products",
+    "Skin Care Moisturizers",
+    "Skin Brightening Creams",
+    "Skin Cleansers & Toners",
+    "Acne & Blemish Treatments",
+    "Lip Balm & Treatments"
+   ],
+   "Vitamins & Lifestyle Supplements": [
+    "Vitamin & Mineral Health Supplements",
+    "Weight Management Supplements",
+    "Dietary Sports Supplements",
+    "Endurance & Energy Bars, Drinks & Pills",
+    "Dietary Supplements",
+    "Other Vitamins & Supplements"
+   ],
+   "Health Care": [
+    "Over-The-Counter Medications & Treatments",
+    "Diabetic Care",
+    "Medical Monitoring & Testing Equipment",
+    "First Aid Products",
+    "Sleeping Aids"
+   ],
+   "Vision Care": [
+    "Eyeglass Frames",
+    "Eyeglass Cases & Storage",
+    "Reading Glasses",
+    "Eye Drops & Wash",
+    "Special Purpose Eyeglasses for Vision Care",
+    "Low Vision Magnifiers"
+   ],
+   "Medical & Mobility": [
+    "Mobility/Walking Equipment",
+    "Daily Living Aids",
+    "Orthopedic Products & Supports",
+    "Mobility Furniture & Fixtures"
+   ],
+   "Bath & Body": [
+    "Deodorants & Antiperspirants",
+    "Body Washes & Shower Gels",
+    "Body Bar Soaps",
+    "Body Sprays & Mists",
+    "Body Powders",
+    "Hand Washes"
+   ],
+   "Shaving & Hair Removal": [
+    "Electric Shaver Parts",
+    "Razors & Razor Blades",
+    "Shaving Creams, Foams & Gels",
+    "Aftershave Balms & Lotions",
+    "Hair Removal Creams & Sprays",
+    "Tweezers"
+   ],
+   "Massage": [
+    "Body Massagers",
+    "Electric Massage Chairs",
+    "Massage Tables & Chairs",
+    "Massage Oils & Lotions",
+    "Massage Stones & Rocks",
+    "Massage Pillows & Bolsters"
+   ],
+   "Natural & Alternative Remedies": [
+    "Herbal Remedies & Resins",
+    "Aromatherapy Supplies",
+    "Magnetic Therapy Devices",
+    "Light Therapy",
+    "Other Natural & Alternative Remedies",
+    "Ion Foot Baths"
+   ],
+   "Nail Care, Manicure & Pedicure": [
+    "Nail Polish & Powders",
+    "Nail Care Tools",
+    "Nail Art Products",
+    "Nail Care Spas, Baths & Devices",
+    "Nail Care & Treatments",
+    "Nail Practice & Display Products"
+   ],
+   "Oral Care": [
+    "Electric Oral & Dental Care",
+    "Toothpaste",
+    "Teeth Whitening Products",
+    "Dental Floss & Flossers",
+    "Standard Toothbrushes",
+    "Temporary Teeth & Supplies"
+   ],
+   "Sun Protection & Tanning": [
+    "Sunscreen Products",
+    "Tanning Beds & Booths",
+    "Tanning Lotions",
+    "Self-Tanning Products",
+    "After Sun Skin Care",
+    "Airbrush Tanning Systems & Kits"
+   ],
+   "Salon & Spa Equipment": [
+    "Stylist Stations & Furniture",
+    "Salon Scissors & Shears",
+    "Professional Facial Machines",
+    "Hair & Makeup Mannequins",
+    "Backwash Units & Shampoo Bowls",
+    "Salon & Spa Sterilizers & Towel Warmers"
+   ],
+   "Tattoos & Body Art": [
+    "Tattoo Machines",
+    "Temporary Tattoos",
+    "Tattoo Removal Machines",
+    "Tattoo Supplies",
+    "Other Tattoos & Body Art",
+    "Tattoo Complete Kits"
+   ],
+   "Baby Safety & Health": [
+    "Baby Monitors",
+    "Baby Safety Gates",
+    "Baby Bed Rails",
+    "Toddler Safety Harnesses",
+    "Baby Proofing",
+    "Baby Hearing Protection Earmuffs"
+   ],
+   "Wholesale Lots": [
+    "Beauty & Personal Care Wholesale Lots",
+    "Other Health & Beauty Wholesale Lots",
+    "Wholesale Medical & Special Needs",
+    "Health Care Wholesale Lots"
+   ],
+   "Other Health & Beauty": []
+  },
+  "Business & Industrial": {
+   "Heavy Equipment, Parts & Attachments": [
+    "Heavy Equipment Parts & Accessories",
+    "Heavy Equipment",
+    "Heavy Equipment Attachments"
+   ],
+   "Restaurant & Food Service": [
+    "Food Trucks, Trailers & Carts",
+    "Commercial Kitchen Equipment",
+    "Vending Machines & Dispensers",
+    "Commercial Refrigeration Equipment",
+    "Commercial Bar & Beverage Equipment",
+    "Restaurant Furniture, Signs & Décor"
+   ],
+   "Healthcare, Lab & Dental": [
+    "Medical & Lab Equipment, Devices",
+    "Handpieces & Instruments",
+    "Medical, Lab & Dental Supplies",
+    "Medical, Lab & Caregiving Furniture",
+    "Medical/Lab Equipment Attachments & Accessories",
+    "Other Healthcare, Lab & Dental"
+   ],
+   "CNC, Metalworking & Manufacturing": [
+    "Welding & Soldering Equipment",
+    "Metalworking Equipment",
+    "Raw Materials",
+    "Textile & Apparel Equipment",
+    "Metalworking Inspection & Measurement",
+    "Woodworking Equipment"
+   ],
+   "Electrical Equipment & Supplies": [
+    "Electronic Components & Semiconductors",
+    "Circuit Breakers & Disconnectors",
+    "Wire, Cable & Conduit",
+    "Electrical Boxes, Panels & Boards",
+    "Industrial Switches",
+    "Industrial Transformers"
+   ],
+   "Industrial Automation & Motion Controls": [
+    "Industrial Electric Motors",
+    "Control Systems & PLCs",
+    "Component Sensors",
+    "Other Automation Equipment",
+    "Drives & Starters",
+    "Industrial Mechanical Power Transmission"
+   ],
+   "Light Equipment & Tools": [
+    "Industrial Generators",
+    "Pipe Tools",
+    "Electrical Tools",
+    "Industrial Stationary Engines, Parts & Accessories",
+    "Industrial Hand Tools",
+    "Industrial Light Saws"
+   ],
+   "Hydraulics, Pneumatics, Pumps & Plumbing": [
+    "Pumps & Pump Accessories",
+    "Valves & Manifolds",
+    "Air Compressors & Blowers",
+    "Fittings & Adapters",
+    "Hydraulic & Pneumatic Cylinders",
+    "Pump & Flow Controllers"
+   ],
+   "Test, Measurement & Inspection": [
+    "Test Meters & Detectors",
+    "Analyzers & Data Acquisition Equipment",
+    "Levels & Surveying Equipment",
+    "Signal Sources & Signal Conditioning Equipment",
+    "Testers & Calibrators",
+    "Test, Measurement & Inspection Cameras & Imaging Equipment"
+   ],
+   "Office": [
+    "Office Equipment",
+    "Office Supplies",
+    "Office Furniture",
+    "Projectors & Presentation Equipment",
+    "Telecom Systems",
+    "Microfilm & Microfiche"
+   ],
+   "Facility Maintenance & Safety": [
+    "Personal Protective Equipment (PPE)",
+    "Access Control Equipment",
+    "Public Safety Staff Equipment",
+    "Industrial Fire Protection Equipment",
+    "Industrial Surveillance & Alarm Equipment",
+    "Safety Signs & Traffic Control"
+   ],
+   "Material Handling": [
+    "Warehouse Loading & Unloading",
+    "Packing & Shipping",
+    "Hoists, Winches & Rigging",
+    "Shelving & Storage",
+    "Warehouse Carts & Trucks",
+    "Ladders, Scaffolding & Platforms"
+   ],
+   "Retail & Services": [
+    "Point of Sale & Money Handling",
+    "Mannequins & Dress Forms",
+    "Dry Cleaning & Laundromat Equipment",
+    "Retail Racks & Fixtures",
+    "Retail Shopping Carts & Baskets",
+    "Business Signs"
+   ],
+   "Agriculture & Forestry": [
+    "Livestock Supplies",
+    "Forestry Equipment & Supplies",
+    "Other Agriculture & Forestry Equipment",
+    "Agriculture & Forestry GPS & Guidance Equipment",
+    "Agriculture & Forestry Wholesale Lots"
+   ],
+   "HVAC & Refrigeration": [
+    "HVAC & Refrigeration Tools",
+    "Industrial HVAC & Refrigeration: Parts & Accessories",
+    "Industrial HVAC & Refrigeration Components",
+    "Other HVAC & Refrigeration",
+    "Industrial HVAC Systems",
+    "Industrial Heating & Cooling Appliances"
+   ],
+   "Printing & Graphic Arts": [
+    "Commercial Screen & Specialty Printing Equipment",
+    "Bindery & Finishing Equipment",
+    "Plotters & Wide Format Printers",
+    "Printing & Graphics Essentials",
+    "Commercial Printing Essentials",
+    "Commercial Printing Presses"
+   ],
+   "Modular & Prefabricated Buildings": [],
+   "Cleaning & Janitorial Supplies": [
+    "Floor & Upholstery Cleaning",
+    "Pressure Washers, Parts & Accessories",
+    "Cleaners & Disinfectants",
+    "Manual Cleaning Equipment",
+    "Other Cleaning & Janitorial Supplies",
+    "Pest Control"
+   ],
+   "Fasteners & Hardware": [
+    "Industrial Screws & Bolts",
+    "Other Industrial Fasteners & Hardware",
+    "Industrial Magnets",
+    "Industrial Hardware Washers",
+    "Industrial Clamps, Ties & Cords",
+    "Industrial Fastener Nuts"
+   ],
+   "Building Materials & Supplies": [
+    "Industrial Paint, Coatings & Supplies",
+    "Industrial Insulation & Accessories",
+    "Commercial Doors & Door Hardware",
+    "Other Industrial Building Materials & Supplies",
+    "Industrial Windows & Window Hardware",
+    "Vintage Construction Equipment"
+   ]
+  },
+  "Jewelry & Watches": {
+   "Watches, Parts & Accessories": [
+    "Watches",
+    "Watch Accessories",
+    "Watch Parts, Tools & Guides",
+    "Wholesale Watches"
+   ],
+   "Fine Jewelry": [
+    "Fine Rings",
+    "Fine Necklaces & Pendants",
+    "Fine Bracelets & Charms",
+    "Fine Earrings",
+    "Fine Brooches & Pins",
+    "Fine Jewelry Sets"
+   ],
+   "Fashion Jewelry": [
+    "Fashion Necklaces & Pendants",
+    "Fashion Bracelets & Charms",
+    "Fashion Earrings",
+    "Fashion Rings",
+    "Fashion Brooches & Pins",
+    "Fashion Jewelry Sets"
+   ],
+   "Vintage & Antique Jewelry": [
+    "Vintage & Antique Necklaces & Pendants",
+    "Vintage & Antique Collections & Lots",
+    "Vintage & Antique Brooches & Pins",
+    "Vintage & Antique Rings",
+    "Vintage & Antique Bracelets & Charms",
+    "Vintage & Antique Earrings"
+   ],
+   "Ethnic, Regional & Tribal": [
+    "Ethnic & Regional Necklaces & Pendants",
+    "Ethnic & Regional Bracelets & Charms",
+    "Ethnic & Regional Rings",
+    "Ethnic & Regional Earrings",
+    "Ethnic & Regional Brooches & Pins",
+    "Ethnic & Regional Jewelry Sets"
+   ],
+   "Engagement & Wedding": [
+    "Engagement Rings",
+    "Engagement & Wedding Ring Sets",
+    "Wedding & Anniversary Bands"
+   ],
+   "Loose Diamonds & Gemstones": [
+    "Loose Gemstones",
+    "Loose Diamonds",
+    "Loose Cubic Zirconia"
+   ],
+   "Jewelry Care, Design & Repair": [
+    "Jewelry Boxes, Organizers & Packaging",
+    "Jewelry Tools & Workbenches",
+    "Jewelry Settings",
+    "Jewelry Cleaners & Polish",
+    "Jewelry Findings",
+    "Jewelry for Parts or Repair"
+   ],
+   "Handcrafted & Artisan Jewelry": [
+    "Handcrafted Necklaces & Pendants",
+    "Handcrafted Bracelets & Charms",
+    "Handcrafted Rings",
+    "Handcrafted Earrings",
+    "Handcrafted Brooches & Pins",
+    "Handcrafted Jewelry Sets"
+   ],
+   "Jewelry Mixed Lots": [],
+   "Body Jewelry": [],
+   "Loose Beads": [],
+   "Other Jewelry": []
+  },
+  "Baby Essentials": {
+   "Baby": [
+    "Baby & Toddler Clothing",
+    "Baby Shoes",
+    "Baby Accessories"
+   ],
+   "Strollers & Accessories": [
+    "Strollers",
+    "Stroller Parts",
+    "Stroller Accessories",
+    "Other Strollers"
+   ],
+   "Feeding": [
+    "Baby Bottle Feeding",
+    "Baby High Chairs",
+    "Breastfeeding/Nursing",
+    "Baby Cups, Dishes & Utensils",
+    "Baby Bottle & Food Warmers",
+    "Baby Pacifiers"
+   ],
+   "Nursery Bedding": [
+    "Nursery Blankets & Throws",
+    "Nursery Bedding Sets",
+    "Baby Sleeping Bags & Sleepsacks",
+    "Crib Quilts & Coverlets",
+    "Nursery Sheets & Sets",
+    "Baby Pillows"
+   ],
+   "Toys for Baby": [
+    "Developmental Baby Toys",
+    "Plush Baby Toys",
+    "Crib Toys",
+    "Baby Gyms, Play Mats & Jigsaw Mats",
+    "Baby Rattles",
+    "Baby Blocks & Sorters"
+   ],
+   "Diapering": [
+    "Diaper Bags",
+    "Baby Disposable Diapers",
+    "Baby Cloth Diapers",
+    "Baby Wipes",
+    "Baby Changing Pads & Covers",
+    "Diaper Disposal Supplies"
+   ],
+   "Baby Gear": [
+    "Baby Playpens & Play Yards",
+    "Baby Swings",
+    "Baby Bouncers & Vibrating Chairs",
+    "Baby Walkers",
+    "Baby Jumpers",
+    "Baby Activity Centers"
+   ],
+   "Nursery Furniture": [
+    "Bassinets & Cradles",
+    "Cribs",
+    "Baby Rockers & Gliders",
+    "Changing Tables",
+    "Crib Mattresses",
+    "Baby Dressers"
+   ],
+   "Car Safety Seats": [
+    "Baby Car Seat Accessories",
+    "Convertible Baby Car Seats (5-40lbs)",
+    "Child Car Booster Seats up to 80lbs",
+    "Infant Car Seats (5-20lbs)"
+   ],
+   "Carriers, Slings & Backpacks": [],
+   "Bathing & Grooming": [
+    "Baby Bath Tubs",
+    "Skincare for Babies",
+    "Baby Towels & Washcloths",
+    "Baby Shampoos & Soaps",
+    "Baby Health & Grooming Products",
+    "Baby Bathing Accessories"
+   ],
+   "Nursery Décor": [
+    "Nursery Mobiles",
+    "Nursery Wall Décor",
+    "Nursery Lamps & Shades",
+    "Nursery Night Lights",
+    "Nursery Mats & Rugs",
+    "Nursery Boxes & Storage"
+   ],
+   "Children's Jewelry": [
+    "Children's Bracelets & Charms",
+    "Children's Earrings",
+    "Children's Necklaces & Pendants",
+    "Children's Rings",
+    "Children's Jewelry Sets"
+   ],
+   "Keepsakes & Baby Announcements": [
+    "Baby Books & Albums",
+    "Baby Picture Frames",
+    "Baby Keepsake Boxes",
+    "Baby Handprint Kits",
+    "Tooth Fairy Pillows",
+    "Birth Announcements & Cards"
+   ],
+   "Potty Training": [],
+   "Wholesale Lots": [],
+   "Other Baby": []
+  },
+  "Pet Supplies": {
+   "Fish & Aquariums": [
+    "Live Aquarium Fish",
+    "Aquariums & Tanks",
+    "Live Aquarium Invertebrates",
+    "Aquarium Decorations",
+    "Aquarium Filters",
+    "Aquarium Lighting & Bulbs"
+   ],
+   "Dog Supplies": [
+    "Dog Clothing & Shoes",
+    "Dog Transport & Travel Supplies",
+    "Dog Grooming Supplies",
+    "Dog Collars",
+    "Dog Houses",
+    "Dog Training & Obedience Supplies"
+   ],
+   "Cat Supplies": [
+    "Cat Furniture & Scratchers",
+    "Cat Litter Boxes",
+    "Cat Food Supplies",
+    "Cat Toys",
+    "Cat Beds",
+    "Cat Dishes, Feeders & Fountains"
+   ],
+   "Bird Supplies": [
+    "Bird Cages",
+    "Bird Incubators",
+    "Bird Feeders",
+    "Other Bird Supplies",
+    "Bird Perches",
+    "Bird Food & Treats"
+   ],
+   "Small Animal Supplies": [
+    "Small Animal Cages, Hutches & Enclosures",
+    "Small Animal Exercise & Toys",
+    "Small Animal Feeding & Watering Equipment",
+    "Small Animal Beds, Hammocks & Nesters",
+    "Small Animal Collars, Leads & Harnesses",
+    "Small Animal Food & Treats"
+   ],
+   "Reptile Supplies": [],
+   "Backyard Poultry Supplies": [],
+   "Pet Memorials & Urns": [],
+   "Trackers": [],
+   "Cameras": [],
+   "Wholesale Lots": [],
+   "Other Pet Supplies": []
+  },
+  "Tickets & Travel": {
+   "Travel": [
+    "Travel Luggage",
+    "Vintage Luggage & Vintage Travel Accessories",
+    "Travel Lodging",
+    "Travel Accessories",
+    "Travel Luggage Accessories",
+    "Other Travel Items"
+   ],
+   "Tickets & Experiences": [
+    "Sports Tickets",
+    "Concert Tickets",
+    "Other Tickets & Experiences",
+    "Theme Park & Club Passes",
+    "Theater Tickets",
+    "Parking Passes"
+   ]
+  },
+  "Everything Else": {
+   "Funeral & Cemetery": [
+    "Cemetery Plots",
+    "Funeral Caskets",
+    "Cremation Urns",
+    "Cemetery Headstones & Grave Markers",
+    "Other Funeral & Cemetery Items",
+    "Funeral Casket Parts & Accessories"
+   ],
+   "Personal Security": [
+    "Personal Security Stun Guns",
+    "Personal Security Pepper Spray",
+    "Personal Security Handcuffs",
+    "Other Personal Security Products",
+    "Personal Security Safes",
+    "Personal Security Surveillance Cameras"
+   ],
+   "Metaphysical": [
+    "Psychic & Paranormal Items",
+    "Tarot Cards",
+    "Crystal Healing Items",
+    "Feng Shui Items",
+    "Wiccan Products",
+    "Metaphysical Reiki"
+   ],
+   "Weird Stuff": [
+    "Really Weird Stuff",
+    "Totally Bizarre Stuff",
+    "Slightly Unusual Stuff"
+   ],
+   "eBay Special Offers": [
+    "Gifts that Give Back",
+    "eBay Special Offer 1",
+    "eBay Special Offer 3"
+   ],
+   "Religious Products & Supplies": [
+    "Religious Bible Covers & Accessories",
+    "Religious Rosaries",
+    "Communion Products & Supplies",
+    "Religious Educational Materials",
+    "Religious Crosses",
+    "Religious Clothing & Supplies"
+   ],
+   "Genealogy": [
+    "Genealogy Family Trees",
+    "Genealogy Coat of Arms",
+    "Genealogy City & State Directories",
+    "Genealogy County & State History",
+    "Genealogy Birth, Marriage & Death Records",
+    "Other Genealogy Items"
+   ],
+   "Every Other Thing": [],
+   "Career Development & Education": [
+    "Healthcare & Nursing Career Development Essentials",
+    "Real Estate Career Development Essentials",
+    "Certification & Licenses Career Development Essentials",
+    "Computer & Technical Career Development Essentials",
+    "Marketing Career Development Essentials",
+    "Other Education & Career Development Essentials"
+   ],
+   "Personal Development": [
+    "Personal Finance Products",
+    "Other Personal Development Products",
+    "Leadership & Self-Confidence Products",
+    "Memory Improvement Products"
+   ],
+   "Reward Points & Incentives": [],
+   "Information Products": [
+    "Wholesale Lists",
+    "Other Information Products",
+    "How-To Guides"
+   ],
+   "Blocked Category For Internal Use": [],
+   "eBay User Tools": []
+  },
+  "Real Estate": {
+   "Land": [],
+   "Timeshares for Sale": [],
+   "Residential": [],
+   "Manufactured Homes": [],
+   "Commercial": [],
+   "Other Real Estate": []
+  },
+  "Gift Cards & Coupons": {
+   "Gift Cards": [],
+   "Gift Certificates": [],
+   "Digital Gifts": []
+  },
+  "Specialty Services": {
+   "eBay Auction Services": [
+    "eBay Listing Services",
+    "eBay Packing & Shipping Services",
+    "eBay Auction Appraisal & Authentication Services",
+    "eBay Shopping Assistance Services",
+    "Other eBay Auction Services",
+    "eBay Store Design Services"
+   ],
+   "Other Specialty Services": [],
+   "Web & Computer Services": [
+    "Domain Name Services",
+    "Other Web & Computer Services",
+    "Web Hosting Services",
+    "Web Design Services",
+    "Technical Support Services"
+   ],
+   "Restoration & Repair": [
+    "Jewelry & Watch Restoration & Repair Services",
+    "Computer Restoration & Repair Services",
+    "Electronics Restoration & Repair Services",
+    "Camera & Photo Restoration & Repair Services",
+    "Car & Other Vehicle Restoration & Repair Services",
+    "Other Restoration & Repair Services"
+   ],
+   "Printing & Personalization": [
+    "Pen & Pencil Personalization Services",
+    "Business Card Printing Services",
+    "Other Printing & Personalization Services",
+    "Sticker & Decal Printing Services",
+    "Sign Printing Services",
+    "Glass & Mug Personalization Services"
+   ],
+   "Item Based Services": [
+    "Credit Services",
+    "Other Item Based Services",
+    "Warranty & Insurance Services",
+    "Installation & Support Services"
+   ],
+   "Custom Clothing & Jewelry": [
+    "Custom Shirt Services",
+    "Custom Costume Services",
+    "Custom Jewelry Services",
+    "Custom Hat, Handbag & Accessory Services",
+    "Custom Baby Clothing Services",
+    "Other Custom Clothing & Jewelry Services"
+   ],
+   "Home Improvement Services": [
+    "Home Roofing & Siding Services",
+    "Landscaping Services",
+    "Home Window Services",
+    "Home Flooring Improvement Services",
+    "Other Home Improvement Services",
+    "Home Plumbing Services"
+   ],
+   "Artistic Services": [
+    "Photography Services",
+    "Painting & Drawing Services",
+    "Interior Design Services",
+    "Custom Craft Services",
+    "Other Artistic Services",
+    "Music Composition & Poetry Services"
+   ],
+   "Graphic & Logo Design": [],
+   "Media Editing & Duplication": [
+    "Music Editing & Duplication Services",
+    "Photo & Video Editing & Duplication Services",
+    "Other Media Editing & Duplication Services"
+   ]
+  }
+ }
+}

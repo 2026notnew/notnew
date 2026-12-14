@@ -1,0 +1,33 @@
+{
+  "userAgent": "NotNewBot/1.0 (+https://notnew.com/about)",
+  "pauseMs": 4000,
+  "retry429DefaultMs": 30000,
+  "retry429MaxMs": 120000,
+  "blocksBeforeStoppingShop": 2,
+  "blockedShopsBeforeStoppingRun": 3,
+  "maxAgeDays": 21,
+  "maxPages": 2,
+  "maxNewPerShop": 15,
+  "minPriceUsd": 100,
+  "shopify": [
+    { "name": "Analog Shift", "host": "analogshift.com", "currency": "USD" },
+    { "name": "Retrospekt", "host": "retrospekt.com", "currency": "USD" },
+    { "name": "Chicago Vintage Posters", "host": "chicagovintageposters.com", "currency": "USD" },
+    { "name": "Craft & Tailored", "host": "craftandtailored.com", "currency": "USD" },
+    { "name": "L'Affichiste", "host": "www.laffichiste.com", "currency": "USD" },
+    { "name": "Rogue Toys", "host": "roguetoys.com", "currency": "USD" },
+    { "name": "Gamers Go Retro", "host": "gamersgoretro.com", "currency": "USD" },
+    { "name": "Cycle Limited", "host": "cyclelimited.com", "currency": "USD" },
+    { "name": "Retrofret", "host": "retrofret.com", "currency": "USD" },
+    { "name": "Brooklyn Film Camera", "host": "brooklynfilmcamera.com", "currency": "USD" },
+    { "name": "4th Moon Toys", "host": "4thmoontoys.com", "currency": "USD" },
+    { "name": "Vintage Instant Camera", "host": "vintageinstantcamera.com", "currency": "USD" },
+    { "name": "True Vintage Guitar", "host": "truevintageguitar.com", "currency": "USD" },
+    { "name": "Main Drag Music", "host": "maindragmusic.com", "currency": "USD" },
+    { "name": "Aural HiFi", "host": "auralhifi.com", "currency": "USD" }
+  ],
+  "marketplaces": {
+    "ebay": { "needs": ["EBAY_CLIENT_ID", "EBAY_CLIENT_SECRET"], "what": "eBay Browse API (developer.ebay.com, production keyset, client-credentials OAuth)" },
+    "etsy": { "needs": ["ETSY_API_KEY"], "what": "Etsy Open API v3 keystring (etsy.com/developers)" }
+  }
+}

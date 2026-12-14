@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { FindCard } from "@/components/FindCard";
-import { getFeaturedFinds, getHotFinds } from "@/lib/queries";
+import { favoriteCategoryKeys } from "@/lib/categories-db";
+import { viewerIsStaff } from "@/lib/auth";
+import { getHomeFinds } from "@/lib/queries";
+
+// A fresh Featured pick and Hot Finds shuffle on every load.
+export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [featured, hot] = await Promise.all([
-    getFeaturedFinds(4),
-    getHotFinds(24),
-  ]);
+  const [staff, favorites] = await Promise.all([viewerIsStaff(), favoriteCategoryKeys()]);
+  const { featured, hot } = await getHomeFinds(staff, favorites);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
@@ -27,7 +30,7 @@ export default async function Home() {
           </h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((find, i) => (
-              <FindCard key={find.id} find={find} featured={i === 0} />
+              <FindCard key={find.id} find={find} featured={i === 0} excerpt />
             ))}
           </div>
         </section>

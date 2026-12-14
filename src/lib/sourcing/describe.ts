@@ -5,16 +5,20 @@
  * find gets a plain one-line description you can edit before posting.
  */
 import Anthropic, { BadRequestError } from "@anthropic-ai/sdk";
-import type { Category, SourceSite } from "@prisma/client";
+import type { SourceSite } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { CATEGORY_BY_VALUE, sourceLabel } from "@/lib/categories";
+import { sourceLabel } from "@/lib/categories";
+import { snapshotOf } from "@/lib/find-snapshot";
 import {
   VOICES,
   VOICE_BY_ID,
   buildPrompt,
   cleanDescription,
+  looksLikeMeta,
   plainDescription,
   rotateVoice,
+  wordCount,
+  FEATURED_MIN_WORDS,
   type FindFacts,
   type Voice,
 } from "./voices";
@@ -47,22 +51,26 @@ export async function chooseVoice(picked: string | null | undefined): Promise<Vo
 /** The facts a voice may use, from a find. */
 export function factsOf(find: {
   title: string;
-  category: Category;
+  category: string;
+  categoryLabel?: string | null;
   sourceSite: SourceSite;
   url?: string | null;
+  sourceName?: string | null;
   eraTag: string | null;
   price: number | null;
   location: string | null;
   priceText?: string | null;
+  sellerText?: string | null;
 }): FindFacts {
   const usd = find.price !== null ? `$${Math.round(find.price).toLocaleString("en-US")}` : null;
   return {
     title: find.title,
-    category: CATEGORY_BY_VALUE.get(find.category)?.label ?? find.category,
-    source: sourceLabel(find.sourceSite, find.url),
+    category: find.categoryLabel ?? find.category,
+    source: sourceLabel(find.sourceSite, find.sourceName, find.url),
     era: find.eraTag,
     price: usd && find.priceText ? `${usd} (listed as ${find.priceText})` : usd,
     location: find.location,
+    sellerText: find.sellerText ?? null,
   };
 }
 
@@ -71,11 +79,12 @@ export async function writeDescription(
   facts: FindFacts,
   voice: Voice,
   imageUrl: string | null,
+  featured?: { earlier: string | null },
 ): Promise<{ text: string; written: boolean }> {
   const fallback = { text: plainDescription(facts), written: false };
   if (!descriptionsEnabled()) return fallback;
 
-  const { system, text } = buildPrompt(facts, voice);
+  const { system, text } = buildPrompt(facts, voice, featured);
 
   const full = () =>
     anthropic().beta.messages.create({
@@ -109,21 +118,29 @@ export async function writeDescription(
     });
 
   try {
-    let res: { stop_reason: string | null; content: { type: string; text?: string }[] };
-    try {
-      res = await full();
-    } catch (e) {
-      if (!(e instanceof BadRequestError)) throw e;
-      res = await plain();
+    // Two tries: a reply that narrates the brief instead of writing it is
+    // thrown away rather than published.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      let res: { stop_reason: string | null; content: { type: string; text?: string }[] };
+      try {
+        res = await full();
+      } catch (e) {
+        if (!(e instanceof BadRequestError)) throw e;
+        res = await plain();
+      }
+      if (res.stop_reason === "refusal") return fallback;
+      const out = cleanDescription(
+        res.content
+          .filter((b) => b.type === "text" && typeof b.text === "string")
+          .map((b) => b.text)
+          .join("\n"),
+        featured ? 2400 : 900,
+      );
+      if (out.length < 20) return fallback;
+      if (!looksLikeMeta(out)) return { text: out, written: true };
+      console.error(`Description talked about the brief instead (try ${attempt + 1}): ${out.slice(0, 80)}`);
     }
-    if (res.stop_reason === "refusal") return fallback;
-    const out = cleanDescription(
-      res.content
-        .filter((b) => b.type === "text" && typeof b.text === "string")
-        .map((b) => b.text)
-        .join("\n"),
-    );
-    return out.length >= 20 ? { text: out, written: true } : fallback;
+    return fallback;
   } catch (e) {
     console.error("Description failed:", e instanceof Error ? e.message : e);
     return fallback;
@@ -137,17 +154,82 @@ export async function writeDescription(
 export async function describeFind(findId: string): Promise<void> {
   const find = await prisma.find.findUnique({
     where: { id: findId },
-    include: { queueItem: { select: { priceText: true, imageUrl: true } } },
+    include: {
+      queueItem: { select: { priceText: true, imageUrl: true, sellerText: true } },
+      categoryRef: { select: { label: true } },
+    },
   });
   if (!find || find.status !== "DRAFT" || find.description !== "") return;
 
   const voice = await chooseVoice(find.voice);
-  const facts = factsOf({ ...find, priceText: find.queueItem?.priceText ?? null });
+  const facts = factsOf({
+    ...find,
+    categoryLabel: find.categoryRef.label,
+    priceText: find.queueItem?.priceText ?? null,
+    sellerText: find.sellerText ?? find.queueItem?.sellerText ?? null,
+  });
   const photo = find.images[0] ?? find.queueItem?.imageUrl ?? null;
-  const { text } = await writeDescription(facts, voice, photo);
+  // Ticked Feature at Approve: write the long version from the start.
+  const { text } = await writeDescription(facts, voice, photo, find.featured ? { earlier: null } : undefined);
 
   await prisma.find.updateMany({
     where: { id: findId, status: "DRAFT", description: "" },
     data: { description: text, voice: voice.id },
   });
+}
+
+/**
+ * The long write-up for a featured find, in its own voice. Skips finds whose
+ * description is already long (written before, or by hand), keeps the old
+ * text in revision history, and leaves the find alone if the call fails.
+ */
+export async function describeFeatured(findId: string, opts: { force?: boolean } = {}): Promise<"written" | "skipped" | "failed"> {
+  const find = await prisma.find.findUnique({
+    where: { id: findId },
+    include: {
+      queueItem: { select: { priceText: true, imageUrl: true, sellerText: true } },
+      categoryRef: { select: { label: true } },
+    },
+  });
+  if (!find || !find.featured) return "skipped";
+  if (!opts.force && wordCount(find.description) >= FEATURED_MIN_WORDS) return "skipped";
+
+  const voice = await chooseVoice(find.voice);
+  const facts = factsOf({ ...find, categoryLabel: find.categoryRef.label, priceText: find.queueItem?.priceText ?? null, sellerText: find.sellerText ?? find.queueItem?.sellerText ?? null });
+  const photo = find.images[0] ?? find.sourceImages[0] ?? find.queueItem?.imageUrl ?? null;
+  const { text, written } = await writeDescription(facts, voice, photo, { earlier: find.description || null });
+  if (!written || wordCount(text) < 100) return "failed";
+
+  const before = find.description;
+  await prisma.$transaction([
+    prisma.findRevision.create({ data: { findId, snapshot: snapshotOf(find), editorName: "featured write-up" } }),
+    prisma.find.updateMany({ where: { id: findId, description: before }, data: { description: text, voice: voice.id } }),
+  ]);
+  return "written";
+}
+
+/**
+ * A fresh description for a posted find (long if featured), in its voice,
+ * ignoring the old text when it narrates the brief. Old text kept as a revision.
+ */
+export async function redescribe(findId: string): Promise<"written" | "failed"> {
+  const find = await prisma.find.findUnique({
+    where: { id: findId },
+    include: {
+      queueItem: { select: { priceText: true, imageUrl: true, sellerText: true } },
+      categoryRef: { select: { label: true } },
+    },
+  });
+  if (!find) return "failed";
+  const voice = await chooseVoice(find.voice);
+  const facts = factsOf({ ...find, categoryLabel: find.categoryRef.label, priceText: find.queueItem?.priceText ?? null, sellerText: find.sellerText ?? find.queueItem?.sellerText ?? null });
+  const photo = find.images[0] ?? find.sourceImages[0] ?? find.queueItem?.imageUrl ?? null;
+  const earlier = find.description && !looksLikeMeta(find.description) ? find.description : null;
+  const { text, written } = await writeDescription(facts, voice, photo, find.featured ? { earlier } : undefined);
+  if (!written || (find.featured && wordCount(text) < 100)) return "failed";
+  await prisma.$transaction([
+    prisma.findRevision.create({ data: { findId, snapshot: snapshotOf(find), editorName: "description rewrite" } }),
+    prisma.find.updateMany({ where: { id: findId, description: find.description }, data: { description: text, voice: voice.id } }),
+  ]);
+  return "written";
 }

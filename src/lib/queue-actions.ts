@@ -2,11 +2,13 @@
 
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { hasPhoto } from "@/lib/photos";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 import { cacheExternalImage, deleteImages } from "@/lib/s3";
 import { botUserId } from "@/lib/sourcing/run";
-import { chooseVoice, describeFind } from "@/lib/sourcing/describe";
+import { chooseVoice, describeFeatured, describeFind } from "@/lib/sourcing/describe";
 import { eraLabel } from "@/lib/sourcing/voices";
 import { STARTER_SEARCHES } from "@/lib/sourcing/starter-searches";
 
@@ -23,13 +25,19 @@ export async function approveQueueItem(formData: FormData): Promise<void> {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const picked = String(formData.get("voice") ?? "rotate");
+  const featured = formData.get("featured") === "on";
   if (!id) return;
 
   const item = await prisma.queueItem.findUnique({ where: { id } });
   if (!item || item.status !== "QUEUED") return;
+  if (!hasPhoto({ images: [item.imageUrl], sourceImages: item.sourceImages })) {
+    redirect(`/admin/queue?nophoto=${encodeURIComponent(item.title.slice(0, 80))}`);
+  }
 
-  const [hero, voice, botId] = await Promise.all([
-    cacheExternalImage(item.imageUrl),
+  // The photo copy (a download from the shop, then S3) can take seconds, so it
+  // runs after the response like the description; until then the draft shows
+  // the shop's own photo.
+  const [voice, botId] = await Promise.all([
     chooseVoice(picked === "rotate" ? null : picked),
     botUserId(),
   ]);
@@ -40,15 +48,30 @@ export async function approveQueueItem(formData: FormData): Promise<void> {
       title: item.title,
       description: "", // written in the background, below
       category: item.category,
+      subcategories: item.subcategories,
       sourceSite: item.source,
+      sourceName: item.sourceName,
+      country: item.country,
+      model: item.model,
+      sellerText: item.sellerText,
+      styles: item.styles,
+      theme: item.theme,
       price: item.priceUsd,
+      priceAmount: item.priceAmount,
+      priceCurrency: item.priceCurrency,
       location: item.location,
+      postcode: item.postcode,
+      lat: item.lat,
+      lng: item.lng,
+      placeFrom: item.placeFrom,
       eraTag: eraLabel(item.eraYear),
-      images: hero ? [hero] : [],
-      sourceImages: hero ? item.sourceImages : [item.imageUrl, ...item.sourceImages],
+      images: [],
+      sourceImages: [item.imageUrl, ...item.sourceImages],
       externalId: item.externalId,
       autoIngested: true,
+      origin: item.origin,
       status: "DRAFT",
+      featured,
       voice: voice.id,
       submittedBy: botId,
     },
@@ -59,7 +82,19 @@ export async function approveQueueItem(formData: FormData): Promise<void> {
     data: { status: "APPROVED", reviewedAt: new Date(), findId: find.id, voice: voice.id },
   });
 
-  after(() => describeFind(find.id));
+  after(() =>
+    Promise.all([
+      describeFind(find.id),
+      cacheExternalImage(item.imageUrl).then((hero) =>
+        hero
+          ? prisma.find.updateMany({
+              where: { id: find.id, images: { isEmpty: true } },
+              data: { images: [hero], sourceImages: item.sourceImages },
+            })
+          : null,
+      ),
+    ]),
+  );
   done();
 }
 
@@ -98,14 +133,19 @@ export async function rewriteQueueFind(formData: FormData): Promise<void> {
 export async function postQueueFind(formData: FormData): Promise<void> {
   await requireAdmin();
   const findId = String(formData.get("findId") ?? "");
-  const description = String(formData.get("description") ?? "").trim().slice(0, 2000);
+  const description = String(formData.get("description") ?? "").trim().slice(0, 2400);
   const featured = formData.get("featured") === "on";
   if (!findId || description.length < 20) return;
+  const draft = await prisma.find.findUnique({ where: { id: findId }, select: { title: true, hasPhoto: true } });
+  if (draft && !draft.hasPhoto) redirect(`/admin/queue?nophoto=${encodeURIComponent(draft.title.slice(0, 80))}`);
 
   await prisma.find.updateMany({
-    where: { id: findId, status: "DRAFT", queueItem: { isNot: null } },
+    where: { id: findId, status: "DRAFT", queueItem: { isNot: null }, hasPhoto: true },
     data: { description, featured, status: "APPROVED" },
   });
+  // Ticked at Post rather than Approve: the short text goes up now and the
+  // long write-up replaces it in the background (kept as a revision).
+  if (featured) after(() => describeFeatured(findId));
   done();
   revalidatePath("/");
 }
@@ -114,13 +154,13 @@ export async function postQueueFind(formData: FormData): Promise<void> {
 export async function postAllReady(): Promise<void> {
   await requireAdmin();
   const drafts = await prisma.find.findMany({
-    where: { status: "DRAFT", queueItem: { isNot: null } },
+    where: { status: "DRAFT", queueItem: { isNot: null }, hasPhoto: true },
     select: { id: true, description: true },
   });
   const ready = drafts.filter((d) => d.description.trim().length >= 20).map((d) => d.id);
   if (ready.length) {
     await prisma.find.updateMany({
-      where: { id: { in: ready }, status: "DRAFT" },
+      where: { id: { in: ready }, status: "DRAFT", hasPhoto: true },
       data: { status: "APPROVED" },
     });
   }
@@ -150,6 +190,9 @@ export async function dropQueueFind(formData: FormData): Promise<void> {
 }
 
 /** Add the starter searches you don't already have. */
+/** Where retired categories went (scripts/retire-mcm.ts). */
+const STARTER_FALLBACK: Record<string, string> = { MID_CENTURY_MODERN: "DESIGN" };
+
 export async function addStarterSearches(): Promise<void> {
   await requireAdmin();
   const existing = await prisma.savedSearch.findMany({
@@ -160,11 +203,16 @@ export async function addStarterSearches(): Promise<void> {
     (s) => !have.has(`${s.source}|${s.query.toLowerCase()}|${s.category}`),
   );
   if (missing.length) {
+    // Categories live in the database now: a starter search naming one that was
+    // retired goes where that category went, else to Curiosities.
+    const keys = new Set((await prisma.category.findMany({ select: { key: true } })).map((c) => c.key));
+    const categoryFor = (k: string) =>
+      keys.has(k) ? k : keys.has(STARTER_FALLBACK[k] ?? "") ? STARTER_FALLBACK[k] : "CURIOSITIES";
     await prisma.savedSearch.createMany({
       data: missing.map((s) => ({
         source: s.source,
         query: s.query,
-        category: s.category,
+        category: categoryFor(s.category),
         minPrice: s.minPrice ?? 100,
         excludeWords: s.excludeWords ?? [],
         boostWords: s.boostWords ?? [],

@@ -4,6 +4,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { SiteHeader } from "@/components/SiteHeader";
 import { AccountStatusBanner } from "@/components/AccountStatusBanner";
 import { CookieNotice } from "@/components/CookieNotice";
+import { CurrencySetting } from "@/components/CurrencySetting";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -57,6 +58,7 @@ export default function RootLayout({
                   Copyright / DMCA
                 </a>
               </nav>
+              <CurrencySetting />
               <p>NotNew · Curated, never commodity.</p>
             </div>
           </footer>

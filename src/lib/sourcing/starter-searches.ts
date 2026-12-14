@@ -3,12 +3,12 @@
  * Admin > Sources. Once added they live in the database: edit, pause or
  * delete them there. Global block and boost words (config.ts) apply on top.
  */
-import type { Category, SourceSite } from "@prisma/client";
+import type { SourceSite } from "@prisma/client";
 
 export type StarterSearch = {
   source: SourceSite;
   query: string;
-  category: Category;
+  category: string;
   minPrice?: number;
   excludeWords?: string[];
   boostWords?: string[];
@@ -19,11 +19,11 @@ const WATCH_EXCLUDE = ["aftermarket", "redial", "refinished dial", "franken", "d
 
 export const STARTER_SEARCHES: StarterSearch[] = [
   // Rock posters
-  { source: "EBAY", query: "fillmore poster original", category: "ROCK_POSTERS", excludeWords: POSTER_EXCLUDE, boostWords: ["bill graham", "first printing"] },
-  { source: "EBAY", query: "family dog avalon poster", category: "ROCK_POSTERS", excludeWords: POSTER_EXCLUDE, boostWords: ["first printing"] },
-  { source: "EBAY", query: "psychedelic concert poster 1960s", category: "ROCK_POSTERS", excludeWords: POSTER_EXCLUDE },
-  { source: "EBAY", query: "concert handbill 1960s", category: "ROCK_POSTERS", excludeWords: POSTER_EXCLUDE },
-  { source: "ETSY", query: "vintage concert poster", category: "ROCK_POSTERS", excludeWords: POSTER_EXCLUDE },
+  { source: "EBAY", query: "fillmore poster original", category: "POSTERS", excludeWords: POSTER_EXCLUDE, boostWords: ["bill graham", "first printing"] },
+  { source: "EBAY", query: "family dog avalon poster", category: "POSTERS", excludeWords: POSTER_EXCLUDE, boostWords: ["first printing"] },
+  { source: "EBAY", query: "psychedelic concert poster 1960s", category: "POSTERS", excludeWords: POSTER_EXCLUDE },
+  { source: "EBAY", query: "concert handbill 1960s", category: "POSTERS", excludeWords: POSTER_EXCLUDE },
+  { source: "ETSY", query: "vintage concert poster", category: "POSTERS", excludeWords: POSTER_EXCLUDE },
 
   // Petroliana
   { source: "EBAY", query: "porcelain gas station sign", category: "PETROLIANA" },

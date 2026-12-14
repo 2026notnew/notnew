@@ -12,6 +12,7 @@ export type GoneReason =
   | "EXPIRED" // the posting ran out (Craigslist, Etsy)
   | "DELETED" // the seller deleted it (Craigslist)
   | "FLAGGED" // the site took it down (Craigslist)
+  | "RESERVED" // a shop marked it reserved or on hold
   | "NOT_FOUND"; // the listing's page or item no longer exists
 
 export type Verdict =
@@ -25,6 +26,7 @@ const GONE_TEXT: Record<GoneReason, string> = {
   EXPIRED: "has expired",
   DELETED: "was deleted by the seller",
   FLAGGED: "was taken down",
+  RESERVED: "is on hold for another buyer",
   NOT_FOUND: "is gone",
 };
 
@@ -374,4 +376,170 @@ export function classifyEtsyListing(status: number, body: unknown): Verdict {
     default:
       return { state: "unknown", why: `listing state "${state || "missing"}"` };
   }
+}
+
+// ---------------------------------------------------------------- Shop pages
+
+/**
+ * Per-shop extras for the generic page check. Most shops need none: the
+ * generic rules below cover schema.org availability, 404/410 and redirects.
+ */
+export type ShopRules = {
+  /** Extra "gone" text, only for shops whose sold pages were seen to use it. */
+  soldText?: RegExp[];
+  reservedText?: RegExp[];
+  /** Text only a buyable page shows (an "Add to basket" button), for shops with no machine-readable availability. Sold/reserved text and 404s still win. */
+  liveText?: RegExp[];
+};
+
+const SCHEMA_GONE = /^(SoldOut|OutOfStock|Discontinued)$/i;
+const SCHEMA_LIVE = /^(InStock|LimitedAvailability|OnlineOnly|InStoreOnly|PreOrder|PreSale|BackOrder)$/i;
+const CHALLENGE =
+  /<title>\s*(Just a moment|Attention Required|Access denied|Pardon Our Interruption)|cf-chl-|captcha-delivery|px-captcha/i;
+
+function asArray<T>(x: T | T[] | undefined | null): T[] {
+  return x == null ? [] : Array.isArray(x) ? x : [x];
+}
+
+function typeIs(node: Record<string, unknown>, t: string): boolean {
+  return asArray(node["@type"] as string | string[]).some((x) => String(x).toLowerCase() === t);
+}
+
+/** schema.org availability of the page's main Product, from JSON-LD, microdata or meta tags. */
+export function schemaAvailability(html: string): string | null {
+  for (const m of html.matchAll(
+    /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
+  )) {
+    let data: unknown;
+    try {
+      data = JSON.parse(m[1].trim());
+    } catch {
+      continue;
+    }
+    const nodes: Record<string, unknown>[] = [];
+    const walk = (x: unknown) => {
+      for (const n of asArray(x as Record<string, unknown> | Record<string, unknown>[])) {
+        if (!n || typeof n !== "object") continue;
+        nodes.push(n);
+        if (n["@graph"]) walk(n["@graph"]);
+      }
+    };
+    walk(data);
+    // The first Product on the page is the listing; later ones are "you may also like".
+    const product = nodes.find((n) => typeIs(n, "product") || typeIs(n, "individualproduct"));
+    if (!product) continue;
+    for (const offer of asArray(product.offers as Record<string, unknown> | Record<string, unknown>[])) {
+      const nested = asArray(offer?.offers as Record<string, unknown> | Record<string, unknown>[]);
+      for (const o of [offer, ...nested]) {
+        const av = o && typeof o === "object" ? String(o.availability ?? "") : "";
+        const v = av.replace(/^https?:\/\/schema\.org\//i, "").trim();
+        if (v) return v;
+      }
+    }
+  }
+  const micro =
+    html.match(/itemprop=["']availability["'][^>]*(?:href|content)=["'](?:https?:\/\/schema\.org\/)?([A-Za-z]+)/i) ??
+    html.match(/(?:href|content)=["'](?:https?:\/\/schema\.org\/)?([A-Za-z]+)["'][^>]*itemprop=["']availability["']/i);
+  if (micro) return micro[1];
+  const meta = html.match(/property=["'](?:product|og):availability["'][^>]*content=["']([^"']+)/i);
+  if (meta) {
+    const v = meta[1].toLowerCase().replace(/[^a-z]/g, "");
+    if (v === "instock" || v === "available") return "InStock";
+    if (v === "outofstock" || v === "oos" || v === "soldout") return "OutOfStock";
+  }
+  return null;
+}
+
+/** WooCommerce shops print "stockstatus":"outofstock" in their analytics data. */
+function wooStockStatus(html: string): "live" | "gone" | null {
+  const m = html.match(/"stock_?status"\s*:\s*"(instock|outofstock|onbackorder)"/i);
+  if (!m) return null;
+  return m[1].toLowerCase() === "outofstock" ? "gone" : "live";
+}
+
+function normPath(u: URL): string {
+  return decodeURIComponent(u.pathname).replace(/\/+$/, "").toLowerCase() || "/";
+}
+
+/**
+ * Did the shop send us somewhere that isn't this listing? Home page, a
+ * parent path (category), or a search/collection page all count; a redirect
+ * to another product-looking URL (a renamed slug) does not.
+ */
+export function redirectedAway(original: string, final: string): boolean {
+  let a: URL, b: URL;
+  try {
+    a = new URL(original);
+    b = new URL(final);
+  } catch {
+    return false;
+  }
+  const pa = normPath(a), pb = normPath(b);
+  if (pa === pb) return false;
+  if (pb === "/") return true;
+  if (pa.startsWith(pb + "/")) return true; // up to a parent category
+  return /\/(search|category|categories|collections?|shop|catalog|browse|archive)(\/[^/]*)?$/.test(pb) &&
+    !/\/(products?|listing|item|l)\//.test(pb);
+}
+
+/**
+ * Judge a shop's listing page from its HTTP status, final URL and HTML.
+ * Only positive evidence marks it gone: 404/410, a redirect off the listing,
+ * schema.org SoldOut/OutOfStock/Discontinued, WooCommerce outofstock, or a
+ * shop's own sold/reserved wording (per-shop rules only). Anything else,
+ * blocks and errors included, is "unknown" and never shows the banner.
+ */
+export function classifyShopPage(
+  status: number,
+  originalUrl: string,
+  finalUrl: string,
+  html: string,
+  rules: ShopRules = {},
+): Verdict {
+  if (status === 404 || status === 410) return { state: "gone", reason: "NOT_FOUND" };
+  if (status === 403 || status === 429 || status === 503 || status >= 520) {
+    return { state: "unknown", why: `HTTP ${status}`, blocked: true };
+  }
+  if (status < 200 || status >= 300) return { state: "unknown", why: `HTTP ${status}` };
+  if (CHALLENGE.test(html.slice(0, 20_000))) {
+    return { state: "unknown", why: "bot check page", blocked: true };
+  }
+  if (redirectedAway(originalUrl, finalUrl)) return { state: "gone", reason: "NOT_FOUND" };
+
+  for (const re of rules.reservedText ?? []) {
+    if (re.test(html)) return { state: "gone", reason: "RESERVED" };
+  }
+  for (const re of rules.soldText ?? []) {
+    if (re.test(html)) return { state: "gone", reason: "SOLD_OUT" };
+  }
+  const av = schemaAvailability(html);
+  if (av && SCHEMA_GONE.test(av)) return { state: "gone", reason: "SOLD_OUT" };
+  if (av && SCHEMA_LIVE.test(av)) return { state: "live" };
+  const woo = wooStockStatus(html);
+  if (woo === "gone") return { state: "gone", reason: "SOLD_OUT" };
+  if (woo === "live") return { state: "live" };
+  for (const re of rules.liveText ?? []) {
+    if (re.test(html)) return { state: "live" };
+  }
+  // Last generic resort: the shop put SOLD / RESERVED / ON HOLD in the page title.
+  const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "";
+  // Only as a status tag at either end ("SOLD - ...", "... (Reserved)"): a
+  // vintage "SOLD" sign is a perfectly good listing title.
+  const tagged = (w: string) =>
+    new RegExp(`^\\s*[([]?(${w})[)\\]]?\\s*[-–|:]|[-–|:(\\[]\\s*(${w})\\s*[)\\]]?\\s*$`, "i").test(title.trim());
+  if (tagged("reserved|on hold")) return { state: "gone", reason: "RESERVED" };
+  if (tagged("sold out|sold")) return { state: "gone", reason: "SOLD_OUT" };
+  return { state: "unknown", why: av ? `availability "${av}"` : "no availability on the page" };
+}
+
+/** Judge a Shopify /products/<handle>.js response ({ available: boolean }). */
+export function classifyShopifyProduct(status: number, body: unknown): Verdict {
+  if (status === 404) return { state: "gone", reason: "NOT_FOUND" };
+  if (status !== 200) {
+    return { state: "unknown", why: `HTTP ${status}`, blocked: status === 429 || status === 403 };
+  }
+  const av = (body as { available?: unknown } | null)?.available;
+  if (av === true) return { state: "live" };
+  if (av === false) return { state: "gone", reason: "SOLD_OUT" };
+  return { state: "unknown", why: "no availability in product JSON" };
 }

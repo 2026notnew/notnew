@@ -35,7 +35,7 @@ export interface Find {
   price: number | null
   sourceSite: SourceSite
   images: string[]
-  category: Category
+  category: string
   eraTag: string | null
   submittedBy: string
   featured: boolean

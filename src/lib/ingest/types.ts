@@ -1,4 +1,4 @@
-import type { Category, SourceSite } from "@prisma/client";
+import type { SourceSite } from "@prisma/client";
 
 /** A normalized candidate item returned by a source adapter. */
 export type Candidate = {
@@ -31,7 +31,7 @@ export type SearchParams = {
   limit: number;
   region?: string | null; // used by regional sources like Craigslist
   /** The saved search's category; niche-site feeds are picked by it. */
-  category?: Category;
+  category?: string; // a Category key
   /** Search one country abroad instead of the US (eBay, Etsy, Reverb). */
   abroad?: { code: string; name: string } | null;
 };

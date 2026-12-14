@@ -25,6 +25,8 @@ import { fingerprint, screen, toUsd, type ScreenReason } from "./filters";
 import { scoreCandidate, searchWeight } from "./score";
 import { pickDaily, type Pickable } from "./allocate";
 import { priceText } from "./format";
+import { withPosterRules } from "@/lib/posters";
+import { routeByTheme, themedCategories } from "@/lib/children-db";
 
 const ADAPTERS: Partial<Record<SourceSite, SourceAdapter>> = {
   EBAY: ebayAdapter,
@@ -48,15 +50,20 @@ export function startOfDay(now: Date): Date {
   return d;
 }
 
-/** The system account that owns finds from the queue. */
+/** Shown to customers wherever the system account is the submitter or editor. */
+export const STAFF_DISPLAY_NAME = "NotNew Staff";
+
+let themed: { key: string; theme: string | null; parentKey: string | null }[] = [];
+
+/** The system account that owns finds from the queue. Keyed on its fixed clerkId; the username is only what people see. */
 export async function botUserId(): Promise<string> {
   const bot = await prisma.user.upsert({
-    where: { username: "notnew-bot" },
+    where: { clerkId: "system_ingest" },
     update: {},
     create: {
       clerkId: "system_ingest",
       email: "bot@notnew.com",
-      username: "notnew-bot",
+      username: STAFF_DISPLAY_NAME,
       role: "ADMIN",
     },
   });
@@ -91,6 +98,7 @@ export type SourcingResult = {
 };
 
 export async function runSourcing(now = new Date()): Promise<SourcingResult> {
+  themed = await themedCategories();
   const result: SourcingResult = {
     fetched: 0,
     added: 0,
@@ -240,6 +248,7 @@ export async function runSourcing(now = new Date()): Promise<SourcingResult> {
           data: fresh.map((c) => {
             const country = (c.country ?? market?.code ?? "US").toUpperCase();
             return {
+              origin: "AUTOMATED" as const,
               source: sourceOf(c),
               externalId: c.externalId,
               url: c.url,
@@ -251,7 +260,7 @@ export async function runSourcing(now = new Date()): Promise<SourcingResult> {
               location: c.location,
               imageUrl: c.imageUrl!,
               sourceImages: c.sourceImages.slice(0, 11),
-              category: s.category,
+              ...withPosterRules(routeByTheme(s.category, { title: c.title }, themed), { title: c.title, url: c.url }),
               eraYear: c.eraYear,
               listedAt: c.listedAt ?? null,
               seller: c.seller ?? null,

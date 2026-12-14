@@ -1,0 +1,47 @@
+import { notFound, permanentRedirect } from "next/navigation";
+import type { Metadata } from "next";
+import { categoryMaps, getCategories } from "@/lib/categories-db";
+import { ancestorsOf, categoryPath, type CategoryRow } from "@/lib/categories";
+
+// Old addresses of moved or retired categories.
+const RETIRED: Record<string, string> = {
+  "rock-posters": "/categories/posters/rock",
+  "mid-century-modern": "/categories/design?style=mid-century",
+};
+// Renamed slugs: old -> new.
+const RENAMED: Record<string, string> = { music: "records-audio", instruments: "musical-instruments" };
+
+/**
+ * The category a /categories/a/b/c path names, by its last slug (slugs are
+ * unique). Any other path to it (an old parent, a missing level) redirects to
+ * the canonical one, so links survive the tree being rearranged.
+ */
+export async function resolveCategory(slugs: string[], query = ""): Promise<CategoryRow> {
+  const last = slugs[slugs.length - 1];
+  if (RETIRED[last]) permanentRedirect(RETIRED[last]);
+  const { bySlug } = await categoryMaps();
+  const node = bySlug.get(RENAMED[last] ?? last);
+  if (!node) notFound();
+  const canonical = categoryPath(await getCategories(), node.key);
+  if (canonical !== `/categories/${slugs.join("/")}`) permanentRedirect(canonical + query);
+  return node;
+}
+
+export async function categoryMetadata(slugs: string[]): Promise<Metadata> {
+  const last = slugs[slugs.length - 1];
+  const { bySlug } = await categoryMaps();
+  const node = bySlug.get(RENAMED[last] ?? last);
+  if (!node) return { title: "Not found — NotNew" };
+  const up = ancestorsOf(await getCategories(), node.key).reverse();
+  return { title: [node.label, ...up.map((c) => c.label), "NotNew"].join(" — "), description: node.blurb || up[0]?.blurb };
+}
+
+export type ChipQuery = Promise<{ model?: string; style?: string }>;
+
+export function queryString(q: { model?: string; style?: string }): string {
+  const p = new URLSearchParams();
+  if (q.model) p.set("model", q.model);
+  if (q.style) p.set("style", q.style);
+  const s = p.toString();
+  return s ? `?${s}` : "";
+}

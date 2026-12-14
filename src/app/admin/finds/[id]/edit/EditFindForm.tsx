@@ -1,14 +1,10 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { CategoryOptions } from "@/components/CategoryOptions";
 import Link from "next/link";
 import { updateFind, type EditState } from "@/lib/actions";
-import {
-  CATEGORIES,
-  CATEGORY_BY_VALUE,
-  SOURCE_LABELS,
-  FIND_SOURCE_OPTIONS,
-} from "@/lib/categories";
+import { FIND_SOURCE_OPTIONS, SOURCE_LABELS, type CategoryOption } from "@/lib/categories";
 import { ImageManager } from "@/components/ImageManager";
 
 const inputClass =
@@ -22,14 +18,25 @@ export type EditFind = {
   sourceSite: string;
   url: string;
   price: number | null;
+  priceAmount: number | null;
+  priceCurrency: string | null;
   eraTag: string | null;
   location: string | null;
+  country: string | null;
   expiresAt: string | null; // yyyy-mm-dd
   images: string[];
   sourceImages: string[];
 };
 
-export function EditFindForm({ find }: { find: EditFind }) {
+export function EditFindForm({
+  find,
+  categories,
+  favorites = [],
+}: {
+  find: EditFind;
+  categories: CategoryOption[];
+  favorites?: string[];
+}) {
   const [state, action, pending] = useActionState<EditState, FormData>(
     updateFind,
     null,
@@ -37,7 +44,8 @@ export function EditFindForm({ find }: { find: EditFind }) {
 
   // Live-preview state for the card.
   const [title, setTitle] = useState(find.title);
-  const [price, setPrice] = useState(find.price?.toString() ?? "");
+  const [price, setPrice] = useState((find.priceAmount ?? find.price)?.toString() ?? "");
+  const [currency, setCurrency] = useState(find.priceCurrency ?? "USD");
   const [location, setLocation] = useState(find.location ?? "");
   const [category, setCategory] = useState(find.category);
   const [sourceSite, setSourceSite] = useState(find.sourceSite);
@@ -46,12 +54,12 @@ export function EditFindForm({ find }: { find: EditFind }) {
   const priceLabel = price
     ? new Intl.NumberFormat("en-US", {
         style: "currency",
-        currency: "USD",
+        currency: /^[A-Za-z]{3}$/.test(currency) ? currency.toUpperCase() : "USD",
         maximumFractionDigits: 0,
       }).format(Number(price))
     : "—";
   const categoryLabel =
-    CATEGORY_BY_VALUE.get(category as never)?.label ?? category;
+    categories.find((c) => c.key === category)?.label ?? category;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_minmax(0,18rem)]">
@@ -109,11 +117,7 @@ export function EditFindForm({ find }: { find: EditFind }) {
             onChange={(e) => setCategory(e.target.value)}
             className={inputClass}
           >
-            {CATEGORIES.map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
-              </option>
-            ))}
+            <CategoryOptions options={categories} favorites={favorites} />
           </select>
         </label>
 
@@ -134,15 +138,26 @@ export function EditFindForm({ find }: { find: EditFind }) {
         </label>
 
         <label className="flex flex-col gap-1 text-sm font-medium">
-          Price (USD)
-          <input
-            name="price"
-            type="number"
-            min={100}
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-            className={inputClass}
-          />
+          Asking price
+          <span className="flex gap-2">
+            <input
+              name="price"
+              type="number"
+              min={1}
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              className={inputClass}
+            />
+            <input
+              name="priceCurrency"
+              aria-label="Currency"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
+              maxLength={3}
+              className={`${inputClass} w-20 uppercase`}
+            />
+          </span>
+          <span className="text-xs font-normal text-zinc-500">In the seller&apos;s currency (USD, EUR, GBP…); shown converted to each visitor&apos;s.</span>
         </label>
 
         <label className="flex flex-col gap-1 text-sm font-medium">
@@ -157,6 +172,17 @@ export function EditFindForm({ find }: { find: EditFind }) {
             value={location}
             onChange={(e) => setLocation(e.target.value)}
             className={inputClass}
+          />
+        </label>
+
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          Country (2-letter code)
+          <input
+            name="country"
+            defaultValue={find.country ?? ""}
+            maxLength={2}
+            placeholder="worked out from location and link"
+            className={`${inputClass} uppercase`}
           />
         </label>
 

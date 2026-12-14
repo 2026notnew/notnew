@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { CategoryOptions } from "@/components/CategoryOptions";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 import {
@@ -13,12 +14,8 @@ import { addStarterSearches } from "@/lib/queue-actions";
 import { ABROAD_SOURCES, QUEUE } from "@/lib/sourcing/config";
 import { FEED_SITES } from "@/lib/sourcing/feeds";
 import { STARTER_SEARCHES } from "@/lib/sourcing/starter-searches";
-import {
-  CATEGORIES,
-  CATEGORY_BY_VALUE,
-  SEARCH_SOURCES,
-  SOURCE_LABELS,
-} from "@/lib/categories";
+import { SEARCH_SOURCES, SOURCE_LABELS } from "@/lib/categories";
+import { categoryOptions, favoriteCategoryKeys } from "@/lib/categories-db";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { adapterFor } from "@/lib/sourcing/run";
 
@@ -29,6 +26,8 @@ const inputClass =
 
 export default async function AdminSourcesPage() {
   await requireAdmin();
+  const categories = await categoryOptions();
+  const favorites = await favoriteCategoryKeys();
 
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
@@ -141,7 +140,7 @@ export default async function AdminSourcesPage() {
           {sites.map((f, i) => (
             <span key={f.key}>
               {i > 0 && ", "}
-              {f.name} ({[...new Set(f.feeds.map((x) => CATEGORY_BY_VALUE.get(x.category)?.label))].join(", ")})
+              {f.name} ({[...new Set(f.feeds.map((x) => categories.find((c) => c.key === x.category)?.label ?? x.category))].join(", ")})
             </span>
           ))}
           . A search there takes the newest posts in its category whose title
@@ -172,11 +171,7 @@ export default async function AdminSourcesPage() {
               <option value="" disabled>
                 Choose…
               </option>
-              {CATEGORIES.map((c) => (
-                <option key={c.value} value={c.value}>
-                  {c.label}
-                </option>
-              ))}
+              <CategoryOptions options={categories} favorites={favorites} />
             </select>
           </label>
           <label className="flex flex-1 flex-col gap-1 text-xs font-medium">
@@ -292,7 +287,7 @@ export default async function AdminSourcesPage() {
                   <p className="text-xs text-zinc-500">
                     {SOURCE_LABELS[s.source]}
                     {s.region && ` (${s.region})`} ·{" "}
-                    {CATEGORY_BY_VALUE.get(s.category)?.label} · min ${s.minPrice}{" "}
+                    {categories.find((c) => c.key === s.category)?.label ?? s.category} · min ${s.minPrice}{" "}
                     · {s.international && ABROAD_SOURCES.includes(s.source) ? "US and abroad" : "US only"} ·{" "}
                     {s.lastRunAt
                       ? `last run kept ${s.lastCount}`
@@ -319,11 +314,7 @@ export default async function AdminSourcesPage() {
                       <label className="flex flex-col gap-1 text-xs font-medium">
                         Category
                         <select name="category" defaultValue={s.category} className={inputClass}>
-                          {CATEGORIES.map((c) => (
-                            <option key={c.value} value={c.value}>
-                              {c.label}
-                            </option>
-                          ))}
+                          <CategoryOptions options={categories} favorites={favorites} />
                         </select>
                       </label>
                       {s.source === "CRAIGSLIST" && (

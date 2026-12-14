@@ -1,6 +1,6 @@
 /**
  * Daily job, intended for a scheduler (cron / launchd / EventBridge):
- *   1. re-check live eBay, Etsy and Craigslist finds and mark gone ones
+ *   1. re-check live finds from every source (not Facebook) and mark gone ones
  *      "Too Late" (Craigslist relistings get their link moved instead);
  *   2. fill the daily finds queue (src/lib/sourcing/run.ts): fetch the newest
  *      listings for every saved search, filter, and queue the day's best
@@ -26,6 +26,11 @@ async function main() {
       `  ${source}: ${t.live} live, ${t.gone} gone, ${t.relisted} relisted, ${t.unknown} no answer`,
     );
   }
+  console.log(`  answered only as Chrome after a refusal: ${c.viaBrowser}`);
+  const refusing = Object.entries(c.byHost).filter(([, h]) => h.refused > 0).sort((a, b) => b[1].refused - a[1].refused);
+  if (refusing.length) console.log(`  still refusing: ${refusing.map(([host, h]) => `${host} ${h.refused}/${h.refused + h.answered}`).join(", ")}`);
+  const unclear = Object.entries(c.byHost).filter(([, h]) => h.unclear > 0).sort((a, b) => b[1].unclear - a[1].unclear);
+  if (unclear.length) console.log(`  answered but page doesn't say: ${unclear.map(([host, h]) => `${host} ${h.unclear} (${h.why})`).join(", ")}`);
   for (const s of c.stopped) console.log(`  ${s}: stopped after repeated blocks`);
   for (const n of c.notes) console.log(`  ${n}`);
   if (checkOnly) return;

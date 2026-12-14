@@ -1,0 +1,7 @@
+{
+  "_why": "src/lib/hot.ts: when a signed-in user's favorite categories can't fill their half of Hot Finds, it tops up from related categories. A category's parent and the parent's other children count automatically (Rock Posters -> all Posters); these are the extra cross-links. Keys are Category keys; one-way.",
+  "related": {
+    "AUTOMOTIVE": ["GARAGE_TOOLS", "MOTORCYCLES"],
+    "WATCHES": ["CLOCKS_INSTRUMENTS"]
+  }
+}

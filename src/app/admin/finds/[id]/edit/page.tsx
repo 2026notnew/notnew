@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { NO_PHOTO_MSG } from "@/lib/photos";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/admin";
 import { restoreRevision } from "@/lib/actions";
 import { EditFindForm } from "./EditFindForm";
+import { categoryOptions, favoriteCategoryKeys } from "@/lib/categories-db";
 
 function timeAgo(date: Date): string {
   const mins = Math.round((Date.now() - date.getTime()) / 60000);
@@ -19,11 +21,14 @@ export const metadata: Metadata = { title: "Edit find — NotNew" };
 
 export default async function EditFindPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ nophoto?: string }>;
 }) {
   await requireStaff();
   const { id } = await params;
+  const { nophoto } = await searchParams;
 
   const find = await prisma.find.findUnique({ where: { id } });
   if (!find) notFound();
@@ -44,12 +49,19 @@ export default async function EditFindPage({
         ← Moderation
       </Link>
       <h1 className="mb-1 mt-1 text-3xl font-black tracking-tight">Edit find</h1>
+      {(nophoto || !find.hasPhoto) && (
+        <div role="alert" className="mb-6 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-300">
+          <strong>No photo.</strong> {NO_PHOTO_MSG}{find.status === "APPROVED" && " It's hidden from the public until it has one."} Add one below.
+        </div>
+      )}
       <p className="mb-8 text-sm text-zinc-500">
         Status: {find.status.toLowerCase()} · changes are live immediately for
         approved finds.
       </p>
 
       <EditFindForm
+        categories={await categoryOptions()}
+        favorites={await favoriteCategoryKeys()}
         find={{
           id: find.id,
           title: find.title,
@@ -58,8 +70,11 @@ export default async function EditFindPage({
           sourceSite: find.sourceSite,
           url: find.url,
           price: find.price,
+          priceAmount: find.priceAmount,
+          priceCurrency: find.priceCurrency,
           eraTag: find.eraTag,
           location: find.location,
+          country: find.country,
           expiresAt,
           images: find.images,
           sourceImages: find.sourceImages,

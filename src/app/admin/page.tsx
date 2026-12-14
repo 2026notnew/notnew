@@ -1,4 +1,9 @@
 import Link from "next/link";
+import { SUGGEST } from "@/lib/children";
+import { CategoryOptions } from "@/components/CategoryOptions";
+import { CategoryPicker } from "@/components/CategoryPicker";
+import { categoryOptions, favoriteCategoryKeys } from "@/lib/categories-db";
+import { resolveFlagWithCategory } from "@/lib/category-actions";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/admin";
@@ -10,7 +15,8 @@ import {
   unpublishFind,
   deleteFind,
 } from "@/lib/actions";
-import { CATEGORY_BY_VALUE, SOURCE_LABELS } from "@/lib/categories";
+import { sourceLabel } from "@/lib/categories";
+import { categoryMaps } from "@/lib/categories-db";
 import { ConfirmButton } from "@/components/ConfirmButton";
 
 export const metadata: Metadata = { title: "Moderation — NotNew" };
@@ -27,8 +33,11 @@ const FLAG_LABELS: Record<string, string> = {
 
 export default async function AdminPage() {
   const staff = await requireStaff();
+  const { byKey } = await categoryMaps();
+  const options = await categoryOptions();
+  const favorites = await favoriteCategoryKeys();
 
-  const [pending, openFlags, published] = await Promise.all([
+  const [pending, openFlags, published, suggestions, userSuggestions, waitingComments] = await Promise.all([
     prisma.find.findMany({
       where: { status: "PENDING" },
       orderBy: { createdAt: "asc" },
@@ -38,7 +47,7 @@ export default async function AdminPage() {
       where: { status: "OPEN" },
       orderBy: { createdAt: "asc" },
       include: {
-        find: { select: { id: true, title: true } },
+        find: { select: { id: true, title: true, category: true } },
         user: { select: { username: true } },
       },
     }),
@@ -47,6 +56,9 @@ export default async function AdminPage() {
       orderBy: { createdAt: "desc" },
       include: { submittedByUser: { select: { username: true } } },
     }),
+    prisma.categorySuggestion.count({ where: { status: "OPEN", count: { gte: SUGGEST.threshold } } }),
+    prisma.userCategorySuggestion.count({ where: { status: "OPEN" } }),
+    prisma.comment.count({ where: { approved: false } }),
   ]);
 
   return (
@@ -58,8 +70,25 @@ export default async function AdminPage() {
             Signed in as {staff.username} · {staff.role.toLowerCase()}
           </p>
         </div>
-        {staff.role === "ADMIN" && (
-          <div className="flex shrink-0 flex-wrap gap-2">
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Link
+            href="/admin/categories"
+            className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+          >
+            Categories →
+          </Link>
+          <Link
+            href="/admin/comments"
+            className={`rounded-md px-3 py-1.5 text-sm font-semibold ${
+              waitingComments
+                ? "bg-amber-500 text-black hover:bg-amber-400"
+                : "border border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+            }`}
+          >
+            Comments{waitingComments ? ` (${waitingComments} waiting)` : ""} →
+          </Link>
+          {staff.role === "ADMIN" && (
+          <>
             <Link
               href="/admin/queue"
               className="rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-zinc-700 dark:bg-white dark:text-black"
@@ -84,8 +113,9 @@ export default async function AdminPage() {
             >
               Accounts →
             </Link>
-          </div>
-        )}
+          </>
+          )}
+        </div>
       </header>
 
       <section className="mb-12">
@@ -100,7 +130,7 @@ export default async function AdminPage() {
         ) : (
           <ul className="flex flex-col gap-4">
             {pending.map((find) => {
-              const category = CATEGORY_BY_VALUE.get(find.category);
+              const category = byKey.get(find.category);
               return (
                 <li
                   key={find.id}
@@ -110,7 +140,7 @@ export default async function AdminPage() {
                     <div className="min-w-0">
                       <h3 className="font-semibold">{find.title}</h3>
                       <p className="mt-0.5 text-xs text-zinc-500">
-                        {category?.label} · {SOURCE_LABELS[find.sourceSite]} ·{" "}
+                        {category?.label} · {sourceLabel(find.sourceSite, find.sourceName)} ·{" "}
                         {find.price ? `$${find.price}` : "no price"} · by{" "}
                         {find.submittedByUser.username}
                       </p>
@@ -159,6 +189,19 @@ export default async function AdminPage() {
         )}
       </section>
 
+      {suggestions + userSuggestions > 0 && (
+        <p className="mb-8 rounded-lg border border-green-300 bg-green-50 px-4 py-3 text-sm dark:border-green-900 dark:bg-green-950">
+          {suggestions > 0 && `${suggestions} suggested ${suggestions === 1 ? "category" : "categories"} from the importer`}
+          {suggestions > 0 && userSuggestions > 0 && " and "}
+          {userSuggestions > 0 && `${userSuggestions} category ${userSuggestions === 1 ? "suggestion" : "suggestions"} from users`}{" "}
+          waiting on{" "}
+          <Link href="/admin/categories" className="font-semibold underline">
+            Categories
+          </Link>
+          .
+        </p>
+      )}
+
       <section>
         <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-zinc-500">
           Open flags ({openFlags.length})
@@ -193,12 +236,36 @@ export default async function AdminPage() {
                     </p>
                   )}
                 </div>
-                <form action={resolveFlag}>
-                  <input type="hidden" name="id" value={flag.id} />
-                  <button className="shrink-0 rounded-md border border-zinc-300 px-3 py-1.5 text-xs font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
-                    Resolve
-                  </button>
-                </form>
+                {flag.reason === "WRONG_CATEGORY" ? (
+                  <form action={resolveFlagWithCategory} className="flex shrink-0 items-center gap-1">
+                    <input type="hidden" name="id" value={flag.id} />
+                    <select
+                      name="to"
+                      defaultValue={flag.find.category}
+                      aria-label="Move to"
+                      className="max-w-[12rem] rounded border border-zinc-300 bg-white px-1.5 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-900"
+                    >
+                      <CategoryOptions
+                        options={options}
+                        favorites={favorites}
+                        labelFor={(o) => (o.key === flag.find.category ? `Keep in ${o.label}` : o.label)}
+                      />
+                    </select>
+                    <button className="rounded-md border border-zinc-300 px-3 py-1.5 text-xs font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+                      Resolve
+                    </button>
+                  </form>
+                ) : (
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    <CategoryPicker item={`f:${flag.find.id}`} current={flag.find.category} options={options} favorites={favorites} />
+                    <form action={resolveFlag}>
+                      <input type="hidden" name="id" value={flag.id} />
+                      <button className="rounded-md border border-zinc-300 px-3 py-1.5 text-xs font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+                        Resolve
+                      </button>
+                    </form>
+                  </div>
+                )}
               </li>
             ))}
           </ul>
@@ -217,7 +284,7 @@ export default async function AdminPage() {
         ) : (
           <ul className="flex flex-col gap-3">
             {published.map((find) => {
-              const category = CATEGORY_BY_VALUE.get(find.category);
+              const category = byKey.get(find.category);
               return (
                 <li
                   key={find.id}
@@ -236,7 +303,7 @@ export default async function AdminPage() {
                       </span>
                     )}
                     <p className="mt-0.5 text-xs text-zinc-500">
-                      {category?.label} · {SOURCE_LABELS[find.sourceSite]} · ▲{" "}
+                      {category?.label} · {sourceLabel(find.sourceSite, find.sourceName)} · ▲{" "}
                       {find.score} · by {find.submittedByUser.username}
                     </p>
                   </div>

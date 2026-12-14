@@ -1,11 +1,18 @@
 import Link from "next/link";
+import { LocationLine } from "@/components/ItemLocation";
 import { notFound } from "next/navigation";
+import { CategoryPicker } from "@/components/CategoryPicker";
+import { SuggestCategory } from "@/components/SuggestCategory";
+import { categoryOptions, favoriteCategoryKeys } from "@/lib/categories-db";
+import { viewerIsStaff } from "@/lib/auth";
+import { isPhotoUrl } from "@/lib/photos";
 import type { Metadata } from "next";
 import { after } from "next/server";
 import { SignInButton } from "@clerk/nextjs";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { CATEGORY_BY_VALUE, sourceLabel } from "@/lib/categories";
+import { sourceLabel } from "@/lib/categories";
+import { childLabel } from "@/lib/children";
 import { setFeatured, unpublishFind, setAvailability } from "@/lib/actions";
 import { effectiveAvailability, unavailableLine } from "@/lib/availability";
 import { checkFindOnView } from "@/lib/ingest/check";
@@ -13,12 +20,14 @@ import { VoteButtons } from "@/components/VoteButtons";
 import { CommentForm } from "@/components/CommentForm";
 import { FlagButton } from "@/components/FlagButton";
 import { SourceGallery } from "@/components/SourceGallery";
+import { Price } from "@/components/Price";
 
-async function getFind(id: string) {
+async function getFind(id: string, staff: boolean) {
   return prisma.find.findFirst({
-    where: { id, status: "APPROVED" },
+    where: { id, status: "APPROVED", ...(staff ? {} : { hasPhoto: true }) },
     include: {
       submittedByUser: { select: { username: true } },
+      categoryRef: { select: { slug: true, label: true } },
       comments: {
         where: { approved: true, parentId: null },
         orderBy: { createdAt: "asc" },
@@ -28,22 +37,13 @@ async function getFind(id: string) {
   });
 }
 
-function formatPrice(price: number | null): string {
-  if (price == null) return "Price on listing";
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(price);
-}
-
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const find = await getFind(id);
+  const find = await getFind(id, await viewerIsStaff());
   if (!find) return { title: "Not found — NotNew" };
   return { title: `${find.title} — NotNew`, description: find.description };
 }
@@ -54,7 +54,7 @@ export default async function FindDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const find = await getFind(id);
+  const find = await getFind(id, await viewerIsStaff());
   if (!find) notFound();
 
   const user = await getCurrentUser();
@@ -65,12 +65,13 @@ export default async function FindDetailPage({
       })
     : null;
 
-  const category = CATEGORY_BY_VALUE.get(find.category);
-  const cover = find.images[0];
+  const category = find.categoryRef;
+  const [categoryOpts, favorites] = await Promise.all([categoryOptions(), favoriteCategoryKeys()]);
+  const cover = find.images.find(isPhotoUrl);
   const isStaff = user?.role === "ADMIN" || user?.role === "MODERATOR";
   const avail = effectiveAvailability(find);
   const unavailable = avail !== "AVAILABLE";
-  const seenOn = sourceLabel(find.sourceSite, find.url);
+  const seenOn = sourceLabel(find.sourceSite, find.sourceName, find.url);
 
   // Once the page is sent, ask the source whether the listing is still up
   // (throttled per find inside); the next view shows the answer.
@@ -85,6 +86,12 @@ export default async function FindDetailPage({
             {category.label}
           </Link>
         )}
+        {find.subcategories.map((s) => (
+          <Link key={s} href={`/categories/${category?.slug}/${s}`} className="hover:underline">
+            {" "}
+            · {childLabel(s)}
+          </Link>
+        ))}
         {find.eraTag && <span> · {find.eraTag}</span>}
       </div>
 
@@ -99,9 +106,19 @@ export default async function FindDetailPage({
         </div>
       )}
 
+      {isStaff && !find.hasPhoto && (
+        <div role="alert" className="mt-3 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-300">
+          <strong>No photo.</strong> Hidden from everyone but moderators and admins until it has one.{" "}
+          <Link href={`/admin/finds/${find.id}/edit`} className="font-semibold underline">
+            Add a photo
+          </Link>
+        </div>
+      )}
+
       {isStaff && (
         <div className="mt-3 flex flex-wrap items-center gap-2 rounded-md border border-zinc-200 bg-zinc-50 p-2 text-xs dark:border-zinc-800 dark:bg-zinc-900">
           <span className="font-semibold text-zinc-500">Staff:</span>
+          <CategoryPicker item={`f:${find.id}`} current={find.category} options={categoryOpts} favorites={favorites} />
           <Link
             href={`/admin/finds/${find.id}/edit`}
             className="rounded border border-zinc-300 px-2 py-1 font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
@@ -167,8 +184,9 @@ export default async function FindDetailPage({
 
       <div className="relative mt-4 overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
         {cover ? (
+          // Never wider than the photo itself: a small one sits framed on the mat instead of stretching.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={cover} alt={find.title} className="w-full object-cover" />
+          <img src={cover} alt={find.title} className="mx-auto block h-auto max-h-[80vh] w-auto max-w-full" />
         ) : (
           <div className="flex aspect-[16/9] items-center justify-center text-zinc-400">
             No image yet
@@ -184,10 +202,12 @@ export default async function FindDetailPage({
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-2xl font-bold">{formatPrice(find.price)}</p>
+          <p className="text-2xl font-bold">
+            <Price find={find} empty="Price on listing" askedClassName="text-base font-normal text-zinc-500" />
+          </p>
+          <LocationLine find={find} />
           <p className="mb-2 text-sm text-zinc-500">
-            Seen on {seenOn}
-            {find.location && <> · 📍 {find.location}</>} · submitted by{" "}
+            Seen on {seenOn} · submitted by{" "}
             {find.submittedByUser.username}
           </p>
           {find.relistedAt && !unavailable && (
@@ -204,7 +224,7 @@ export default async function FindDetailPage({
           />
         </div>
         <a
-          href={find.url}
+          href={`/go/${find.id}`}
           target="_blank"
           rel="noopener noreferrer nofollow"
           className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-700 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
@@ -221,8 +241,9 @@ export default async function FindDetailPage({
         <SourceGallery images={find.sourceImages} />
       )}
 
-      <div className="mt-6">
+      <div className="mt-6 flex flex-col items-start gap-2">
         <FlagButton findId={find.id} canFlag={!!user} />
+        {user && <SuggestCategory findId={find.id} current={find.category} options={categoryOpts} favorites={favorites} />}
       </div>
 
       <section className="mt-12 border-t border-zinc-200 pt-6 dark:border-zinc-800">

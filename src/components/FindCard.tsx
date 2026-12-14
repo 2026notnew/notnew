@@ -1,16 +1,12 @@
 import Link from "next/link";
-import { CATEGORY_BY_VALUE, sourceLabel } from "@/lib/categories";
+import { sourceLabel } from "@/lib/categories";
+import { isPhotoUrl } from "@/lib/photos";
 import { effectiveAvailability } from "@/lib/availability";
 import type { FindCardData } from "@/lib/queries";
-
-function formatPrice(price: number | null): string {
-  if (price == null) return "—";
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(price);
-}
+import { CoverImage } from "@/components/CoverImage";
+import { Price } from "@/components/Price";
+import { LocationBadge } from "@/components/ItemLocation";
+import { childLabel } from "@/lib/children";
 
 function formatDate(date: Date): string {
   return new Intl.DateTimeFormat("en-US", {
@@ -20,9 +16,19 @@ function formatDate(date: Date): string {
   }).format(date);
 }
 
-export function FindCard({ find, featured = false }: { find: FindCardData; featured?: boolean }) {
-  const category = CATEGORY_BY_VALUE.get(find.category);
-  const cover = find.images[0] ?? find.sourceImages[0];
+export function FindCard({
+  find,
+  featured = false,
+  excerpt = false,
+  away = null,
+}: {
+  find: FindCardData;
+  featured?: boolean;
+  excerpt?: boolean; // a few lines of the description, for the smaller Featured cards
+  away?: string | null; // "12 mi away", on search results near a place
+}) {
+  const category = find.categoryRef;
+  const cover = [...find.images, ...find.sourceImages].find(isPhotoUrl);
   const avail = effectiveAvailability(find);
   const unavailable = avail !== "AVAILABLE";
 
@@ -35,19 +41,17 @@ export function FindCard({ find, featured = false }: { find: FindCardData; featu
       <Link href={`/finds/${find.id}`} className="block">
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-zinc-100 dark:bg-zinc-900">
           {cover ? (
-            // Sources vary widely; cached S3/CloudFront images render via next/image elsewhere.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={cover}
-              alt={find.title}
-              className={`h-full w-full object-cover transition duration-300 group-hover:scale-[1.02] ${
-                unavailable ? "opacity-50 grayscale" : ""
-              }`}
-            />
+            <CoverImage src={cover} alt={find.title} dim={unavailable} />
           ) : (
             <div className="flex h-full items-center justify-center text-zinc-400">
               <span className="text-sm">No image</span>
             </div>
+          )}
+          <LocationBadge find={find} />
+          {!find.hasPhoto && (
+            <span className="absolute right-2 top-2 rounded bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
+              No photo · hidden
+            </span>
           )}
           {find.featured && !unavailable && (
             <span className="absolute left-2 top-2 rounded bg-amber-500 px-2 py-0.5 text-xs font-semibold text-black">
@@ -72,7 +76,13 @@ export function FindCard({ find, featured = false }: { find: FindCardData; featu
               {category.label}
             </Link>
           )}
+          {find.subcategories.map((s) => (
+            <Link key={s} href={`/categories/${category?.slug}/${s}`} className="font-medium uppercase tracking-wide hover:text-zinc-900 dark:hover:text-zinc-100">
+              · {childLabel(s)}
+            </Link>
+          ))}
           {find.eraTag && <span>· {find.eraTag}</span>}
+          {away && <span className="ml-auto whitespace-nowrap font-semibold text-zinc-700 dark:text-zinc-300">📍 {away}</span>}
         </div>
 
         <Link href={`/finds/${find.id}`}>
@@ -85,22 +95,19 @@ export function FindCard({ find, featured = false }: { find: FindCardData; featu
           </h3>
         </Link>
 
-        {featured && (
-          <p className="line-clamp-3 text-sm text-zinc-600 dark:text-zinc-400">
+        {(featured || excerpt) && find.description && (
+          <p className={`${featured ? "" : "line-clamp-4 "}whitespace-pre-line text-sm text-zinc-600 dark:text-zinc-400`}>
             {find.description}
           </p>
         )}
 
         <div className="mt-auto flex items-end justify-between pt-2 text-sm">
           <span className="font-semibold text-zinc-900 dark:text-zinc-100">
-            {formatPrice(find.price)}
+            <Price find={find} askedClassName="text-xs font-normal text-zinc-500" />
           </span>
           <span className="text-right text-xs text-zinc-500">
-            Seen on {sourceLabel(find.sourceSite, find.url)} on{" "}
+            Seen on {sourceLabel(find.sourceSite, find.sourceName, find.url)} on{" "}
             {formatDate(find.createdAt)}
-            {find.location && (
-              <span className="mt-0.5 block text-zinc-400">📍 {find.location}</span>
-            )}
           </span>
         </div>
       </div>

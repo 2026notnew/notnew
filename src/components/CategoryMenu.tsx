@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CATEGORIES } from "@/lib/categories";
 
-export function CategoryMenu() {
+type Item = { slug: string; label: string };
+
+/** Browse menu: the user's favorites (any level) under a heading, then the top-level categories. */
+export function CategoryMenu({ categories, favorites = [] }: { categories: Item[]; favorites?: Item[] }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -45,7 +47,25 @@ export function CategoryMenu() {
           role="menu"
           className="absolute left-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-lg border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-800 dark:bg-zinc-950"
         >
-          {CATEGORIES.map((c) => (
+          {favorites.length > 0 && (
+            <>
+              <p className="px-4 pb-1 pt-2 text-xs font-bold uppercase tracking-wider text-zinc-400">Favorites</p>
+              {favorites.map((c) => (
+                <Link
+                  key={`fav-${c.slug}`}
+                  href={`/categories/${c.slug}`}
+                  role="menuitem"
+                  onClick={() => setOpen(false)}
+                  className="block px-4 py-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-900"
+                >
+                  <span className="text-amber-500">★</span>{" "}
+                  <span className="font-medium text-zinc-900 dark:text-zinc-100">{c.label}</span>
+                </Link>
+              ))}
+              <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" />
+            </>
+          )}
+          {categories.map((c) => (
             <Link
               key={c.slug}
               href={`/categories/${c.slug}`}

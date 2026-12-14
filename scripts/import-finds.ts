@@ -1,0 +1,606 @@
+/**
+ * Load the daily finds files into the approval queue (/admin/queue).
+ * Nothing goes public: items land as QUEUED and wait for approve or skip.
+ * Plain HTTP and string rules; no AI anywhere.
+ *
+ * Input: ~/notnew-server/inbox/finds-*.json, each an array of
+ *   { url, title, note?, price, shop, category?, imageUrl?, theme?, country?, location? }
+ * Rules (shop -> source, keywords -> category/theme, currency rates):
+ *   config/import-finds.json
+ * Each file is moved to inbox/done/ once read.
+ *
+ * Usage: npx tsx scripts/import-finds.ts [--dry-run] [--inbox DIR]
+ */
+import { currencyForCountry, parsePrice } from "../src/lib/money";
+import dotenv from "dotenv";
+import { readFileSync, readdirSync, mkdirSync, renameSync, existsSync } from "node:fs";
+import { execFile } from "node:child_process";
+import { homedir } from "node:os";
+import { join, basename } from "node:path";
+import {
+  imageFromPage,
+  shopifyCatalog,
+  sellerTextFromPage,
+  shopifyText,
+  shopifyHandle,
+  shopifyImage,
+  shopifyJsUrl,
+  type NoImageWhy,
+} from "../src/lib/ingest/page-images";
+import { withPosterRules } from "../src/lib/posters";
+import { inferCountry } from "../src/lib/country";
+import { fillsCanvas, probeImageSize, type Canvas, type ImageSize } from "../src/lib/image-size";
+import { currentThemes, routeToThemed } from "../src/lib/children";
+import { modelOf } from "../src/lib/models";
+import { loadModels } from "../src/lib/models-db";
+import { loadThemes } from "../src/lib/themes-db";
+dotenv.config({ path: ".env.local" });
+
+type InboxItem = {
+  url?: unknown;
+  title?: unknown;
+  note?: unknown;
+  price?: unknown;
+  shop?: unknown;
+  category?: unknown;
+  imageUrl?: unknown;
+  theme?: unknown;
+  country?: unknown;
+  location?: unknown;
+};
+type ShopRule = { source: string; match: string[]; currency?: string; country?: string };
+type Rules = {
+  usdPer: Record<string, number>;
+  heroImage?: Canvas;
+  shopCountries?: Record<string, string>;
+  shops: ShopRule[];
+  categories: { category: string; keywords: string[] }[];
+  labels?: Record<string, string>;
+  themes: { theme: string; keywords: string[] }[];
+};
+
+const IMAGE_TIMEOUT_MS = 15_000;
+// One request at a time per shop, a short pause between them; shops run side by side.
+const PER_HOST_PAUSE_MS = 1_500;
+const HOSTS_AT_ONCE = 6;
+const RETRY_429_DEFAULT_MS = 20_000;
+const RETRY_429_MAX_MS = 60_000;
+const UA =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+
+const args = process.argv.slice(2);
+const dryRun = args.includes("--dry-run");
+const inboxArg = args.indexOf("--inbox");
+const INBOX = inboxArg >= 0 ? args[inboxArg + 1] : join(homedir(), "notnew-server", "inbox");
+const RULES: Rules = JSON.parse(
+  readFileSync(join(__dirname, "..", "config", "import-finds.json"), "utf8"),
+);
+
+const str = (x: unknown) => (typeof x === "string" ? x.trim() : "");
+
+function words(s: string): string {
+  return ` ${s.toLowerCase().replace(/[^a-z0-9&:+-]+/g, " ").trim()} `;
+}
+
+function hasKeyword(text: string, kw: string): boolean {
+  return text.includes(` ${kw.toLowerCase().replace(/[^a-z0-9&:+-]+/g, " ").trim()} `);
+}
+
+function shopFor(shop: string, url: URL): ShopRule & { sourceName: string | null } {
+  const hay = `${shop.toLowerCase()} ${url.hostname.toLowerCase()}`;
+  const rule = RULES.shops.find((r) => r.match.some((m) => hay.includes(m.toLowerCase())));
+  return rule
+    ? { ...rule, sourceName: null }
+    : { source: "OTHER", match: [], sourceName: shop || url.hostname.replace(/^www\./, "") };
+}
+
+/** Same listing, same key: host + path, no query, no trailing slash, any case. */
+function externalIdFor(url: URL): string {
+  const path = decodeURIComponent(url.pathname).replace(/\/+$/, "") || "/";
+  return `${url.hostname.replace(/^www\./, "").toLowerCase()}${path.toLowerCase()}`;
+}
+
+function toUsd(amount: number, currency: string): number | null {
+  const rate = RULES.usdPer[currency.toUpperCase()];
+  return rate ? Math.round(amount * rate * 100) / 100 : null;
+}
+
+const CATEGORY_LABELS: Record<string, string> = {};
+
+function categoryFor(given: string, text: string, valid: Set<string>): string {
+  const label = RULES.labels?.[given.trim().toLowerCase()];
+  if (label && valid.has(label)) return label;
+  const key = given.toUpperCase().replace(/[^A-Z]+/g, "_").replace(/^_|_$/g, "");
+  if (valid.has(key)) return key;
+  if (CATEGORY_LABELS[given.trim().toLowerCase()]) return CATEGORY_LABELS[given.trim().toLowerCase()];
+  for (const r of RULES.categories) {
+    if (valid.has(r.category) && r.keywords.some((k) => hasKeyword(text, k))) return r.category;
+  }
+  return "CURIOSITIES";
+}
+
+function themeFor(given: string, text: string): string | null {
+  if (given) return given.toLowerCase();
+  for (const r of currentThemes()) {
+    if (r.keywords.some((k) => hasKeyword(text, k))) return r.theme;
+  }
+  return null;
+}
+
+type Fetched = { status: number; body: string; finalUrl: string } | null;
+
+const UV = process.env.UV_BIN ?? join(homedir(), ".local", "bin", "uv");
+const BROWSER_FETCH = join(__dirname, "browser-fetch.py");
+// Statuses that usually mean a bot wall rather than a real answer.
+const REFUSED = new Set([401, 403, 406, 429, 503]);
+let browserFetches = 0;
+let browserRescues = 0;
+let sellerTexts = 0;
+
+/** The same GET through curl-cffi impersonating Chrome; null if that fails too. */
+function browserGet(url: string, accept: string): Promise<Fetched> {
+  browserFetches++;
+  return new Promise((resolve) => {
+    execFile(UV, ["run", "--quiet", "--script", BROWSER_FETCH, url, accept], { timeout: 40_000, maxBuffer: 16 << 20 }, (err, out) => {
+      if (err) return resolve(null);
+      try {
+        const r = JSON.parse(out) as Fetched;
+        if (r && r.status === 200) browserRescues++;
+        resolve(r);
+      } catch {
+        resolve(null);
+      }
+    });
+  });
+}
+
+/** GET, retried as Chrome when the shop refuses Node's fetch. */
+async function get(url: string, accept: string): Promise<Fetched> {
+  // Shopify answers Node's TLS fingerprint with 429/403 long before it limits a
+  // browser, so a refusal goes straight to the Chrome fetch instead of waiting.
+  const r = await nodeGet(url, accept, false);
+  if (r && !REFUSED.has(r.status)) return r;
+  const b = await browserGet(url, accept);
+  if (b && b.status !== 429) return b;
+  return nodeGet(url, accept);
+}
+
+/** GET with one retry after a 429, waiting what Retry-After asks (capped). */
+async function nodeGet(url: string, accept: string, retry429 = true): Promise<Fetched> {
+  for (let attempt = 0; attempt < (retry429 ? 2 : 1); attempt++) {
+    try {
+      const res = await fetch(url, {
+        headers: { "User-Agent": UA, Accept: accept, "Accept-Language": "en-US,en;q=0.9" },
+        redirect: "follow",
+        signal: AbortSignal.timeout(IMAGE_TIMEOUT_MS),
+      });
+      if (res.status === 429 && retry429 && attempt === 0) {
+        const ra = Number(res.headers.get("retry-after"));
+        await sleep(Number.isFinite(ra) && ra > 0 ? Math.min(ra * 1000, RETRY_429_MAX_MS) : RETRY_429_DEFAULT_MS);
+        continue;
+      }
+      return { status: res.status, body: (await res.text()).slice(0, 4_000_000), finalUrl: res.url || url };
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+function whyText(w: Partial<Record<NoImageWhy, number>>): string {
+  return Object.entries(w)
+    .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
+    .map(([k, n]) => `${k} ${n}`)
+    .join(", ");
+}
+
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/**
+ * The listing's photo: Shopify product JSON first (for /products/ URLs), then
+ * the page's og:image, then its JSON-LD Product image. Requests to one host
+ * are made by the caller one at a time; `pause` spaces out the second one.
+ */
+async function findImage(
+  pageUrl: string,
+  pause: () => Promise<void>,
+): Promise<({ image: string } | { why: NoImageWhy }) & { text?: string | null }> {
+  const js = shopifyJsUrl(pageUrl);
+  if (js) {
+    const r = await get(js, "application/json");
+    if (r && r.status === 200) {
+      let body: unknown = null;
+      try {
+        body = JSON.parse(r.body);
+      } catch {}
+      const image = shopifyImage(body, pageUrl);
+      if (image) return { image, text: shopifyText(body) };
+    }
+    await pause();
+  }
+  const r = await get(pageUrl, "text/html,application/xhtml+xml");
+  if (!r) return { why: "no response" };
+  const got = imageFromPage(r.status, r.body, r.finalUrl);
+  return "image" in got ? { ...got, text: sellerTextFromPage(r.body) } : got;
+}
+
+/**
+ * Fill in missing photos. Items are grouped by host: each host's items go one
+ * after another with a pause between requests, and up to HOSTS_AT_ONCE hosts
+ * run in parallel. Returns why each item still has no photo.
+ */
+// Shopify rate-limits by IP across all its shops, so a shop's whole catalog is
+// read in a few bulk requests (250 products each) instead of one per item.
+const CATALOG_PAGES_MAX = 12;
+type CatalogEntry = { image: string | null; text: string | null };
+const catalogs = new Map<string, Promise<Map<string, CatalogEntry> | null>>();
+// A shop that blocks twice in a row is left alone for the rest of the run.
+const BLOCKS_BEFORE_GIVING_UP = 2;
+const givenUp = new Set<string>();
+
+function loadCatalog(origin: string): Promise<Map<string, CatalogEntry> | null> {
+  let c = catalogs.get(origin);
+  if (!c) {
+    c = (async () => {
+      const all = new Map<string, CatalogEntry>();
+      for (let page = 1; page <= CATALOG_PAGES_MAX; page++) {
+        if (page > 1) await sleep(PER_HOST_PAUSE_MS);
+        const r = await get(`${origin}/products.json?limit=250&page=${page}`, "application/json");
+        if (!r || r.status !== 200) return page === 1 ? null : all;
+        let body: unknown = null;
+        try {
+          body = JSON.parse(r.body);
+        } catch {
+          return page === 1 ? null : all;
+        }
+        const got = shopifyCatalog(body, origin);
+        for (const [k, v] of got) all.set(k, v);
+        if (got.size < 250) break;
+      }
+      return all;
+    })();
+    catalogs.set(origin, c);
+  }
+  return c;
+}
+
+async function fillImages<T extends { url: string; imageUrl: string | null; sellerText: string | null }>(
+  items: T[],
+): Promise<Map<T, NoImageWhy>> {
+  const why = new Map<T, NoImageWhy>();
+  const byHost = new Map<string, T[]>();
+  for (const it of items) {
+    if (it.imageUrl) continue;
+    const host = new URL(it.url).hostname.replace(/^www\./, "");
+    byHost.set(host, [...(byHost.get(host) ?? []), it]);
+  }
+  const hosts = [...byHost.values()];
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(HOSTS_AT_ONCE, hosts.length) }, async () => {
+      while (next < hosts.length) {
+        const all = hosts[next++];
+        const host = new URL(all[0].url).hostname;
+        let queue = all;
+        if (all.some((it) => shopifyJsUrl(it.url)) && !givenUp.has(host)) {
+          const cat = await loadCatalog(new URL(all[0].url).origin);
+          if (cat) {
+            for (const it of all) {
+              const e = cat.get(shopifyHandle(it.url) ?? "");
+              if (e?.image) it.imageUrl = e.image;
+              if (e?.text) it.sellerText = e.text;
+            }
+            queue = all.filter((it) => !it.imageUrl);
+          }
+          await sleep(PER_HOST_PAUSE_MS);
+        }
+        let blocks = 0;
+        for (let k = 0; k < queue.length; k++) {
+          if (givenUp.has(host)) {
+            why.set(queue[k], "blocked");
+            continue;
+          }
+          if (k > 0) await sleep(PER_HOST_PAUSE_MS);
+          const r = await findImage(queue[k].url, () => sleep(PER_HOST_PAUSE_MS));
+          if ("image" in r) {
+            queue[k].imageUrl = r.image;
+            queue[k].sellerText = r.text ?? null;
+            blocks = 0;
+          } else {
+            why.set(queue[k], r.why);
+            blocks = r.why === "blocked" ? blocks + 1 : 0;
+            if (blocks >= BLOCKS_BEFORE_GIVING_UP) givenUp.add(host);
+          }
+        }
+      }
+    }),
+  );
+  return why;
+}
+
+type Totals = { read: number; queued: number; dupes: number; noImage: number; tooSmall: number; errors: number };
+
+/** Pixel sizes of the chosen photos, a few at a time; null where unreadable. */
+async function photoSizes<T extends { imageUrl: string | null }>(items: T[]): Promise<Map<T, ImageSize | null>> {
+  const out = new Map<T, ImageSize | null>();
+  let k = 0;
+  await Promise.all(
+    Array.from({ length: 6 }, async () => {
+      while (k < items.length) {
+        const it = items[k++];
+        if (it.imageUrl) out.set(it, await probeImageSize(it.imageUrl, { userAgent: UA }));
+      }
+    }),
+  );
+  return out;
+}
+
+async function main() {
+  const { prisma } = await import("../src/lib/prisma");
+  // Today's ECB rates (scripts/refresh-fx.ts) over the fixed ones in the rules.
+  for (const r of await prisma.fxRate.findMany()) RULES.usdPer[r.currency] = r.usdPer;
+  await loadThemes(prisma, { fresh: true });
+  const modelRules = await loadModels(prisma, { fresh: true });
+  const themed = await prisma.category.findMany({ where: { theme: { not: null } }, select: { key: true, theme: true, parentKey: true } });
+  const { fingerprint } = await import("../src/lib/sourcing/filters");
+  const { SourceSite } = await import("@prisma/client");
+  const categories = await prisma.category.findMany({ select: { key: true, slug: true, label: true } });
+  const validCategories = new Set<string>(categories.map((c) => c.key));
+  const validSources = new Set<string>(Object.values(SourceSite));
+  for (const c of categories) {
+    CATEGORY_LABELS[c.label.toLowerCase()] = c.key;
+    CATEGORY_LABELS[c.slug] = c.key;
+  }
+
+  if (!existsSync(INBOX)) {
+    console.log(`No inbox at ${INBOX}; nothing to do.`);
+    return;
+  }
+  const files = readdirSync(INBOX)
+    .filter((f) => /^finds-.*\.json$/.test(f))
+    .sort();
+  if (files.length === 0) {
+    console.log(`No finds-*.json in ${INBOX}.`);
+    return;
+  }
+
+  const all: Totals = { read: 0, queued: 0, dupes: 0, noImage: 0, tooSmall: 0, errors: 0 };
+  // Per shop: photos looked for, found, and why the rest had none.
+  const hostStats: Record<string, { tried: number; got: number; why: Partial<Record<NoImageWhy, number>> }> = {};
+  let badFiles = 0;
+  for (const file of files) {
+    const path = join(INBOX, file);
+    const t: Totals = { read: 0, queued: 0, dupes: 0, noImage: 0, tooSmall: 0, errors: 0 };
+    let items: InboxItem[];
+    try {
+      const parsed = JSON.parse(readFileSync(path, "utf8"));
+      if (!Array.isArray(parsed)) throw new Error("not a JSON array");
+      items = parsed;
+    } catch (e) {
+      console.error(`${file}: can't read (${(e as Error).message}); left in the inbox.`);
+      badFiles++;
+      continue;
+    }
+    t.read = items.length;
+
+    // Shape and rules first, then images for the ones that need fetching.
+    type Prepared = {
+      url: string;
+      title: string;
+      source: string;
+      sourceName: string | null;
+      externalId: string;
+      country: string | null;
+      price: ReturnType<typeof parsePrice>;
+      category: string;
+      subcategories: string[];
+      theme: string | null;
+      imageUrl: string | null;
+      sellerText: string | null;
+    };
+    const prepared: Prepared[] = [];
+    const seenInFile = new Set<string>();
+    for (const raw of items) {
+      const url = str(raw?.url);
+      const title = str(raw?.title).slice(0, 300);
+      let u: URL;
+      try {
+        u = new URL(url);
+        if (!/^https?:$/.test(u.protocol) || !title) throw new Error();
+      } catch {
+        t.errors++;
+        console.error(`  ${file}: skipped, needs a http(s) url and a title: ${url || "(no url)"}`);
+        continue;
+      }
+      const shop = shopFor(str(raw.shop), u);
+      if (!validSources.has(shop.source)) {
+        t.errors++;
+        console.error(`  ${file}: config names unknown source ${shop.source}`);
+        continue;
+      }
+      const externalId = externalIdFor(u);
+      const key = `${shop.source}|${externalId}`;
+      if (seenInFile.has(key)) {
+        t.dupes++;
+        continue;
+      }
+      seenInFile.add(key);
+      const text = words(`${title} ${str(raw.note)}`);
+      const given = str(raw.imageUrl);
+      const hostCountry = RULES.shopCountries?.[u.hostname.replace(/^www\./, "")];
+      const price = parsePrice(raw.price, shop.currency ?? currencyForCountry(hostCountry, RULES.usdPer) ?? "USD");
+      prepared.push({
+        url: u.href,
+        title,
+        source: shop.source,
+        sourceName: shop.sourceName,
+        externalId,
+        country: inferCountry({ given: raw.country, shop: shop.country ?? hostCountry, place: str(raw.location), url: u.href, currency: price?.currency }),
+        price,
+        theme: themeFor(str(raw.theme), text),
+        ...withPosterRules(categoryFor(str(raw.category), text, validCategories), {
+          title,
+          note: str(raw?.note),
+          url,
+          theme: themeFor(str(raw.theme), text),
+        }),
+        imageUrl: /^https?:\/\//i.test(given) ? given : null,
+        sellerText: null,
+      });
+    }
+
+    // A Curiosities item whose theme now has its own category goes there.
+    for (const p of prepared) p.category = routeToThemed(p.category, p, themed);
+
+    // Skip ones already known before spending a page fetch on their image.
+    const known = await prisma.queueItem.findMany({
+      where: {
+        OR: prepared.map((p) => ({
+          source: p.source as never,
+          externalId: p.externalId,
+        })),
+      },
+      select: { source: true, externalId: true },
+    });
+    const knownKeys = new Set(known.map((k) => `${k.source}|${k.externalId}`));
+    const knownUrls = new Set(
+      (
+        await prisma.find.findMany({
+          where: { url: { in: prepared.map((p) => p.url) } },
+          select: { url: true },
+        })
+      ).map((f) => f.url),
+    );
+    const fresh = prepared.filter((p) => {
+      const dupe = knownKeys.has(`${p.source}|${p.externalId}`) || knownUrls.has(p.url);
+      if (dupe) t.dupes++;
+      return !dupe;
+    });
+
+    const needPhoto = fresh.filter((p) => !p.imageUrl);
+    const noImageWhy = await fillImages(fresh);
+    for (const p of needPhoto) {
+      const h = (hostStats[new URL(p.url).hostname.replace(/^www\./, "")] ??= { tried: 0, got: 0, why: {} });
+      h.tried++;
+      if (p.imageUrl) h.got++;
+    }
+    const fileWhy: Partial<Record<NoImageWhy, number>> = {};
+    const canvas = RULES.heroImage;
+    const sizes = canvas ? await photoSizes(fresh.filter((p) => p.imageUrl)) : new Map();
+
+    const now = new Date();
+    for (const p of fresh) {
+      if (!p.imageUrl) {
+        t.noImage++;
+        const w = noImageWhy.get(p) ?? "no response";
+        const h = hostStats[new URL(p.url).hostname.replace(/^www\./, "")];
+        if (h) h.why[w] = (h.why[w] ?? 0) + 1;
+        fileWhy[w] = (fileWhy[w] ?? 0) + 1;
+        continue;
+      }
+      const size = sizes.get(p);
+      if (canvas && size && !fillsCanvas(size, canvas)) {
+        t.tooSmall++;
+        console.log(`  image too small: ${size.width}x${size.height} (need ${canvas.minWidth}x${canvas.minHeight}) · ${p.title.slice(0, 60)} · ${p.url}`);
+        continue;
+      }
+      const usd = p.price ? toUsd(p.price.amount, p.price.currency) : null;
+      const fp = fingerprint(p.title, usd, `${p.source}:${p.externalId}`);
+      const sameThing = await prisma.queueItem.findFirst({
+        where: { fingerprint: fp },
+        select: { id: true },
+      });
+      if (sameThing) {
+        t.dupes++;
+        continue;
+      }
+      if (dryRun) {
+        t.queued++;
+        if (p.sellerText) sellerTexts++;
+        console.log(
+          `  would queue: [${p.source}${p.sourceName ? `: ${p.sourceName}` : ""}] ${p.category}${p.subcategories.length ? `>${p.subcategories.join("+")}` : ""}` +
+            `${p.theme ? ` / ${p.theme}` : ""} · ${p.price ? p.price.text : "no price"}` +
+            `${usd != null && p.price?.currency !== "USD" ? ` (~$${usd})` : ""} · ${p.title.slice(0, 70)}`,
+        );
+        continue;
+      }
+      try {
+        const data = {
+          url: p.url,
+          title: p.title,
+          priceUsd: usd,
+          priceText: p.price && p.price.currency !== "USD" ? p.price.text : null,
+          model: modelOf(p.category, p.title, modelRules),
+          priceAmount: p.price?.amount ?? null,
+          priceCurrency: p.price?.currency.toUpperCase() ?? null,
+          country: p.country,
+          abroad: !!p.country && p.country !== "US",
+          imageUrl: p.imageUrl,
+          sellerText: p.sellerText,
+          category: p.category as never,
+          subcategories: p.subcategories,
+          fingerprint: fp,
+          sourceName: p.sourceName,
+          theme: p.theme,
+        };
+        await prisma.queueItem.upsert({
+          where: { source_externalId: { source: p.source as never, externalId: p.externalId } },
+          create: {
+            ...data,
+            source: p.source as never,
+            externalId: p.externalId,
+            status: "QUEUED",
+            origin: "AUTOMATED",
+            queuedAt: now,
+            firstSeenAt: now,
+            lastSeenAt: now,
+          },
+          update: { lastSeenAt: now }, // raced with another run: leave its decision alone
+        });
+        t.queued++;
+        if (p.sellerText) sellerTexts++;
+      } catch (e) {
+        t.errors++;
+        console.error(`  ${file}: couldn't queue ${p.url}: ${(e as Error).message.split("\n")[0]}`);
+      }
+    }
+
+    console.log(
+      `${file}: read ${t.read}, queued ${t.queued}, dupes ${t.dupes}, no image ${t.noImage}` +
+        (t.noImage ? ` (${whyText(fileWhy)})` : "") +
+        `, image too small ${t.tooSmall}` +
+        `, errors ${t.errors}`,
+    );
+    for (const k of Object.keys(all) as (keyof Totals)[]) all[k] += t[k];
+    if (!dryRun) {
+      mkdirSync(join(INBOX, "done"), { recursive: true });
+      renameSync(path, join(INBOX, "done", basename(file)));
+    }
+  }
+
+  console.log(
+    `${dryRun ? "[dry run] " : ""}Total: read ${all.read}, queued ${all.queued}, dupes ${all.dupes}, ` +
+      `no image ${all.noImage}, image too small ${all.tooSmall}, errors ${all.errors}` +
+      (badFiles ? `, ${badFiles} unreadable file(s) left in the inbox` : ""),
+  );
+  console.log(`Seller descriptions kept for the writers: ${sellerTexts} of ${all.queued} queued`);
+  if (browserFetches) console.log(`Fetched as Chrome after a refusal: ${browserFetches} pages, ${browserRescues} got through`);
+  const zero = Object.entries(hostStats).filter(([, h]) => h.tried > 0 && h.got === 0);
+  if (zero.length) {
+    console.log("Shops that gave no photos this run:");
+    for (const [host, h] of zero.sort((a, b) => b[1].tried - a[1].tried)) {
+      console.log(`  ${host}: 0 of ${h.tried} (${whyText(h.why)})`);
+    }
+  }
+  if (!dryRun && all.queued) {
+    const { assignModels } = await import("../src/lib/models-db");
+    console.log(`Model and style chips: ${await assignModels(prisma)} items updated`);
+  }
+  await prisma.$disconnect();
+  if (badFiles) process.exitCode = 1;
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

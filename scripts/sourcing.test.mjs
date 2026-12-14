@@ -31,7 +31,8 @@ import { FEED_SITES, feedSiteFor } from "../src/lib/sourcing/feeds.ts";
 import { reverbCandidate } from "../src/lib/ingest/reverb.ts";
 import { gsaCandidate } from "../src/lib/ingest/gsa.ts";
 import { STARTER_SEARCHES } from "../src/lib/sourcing/starter-searches.ts";
-import { CATEGORIES, SEARCH_SOURCES } from "../src/lib/categories.ts";
+import { SEARCH_SOURCES } from "../src/lib/categories.ts";
+import { readFileSync } from "node:fs";
 
 const NOW_YEAR = 2026;
 const opts = { minPrice: 100, excludeWords: [], nowYear: NOW_YEAR };
@@ -99,6 +100,7 @@ test("prices convert to dollars", () => {
 test("screen keeps old things and rules out new ones", () => {
   assert.deepEqual(screen(ok(), opts), { ok: true, eraYear: null });
   assert.deepEqual(screen(ok({ imageUrl: null }), opts), { ok: false, reason: "no photo" });
+  assert.deepEqual(screen(ok({ imageUrl: "data:image/gif;base64,R0lGOD" }), opts), { ok: false, reason: "no photo" });
   assert.deepEqual(screen(ok({ priceUsd: 99 }), opts), { ok: false, reason: "under minimum price" });
   assert.deepEqual(screen(ok({ priceUsd: null }), opts), { ok: false, reason: "under minimum price" });
   assert.deepEqual(screen(ok({ title: "Shell sign replica" }), opts), { ok: false, reason: "blocked word" });
@@ -465,7 +467,10 @@ test("GSA lots become candidates; closed lots and modern stock stay out", () => 
 });
 
 test("every starter search uses a real category and a searchable source", () => {
-  const cats = new Set(CATEGORIES.map((c) => c.value));
+  // The categories every database starts with: those the migrations create.
+  const sql = readFileSync(new URL("../prisma/migrations/20261213180000_category_table/migration.sql", import.meta.url), "utf8");
+  const cats = new Set([...sql.matchAll(/^\s*\('([A-Z_]+)', '/gm)].map((m) => m[1]));
+  assert.ok(cats.has("MUSIC") && cats.has("CURIOSITIES"));
   for (const s of STARTER_SEARCHES) {
     assert.ok(cats.has(s.category), `${s.query}: unknown category ${s.category}`);
     assert.ok(SEARCH_SOURCES.includes(s.source), `${s.query}: unknown source ${s.source}`);

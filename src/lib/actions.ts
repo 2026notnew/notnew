@@ -1,11 +1,20 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { describeFeatured } from "@/lib/sourcing/describe";
+import { inferCountry, normalizeCountry } from "@/lib/country";
+import { convert, normalizeCurrency } from "@/lib/money";
+import { getRates } from "@/lib/fx";
+import { modelOf } from "@/lib/models";
+import { loadModels } from "@/lib/models-db";
+import { hasPhoto, NO_PHOTO_MSG } from "@/lib/photos";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { subcategoriesFor } from "@/lib/children-db";
 import { getCurrentUser } from "@/lib/auth";
 import { requireStaff, requireAdmin } from "@/lib/admin";
-import { CATEGORIES } from "@/lib/categories";
+import { SOURCE_LABELS } from "@/lib/categories";
 import {
   createUploadUrl,
   isAllowedImageUrl,
@@ -13,7 +22,7 @@ import {
   cacheExternalImage,
 } from "@/lib/s3";
 import { extractLocation, extractListing, type ListingMeta } from "@/lib/scrape";
-import type { Category, SourceSite } from "@prisma/client";
+import type { SourceSite } from "@prisma/client";
 import { snapshotOf, type FindSnapshot } from "@/lib/find-snapshot";
 import { parseWords } from "@/lib/sourcing/format";
 import { ABROAD_SOURCES } from "@/lib/sourcing/config";
@@ -49,19 +58,11 @@ export async function fetchListingMeta(
   return extractListing(url);
 }
 
-const VALID_CATEGORIES = new Set<string>(CATEGORIES.map((c) => c.value));
-const VALID_SOURCES = new Set<SourceSite>([
-  "EBAY",
-  "ETSY",
-  "CRAIGSLIST",
-  "FACEBOOK",
-  "HAMB",
-  "GARAGE_JOURNAL",
-  "OTHER",
-  "REVERB",
-  "GSA_AUCTIONS",
-  "FORUMS",
-]);
+/** A category key the site knows, checked against the table. */
+async function validCategory(key: string): Promise<boolean> {
+  return !!key && !!(await prisma.category.findUnique({ where: { key }, select: { key: true } }));
+}
+const VALID_SOURCES = new Set<string>(Object.keys(SOURCE_LABELS));
 
 export type SubmitState = { error?: string } | null;
 
@@ -93,13 +94,20 @@ export async function submitFind(
   if (title.length < 4) return { error: "Give it a real title." };
   if (description.length < 20)
     return { error: "Add a sentence or two on why it's notable (20+ chars)." };
-  if (!VALID_CATEGORIES.has(category))
+  if (!(await validCategory(category)))
     return { error: "Pick a category." };
   if (!VALID_SOURCES.has(sourceSite as SourceSite))
     return { error: "Pick a source site." };
 
-  const price = priceRaw ? Number(priceRaw) : null;
-  if (price !== null && (Number.isNaN(price) || price < 100))
+  const rates = await getRates();
+  const priceCurrency = normalizeCurrency(formData.get("priceCurrency") || "USD", rates);
+  if (!priceCurrency) return { error: "Use a 3-letter currency code like USD, EUR or GBP." };
+  const priceAmount = priceRaw ? Number(priceRaw) : null;
+  if (priceAmount !== null && (Number.isNaN(priceAmount) || priceAmount <= 0))
+    return { error: "Enter the asking price as a number." };
+  const usd = priceAmount === null ? null : convert(priceAmount, priceCurrency, "USD", rates);
+  const price = usd === null ? null : Math.round(usd * 100) / 100;
+  if (price !== null && price < 100)
     return { error: "NotNew is for items $100 and up." };
 
   // Durable hero/gallery images we host (uploaded to our own bucket/CDN).
@@ -117,9 +125,8 @@ export async function submitFind(
     .filter((u) => /^https?:\/\//.test(u))
     .slice(0, 12);
 
-  // Need at least one image from somewhere.
-  if (images.length === 0 && sourceImages.length === 0)
-    return { error: "Add at least one image, or fetch them from the listing." };
+  if (!hasPhoto({ images, sourceImages }))
+    return { error: "Add at least one photo, or fetch them from the listing. A find can't be published without one." };
 
   // No uploaded hero? Cache the first scraped image so the card has a durable
   // face that survives after the source listing dies.
@@ -145,15 +152,20 @@ export async function submitFind(
       url,
       title,
       description,
-      category: category as Category,
+      category: category,
+      subcategories: await subcategoriesFor(category, { title, url }),
       sourceSite: sourceSite as SourceSite,
       price,
+      priceAmount,
+      priceCurrency: priceAmount === null ? null : priceCurrency,
       eraTag,
       location,
+      country: inferCountry({ place: location, url }),
       expiresAt,
       images,
       sourceImages,
       status: "PENDING",
+      origin: "HUMAN",
       submittedBy: user.id,
     },
   });
@@ -169,6 +181,10 @@ export async function approveFind(formData: FormData): Promise<void> {
   const id = String(formData.get("id") ?? "");
   const featured = formData.get("featured") === "on";
   if (!id) return;
+
+  const find = await prisma.find.findUnique({ where: { id }, select: { images: true, sourceImages: true } });
+  if (!find) return;
+  if (!hasPhoto(find)) redirect(`/admin/finds/${id}/edit?nophoto=1`);
 
   await prisma.find.update({
     where: { id },
@@ -214,6 +230,8 @@ export async function setFeatured(formData: FormData): Promise<void> {
   if (!id) return;
 
   await prisma.find.update({ where: { id }, data: { featured } });
+  // Pages read cookies, so they render fresh; nothing to revalidate afterwards.
+  if (featured) after(() => describeFeatured(id));
   revalidatePath("/admin");
   revalidatePath("/");
   revalidatePath(`/finds/${id}`);
@@ -475,7 +493,7 @@ export async function createSavedSearch(formData: FormData): Promise<void> {
       .replace(/[^a-z0-9-]/g, "")
       .slice(0, 40) || null;
 
-  if (!query || !VALID_SOURCES.has(source as SourceSite) || !VALID_CATEGORIES.has(category))
+  if (!query || !VALID_SOURCES.has(source as SourceSite) || !(await validCategory(category)))
     return;
   // Craigslist is regional — it needs a site subdomain.
   if (source === "CRAIGSLIST" && !region) return;
@@ -484,7 +502,7 @@ export async function createSavedSearch(formData: FormData): Promise<void> {
     data: {
       query,
       source: source as SourceSite,
-      category: category as Category,
+      category: category,
       region,
       minPrice,
       excludeWords: parseWords(String(formData.get("excludeWords") ?? "")),
@@ -502,7 +520,7 @@ export async function updateSavedSearch(formData: FormData): Promise<void> {
   if (!s) return;
   const query = String(formData.get("query") ?? "").trim().slice(0, 200);
   const category = String(formData.get("category") ?? "");
-  if (!query || !VALID_CATEGORIES.has(category)) return;
+  if (!query || !(await validCategory(category))) return;
   const region =
     String(formData.get("region") ?? "")
       .trim()
@@ -515,7 +533,7 @@ export async function updateSavedSearch(formData: FormData): Promise<void> {
     where: { id },
     data: {
       query,
-      category: category as Category,
+      category: category,
       region,
       minPrice: Math.max(100, Number(formData.get("minPrice") ?? 100) || 100),
       excludeWords: parseWords(String(formData.get("excludeWords") ?? "")),
@@ -583,14 +601,21 @@ export async function updateFind(
   if (title.length < 4) return { error: "Give it a real title." };
   if (description.length < 20)
     return { error: "Description needs to be a bit longer (20+ chars)." };
-  if (!VALID_CATEGORIES.has(category)) return { error: "Pick a category." };
+  if (!(await validCategory(category))) return { error: "Pick a category." };
   if (!VALID_SOURCES.has(sourceSite as SourceSite))
     return { error: "Pick a source site." };
   if (!/^https?:\/\//.test(url))
     return { error: "Enter a valid link starting with http(s)://" };
 
-  const price = priceRaw ? Number(priceRaw) : null;
-  if (price !== null && (Number.isNaN(price) || price < 100))
+  const rates = await getRates();
+  const priceCurrency = normalizeCurrency(formData.get("priceCurrency") || "USD", rates);
+  if (!priceCurrency) return { error: "Use a 3-letter currency code like USD, EUR or GBP." };
+  const priceAmount = priceRaw ? Number(priceRaw) : null;
+  if (priceAmount !== null && (Number.isNaN(priceAmount) || priceAmount <= 0))
+    return { error: "Enter the asking price as a number." };
+  const usd = priceAmount === null ? null : convert(priceAmount, priceCurrency, "USD", rates);
+  const price = usd === null ? null : Math.round(usd * 100) / 100;
+  if (price !== null && price < 100)
     return { error: "NotNew is for items $100 and up." };
 
   let expiresAt: Date | null = null;
@@ -610,8 +635,8 @@ export async function updateFind(
     .filter((u) => /^https?:\/\//.test(u))
     .slice(0, 12);
 
-  if (images.length === 0 && sourceImages.length === 0)
-    return { error: "Keep at least one image." };
+  if (!hasPhoto({ images, sourceImages }))
+    return { error: `Keep at least one photo. ${NO_PHOTO_MSG}` };
 
   // Snapshot the pre-edit state so the change can be undone. Images are kept
   // (not deleted) precisely so a restore can bring them back.
@@ -629,12 +654,18 @@ export async function updateFind(
     data: {
       title,
       description,
-      category: category as Category,
+      category: category,
+      subcategories: await subcategoriesFor(category, { title, url }),
       sourceSite: sourceSite as SourceSite,
       url,
       price,
+      priceAmount,
+      priceCurrency: priceAmount === null ? null : priceCurrency,
       eraTag,
       location,
+      // Typed code wins; blank means work it out again from the place and link.
+      country: normalizeCountry(formData.get("country")) ?? inferCountry({ place: location, url }),
+      model: modelOf(category, title, await loadModels(prisma)),
       expiresAt,
       images,
       sourceImages,
@@ -675,6 +706,8 @@ export async function restoreRevision(formData: FormData): Promise<void> {
   if (!current) return;
 
   const snap = rev.snapshot as unknown as FindSnapshot;
+  if (current.status !== "DRAFT" && !hasPhoto({ images: snap.images ?? [], sourceImages: snap.sourceImages ?? [] }))
+    redirect(`/admin/finds/${rev.findId}/edit?nophoto=1`);
 
   await prisma.findRevision.create({
     data: {
@@ -691,9 +724,12 @@ export async function restoreRevision(formData: FormData): Promise<void> {
       title: snap.title,
       description: snap.description,
       url: snap.url,
-      category: snap.category as Category,
+      category: snap.category,
+      subcategories: await subcategoriesFor(snap.category, { title: snap.title, url: snap.url }),
       sourceSite: snap.sourceSite as SourceSite,
       price: snap.price,
+      priceAmount: snap.priceAmount ?? snap.price,
+      priceCurrency: snap.priceAmount != null ? (snap.priceCurrency ?? null) : snap.price != null ? "USD" : null,
       eraTag: snap.eraTag,
       location: snap.location,
       expiresAt: snap.expiresAt ? new Date(snap.expiresAt) : null,
@@ -733,7 +769,7 @@ export async function quickAddFind(
     String(formData.get("location") ?? "").trim().slice(0, 120) || null;
 
   if (title.length < 4) return { error: "Title is too short." };
-  if (!VALID_CATEGORIES.has(category)) return { error: "Pick a category." };
+  if (!(await validCategory(category))) return { error: "Pick a category." };
   if (!VALID_SOURCES.has(sourceSite as SourceSite))
     return { error: "Pick a source." };
 
@@ -746,18 +782,47 @@ export async function quickAddFind(
       title,
       description: description || "Catalogued — details to follow.",
       url: url || "",
-      category: category as Category,
+      category: category,
+      subcategories: await subcategoriesFor(category, { title, url }),
       sourceSite: sourceSite as SourceSite,
       price,
       eraTag,
       location,
+      country: inferCountry({ place: location, url }),
       images: [],
       sourceImages: [],
       status: "DRAFT",
+      origin: "HUMAN",
       submittedBy: staff.id,
     },
   });
 
   revalidatePath("/admin/drafts");
   return { ok: true, title, id: find.id };
+}
+
+// --- Comment moderation ---
+
+export async function approveComment(formData: FormData): Promise<void> {
+  await requireStaff();
+  const id = String(formData.get("commentId") ?? "");
+  const c = await prisma.comment.update({ where: { id }, data: { approved: true }, select: { findId: true } });
+  revalidatePath(`/finds/${c.findId}`);
+  revalidatePath("/admin/comments");
+}
+
+/** Removes a comment and any replies to it (replies would otherwise be orphaned). */
+export async function deleteComment(formData: FormData): Promise<void> {
+  await requireStaff();
+  const id = String(formData.get("commentId") ?? "");
+  const c = await prisma.comment.findUnique({ where: { id }, select: { findId: true } });
+  if (!c) return;
+  const ids = [id];
+  for (let i = 0; i < ids.length; i++) {
+    const kids = await prisma.comment.findMany({ where: { parentId: ids[i] }, select: { id: true } });
+    ids.push(...kids.map((k) => k.id));
+  }
+  await prisma.comment.deleteMany({ where: { id: { in: ids } } });
+  revalidatePath(`/finds/${c.findId}`);
+  revalidatePath("/admin/comments");
 }
