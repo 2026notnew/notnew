@@ -4,7 +4,7 @@
  * themed child that matches (Watches > Rolex). Logged as MOVE_ITEMS.
  * Dry run unless --apply; --only KEY limits it to one category.
  *
- * Usage: npx tsx scripts/refile-themed.ts [--apply] [--only MAPS_GLOBES]
+ * Usage: npx tsx scripts/refile-themed.ts [--apply] [--only MAPS_GLOBES] [--from DESIGN]
  */
 import { SUGGEST, routeToThemed } from "../src/lib/children";
 
@@ -12,6 +12,8 @@ async function main() {
   const apply = process.argv.includes("--apply");
   const oi = process.argv.indexOf("--only");
   const only = oi >= 0 ? process.argv[oi + 1] : null;
+  const fi = process.argv.indexOf("--from");
+  const fromKey = fi >= 0 ? process.argv[fi + 1] : null;
   const { prisma } = await import("../src/lib/prisma");
   const { loadThemes } = await import("../src/lib/themes-db");
   const rules = await loadThemes(prisma, { fresh: true });
@@ -25,7 +27,7 @@ async function main() {
   const moves = new Map<string, { f: typeof finds; q: typeof queue }>();
   const add = (kind: "f" | "q", x: (typeof finds)[number]) => {
     const to = routeToThemed(x.category, x, themed, rules);
-    if (to === x.category || (only && to !== only)) return;
+    if (to === x.category || (only && to !== only) || (fromKey && x.category !== fromKey)) return;
     const m = moves.get(to) ?? { f: [], q: [] };
     m[kind].push(x);
     moves.set(to, m);

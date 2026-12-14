@@ -79,12 +79,13 @@ export async function getHotFinds(limit = 24, staff = false) {
 }
 
 /** Finds in a category or anything nested under it (keys), or tagged with one of those children (slugs). */
-export async function getFindsInCategory(keys: string[], slugs: string[], limit = 48, staff = false, model: string | null = null) {
+export async function getFindsInCategory(keys: string[], slugs: string[], limit = 48, staff = false, model: string | null = null, style: string | null = null) {
   return prisma.find.findMany({
     where: {
       ...listable(staff),
       OR: [{ category: { in: keys } }, ...(slugs.length ? [{ subcategories: { hasSome: slugs } }] : [])],
       ...(model ? { model } : {}),
+      ...(style ? { styles: { has: style } } : {}),
     },
     orderBy: [{ score: "desc" }, { createdAt: "desc" }],
     take: limit,
@@ -102,4 +103,13 @@ export async function modelChips(categoryKey: string, staff = false, min = 2) {
   ]);
   const n = new Map(counts.map((c) => [c.model, c._count]));
   return models.map((m) => ({ ...m, count: n.get(m.slug) ?? 0 })).filter((m) => m.count >= min);
+}
+
+/** Style chips for a Design page: styles with at least `min` listable finds under these categories. */
+export async function styleChips(keys: string[], staff = false, min = 2) {
+  const { STYLE_CONFIG } = await import("./styles");
+  const rows = await prisma.find.findMany({ where: { ...listable(staff), category: { in: keys }, NOT: { styles: { isEmpty: true } } }, select: { styles: true } });
+  const n = new Map<string, number>();
+  for (const r of rows) for (const s of r.styles) n.set(s, (n.get(s) ?? 0) + 1);
+  return STYLE_CONFIG.styles.map((s) => ({ slug: s.slug, label: s.label, count: n.get(s.slug) ?? 0 })).filter((s) => s.count >= min);
 }

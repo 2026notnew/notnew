@@ -2,12 +2,13 @@ import Link from "next/link";
 import { FindCard } from "@/components/FindCard";
 import { FavoriteStar } from "@/components/FavoriteStar";
 import { viewerIsStaff } from "@/lib/auth";
-import { getFindsInCategory, modelChips } from "@/lib/queries";
+import { getFindsInCategory, modelChips, styleChips } from "@/lib/queries";
+import { STYLE_CONFIG, inStyleScope } from "@/lib/styles";
 import { descendantKeys, type CategoryRow } from "@/lib/categories";
 import { favoriteState, getCategories } from "@/lib/categories-db";
 
 /** One category page: the node, its children as filters, and everything under it. */
-export async function CategoryView({ node, model: wanted }: { node: CategoryRow; model?: string | null }) {
+export async function CategoryView({ node, model: wanted, style: wantedStyle }: { node: CategoryRow; model?: string | null; style?: string | null }) {
   const [all, fav, staff] = await Promise.all([getCategories(), favoriteState(), viewerIsStaff()]);
   const parent = node.parentKey ? all.find((c) => c.key === node.parentKey) : undefined;
   // Filters are the node's own children; on a child page, its siblings.
@@ -18,7 +19,11 @@ export async function CategoryView({ node, model: wanted }: { node: CategoryRow;
   // Models (Rolex: Submariner, GMT-Master) filter a maker's page; an unknown one is ignored.
   const models = await modelChips(node.key, staff);
   const model = wanted && models.some((m) => m.slug === wanted) ? wanted : null;
-  const finds = await getFindsInCategory(keys, slugs, 48, staff, model);
+  // Styles (Mid-Century, Art Deco) cut across Design's object categories.
+  const styled = inStyleScope(node.key, (k) => all.find((c) => c.key === k)?.parentKey ?? null);
+  const styles = styled ? await styleChips(keys, staff) : [];
+  const style = wantedStyle && STYLE_CONFIG.styles.some((s) => s.slug === wantedStyle) ? wantedStyle : null;
+  const finds = await getFindsInCategory(keys, slugs, 48, staff, model, style);
   const here = parent ? `/categories/${parent.slug}/${node.slug}` : `/categories/${node.slug}`;
   // "Rock Posters" reads well for Posters' children; elsewhere the child's own label.
   const label = parent?.key === "POSTERS" ? `${node.label} ${parent.label}` : node.label;
@@ -51,6 +56,28 @@ export async function CategoryView({ node, model: wanted }: { node: CategoryRow;
                   }`}
                 >
                   {c.label}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
+        {styles.length > 0 && (
+          <nav aria-label="Styles" className="mt-3 flex flex-wrap gap-2 text-xs">
+            {[{ slug: "", label: "All styles", count: 0 }, ...styles].map((st) => {
+              const active = (st.slug || null) === style;
+              return (
+                <Link
+                  key={st.slug || "all"}
+                  href={st.slug ? `${here}?style=${st.slug}` : here}
+                  scroll={false}
+                  className={`rounded-full border px-2.5 py-0.5 ${
+                    active
+                      ? "border-amber-700 bg-amber-700 text-white dark:border-amber-300 dark:bg-amber-300 dark:text-black"
+                      : "border-amber-300 text-amber-800 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300 dark:hover:bg-amber-950"
+                  }`}
+                >
+                  {st.label}
+                  {st.count > 0 && <span className="ml-1 opacity-60">{st.count}</span>}
                 </Link>
               );
             })}

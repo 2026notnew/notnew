@@ -1117,3 +1117,12 @@ test("seller text: tags and shop policy lines stripped, thin text dropped", () =
     '"}</script>';
   assert.match(sellerTextFromPage(page), /Jan Lenica/);
 });
+
+import { stylesOf } from "../src/lib/styles.ts";
+
+test("styles: a teak sideboard is Mid-Century and Scandinavian; Memphis is Postmodern", () => {
+  assert.deepEqual(stylesOf("Mid-century Danish teak sideboard"), ["mid-century", "scandinavian"]);
+  assert.deepEqual(stylesOf("Matteo Thun toothpick holder for Memphis, 1980s"), ["postmodern"]);
+  assert.deepEqual(stylesOf("Oak farmhouse table"), []);
+  assert.deepEqual(stylesOf("Lounge chair", "Designed by Børge Mogensen in Denmark"), ["scandinavian"]);
+});

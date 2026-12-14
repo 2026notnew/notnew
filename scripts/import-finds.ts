@@ -589,6 +589,10 @@ async function main() {
       console.log(`  ${host}: 0 of ${h.tried} (${whyText(h.why)})`);
     }
   }
+  if (!dryRun && all.queued) {
+    const { assignModels } = await import("../src/lib/models-db");
+    console.log(`Model and style chips: ${await assignModels(prisma)} items updated`);
+  }
   await prisma.$disconnect();
   if (badFiles) process.exitCode = 1;
 }

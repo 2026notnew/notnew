@@ -117,6 +117,7 @@ model Find {
   country     String? // ISO 3166-1 alpha-2 of where the item is (src/lib/country.ts); null = unknown
   model       String? // model slug within its maker category (CategoryModel), e.g. "submariner"
   sellerText  String? // the seller's own description, cleaned; research for the writers, never shown
+  styles      String[] @default([]) // style slugs across Design (config/styles.json), e.g. "mid-century"
   theme       String?
   images       String[]
   sourceImages String[]
@@ -214,6 +215,7 @@ model QueueItem {
   country      String? // ISO code of where the item is
   model        String? // model slug within its maker category (CategoryModel)
   sellerText   String? // the seller's own description, cleaned (src/lib/ingest/page-images.ts)
+  styles       String[] @default([]) // style slugs across Design (config/styles.json)
   abroad       Boolean     @default(false)
   location     String?
   imageUrl     String

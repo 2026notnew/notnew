@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { categoryMaps } from "@/lib/categories-db";
 import { CategoryView } from "../view";
@@ -24,10 +24,12 @@ export default async function SubcategoryPage({
   searchParams,
 }: {
   params: Params;
-  searchParams: Promise<{ model?: string }>;
+  searchParams: Promise<{ model?: string; style?: string }>;
 }) {
   const { slug, sub } = await params;
+  if (sub === "mid-century-modern") permanentRedirect("/categories/design?style=mid-century");
   const r = await resolve(slug, sub);
   if (!r) notFound();
-  return <CategoryView node={r.node} model={(await searchParams).model ?? null} />;
+  const q = await searchParams;
+  return <CategoryView node={r.node} model={q.model ?? null} style={q.style ?? null} />;
 }

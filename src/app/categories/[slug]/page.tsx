@@ -19,16 +19,19 @@ export default async function CategoryPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ model?: string }>;
+  searchParams: Promise<{ model?: string; style?: string }>;
 }) {
   const { slug } = await params;
   // Rock Posters became Posters > Rock; keep old links working.
   if (slug === "rock-posters") permanentRedirect("/categories/posters/rock");
+  // Mid-Century Modern became a style across Design (2026-12-14).
+  if (slug === "mid-century-modern") permanentRedirect("/categories/design?style=mid-century");
   const { bySlug, byKey } = await categoryMaps();
   const node = bySlug.get(slug);
   if (!node) notFound();
   // A nested category's canonical URL is under its parent.
   const parent = node.parentKey ? byKey.get(node.parentKey) : undefined;
   if (parent) permanentRedirect(`/categories/${parent.slug}/${node.slug}`);
-  return <CategoryView node={node} model={(await searchParams).model ?? null} />;
+  const q = await searchParams;
+  return <CategoryView node={node} model={q.model ?? null} style={q.style ?? null} />;
 }
