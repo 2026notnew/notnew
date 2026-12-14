@@ -55,11 +55,28 @@ export async function getHomeFinds(staff = false, favoriteKeys: readonly string[
   const live = (f: { availability: FindCardData["availability"]; expiresAt: Date | null }) =>
     effectiveAvailability(f) === "AVAILABLE";
   const now = new Date();
+  if (!favoriteKeys.length) {
+    return {
+      featured: pickFeatured(featured, rankHot(recent, live, now, recent.length), (f) => live(f) && f.hasPhoto, 4),
+      hot: variedHot(recent, live, now, 24),
+    };
+  }
+  // The newest 300 can all be one import's worth of other categories, so the
+  // favorites and related categories get their own recent candidates.
+  const scope = favoriteScope(await prisma.category.findMany({ select: { key: true, parentKey: true, slug: true } }), favoriteKeys, RELATED.related);
+  const inScope = (sc: { keys: Set<string>; slugs: Set<string> }) =>
+    prisma.find.findMany({
+      where: { ...listable(staff), OR: [{ category: { in: [...sc.keys] } }, ...(sc.slugs.size ? [{ subcategories: { hasSome: [...sc.slugs] } }] : [])] },
+      orderBy: { createdAt: "desc" },
+      take: HOT_CANDIDATES,
+      select: findCardSelect,
+    });
+  const [fav, rel] = await Promise.all([inScope(scope.fav), scope.rel.keys.size ? inScope(scope.rel) : Promise.resolve([])]);
+  const seen = new Set<string>();
+  const pool = [...recent, ...fav, ...rel].filter((f) => !seen.has(f.id) && seen.add(f.id));
   return {
     featured: pickFeatured(featured, rankHot(recent, live, now, recent.length), (f) => live(f) && f.hasPhoto, 4),
-    hot: favoriteKeys.length
-      ? variedHotFor(recent, live, favoriteScope(await prisma.category.findMany({ select: { key: true, parentKey: true, slug: true } }), favoriteKeys, RELATED.related), now, 24)
-      : variedHot(recent, live, now, 24),
+    hot: variedHotFor(pool, live, scope, now, 24),
   };
 }
 

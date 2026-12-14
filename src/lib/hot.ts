@@ -187,7 +187,7 @@ export const FAVORITE_SHARE = 0.5;
 type Node = { key: string; parentKey: string | null; slug?: string };
 
 /** Categories a find counts toward: by key, or by a child's tag (Posters' Rock/Advertising). */
-export type Scope = { keys: Set<string>; slugs: Set<string> };
+export type Scope = { keys: Set<string>; slugs: Set<string>; groups?: Scope[] };
 export const inScope = (f: { category: string; subcategories?: string[] }, s: Scope) =>
   s.keys.has(f.category) || (f.subcategories ?? []).some((t) => s.slugs.has(t));
 
@@ -217,7 +217,12 @@ export function favoriteScope(all: Node[], favoriteKeys: readonly string[], rela
   // Tags only mean something for nested categories (a top-level slug never appears as a tag).
   const slugs = (keys: Set<string>) =>
     new Set(all.filter((c) => keys.has(c.key) && c.parentKey && c.slug).map((c) => c.slug as string));
-  return { fav: { keys: fav, slugs: slugs(fav) }, rel: { keys: rel, slugs: slugs(rel) } };
+  // One group per favorite, so each gets its share however many children it has.
+  const groups = favoriteKeys.filter((k) => exists.has(k)).map((k) => {
+    const keys = new Set(below(all, k));
+    return { keys, slugs: slugs(keys) };
+  });
+  return { fav: { keys: fav, slugs: slugs(fav), groups }, rel: { keys: rel, slugs: slugs(rel) } };
 }
 
 /**
@@ -245,9 +250,27 @@ export function variedHotFor<T extends Varied>(
   const gone = ranked.filter((f) => !isAvailable(f));
   const half = Math.round(limit * share);
 
-  const favCats = new Set(live.filter((f) => inScope(f, scope.fav)).map((f) => f.category)).size || 1;
-  const favPart = capped(live.filter((f) => inScope(f, scope.fav)), half, Math.max(v.perCategory, Math.ceil(half / favCats)), v.perShop);
-  const taken = new Set<T>(favPart);
+  // The favorites' half is split evenly between the favorites (Automotive
+  // doesn't lose to Games & Toys for having fewer children); a favorite that
+  // can't fill its share leaves the rest to the others.
+  const favLive = live.filter((f) => inScope(f, scope.fav));
+  const groups = (scope.fav.groups?.length ? scope.fav.groups : [scope.fav]).map((g) => favLive.filter((f) => inScope(f, g)));
+  const favPart: T[] = [];
+  const taken = new Set<T>();
+  for (let left = groups.filter((g) => g.length).length, i = 0; i < groups.length; i++) {
+    const g = groups[i].filter((f) => !taken.has(f));
+    if (!g.length) continue;
+    const want = Math.ceil((half - favPart.length) / left--);
+    const cats = new Set(g.map((f) => f.category)).size || 1;
+    for (const f of capped(g, want, Math.max(v.perCategory, Math.ceil(want / cats)), v.perShop)) {
+      favPart.push(f);
+      taken.add(f);
+    }
+  }
+  for (const f of capped(favLive.filter((f) => !taken.has(f)), half - favPart.length, Infinity, v.perShop)) {
+    favPart.push(f);
+    taken.add(f);
+  }
   const relPart = capped(live.filter((f) => inScope(f, scope.rel) && !taken.has(f)), half - favPart.length, v.perCategory, v.perShop);
   relPart.forEach((f) => taken.add(f));
   const restPart = capped(
