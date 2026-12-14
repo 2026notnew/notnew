@@ -51,8 +51,8 @@ export default async function CategoriesAdminPage({
     prisma.find.groupBy({ by: ["category"], where: { status: { not: "REJECTED" } }, _count: true }),
     prisma.queueItem.groupBy({ by: ["category"], where: { status: { in: ["POOL", "QUEUED"] } }, _count: true }),
     prisma.categorySuggestion.findMany({
-      where: { status: "OPEN", count: { gte: SUGGEST.threshold } },
-      orderBy: { count: "desc" },
+      where: { status: "OPEN", count: { gt: 0 } },
+      orderBy: [{ parentKey: { sort: "asc", nulls: "first" } }, { count: "desc" }],
     }),
     prisma.categoryLog.findMany({ orderBy: { createdAt: "desc" }, take: 40 }),
     prisma.find.findMany({
@@ -147,9 +147,10 @@ export default async function CategoriesAdminPage({
           </p>
         )}
         <p className="mb-3 text-xs text-zinc-500">
-          Importer themes with {SUGGEST.threshold}+ items, counted nightly. Accept creates a top-level
-          category and moves the items now in {SUGGEST.moveFrom.join(", ").toLowerCase()} into it; items
-          elsewhere stay put.
+          Counted nightly. Kinds of thing with {SUGGEST.threshold}+ items get an eBay-style name and parent
+          (Jewelry › Rings; a new parent is made on accept) and take the items now in{" "}
+          {SUGGEST.moveFrom.join(", ").toLowerCase()}. Makers found inside a category (Watches › Cartier) take that
+          category&apos;s items that name them.
         </p>
         {suggestions.length === 0 ? (
           <p className="text-sm text-zinc-500">None right now.</p>
@@ -162,7 +163,12 @@ export default async function CategoriesAdminPage({
               >
                 <div className="min-w-0 text-sm">
                   <p className="font-semibold">
-                    {s.theme[0].toUpperCase() + s.theme.slice(1)}{" "}
+                    {s.parentKey && (
+                      <span className="font-normal text-zinc-500">
+                        {s.parentKey.startsWith("new:") ? `${s.parentKey.slice(4)} (new)` : labelOfKey(s.parentKey)} ›{" "}
+                      </span>
+                    )}
+                    {s.label ?? s.theme[0].toUpperCase() + s.theme.slice(1)}{" "}
                     <span className="font-normal text-zinc-500">
                       · {s.count} items ({s.breakdown.map((b) => b.replace(":", " ")).join(", ").toLowerCase()})
                     </span>

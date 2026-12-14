@@ -26,6 +26,13 @@ export function words(s: string): string {
     .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
+    // Letters NFKD leaves whole: Børge, Kjærholm, Straße, Łódź.
+    .replace(/ø/g, "o")
+    .replace(/æ/g, "ae")
+    .replace(/œ/g, "oe")
+    .replace(/ß/g, "ss")
+    .replace(/ł/g, "l")
+    .replace(/đ/g, "d")
     .replace(/[^a-z0-9&:+-]+/g, " ")
     .trim()} `;
 }

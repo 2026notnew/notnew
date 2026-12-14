@@ -9,7 +9,8 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin, requireStaff } from "@/lib/admin";
 import { DEFAULT_CATEGORY, descendantKeys } from "@/lib/categories";
 import { SUGGEST, keyOf, labelOf, slugOf, themeOf } from "@/lib/children";
-import { loadThemes } from "@/lib/themes-db";
+import { addThemes, loadThemes } from "@/lib/themes-db";
+import { hasKeyword, words } from "@/lib/posters";
 import { assignModels } from "@/lib/models-db";
 import { DRAFT, placeInDraft } from "@/lib/category-draft";
 import { getCurrentUser } from "@/lib/auth";
@@ -67,16 +68,60 @@ export async function acceptSuggestion(formData: FormData): Promise<void> {
   if (!s || s.status !== "OPEN") return;
 
   await prisma.$transaction(async (tx) => {
-    const key = keyOf(s.theme);
+    const free = async (slug: string, prefix: string) =>
+      (await tx.category.findFirst({ where: { slug } })) ? `${prefix}-${slug}` : slug;
+
+    // Where it goes: top level, an existing parent, or a parent made now ("new:Jewelry").
+    let parentKey: string | null = null;
+    let parentSlug = "";
+    if (s.parentKey?.startsWith("new:")) {
+      const label = s.parentKey.slice(4);
+      parentKey = keyOf(label);
+      const p = await tx.category.findUnique({ where: { key: parentKey } });
+      if (!p) {
+        parentSlug = await free(slugOf(label), "c");
+        await tx.category.create({ data: { key: parentKey, slug: parentSlug, label, createdByName: staff.username } });
+        await log(tx, staff, "CREATE", parentKey, { label, slug: parentSlug, parentKey: null, forSuggestion: s.theme });
+      } else parentSlug = p.slug;
+    } else if (s.parentKey) {
+      const p = await tx.category.findUnique({ where: { key: s.parentKey } });
+      if (!p) return;
+      parentKey = p.key;
+      parentSlug = p.slug;
+    }
+
+    const maker = s.theme.includes("/") ? s.theme.slice(s.theme.indexOf("/") + 1) : null;
+    const label = s.label ?? labelOf(maker ?? s.theme);
+    const key = parentKey ? `${parentKey}_${keyOf(label)}` : keyOf(s.theme);
+    // A maker's theme is its name, unless another category already routes on that name.
+    let theme = maker ?? s.theme;
+    if (maker && (await tx.category.findFirst({ where: { theme, NOT: { key } } }))) theme = `${maker} ${parentSlug.replace(/-/g, " ")}`;
+    if (maker) await addThemes(tx, [{ theme, keywords: [maker] }], "staff");
+
     const exists = await tx.category.findUnique({ where: { key } });
     if (!exists) {
+      const slug = parentKey ? await free(slugOf(label), parentSlug) : slugOf(s.theme);
       await tx.category.create({
-        data: { key, slug: slugOf(s.theme), label: labelOf(s.theme), theme: s.theme, createdByName: staff.username },
+        data: { key, slug, label, theme, parentKey, createdByName: staff.username },
       });
     } else if (!exists.theme) {
-      await tx.category.update({ where: { key }, data: { theme: s.theme } });
+      await tx.category.update({ where: { key }, data: { theme } });
     }
-    const { finds, queue } = await feederItemsForTheme(tx, s.theme);
+
+    let finds: string[];
+    let queue: string[];
+    if (maker && parentKey) {
+      // Everything sitting directly in the parent that names the maker.
+      const [f, q] = await Promise.all([
+        tx.find.findMany({ where: { category: parentKey, status: { not: "REJECTED" } }, select: { id: true, title: true } }),
+        tx.queueItem.findMany({ where: { category: parentKey, status: { in: ["POOL", "QUEUED"] } }, select: { id: true, title: true } }),
+      ]);
+      const named = (x: { title: string }) => hasKeyword(words(x.title), maker);
+      finds = f.filter(named).map((x) => x.id);
+      queue = q.filter(named).map((x) => x.id);
+    } else {
+      ({ finds, queue } = await feederItemsForTheme(tx, s.theme));
+    }
     await tx.find.updateMany({ where: { id: { in: finds } }, data: { category: key } });
     await tx.queueItem.updateMany({ where: { id: { in: queue } }, data: { category: key } });
     await tx.categorySuggestion.update({
@@ -85,10 +130,12 @@ export async function acceptSuggestion(formData: FormData): Promise<void> {
     });
     await log(tx, staff, "ACCEPT_SUGGESTION", key, {
       theme: s.theme,
+      label,
+      parentKey,
       created: !exists,
       movedFinds: finds.length,
       movedQueue: queue.length,
-      from: SUGGEST.moveFrom,
+      from: maker ? [parentKey] : SUGGEST.moveFrom,
     });
   });
   done();

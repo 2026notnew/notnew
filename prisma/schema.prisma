@@ -347,6 +347,8 @@ model CategorySuggestion {
   decidedAt     DateTime?
   decidedByName String?
   categoryKey   String? // the category the click created
+  parentKey     String? // set for a maker/group found inside this category (Watches > Cartier); null = new top-level
+  label         String? // display casing for child suggestions ("Audemars Piguet", "IWC")
 
   @@index([status])
 }
