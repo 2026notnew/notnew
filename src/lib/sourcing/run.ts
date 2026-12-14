@@ -42,7 +42,7 @@ export function startOfDay(now: Date): Date {
 /** Shown to customers wherever the system account is the submitter or editor. */
 export const STAFF_DISPLAY_NAME = "NotNew Staff";
 
-let themed: { key: string; theme: string | null }[] = [];
+let themed: { key: string; theme: string | null; parentKey: string | null }[] = [];
 
 /** The system account that owns finds from the queue. Keyed on its fixed clerkId; the username is only what people see. */
 export async function botUserId(): Promise<string> {

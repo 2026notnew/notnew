@@ -27,7 +27,7 @@ import {
 import { withPosterRules } from "../src/lib/posters";
 import { inferCountry } from "../src/lib/country";
 import { fillsCanvas, probeImageSize, type Canvas, type ImageSize } from "../src/lib/image-size";
-import { SUGGEST, currentThemes, themeOf } from "../src/lib/children";
+import { currentThemes, routeToThemed } from "../src/lib/children";
 import { loadThemes } from "../src/lib/themes-db";
 dotenv.config({ path: ".env.local" });
 
@@ -141,16 +141,6 @@ async function get(url: string, accept: string): Promise<Fetched> {
     }
   }
   return null;
-}
-
-function routeByTheme(
-  category: string,
-  item: { title: string; theme?: string | null },
-  themed: { key: string; theme: string | null }[],
-): string {
-  if (!SUGGEST.moveFrom.includes(category)) return category;
-  const theme = themeOf(item);
-  return (theme && themed.find((c) => c.theme === theme)?.key) || category;
 }
 
 function whyText(w: Partial<Record<NoImageWhy, number>>): string {
@@ -302,7 +292,7 @@ async function main() {
   // Today's ECB rates (scripts/refresh-fx.ts) over the fixed ones in the rules.
   for (const r of await prisma.fxRate.findMany()) RULES.usdPer[r.currency] = r.usdPer;
   await loadThemes(prisma, { fresh: true });
-  const themed = await prisma.category.findMany({ where: { theme: { not: null } }, select: { key: true, theme: true } });
+  const themed = await prisma.category.findMany({ where: { theme: { not: null } }, select: { key: true, theme: true, parentKey: true } });
   const { fingerprint } = await import("../src/lib/sourcing/filters");
   const { SourceSite } = await import("@prisma/client");
   const categories = await prisma.category.findMany({ select: { key: true, slug: true, label: true } });
@@ -409,7 +399,7 @@ async function main() {
     }
 
     // A Curiosities item whose theme now has its own category goes there.
-    for (const p of prepared) p.category = routeByTheme(p.category, p, themed);
+    for (const p of prepared) p.category = routeToThemed(p.category, p, themed);
 
     // Skip ones already known before spending a page fetch on their image.
     const known = await prisma.queueItem.findMany({

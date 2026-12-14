@@ -1,11 +1,12 @@
 /**
- * Curiosities items whose theme now has a category of its own (Category.theme)
- * move into it, as the importer does for new finds. Logged as MOVE_ITEMS.
+ * Items move where the importer would now send them (routeToThemed): out of
+ * Curiosities into the category their theme has, and out of a parent into the
+ * themed child that matches (Watches > Rolex). Logged as MOVE_ITEMS.
  * Dry run unless --apply; --only KEY limits it to one category.
  *
  * Usage: npx tsx scripts/refile-themed.ts [--apply] [--only MAPS_GLOBES]
  */
-import { SUGGEST, themeOf } from "../src/lib/children";
+import { SUGGEST, routeToThemed } from "../src/lib/children";
 
 async function main() {
   const apply = process.argv.includes("--apply");
@@ -14,21 +15,29 @@ async function main() {
   const { prisma } = await import("../src/lib/prisma");
   const { loadThemes } = await import("../src/lib/themes-db");
   const rules = await loadThemes(prisma, { fresh: true });
-  const targets = (await prisma.category.findMany({ where: { theme: { not: null } }, select: { key: true, theme: true } })).filter(
-    (c) => !only || c.key === only,
-  );
+  const themed = await prisma.category.findMany({ where: { theme: { not: null } }, select: { key: true, theme: true, parentKey: true } });
+  const parents = [...new Set(themed.map((c) => c.parentKey).filter((k): k is string => !!k))];
+  const from = [...SUGGEST.moveFrom, ...parents];
   const [finds, queue] = await Promise.all([
-    prisma.find.findMany({ where: { category: { in: SUGGEST.moveFrom }, status: { not: "REJECTED" } }, select: { id: true, title: true, theme: true, category: true } }),
-    prisma.queueItem.findMany({ where: { category: { in: SUGGEST.moveFrom }, status: { in: ["POOL", "QUEUED"] } }, select: { id: true, title: true, theme: true, category: true } }),
+    prisma.find.findMany({ where: { category: { in: from }, status: { not: "REJECTED" } }, select: { id: true, title: true, theme: true, category: true } }),
+    prisma.queueItem.findMany({ where: { category: { in: from }, status: { in: ["POOL", "QUEUED"] } }, select: { id: true, title: true, theme: true, category: true } }),
   ]);
+  const moves = new Map<string, { f: typeof finds; q: typeof queue }>();
+  const add = (kind: "f" | "q", x: (typeof finds)[number]) => {
+    const to = routeToThemed(x.category, x, themed, rules);
+    if (to === x.category || (only && to !== only)) return;
+    const m = moves.get(to) ?? { f: [], q: [] };
+    m[kind].push(x);
+    moves.set(to, m);
+  };
+  finds.forEach((x) => add("f", x));
+  queue.forEach((x) => add("q", x));
   let total = 0;
-  for (const t of targets) {
-    const f = finds.filter((x) => themeOf(x, rules) === t.theme);
-    const q = queue.filter((x) => themeOf(x, rules) === t.theme);
-    if (!f.length && !q.length) continue;
+  for (const [key, { f, q }] of moves) {
+    const t = { key, theme: themed.find((c) => c.key === key)?.theme ?? null };
     total += f.length + q.length;
     console.log(`${t.key} (${t.theme}): ${f.length} finds, ${q.length} queue items`);
-    for (const x of [...f, ...q]) console.log(`    ${x.title.slice(0, 80)}`);
+    for (const x of [...f, ...q]) console.log(`    [${x.category}] ${x.title.slice(0, 80)}`);
     if (!apply) continue;
     const items = [...f.map((x) => ({ kind: "find", id: x.id, category: x.category })), ...q.map((x) => ({ kind: "queue", id: x.id, category: x.category }))];
     const data = { category: t.key, ...(t.key === "POSTERS" ? {} : { subcategories: [] as string[] }) };

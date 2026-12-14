@@ -1058,3 +1058,26 @@ test("item place: listing place or country, abroad relative to the viewer", () =
   assert.equal(viewerFor(null, "en-GB", R).country, "GB");
   assert.equal(viewerFor(null, "", R).country, "US");
 });
+
+import { routeToThemed } from "../src/lib/children.ts";
+
+test("routing: Curiosities by theme, a parent into its matching child", () => {
+  const rules = [
+    { theme: "clocks", keywords: ["clock"] },
+    { theme: "japanese art", keywords: ["hiroshige"] },
+    { theme: "rolex", keywords: ["rolex"] },
+    { theme: "tudor", keywords: ["tudor submariner"] },
+  ];
+  const themed = [
+    { key: "JAPANESE_ART", theme: "japanese art", parentKey: "ART" },
+    { key: "WATCHES_ROLEX", theme: "rolex", parentKey: "WATCHES" },
+    { key: "WATCHES_TUDOR", theme: "tudor", parentKey: "WATCHES" },
+  ];
+  assert.equal(routeToThemed("CURIOSITIES", { title: "Hiroshige, Oji Shrine" }, themed, rules), "JAPANESE_ART");
+  assert.equal(routeToThemed("WATCHES", { title: "Rolex GMT-Master 1675" }, themed, rules), "WATCHES_ROLEX");
+  assert.equal(routeToThemed("WATCHES", { title: "Rolex desk clock" }, themed, rules), "WATCHES_ROLEX"); // children only judge
+  assert.equal(routeToThemed("WATCHES", { title: "Bulgari Octo" }, themed, rules), "WATCHES");
+  assert.equal(routeToThemed("CURIOSITIES", { title: "Tudor Submariner 7928" }, themed, rules), "WATCHES_TUDOR");
+  assert.equal(routeToThemed("CURIOSITIES", { title: "Tudor oak chest" }, themed, rules), "CURIOSITIES");
+  assert.equal(routeToThemed("GUITARS", { title: "Rolex" }, themed, rules), "GUITARS");
+});

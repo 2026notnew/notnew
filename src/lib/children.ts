@@ -128,3 +128,31 @@ export function themeCounts(
   }
   return [...buckets.values()].filter((b) => b.count >= cfg.threshold).sort((a, b) => b.count - a.count);
 }
+
+export type ThemedCategory = { key: string; theme: string | null; parentKey: string | null };
+
+/**
+ * Where an item should live given themed categories:
+ *  - landed in the feeder (Curiosities): the category whose theme it matches;
+ *  - landed in a parent with themed children (Watches > Rolex): the child whose
+ *    theme it matches, judged on the children's themes alone, so an earlier
+ *    unrelated theme can't hide the maker;
+ *  - otherwise where it is.
+ */
+export function routeToThemed(
+  category: string,
+  item: { title: string; theme?: string | null },
+  themed: ThemedCategory[],
+  rules: ThemeRule[] = THEMES,
+): string {
+  if (SUGGEST.moveFrom.includes(category)) {
+    const theme = themeOf(item, rules);
+    const hit = theme ? themed.find((c) => c.theme === theme) : undefined;
+    return hit ? routeToThemed(hit.key, { title: item.title }, themed, rules) : category;
+  }
+  const kids = themed.filter((c) => c.parentKey === category && c.theme);
+  if (!kids.length) return category;
+  const kidRules = rules.filter((r) => kids.some((k) => k.theme === r.theme));
+  const theme = themeOf({ title: item.title }, kidRules);
+  return (theme && kids.find((k) => k.theme === theme)?.key) || category;
+}
