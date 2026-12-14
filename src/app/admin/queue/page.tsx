@@ -390,18 +390,21 @@ function QueueCard({
           {ago && ` · listed ${ago}`}
           {q.sourceImages.length > 0 && ` · ${q.sourceImages.length + 1} photos`}
         </p>
-        <CategoryPicker item={`q:${q.id}`} current={q.category} options={options} favorites={favorites} className="mt-2" />
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <CategoryPicker item={`q:${q.id}`} current={q.category} options={options} favorites={favorites} />
+          {/* Sits by Move but belongs to the Approve form below (forms can't nest). */}
+          <label className="flex items-center gap-1 text-xs text-zinc-500" title="Featured on the home page, with the long write-up">
+            <input type="checkbox" name="featured" form={`approve-${q.id}`} />
+            Feature
+          </label>
+        </div>
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
-          <form action={approveQueueItem} className="flex items-center gap-2">
+          <form id={`approve-${q.id}`} action={approveQueueItem} className="flex items-center gap-2">
             <input type="hidden" name="id" value={q.id} />
             <VoiceSelect />
             <button className="rounded-md bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-500">
               Approve
             </button>
-            <label className="flex items-center gap-1 text-xs text-zinc-500" title="Featured on the home page, with the long write-up">
-              <input type="checkbox" name="featured" />
-              Feature
-            </label>
           </form>
           <form action={skipQueueItem}>
             <input type="hidden" name="id" value={q.id} />
