@@ -17,6 +17,8 @@ import { setFeatured, unpublishFind, setAvailability } from "@/lib/actions";
 import { effectiveAvailability, unavailableLine } from "@/lib/availability";
 import { checkFindOnView } from "@/lib/ingest/check";
 import { VoteButtons } from "@/components/VoteButtons";
+import { SaveFindButton } from "@/components/SaveFindButton";
+import { savedIds } from "@/lib/prefs";
 import { CommentForm } from "@/components/CommentForm";
 import { FlagButton } from "@/components/FlagButton";
 import { SourceGallery } from "@/components/SourceGallery";
@@ -64,6 +66,8 @@ export default async function FindDetailPage({
         select: { value: true },
       })
     : null;
+
+  const isSaved = !!(await savedIds())?.has(find.id);
 
   const category = find.categoryRef;
   const [categoryOpts, favorites] = await Promise.all([categoryOptions(), favoriteCategoryKeys()]);
@@ -222,6 +226,15 @@ export default async function FindDetailPage({
             initialUserVote={myVote?.value ?? 0}
             canVote={!!user}
           />
+          {user && (
+            <p className="mt-2 text-lg">
+              <SaveFindButton
+                findId={find.id}
+                saved={isSaved}
+                withLabel
+              />
+            </p>
+          )}
         </div>
         <a
           href={`/go/${find.id}`}

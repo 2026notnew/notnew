@@ -78,7 +78,10 @@ export function regionCountries(region: string, viewerCountry: string): string[]
   return /^[A-Za-z]{2}$/.test(region) ? [region.toUpperCase()] : null;
 }
 
-export function parseSearch(p: SearchQuery, viewerCountry: string): SearchFilters {
+/** A signed-in person's saved units and distance, used when the query names none. */
+export type SearchDefaults = { unit?: "mi" | "km" | null; within?: number | null };
+
+export function parseSearch(p: SearchQuery, viewerCountry: string, defaults: SearchDefaults = {}): SearchFilters {
   const q = (p.q ?? "").trim().slice(0, 200);
   let min = amount(p.min);
   let max = amount(p.max);
@@ -89,9 +92,9 @@ export function parseSearch(p: SearchQuery, viewerCountry: string): SearchFilter
   const cats = [...new Set((Array.isArray(p.cat) ? p.cat : p.cat ? [p.cat] : []).map((c) => c.trim().toLowerCase()).filter(Boolean))].slice(0, 40);
   const near = (p.near ?? "").trim().slice(0, 100);
   const w = Number(p.within);
-  const within = RADII.includes(w) ? w : 50;
+  const within = RADII.includes(w) ? w : RADII.includes(defaults.within ?? 0) ? defaults.within! : 50;
   const finalSort = sort === "nearest" && !near ? "relevant" : sort;
-  return { q, words: searchWords(q), region: countries ? region : "", countries, min, max, sort: finalSort, cats, near, within, unit: unitFor(viewerCountry) };
+  return { q, words: searchWords(q), region: countries ? region : "", countries, min, max, sort: finalSort, cats, near, within, unit: defaults.unit ?? unitFor(viewerCountry) };
 }
 
 /** A bound in the viewer's currency as US dollars, the unit Find.price is stored in. */

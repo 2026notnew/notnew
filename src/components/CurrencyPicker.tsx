@@ -1,16 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { saveCurrency } from "@/lib/pref-actions";
 
 const COOKIE = "nn_currency";
 
 /** Footer currency choice; "Automatic" follows the browser language. */
 export function CurrencyPicker({ current, picked, currencies }: { current: string; picked: string | null; currencies: string[] }) {
   const router = useRouter();
-  function choose(value: string) {
+  async function choose(value: string) {
     document.cookie = value
       ? `${COOKIE}=${value}; path=/; max-age=31536000; samesite=lax`
       : `${COOKIE}=; path=/; max-age=0; samesite=lax`;
+    await saveCurrency(value); // signed in: the account follows; signed out: nothing
     router.refresh();
   }
   return (

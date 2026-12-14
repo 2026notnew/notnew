@@ -103,6 +103,9 @@ model User {
 
   categorySuggestions UserCategorySuggestion[]
   favoriteCategories FavoriteCategory[]
+  mutedCategories    MutedCategory[]
+  savedFinds         SavedFind[]
+  preference         UserPreference?
   @@index([clerkId])
   @@index([username])
 }
@@ -162,6 +165,7 @@ model Find {
   votes     Vote[]
   flags     Flag[]
   revisions FindRevision[]
+  savedBy   SavedFind[]
   queueItem QueueItem?
 
   categorySuggestions UserCategorySuggestion[]
@@ -349,6 +353,7 @@ model Category {
   savedSearches SavedSearch[]
 
   favoritedBy FavoriteCategory[]
+  mutedBy     MutedCategory[]
   @@index([parentKey])
 }
 
@@ -431,6 +436,47 @@ model FavoriteCategory {
 
   @@id([userId, categoryKey])
   @@index([categoryKey])
+}
+
+/// A signed-in person's settings. Null means automatic: currency from the
+/// browser language, units from the country. The home place is looked up once
+/// when saved and fills in "near" on /search.
+model UserPreference {
+  userId      String   @id
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currency    String?
+  units       String? // "mi" | "km"
+  homePlace   String? // as typed
+  homeLabel   String? // as the map lookup named it
+  homeLat     Float?
+  homeLng     Float?
+  radius      Int? // one of RADII in src/lib/search.ts
+  updatedAt   DateTime @updatedAt
+}
+
+/// Categories someone never wants in Hot Finds or other category pages.
+/// Search still finds them.
+model MutedCategory {
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryKey String
+  category    Category @relation(fields: [categoryKey], references: [key], onDelete: Cascade, onUpdate: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@id([userId, categoryKey])
+  @@index([categoryKey])
+}
+
+/// A watchlist of single finds.
+model SavedFind {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  findId    String
+  find      Find     @relation(fields: [findId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, findId])
+  @@index([findId])
 }
 
 /// A dealer's own address, read once from its home or contact page

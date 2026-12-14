@@ -236,6 +236,10 @@ export async function mergeCategory(formData: FormData): Promise<void> {
     // Whoever starred the merged category keeps a star on where it went.
     const stars = await tx.favoriteCategory.findMany({ where: { categoryKey: from }, select: { userId: true } });
     await tx.favoriteCategory.createMany({ data: stars.map((s) => ({ userId: s.userId, categoryKey: into })), skipDuplicates: true });
+    // Mutes go along too, unless that person starred where it went.
+    const mutes = await tx.mutedCategory.findMany({ where: { categoryKey: from }, select: { userId: true } });
+    const starredInto = new Set((await tx.favoriteCategory.findMany({ where: { categoryKey: into }, select: { userId: true } })).map((s) => s.userId));
+    await tx.mutedCategory.createMany({ data: mutes.filter((m) => !starredInto.has(m.userId)).map((m) => ({ userId: m.userId, categoryKey: into })), skipDuplicates: true });
     await tx.category.delete({ where: { key: from } });
     await log(tx, staff, "MERGE", into, {
       from,

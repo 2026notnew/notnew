@@ -25,3 +25,25 @@ export function optionGroups<T extends { key: string }>(
       ]
     : [{ label: null, options: shown }];
 }
+
+/**
+ * What a person's muted categories hide: each muted category and everything
+ * under it, as keys (a find's main category) and slugs (its child tags).
+ * Viewing a muted category, or one under it, hides nothing: they went there
+ * on purpose. Null when nothing is hidden.
+ */
+export function mutedScope(
+  all: readonly { key: string; slug: string; parentKey: string | null }[],
+  mutedKeys: readonly string[],
+  viewingKey: string | null = null,
+): { keys: string[]; slugs: string[] } | null {
+  if (!mutedKeys.length) return null;
+  const parent = new Map(all.map((c) => [c.key, c.parentKey]));
+  const under = (key: string, root: string) => {
+    for (let k: string | null | undefined = key; k; k = parent.get(k)) if (k === root) return true;
+    return false;
+  };
+  if (viewingKey && mutedKeys.some((m) => under(viewingKey, m))) return null;
+  const hidden = all.filter((c) => mutedKeys.some((m) => under(c.key, m)));
+  return hidden.length ? { keys: hidden.map((c) => c.key), slugs: hidden.map((c) => c.slug) } : null;
+}

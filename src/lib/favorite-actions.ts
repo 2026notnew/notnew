@@ -14,7 +14,10 @@ export async function toggleFavoriteCategory(formData: FormData): Promise<void> 
   if (await prisma.favoriteCategory.findUnique({ where: id })) {
     await prisma.favoriteCategory.delete({ where: id });
   } else {
-    await prisma.favoriteCategory.create({ data: { userId: user.id, categoryKey: key } });
+    await prisma.$transaction([
+      prisma.mutedCategory.deleteMany({ where: { userId: user.id, categoryKey: key } }),
+      prisma.favoriteCategory.create({ data: { userId: user.id, categoryKey: key } }),
+    ]);
   }
   revalidatePath("/", "layout");
 }
