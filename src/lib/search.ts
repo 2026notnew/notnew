@@ -3,8 +3,9 @@
  * filters: words match the title or description, region is a set of
  * country codes, and the price bounds are in the viewer's currency.
  *
- * Distance isn't offered: listings carry a country but no town or
- * coordinates, so "within 50 miles" would be a guess.
+ * Distance: "near" is a town or post code the visitor types, geocoded
+ * (src/lib/geocode.ts); finds are measured from their own map position,
+ * which only finds whose seller's town is known have.
  */
 
 export const REGIONS: Record<string, { label: string; countries: string[] }> = {
@@ -22,10 +23,10 @@ export const REGIONS: Record<string, { label: string; countries: string[] }> = {
   "latin-america": { label: "Latin America", countries: ["MX", "BR", "AR", "CL", "CO", "PE", "UY"] },
 };
 
-export const SORTS = { relevant: "Best", newest: "Newest", "price-asc": "Price: low to high", "price-desc": "Price: high to low" } as const;
+export const SORTS = { relevant: "Best", nearest: "Nearest first", newest: "Newest", "price-asc": "Price: low to high", "price-desc": "Price: high to low" } as const;
 export type Sort = keyof typeof SORTS;
 
-export type SearchQuery = { q?: string; region?: string; min?: string; max?: string; sort?: string; cat?: string | string[] };
+export type SearchQuery = { q?: string; region?: string; min?: string; max?: string; sort?: string; cat?: string | string[]; near?: string; within?: string };
 
 export type SearchFilters = {
   q: string;
@@ -36,7 +37,17 @@ export type SearchFilters = {
   max: number | null;
   sort: Sort;
   cats: string[];
+  near: string;
+  within: number;
+  unit: "mi" | "km";
 };
+
+export const RADII = [10, 25, 50, 100, 250, 500];
+const KM_PER_MI = 1.609344;
+/** Miles where people think in miles. */
+export const unitFor = (country: string): "mi" | "km" => (["US", "GB", "LR", "MM"].includes(country.toUpperCase()) ? "mi" : "km");
+export const toKm = (n: number, unit: "mi" | "km") => (unit === "mi" ? n * KM_PER_MI : n);
+export const fromKm = (km: number, unit: "mi" | "km") => (unit === "mi" ? km / KM_PER_MI : km);
 
 const MAX_WORDS = 8;
 
@@ -76,7 +87,11 @@ export function parseSearch(p: SearchQuery, viewerCountry: string): SearchFilter
   const region = (p.region ?? "").trim();
   const countries = regionCountries(region, viewerCountry);
   const cats = [...new Set((Array.isArray(p.cat) ? p.cat : p.cat ? [p.cat] : []).map((c) => c.trim().toLowerCase()).filter(Boolean))].slice(0, 40);
-  return { q, words: searchWords(q), region: countries ? region : "", countries, min, max, sort, cats };
+  const near = (p.near ?? "").trim().slice(0, 100);
+  const w = Number(p.within);
+  const within = RADII.includes(w) ? w : 50;
+  const finalSort = sort === "nearest" && !near ? "relevant" : sort;
+  return { q, words: searchWords(q), region: countries ? region : "", countries, min, max, sort: finalSort, cats, near, within, unit: unitFor(viewerCountry) };
 }
 
 /** A bound in the viewer's currency as US dollars, the unit Find.price is stored in. */
@@ -86,7 +101,7 @@ export function toUsd(value: number | null, usdPerUnit: number | undefined): num
 
 /** True when a search asks for anything; an empty /search shows the form only. */
 export function hasFilters(f: SearchFilters): boolean {
-  return f.words.length > 0 || !!f.countries || f.min !== null || f.max !== null || f.cats.length > 0;
+  return f.words.length > 0 || !!f.countries || f.min !== null || f.max !== null || f.cats.length > 0 || !!f.near;
 }
 
 /**

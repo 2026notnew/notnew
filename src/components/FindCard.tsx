@@ -20,10 +20,12 @@ export function FindCard({
   find,
   featured = false,
   excerpt = false,
+  away = null,
 }: {
   find: FindCardData;
   featured?: boolean;
   excerpt?: boolean; // a few lines of the description, for the smaller Featured cards
+  away?: string | null; // "12 mi away", on search results near a place
 }) {
   const category = find.categoryRef;
   const cover = [...find.images, ...find.sourceImages].find(isPhotoUrl);
@@ -80,6 +82,7 @@ export function FindCard({
             </Link>
           ))}
           {find.eraTag && <span>· {find.eraTag}</span>}
+          {away && <span className="ml-auto whitespace-nowrap font-semibold text-zinc-700 dark:text-zinc-300">📍 {away}</span>}
         </div>
 
         <Link href={`/finds/${find.id}`}>

@@ -1206,3 +1206,55 @@ test("search: picked categories take in their children", () => {
   assert.equal(categoryScope(all, ["nope"]), null);
   assert.deepEqual(parseSearch({ cat: ["Watches", "watches", "posters"] }, "US").cats, ["watches", "posters"]);
 });
+
+import { placeFromListing, placeFromShopPage, geoKey, distanceKm } from "../src/lib/place.ts";
+import { parseSearch as parseSearch2 } from "../src/lib/search.ts";
+
+test("place: marketplace item pages", () => {
+  const finn = '\\"location\\":{\\"position\\":{\\"lat\\":59.91,\\"lng\\":10.78,\\"links\\":{}},\\"postalCode\\":\\"0655\\",\\"postalName\\":\\"Oslo\\",\\"countryCode\\":\\"NO\\"}';
+  assert.deepEqual(placeFromListing(finn, "https://www.finn.no/bap/forsale/ad.html?finnkode=1"), { location: "Oslo", postcode: "0655", country: "NO", lat: 59.91, lng: 10.78 });
+  const ka = '<span id="viewad-locality" itemprop="addressLocality">\n   01309 Dresden - Striesen-West</span>';
+  assert.equal(placeFromListing(ka, "https://www.kleinanzeigen.de/s-anzeige/x/1").location, "Dresden");
+  const mp = '"location":{"isAbroad":false,"cityName":"Dordrecht","countryName":"Nederland","isOnCountryLevel":false,"countryAbbreviation":"NL"}';
+  assert.deepEqual(placeFromListing(mp, "https://www.marktplaats.nl/v/a/m1").location, "Dordrecht");
+  assert.equal(placeFromListing('"location":{"isAbroad":false,"isOnCountryLevel":true}', "https://www.2dehands.be/v/a/m1"), null);
+  const ld = '<script type="application/ld+json">{"@type":"Product","offers":{"seller":{"address":{"addressLocality":"Macclesfield","addressRegion":"Cheshire","postalCode":"SK11","addressCountry":"GB"}}}}</script>';
+  assert.equal(placeFromListing(ld, "https://www.sellingantiques.co.uk/1/x").location, "Macclesfield, Cheshire");
+});
+
+test("place: dealer pages by the shop's country", () => {
+  const uk = "<footer>Pendulum, 51 Maddox St, London W1S 2PH. Tel 020</footer><p>Visit us: W1S 2PH</p>";
+  assert.equal(placeFromShopPage(uk, "GB").postcode, "W1S 2PH");
+  assert.equal(placeFromShopPage(uk, "NL"), null);
+  const us = "<p>123 Main St<br>Orlando, FL 32828</p>";
+  assert.deepEqual(placeFromShopPage(us, "US").postcode, "32828");
+  const nl = "<p>Grotestraat 1, 5142 GB Waalwijk</p><p>© 2024 Morentz</p>";
+  assert.equal(placeFromShopPage(nl, "NL").postcode, "5142 GB");
+});
+
+test("place: geocode keys and distance", () => {
+  assert.equal(geoKey({ country: "GB", postcode: "SK11 6AA", location: "Macclesfield" }), "gb|sk11 6aa|");
+  assert.equal(geoKey({ country: null, postcode: null, location: " Oslo " }), "||oslo");
+  const km = distanceKm({ lat: 51.5074, lng: -0.1278 }, { lat: 48.8566, lng: 2.3522 });
+  assert.ok(km > 330 && km < 350);
+  const f = parseSearch2({ near: "Leeds", within: "25", sort: "nearest" }, "GB");
+  assert.deepEqual([f.near, f.within, f.unit, f.sort], ["Leeds", 25, "mi", "nearest"]);
+  const g = parseSearch2({ within: "7", sort: "nearest" }, "DE");
+  assert.deepEqual([g.within, g.unit, g.sort], [50, "km", "relevant"]);
+});
+
+test("place: years and prices aren't post codes", () => {
+  assert.equal(placeFromShopPage("<p>Antique Swiss 1890 clock, Vissen Tekeningen 1880</p>", "NL"), null);
+  assert.equal(placeFromShopPage("<p>Bredgade 12, 1260 København</p>", "DK").postcode, "1260");
+});
+
+import { postcodeOf } from "../src/lib/place.ts";
+
+test("place: typed post codes", () => {
+  assert.deepEqual(postcodeOf("sk11 6aa", "GB"), { country: "gb", tries: ["SK11 6AA", "SK11"] });
+  assert.deepEqual(postcodeOf("W1J", "GB"), { country: "gb", tries: ["W1J"] });
+  assert.deepEqual(postcodeOf("94110", "US"), { country: "us", tries: ["94110"] });
+  assert.deepEqual(postcodeOf("10115", "DE"), { country: "de", tries: ["10115"] });
+  assert.equal(postcodeOf("Leeds", "GB"), null);
+  assert.equal(postcodeOf("A1", "US"), null);
+});

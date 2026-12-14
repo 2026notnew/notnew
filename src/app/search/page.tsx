@@ -7,7 +7,8 @@ import { prisma } from "@/lib/prisma";
 import { listable, searchFinds } from "@/lib/queries";
 import { getCategories } from "@/lib/categories-db";
 import { orderTree } from "@/lib/categories";
-import { REGIONS, SORTS, categoryScope, hasFilters, parseSearch, toUsd, type SearchQuery } from "@/lib/search";
+import { geocodeSearch } from "@/lib/geocode";
+import { RADII, REGIONS, SORTS, categoryScope, fromKm, hasFilters, parseSearch, toKm, toUsd, type SearchQuery } from "@/lib/search";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,21 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const depth = (key: string | null, d = 0): number => (key ? depth(all.find((c) => c.key === key)?.parentKey ?? null, d + 1) : d - 1);
   const scope = categoryScope(all, f.cats);
   const picked = new Set(scope?.picked ?? []);
-  const results = hasFilters(f) ? await searchFinds(f, scope, toUsd(f.min, usdPer), toUsd(f.max, usdPer), staff) : null;
+  // A single-country region narrows where the typed place is looked up.
+  const hint = f.countries?.length === 1 ? f.countries[0] : viewer.country;
+  const origin = f.near ? await geocodeSearch(f.near, hint).catch(() => undefined) : null;
+  const nearFailed = !!f.near && !origin;
+  const pinned = origin ? await prisma.find.count({ where: { ...listable(staff), lat: { not: null } } }) : 0;
+  const results =
+    hasFilters(f) && !nearFailed
+      ? await searchFinds(f, scope, origin ? { lat: origin.lat, lng: origin.lng, km: toKm(f.within, f.unit) } : null, toUsd(f.min, usdPer), toUsd(f.max, usdPer), staff)
+      : null;
+  const away = (id: string) => {
+    const k = results?.km.get(id);
+    if (k === undefined) return null;
+    const d = fromKm(k, f.unit);
+    return `${d < 1 ? "<1" : d < 10 ? d.toFixed(1).replace(/\.0$/, "") : Math.round(d)} ${f.unit} away`;
+  };
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
@@ -83,6 +98,24 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             </option>
           ))}
         </select>
+        <div className="flex flex-wrap items-center gap-2 sm:col-span-5">
+          <span className="text-sm text-zinc-600 dark:text-zinc-400">Within</span>
+          <select name="within" defaultValue={String(f.within)} aria-label="Distance" className={field}>
+            {RADII.map((r) => (
+              <option key={r} value={r}>
+                {r} {f.unit}
+              </option>
+            ))}
+          </select>
+          <span className="text-sm text-zinc-600 dark:text-zinc-400">of</span>
+          <input
+            name="near"
+            defaultValue={f.near}
+            placeholder={viewer.country === "GB" ? "Town or postcode, e.g. Leeds or SK11 6AA" : viewer.country === "US" ? "Town or ZIP, e.g. Oakland or 94110" : "Town or post code"}
+            aria-label="Near a town or post code"
+            className={`${field} min-w-56 flex-1`}
+          />
+        </div>
         <details className="relative sm:col-span-5" open={picked.size > 0 && !results}>
           <summary className="cursor-pointer select-none text-sm font-medium text-zinc-600 dark:text-zinc-400">
             Categories{picked.size ? `: ${all.filter((c) => picked.has(c.slug)).map((c) => c.label).join(", ")}` : " (all)"}
@@ -106,6 +139,17 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         </button>
       </form>
 
+      {nearFailed && (
+        <p className="mb-4 text-sm text-red-600">
+          {origin === undefined ? "The place lookup didn't answer just now; try again in a moment." : `Couldn't find “${f.near}” on the map. Try a town name or a full post code.`}
+        </p>
+      )}
+      {origin && (
+        <p className="mb-2 text-sm text-zinc-500">
+          Within {f.within} {f.unit} of {origin.label.split(", ").slice(0, 3).join(", ")}. Only finds whose seller&apos;s town is known can be measured
+          ({pinned.toLocaleString()} so far).
+        </p>
+      )}
       {results && (
         <>
           <p className="mb-4 text-sm text-zinc-500">
@@ -116,7 +160,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           </p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {results.finds.map((find) => (
-              <FindCard key={find.id} find={find} />
+              <FindCard key={find.id} find={find} away={away(find.id)} />
             ))}
           </div>
         </>

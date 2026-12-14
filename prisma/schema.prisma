@@ -125,7 +125,11 @@ model Find {
   category     String @default("CURIOSITIES")
   categoryRef Category @relation(fields: [category], references: [key], onUpdate: Cascade)
   eraTag       String?
-  location     String?
+  location     String? // the seller's town as listed, e.g. "Macclesfield, Cheshire"
+  postcode     String?
+  lat          Float? // from the listing or a cached geocode of location/postcode (src/lib/geocode.ts)
+  lng          Float?
+  placeFrom    String? // "listing" = this item's page, "shop" = the dealer's own address (ShopPlace)
   availability Availability @default(AVAILABLE)
   expiresAt    DateTime?
   featured     Boolean      @default(false)
@@ -218,6 +222,10 @@ model QueueItem {
   styles       String[] @default([]) // style slugs across Design (config/styles.json)
   abroad       Boolean     @default(false)
   location     String?
+  postcode     String?
+  lat          Float?
+  lng          Float?
+  placeFrom    String?
   imageUrl     String
   sourceImages String[]    @default([])
   category     String @default("CURIOSITIES")
@@ -410,6 +418,30 @@ model FavoriteCategory {
 
   @@id([userId, categoryKey])
   @@index([categoryKey])
+}
+
+/// A dealer's own address, read once from its home or contact page
+/// (scripts/backfill-places.ts). Finds from that host without a place of
+/// their own are located here. Marketplaces are never given one.
+model ShopPlace {
+  host      String   @id
+  location  String?
+  postcode  String?
+  country   String?
+  lat       Float?
+  lng       Float?
+  page      String? // the page the address came from
+  checkedAt DateTime @default(now())
+}
+
+/// Geocoder answers (OpenStreetMap Nominatim), kept so each place is asked
+/// once. lat null = asked and not found.
+model GeoCache {
+  key       String   @id // "country|postcode|town", lowercased
+  lat       Float?
+  lng       Float?
+  label     String?
+  createdAt DateTime @default(now())
 }
 
 /// Dollars per one unit of each currency, from the ECB reference rates (scripts/refresh-fx.ts, nightly).

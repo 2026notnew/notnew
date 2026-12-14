@@ -139,16 +139,31 @@ const SEARCH_POOL = 600;
  * unknown. minUsd/maxUsd are already in dollars (Find.price).
  */
 export async function searchFinds(
-  f: { words: string[]; countries: string[] | null; sort: "relevant" | "newest" | "price-asc" | "price-desc" },
+  f: { words: string[]; countries: string[] | null; sort: "relevant" | "nearest" | "newest" | "price-asc" | "price-desc" },
   cats: { keys: string[]; slugs: string[] } | null,
+  origin: { lat: number; lng: number; km: number } | null,
   minUsd: number | null,
   maxUsd: number | null,
   staff = false,
   limit = 96,
 ) {
   const price = minUsd !== null || maxUsd !== null ? { price: { ...(minUsd !== null ? { gte: minUsd } : {}), ...(maxUsd !== null ? { lte: maxUsd } : {}) } } : {};
+  // Distance first, in SQL: the ids within range and how far each is.
+  const km = new Map<string, number>();
+  if (origin) {
+    const near = await prisma.$queryRaw<{ id: string; km: number }[]>`
+      SELECT id, km FROM (
+        SELECT id, 2 * 6371 * asin(sqrt(
+          power(sin(radians(lat - ${origin.lat}) / 2), 2) +
+          cos(radians(${origin.lat})) * cos(radians(lat)) * power(sin(radians(lng - ${origin.lng}) / 2), 2)
+        )) AS km
+        FROM "Find" WHERE lat IS NOT NULL AND lng IS NOT NULL
+      ) d WHERE km <= ${origin.km}`;
+    for (const r of near) km.set(r.id, r.km);
+  }
   const where = {
     ...listable(staff),
+    ...(origin ? { id: { in: [...km.keys()] } } : {}),
     ...(f.countries ? { country: { in: f.countries } } : {}),
     ...price,
     AND: [
@@ -167,16 +182,20 @@ export async function searchFinds(
     : f.sort === "price-desc" ? [{ price: { sort: "desc" as const, nulls: "last" as const } }, { createdAt: "desc" as const }]
     : f.sort === "newest" ? [{ createdAt: "desc" as const }]
     : [{ score: "desc" as const }, { createdAt: "desc" as const }];
+  const pooled = (f.sort === "relevant" && f.words.length > 0) || (f.sort === "nearest" && !!origin);
   const [total, rows] = await Promise.all([
     prisma.find.count({ where }),
-    prisma.find.findMany({ where, orderBy, take: f.sort === "relevant" && f.words.length ? SEARCH_POOL : limit, select: findCardSelect }),
+    prisma.find.findMany({ where, orderBy, take: pooled ? Math.max(SEARCH_POOL, km.size) : limit, select: findCardSelect }),
   ]);
-  if (f.sort !== "relevant" || !f.words.length) return { total, finds: rows };
+  if (f.sort === "nearest" && origin) {
+    return { total, km, finds: rows.sort((a, b) => km.get(a.id)! - km.get(b.id)!).slice(0, limit) };
+  }
+  if (f.sort !== "relevant" || !f.words.length) return { total, km, finds: rows };
   // Words in the title count for more than words only in the description.
   const hits = (t: string) => f.words.reduce((n, w) => n + (t.toLowerCase().includes(w) ? 1 : 0), 0);
   const ranked = rows
     .map((r, i) => ({ r, k: hits(r.title) * 1000 - i }))
     .sort((a, b) => b.k - a.k)
     .map((x) => x.r);
-  return { total, finds: ranked.slice(0, limit) };
+  return { total, km, finds: ranked.slice(0, limit) };
 }
