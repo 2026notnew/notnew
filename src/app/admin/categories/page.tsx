@@ -1,7 +1,7 @@
 import { loadThemes } from "@/lib/themes-db";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { CategoryOptions } from "@/components/CategoryOptions";
+import { CategorySelect } from "@/components/CategorySelect";
 import { PendingButton } from "@/components/PendingButton";
 import { groupSuggestions, USER_SUGGEST } from "@/lib/user-suggestions";
 import { prisma } from "@/lib/prisma";
@@ -111,9 +111,7 @@ export default async function CategoriesAdminPage({
     : [[], []];
 
   const favorites = await favoriteCategoryKeys();
-  const options = (
-    <CategoryOptions options={all.map((c) => ({ key: c.key, label: pathLabel(all, c.key) }))} favorites={favorites} />
-  );
+  const opts = all.map((c) => ({ key: c.key, label: pathLabel(all, c.key) }));
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
@@ -245,10 +243,7 @@ export default async function CategoriesAdminPage({
                         <input type="hidden" name="group" value={g.groupKey} />
                         <input type="hidden" name="decision" value="accept" />
                         <input name="label" defaultValue={g.name ?? ""} className={`${input} w-36`} aria-label="Name" />
-                        <select name="parent" defaultValue={g.parentKey ?? ""} className={`${input} w-40`} aria-label="Parent">
-                          <option value="">Top level</option>
-                          {options}
-                        </select>
+                        <CategorySelect name="parent" defaultValue={g.parentKey ?? ""} empty="Top level" ariaLabel="Parent" options={opts} favorites={favorites} className={`${input} w-40`} />
                         <button className="rounded-md bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-500">
                           Create and move {g.finds.length}
                         </button>
@@ -256,12 +251,7 @@ export default async function CategoriesAdminPage({
                       <form action={decideUserSuggestions} className="flex items-center gap-1">
                         <input type="hidden" name="group" value={g.groupKey} />
                         <input type="hidden" name="decision" value="merge" />
-                        <select name="into" required defaultValue="" className={`${input} w-40`} aria-label="Merge into">
-                          <option value="" disabled>
-                            Merge into…
-                          </option>
-                          {options}
-                        </select>
+                        <CategorySelect name="into" required placeholder="Merge into…" ariaLabel="Merge into" options={opts} favorites={favorites} className={`${input} w-40`} />
                         <button className={btn}>Merge</button>
                       </form>
                     </>
@@ -284,10 +274,7 @@ export default async function CategoriesAdminPage({
         <form action={createCategory} className="mb-4 flex flex-wrap items-center gap-2">
           <input name="label" placeholder="New category" required className={input} />
           <input name="slug" placeholder="slug (optional)" className={input} />
-          <select name="parentKey" defaultValue="" className={input}>
-            <option value="">Top level</option>
-            {options}
-          </select>
+          <CategorySelect name="parentKey" empty="Top level" ariaLabel="Parent" options={opts} favorites={favorites} className={`${input} w-48`} />
           <button className={btn}>Create</button>
         </form>
         <div className="overflow-x-auto">
@@ -378,12 +365,7 @@ export default async function CategoriesAdminPage({
       <section id="items" className="mb-10">
         <h2 className={h2}>Move items</h2>
         <form className="mb-3 flex items-center gap-2" action="/admin/categories#items">
-          <select name="cat" defaultValue={picked?.key ?? ""} className={input}>
-            <option value="" disabled>
-              Show items in…
-            </option>
-            {options}
-          </select>
+          <CategorySelect name="cat" defaultValue={picked?.key ?? ""} placeholder="Show items in…" options={opts} favorites={favorites} className={`${input} w-56`} />
           <button className={btn}>Show</button>
         </form>
         {picked && (
@@ -394,12 +376,7 @@ export default async function CategoriesAdminPage({
                 {pickFinds.length + pickQueue.length >= ITEMS_SHOWN && ` (first ${ITEMS_SHOWN} of each kind)`}. Move
                 ticked to
               </span>
-              <select name="to" required defaultValue="" className={input}>
-                <option value="" disabled>
-                  Pick…
-                </option>
-                {options}
-              </select>
+              <CategorySelect name="to" required placeholder="Pick…" ariaLabel="Move to" options={opts} favorites={favorites} className={`${input} w-56`} />
               <button className={btn}>Move</button>
             </div>
             <ul className="max-h-[32rem] overflow-y-auto rounded-md border border-zinc-200 text-sm dark:border-zinc-800">

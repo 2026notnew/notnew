@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { CategoryOptions } from "@/components/CategoryOptions";
+import { CategorySelect } from "@/components/CategorySelect";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 import {
@@ -167,12 +167,7 @@ export default async function AdminSourcesPage() {
           </label>
           <label className="flex flex-col gap-1 text-xs font-medium">
             Category
-            <select name="category" defaultValue="" className={inputClass} required>
-              <option value="" disabled>
-                Choose…
-              </option>
-              <CategoryOptions options={categories} favorites={favorites} />
-            </select>
+            <CategorySelect name="category" required options={categories} favorites={favorites} className={inputClass} />
           </label>
           <label className="flex flex-1 flex-col gap-1 text-xs font-medium">
             Query
@@ -313,9 +308,7 @@ export default async function AdminSourcesPage() {
                       </label>
                       <label className="flex flex-col gap-1 text-xs font-medium">
                         Category
-                        <select name="category" defaultValue={s.category} className={inputClass}>
-                          <CategoryOptions options={categories} favorites={favorites} />
-                        </select>
+                        <CategorySelect name="category" defaultValue={s.category} options={categories} favorites={favorites} className={inputClass} />
                       </label>
                       {s.source === "CRAIGSLIST" && (
                         <label className="flex w-28 flex-col gap-1 text-xs font-medium">

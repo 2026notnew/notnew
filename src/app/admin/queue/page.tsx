@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Origin, QueueItem } from "@prisma/client";
 import { CategoryPicker } from "@/components/CategoryPicker";
+import { CategorySelect } from "@/components/CategorySelect";
 import { categoryOptions, favoriteCategoryKeys } from "@/lib/categories-db";
 import type { CategoryOption } from "@/lib/categories";
 import { NO_PHOTO_MSG } from "@/lib/photos";
@@ -587,15 +588,15 @@ async function QueueListPage({
         </label>
         <label className="flex flex-col gap-1">
           Category
-          <select name="category" defaultValue={filter.category ?? ""} className={`${field} max-w-[14rem]`}>
-            <option value="">Any category</option>
-            {options.map((o) => (
-              <option key={o.key} value={o.key}>
-                {o.label}
-                {catCounts.get(o.key) ? ` (${catCounts.get(o.key)})` : ""}
-              </option>
-            ))}
-          </select>
+          <CategorySelect
+            name="category"
+            defaultValue={filter.category ?? ""}
+            empty="Any category"
+            options={options}
+            favorites={favorites}
+            suffixes={Object.fromEntries([...catCounts].map(([k, n]) => [k, ` (${n})`]))}
+            className={`${field} w-[14rem] max-w-[14rem]`}
+          />
         </label>
         <label className="flex flex-col gap-1">
           Country

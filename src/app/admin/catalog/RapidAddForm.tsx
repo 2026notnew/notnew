@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { CategoryOptions } from "@/components/CategoryOptions";
+import { CategorySelect } from "@/components/CategorySelect";
 import Link from "next/link";
 import { quickAddFind, type QuickAddState } from "@/lib/actions";
 import { FIND_SOURCE_OPTIONS, type CategoryOption } from "@/lib/categories";
@@ -60,14 +60,7 @@ export function RapidAddForm({
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <label className="flex flex-col gap-1 text-xs font-medium">
               Category
-              <select
-                name="category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className={inputClass}
-              >
-                <CategoryOptions options={categories} favorites={favorites} />
-              </select>
+              <CategorySelect name="category" value={category} onChange={setCategory} options={categories} favorites={favorites} className={inputClass} />
             </label>
             <label className="flex flex-col gap-1 text-xs font-medium">
               Source

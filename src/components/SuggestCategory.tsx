@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { CategoryOptions } from "@/components/CategoryOptions";
+import { CategorySelect } from "@/components/CategorySelect";
 import { suggestCategoryForFind, type UserSuggestState } from "@/lib/category-actions";
 import type { CategoryOption } from "@/lib/categories";
 
@@ -43,19 +43,19 @@ export function SuggestCategory({
         </label>
       </div>
       {mode === "existing" ? (
-        <select name="to" defaultValue="" required className={field}>
-          <option value="" disabled>
-            Pick…
-          </option>
-          <CategoryOptions options={options} favorites={favorites} exclude={current} />
-        </select>
+        <CategorySelect name="to" required options={options} favorites={favorites} exclude={current} className={field} />
       ) : (
         <div className="flex flex-wrap gap-2">
           <input name="name" required minLength={3} maxLength={40} placeholder="New category name" className={field} />
-          <select name="parent" defaultValue="" className={field}>
-            <option value="">Top level (no parent)</option>
-            <CategoryOptions options={options} favorites={favorites} labelFor={(o) => `Under ${o.label}`} />
-          </select>
+          <CategorySelect
+            name="parent"
+            ariaLabel="Parent category"
+            empty="Top level (no parent)"
+            options={options}
+            favorites={favorites}
+            labelFor={(o) => `Under ${o.label}`}
+            className={field}
+          />
         </div>
       )}
       {state?.error && <p className="text-red-600">{state.error}</p>}
