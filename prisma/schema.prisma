@@ -171,6 +171,7 @@ model Find {
   savedBy   SavedFind[]
   queueItem QueueItem?
   alsoIn    FindCategory[] // secondary categories; `category` stays the one primary
+  moves     FindMove[]
 
   categorySuggestions UserCategorySuggestion[]
   @@index([status, category])
@@ -344,7 +345,9 @@ model Flag {
 
 
 // Categories live here, not in code: add, nest (parentKey) or rename rows and
-// the site follows. key is what items store and never changes; slug is the URL.
+// the site follows. key is each category's fixed id: items store it and it never
+// changes, even when the category is renamed or moved; slug is the URL, and an
+// old slug keeps working through CategoryRedirect.
 // Curiosities is the default and the feeder that suggestions grow out of.
 model Category {
   key           String     @id
@@ -365,6 +368,7 @@ model Category {
 
   finds         Find[]
   alsoFinds     FindCategory[]
+  redirects     CategoryRedirect[]
   queueItems    QueueItem[]
   savedSearches SavedSearch[]
 
@@ -565,4 +569,35 @@ model FindCategory {
 
   @@id([findId, categoryKey])
   @@index([categoryKey])
+}
+
+/// Old category addresses and where they point now: a retired category's slug,
+/// or a kept category's slug before it changed. /categories/<fromSlug> redirects
+/// to toKey's page. Written by scripts/category-tree.py.
+model CategoryRedirect {
+  fromSlug  String   @id
+  fromKey   String
+  toKey     String
+  to        Category @relation(fields: [toKey], references: [key], onDelete: Cascade, onUpdate: Cascade)
+  batch     String
+  createdAt DateTime @default(now())
+
+  @@index([toKey])
+}
+
+/// One find's move in a re-sort of the tree: from where, to where, by which
+/// rule, so a batch can be reviewed or undone.
+model FindMove {
+  id        String   @id @default(cuid())
+  findId    String
+  find      Find     @relation(fields: [findId], references: [id], onDelete: Cascade)
+  fromKey   String
+  toKey     String
+  alsoIn    String[] @default([])
+  rule      String
+  batch     String
+  createdAt DateTime @default(now())
+
+  @@index([batch])
+  @@index([findId])
 }

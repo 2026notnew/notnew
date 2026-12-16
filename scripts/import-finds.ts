@@ -27,7 +27,8 @@ import {
   shopifyJsUrl,
   type NoImageWhy,
 } from "../src/lib/ingest/page-images";
-import { withPosterRules } from "../src/lib/posters";
+import { withPosterRules, words as guardWords } from "../src/lib/posters";
+import { matchesAny } from "../src/lib/keywords";
 import { inferCountry } from "../src/lib/country";
 import { fillsCanvas, probeImageSize, type Canvas, type ImageSize } from "../src/lib/image-size";
 import { currentThemes, routeToThemed } from "../src/lib/children";
@@ -91,13 +92,6 @@ const RULES: Rules = JSON.parse(
 
 const str = (x: unknown) => (typeof x === "string" ? x.trim() : "");
 
-function words(s: string): string {
-  return ` ${s.toLowerCase().replace(/[^a-z0-9&:+-]+/g, " ").trim()} `;
-}
-
-function hasKeyword(text: string, kw: string): boolean {
-  return text.includes(` ${kw.toLowerCase().replace(/[^a-z0-9&:+-]+/g, " ").trim()} `);
-}
 
 function shopFor(shop: string, url: URL): ShopRule & { sourceName: string | null } {
   const hay = `${shop.toLowerCase()} ${url.hostname.toLowerCase()}`;
@@ -127,7 +121,7 @@ function categoryFor(given: string, text: string, valid: Set<string>): string {
   if (valid.has(key)) return key;
   if (CATEGORY_LABELS[given.trim().toLowerCase()]) return CATEGORY_LABELS[given.trim().toLowerCase()];
   for (const r of RULES.categories) {
-    if (valid.has(r.category) && r.keywords.some((k) => hasKeyword(text, k))) return r.category;
+    if (valid.has(r.category) && matchesAny(text, r.keywords)) return r.category;
   }
   return "CURIOSITIES";
 }
@@ -135,7 +129,7 @@ function categoryFor(given: string, text: string, valid: Set<string>): string {
 function themeFor(given: string, text: string): string | null {
   if (given) return given.toLowerCase();
   for (const r of currentThemes()) {
-    if (r.keywords.some((k) => hasKeyword(text, k))) return r.theme;
+    if (matchesAny(text, r.keywords)) return r.theme;
   }
   return null;
 }
@@ -441,7 +435,8 @@ async function main() {
         continue;
       }
       seenInFile.add(key);
-      const text = words(`${title} ${str(raw.note)}`);
+      // The guards' words(), which folds accents, so "Grøndahl" and "grondahl" match alike.
+      const text = guardWords(`${title} ${str(raw.note)}`);
       const given = str(raw.imageUrl);
       const hostCountry = RULES.shopCountries?.[u.hostname.replace(/^www\./, "")];
       const price = parsePrice(raw.price, shop.currency ?? currencyForCountry(hostCountry, RULES.usdPer) ?? "USD");

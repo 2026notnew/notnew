@@ -49,6 +49,7 @@
   ],
   "children": {
     "rock": {
+      "category": "POSTERS_ROCK",
       "keywords": [
         "concert",
         "concerts",
@@ -107,6 +108,7 @@
       ]
     },
     "advertising": {
+      "category": "POSTERS_ADVERTISING",
       "keywords": [
         "advertising",
         "advertisement",

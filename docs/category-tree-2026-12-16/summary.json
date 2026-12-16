@@ -1,0 +1,18 @@
+{
+ "finds": 5560,
+ "moved": 3102,
+ "stayed": 2432,
+ "dropped": 26,
+ "with_second": 521,
+ "second_links": 524,
+ "categories_before": 132,
+ "categories_after": 183,
+ "new": 69,
+ "kept": 114,
+ "retired": 18,
+ "families": 33,
+ "queued": 1272,
+ "queued_moved": 839,
+ "queued_dropped": 0,
+ "curiosities": 112
+}

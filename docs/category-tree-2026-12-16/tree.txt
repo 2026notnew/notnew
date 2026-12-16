@@ -1,0 +1,183 @@
+Advertising  [ADVERTISING, /collectible-advertising, new]  12 here, 0 also-in, 70 in all
+    Signs  [SIGNS, /signs, kept]  31 here, 9 also-in, 40 in all
+    Tins & Packaging  [ADVERTISING_TINS_PACKAGING, /tins-packaging, new]  18 here, 0 also-in, 18 in all
+Art  [ART, /art, kept]  48 here, 0 also-in, 323 in all
+    Asian Art  [ART_ASIAN_ART, /asian-art, new]  21 here, 114 also-in, 135 in all
+    Drawings & Watercolours  [ART_DRAWINGS, /drawings-watercolours, kept]  22 here, 0 also-in, 22 in all
+    Paintings  [ART_PAINTINGS, /paintings, kept]  19 here, 0 also-in, 19 in all
+    Prints  [ART_PRINTS, /prints, kept]  48 here, 0 also-in, 99 in all
+        Japanese Woodblock  [ART_PRINTS_JAPANESE_WOODBLOCK, /japanese-woodblock, new]  51 here, 0 also-in, 51 in all
+    Sculpture  [ART_SCULPTURE, /sculpture, kept]  15 here, 0 also-in, 15 in all
+    Tribal & Folk Art  [TRIBAL_ART, /tribal-folk-art, kept]  36 here, 0 also-in, 36 in all
+Automotive  [AUTOMOTIVE, /automotive, kept]  0 here, 0 also-in, 223 in all
+    Automobilia  [AUTOMOTIVE_AUTOMOBILIA, /automobilia, new]  5 here, 22 also-in, 27 in all
+    Cars  [CARS, /cars, kept]  78 here, 0 also-in, 78 in all
+    Motorcycles & Scooters  [MOTORCYCLES, /motorcycles-scooters, kept]  23 here, 3 also-in, 26 in all
+    Motorsport  [AUTOMOTIVE_MOTORSPORT, /motorsport, new]  7 here, 39 also-in, 46 in all
+    Petroliana  [PETROLIANA, /petroliana, kept]  20 here, 6 also-in, 46 in all
+        Pumps & Globes  [PETROLIANA_PUMPS_GLOBES, /pumps-globes, new]  20 here, 0 also-in, 20 in all
+Books & Paper  [BOOKS_PAPER, /books-paper, kept]  12 here, 0 also-in, 234 in all
+    Autographs & Manuscripts  [BOOKS_PAPER_AUTOGRAPHS_MANUSCRIPTS, /autographs-manuscripts, new]  34 here, 0 also-in, 34 in all
+    Ephemera  [BOOKS_PAPER_EPHEMERA, /ephemera, new]  19 here, 0 also-in, 19 in all
+    Rare Books  [RARE_BOOKS, /rare-books, kept]  169 here, 0 also-in, 169 in all
+Cameras  [CAMERAS, /cameras, kept]  49 here, 0 also-in, 145 in all
+    Canon  [CAMERAS_CANON, /canon, kept]  15 here, 0 also-in, 15 in all
+    Leica  [CAMERAS_LEICA, /leica, kept]  17 here, 0 also-in, 17 in all
+    Minolta  [CAMERAS_MINOLTA, /minolta, kept]  15 here, 0 also-in, 15 in all
+    Nikon  [CAMERAS_NIKON, /nikon, kept]  8 here, 0 also-in, 8 in all
+    Polaroid  [CAMERAS_POLAROID, /polaroid, kept]  14 here, 0 also-in, 20 in all
+        Polaroid SX-70  [CAMERAS_POLAROID_POLAROID_SX_70, /polaroid-sx-70, kept]  6 here, 0 also-in, 6 in all
+    Rollei  [CAMERAS_ROLLEI, /rollei, kept]  12 here, 0 also-in, 12 in all
+    Voigtländer  [CAMERAS_VOIGTL_NDER, /voigtl-nder, kept]  4 here, 0 also-in, 4 in all
+    Zeiss Ikon  [CAMERAS_ZEISS_IKON, /zeiss-ikon, kept]  5 here, 0 also-in, 5 in all
+Ceramics  [CERAMICS, /ceramics, kept]  145 here, 2 also-in, 281 in all
+    British Porcelain & Pottery  [CERAMICS_BRITISH_PORCELAIN_POTTERY, /british-porcelain-pottery, new]  21 here, 0 also-in, 39 in all
+        Royal Doulton  [CERAMICS_ROYAL_DOULTON, /royal-doulton, kept]  13 here, 0 also-in, 13 in all
+        Staffordshire  [CERAMICS_STAFFORDSHIRE, /staffordshire, kept]  5 here, 0 also-in, 5 in all
+    Chinese Ceramics  [CERAMICS_CHINESE_CERAMICS, /chinese-ceramics, new]  18 here, 0 also-in, 24 in all
+        Song Dynasty  [CERAMICS_SONG_DYNASTIES, /song-dynasty, kept]  6 here, 0 also-in, 6 in all
+    Japanese Ceramics  [CERAMICS_JAPANESE_CERAMICS, /japanese-ceramics, new]  31 here, 0 also-in, 31 in all
+    Scandinavian Ceramics  [CERAMICS_SCANDINAVIAN_CERAMICS, /scandinavian-ceramics, new]  16 here, 0 also-in, 40 in all
+        Arabia  [CERAMICS_ARABIA, /arabia, kept]  13 here, 0 also-in, 13 in all
+        Arne Bang  [CERAMICS_ARNE_BANG, /arne-bang, kept]  11 here, 0 also-in, 11 in all
+Clocks  [CLOCKS_INSTRUMENTS, /clocks, kept]  98 here, 0 also-in, 98 in all
+Clothing & Accessories  [CLOTHING_FASHION, /clothing-accessories, kept]  58 here, 2 also-in, 162 in all
+    Kimono & Asian Dress  [CLOTHING_FASHION_KIMONO_ASIAN_DRESS, /kimono-asian-dress, new]  55 here, 0 also-in, 55 in all
+    Sports & Team Apparel  [CLOTHING_FASHION_SPORTS_TEAM_APPAREL, /sports-team-apparel, new]  14 here, 1 also-in, 15 in all
+    Tops & Knitwear  [CLOTHING_FASHION_TOPS_KNITWEAR, /tops-knitwear, new]  16 here, 0 also-in, 16 in all
+    Workwear & Denim  [CLOTHING_FASHION_WORKWEAR_DENIM, /workwear-denim, new]  16 here, 0 also-in, 16 in all
+Coins & Currency  [COINS_CURRENCY, /coins-currency, kept]  6 here, 0 also-in, 77 in all
+    Coins  [COINS_CURRENCY_COINS, /coins, new]  5 here, 0 also-in, 16 in all
+        Australia  [COINS_CURRENCY_AUSTRALIA, /australia, kept]  11 here, 0 also-in, 11 in all
+    Tokens & Medals  [COINS_CURRENCY_TOKENS_MEDALS, /tokens-medals, new]  35 here, 0 also-in, 55 in all
+        Lower Canada  [COINS_CURRENCY_LOWER_CANADA, /lower-canada, kept]  20 here, 0 also-in, 20 in all
+Comics  [COMICS, /comics, kept]  17 here, 0 also-in, 218 in all
+    DC  [COMICS_DC, /dc, new]  39 here, 0 also-in, 46 in all
+        Batman  [COMICS_BATMAN, /batman, kept]  7 here, 0 also-in, 7 in all
+    Golden Age & Other Publishers  [COMICS_GOLDEN_AGE_OTHER_PUBLISHERS, /golden-age-other-publishers, new]  24 here, 0 also-in, 24 in all
+    Marvel  [COMICS_MARVEL, /marvel, kept]  70 here, 0 also-in, 131 in all
+        Amazing Spider-Man  [COMICS_AMAZING_SPIDER_MAN, /amazing-spider-man, kept]  10 here, 0 also-in, 10 in all
+        Fantastic Four  [COMICS_MARVEL_FANTASTIC_FOUR, /fantastic-four, new]  18 here, 0 also-in, 18 in all
+        Strange Tales  [COMICS_STRANGE_TALES, /strange-tales, kept]  5 here, 0 also-in, 5 in all
+        X-Men  [COMICS_X_MEN, /x-men, kept]  28 here, 0 also-in, 28 in all
+Curiosities  [CURIOSITIES, /curiosities, kept]  112 here, 0 also-in, 112 in all
+Film & TV  [FILM_TV, /film-tv, kept]  23 here, 137 also-in, 160 in all
+Furniture  [FURNITURE, /furniture, kept]  50 here, 0 also-in, 455 in all
+    Desks & Bureaus  [FURNITURE_DESKS_BUREAUS, /desks-bureaus, new]  23 here, 0 also-in, 23 in all
+    Seating  [FURNITURE_SEATING, /seating, new]  38 here, 0 also-in, 159 in all
+        Dining Chairs  [FURNITURE_DINING_CHAIRS, /dining-chairs, kept]  46 here, 0 also-in, 46 in all
+        Lounge Chairs  [FURNITURE_SEATING_LOUNGE_CHAIRS, /lounge-chairs, new]  46 here, 0 also-in, 46 in all
+        Sofas & Daybeds  [FURNITURE_SEATING_SOFAS_DAYBEDS, /sofas-daybeds, new]  29 here, 0 also-in, 29 in all
+    Storage  [FURNITURE_STORAGE, /storage, new]  13 here, 8 also-in, 128 in all
+        Cabinets  [FURNITURE_CABINETS, /cabinets, kept]  55 here, 0 also-in, 55 in all
+        Shelving & Wall Units  [FURNITURE_STORAGE_SHELVING_WALL_UNITS, /shelving-wall-units, new]  16 here, 0 also-in, 16 in all
+        Sideboards & Credenzas  [FURNITURE_SIDEBOARDS, /sideboards, kept]  36 here, 0 also-in, 36 in all
+    Tables  [FURNITURE_TABLES, /tables, new]  35 here, 0 also-in, 95 in all
+        Coffee Tables  [FURNITURE_COFFEE_TABLES, /coffee-tables, kept]  31 here, 0 also-in, 31 in all
+        Side Tables  [FURNITURE_TABLES_SIDE_TABLES, /side-tables, new]  29 here, 0 also-in, 29 in all
+Glass  [DESIGN_GLASS, /glass, kept]  96 here, 0 also-in, 96 in all
+Guitars & Basses  [GUITARS, /guitars, kept]  88 here, 0 also-in, 279 in all
+    Epiphone  [GUITARS_EPIPHONE, /epiphone, kept]  15 here, 0 also-in, 15 in all
+    Fender  [GUITARS_FENDER, /fender, kept]  68 here, 0 also-in, 68 in all
+    Gibson  [GUITARS_GIBSON, /gibson, kept]  85 here, 0 also-in, 85 in all
+    Martin  [GUITARS_MARTIN, /martin, kept]  17 here, 0 also-in, 17 in all
+    Rickenbacker  [GUITARS_RICKENBACKER, /rickenbacker, kept]  6 here, 0 also-in, 6 in all
+Hi-Fi & Audio  [MUSIC_HIFI, /hi-fi, kept]  36 here, 0 also-in, 37 in all
+    Pioneer  [MUSIC_HIFI_PIONEER, /pioneer, kept]  1 here, 0 also-in, 1 in all
+Home & Decor  [HOME_DECOR, /home-decor, new]  0 here, 0 also-in, 144 in all
+    Decorative Objects  [HOME_DECOR_DECORATIVE_OBJECTS, /decorative-objects, new]  103 here, 0 also-in, 103 in all
+    Mirrors  [HOME_DECOR_MIRRORS, /mirrors, new]  16 here, 0 also-in, 16 in all
+    Tableware & Barware  [DESIGN_TABLEWARE, /tableware-barware, kept]  13 here, 0 also-in, 13 in all
+    Textiles & Rugs  [DESIGN_TEXTILES, /textiles-rugs, kept]  12 here, 0 also-in, 12 in all
+Jewelry  [JEWELRY, /jewelry, kept]  24 here, 0 also-in, 39 in all
+    Rings  [JEWELRY_RINGS, /rings, kept]  15 here, 0 also-in, 15 in all
+Lighting  [LIGHTING, /lighting, kept]  12 here, 0 also-in, 155 in all
+    Ceiling & Chandeliers  [LIGHTING_CEILING_CHANDELIERS, /ceiling-chandeliers, new]  38 here, 0 also-in, 38 in all
+    Floor Lamps  [LIGHTING_FLOOR_LAMPS, /floor-lamps, kept]  17 here, 0 also-in, 17 in all
+    Table & Desk Lamps  [LIGHTING_TABLE_DESK_LAMPS, /table-desk-lamps, new]  88 here, 0 also-in, 88 in all
+Maps & Globes  [MAPS_GLOBES, /maps-globes, kept]  5 here, 0 also-in, 157 in all
+    Antique Maps  [MAPS_GLOBES_ANTIQUE_MAPS, /antique-maps, new]  137 here, 0 also-in, 137 in all
+    Globes  [MAPS_GLOBES_GLOBES, /globes, new]  15 here, 0 also-in, 15 in all
+Militaria  [MILITARIA, /militaria, kept]  34 here, 0 also-in, 150 in all
+    WWI  [MILITARIA_WWI, /wwi, new]  21 here, 0 also-in, 21 in all
+    WWII  [MILITARIA_WWII, /wwii, new]  52 here, 0 also-in, 95 in all
+        Field Gear  [MILITARIA_WWII_FIELD_GEAR, /field-gear, new]  16 here, 0 also-in, 16 in all
+        Medals & Insignia  [MILITARIA_WWII_MEDALS_INSIGNIA, /medals-insignia, new]  27 here, 0 also-in, 27 in all
+Musical Instruments  [MUSICAL_INSTRUMENTS, /musical-instruments, kept]  1 here, 0 also-in, 119 in all
+    Amps & Effects  [MI_AMPS, /amps-effects, kept]  71 here, 0 also-in, 71 in all
+    Keyboards & Synths  [MUSIC_INSTRUMENTS, /keyboards-synths, kept]  19 here, 0 also-in, 19 in all
+    Strings, Brass & Percussion  [MI_ORCHESTRAL, /strings-brass-percussion, kept]  28 here, 0 also-in, 28 in all
+Natural History  [NATURAL_HISTORY, /natural-history, kept]  20 here, 4 also-in, 27 in all
+    Taxidermy  [NATURAL_HISTORY_TAXIDERMY, /taxidermy, kept]  3 here, 0 also-in, 3 in all
+Pens & Office  [OFFICE_WRITING, /pens-office, kept]  12 here, 0 also-in, 52 in all
+    Pens  [PENS, /pens, kept]  6 here, 0 also-in, 19 in all
+        Parker  [PENS_PARKER, /parker, kept]  13 here, 0 also-in, 13 in all
+    Typewriters  [OFFICE_WRITING_TYPEWRITERS, /typewriters, kept]  21 here, 0 also-in, 21 in all
+Posters  [POSTERS, /posters, kept]  0 here, 0 also-in, 648 in all
+    Advertising  [POSTERS_ADVERTISING, /advertising, kept]  58 here, 0 also-in, 346 in all
+        Automotive  [POSTERS_ADVERTISING_AUTOMOTIVE, /advertising-automotive, new]  67 here, 0 also-in, 67 in all
+        Aviation  [POSTERS_ADVERTISING_AVIATION, /aviation, new]  83 here, 0 also-in, 83 in all
+        Food & Drink  [POSTERS_ADVERTISING_FOOD_DRINK, /food-drink, new]  34 here, 0 also-in, 34 in all
+        Travel & Places  [POSTERS_ADVERTISING_TRAVEL_PLACES, /travel-places, new]  104 here, 0 also-in, 104 in all
+    Arts & Exhibitions  [POSTERS_ARTS_EXHIBITIONS, /arts-exhibitions, new]  80 here, 0 also-in, 80 in all
+    Film  [POSTERS_FILM, /film, new]  133 here, 0 also-in, 133 in all
+    Music & Concert  [POSTERS_ROCK, /music-concert, kept]  11 here, 0 also-in, 11 in all
+    Propaganda & Political  [POSTERS_PROPAGANDA_POLITICAL, /propaganda-political, new]  35 here, 0 also-in, 35 in all
+    Sports  [POSTERS_SPORTS, /posters-sports, new]  43 here, 0 also-in, 43 in all
+Records  [MUSIC_RECORDS, /records, kept]  43 here, 0 also-in, 254 in all
+    Electronic & Dance  [MUSIC_RECORDS_ELECTRONIC_DANCE, /electronic-dance, new]  16 here, 0 also-in, 16 in all
+    Jazz  [MUSIC_RECORDS_JAZZ, /jazz, new]  32 here, 0 also-in, 32 in all
+    Reggae & Ska  [MUSIC_RECORDS_REGGAE_SKA, /reggae-ska, new]  16 here, 0 also-in, 16 in all
+    Rock & Pop  [MUSIC_RECORDS_ROCK_POP, /rock-pop, new]  40 here, 0 also-in, 130 in all
+        1960s  [MUSIC_RECORDS_ROCK_POP_1960S, /rock-pop-1960s, new]  17 here, 0 also-in, 17 in all
+        1970s  [MUSIC_RECORDS_ROCK_POP_1970S, /rock-pop-1970s, new]  25 here, 0 also-in, 25 in all
+        1980s  [MUSIC_RECORDS_ROCK_POP_1980S, /rock-pop-1980s, new]  48 here, 0 also-in, 48 in all
+    Soul, Funk & R&B  [MUSIC_RECORDS_SOUL_FUNK_R_B, /soul-funk-r-b, new]  17 here, 0 also-in, 17 in all
+Science & Technology  [SCIENCE_TECHNOLOGY, /science-technology, new]  22 here, 0 also-in, 114 in all
+    Scientific Instruments  [SCIENTIFIC_INSTRUMENTS, /scientific-instruments, kept]  76 here, 0 also-in, 76 in all
+    Space Exploration  [SPACE, /space, kept]  16 here, 0 also-in, 16 in all
+Silver & Metalware  [SILVER_METALWARE, /silver-metalware, kept]  38 here, 0 also-in, 167 in all
+    Copper, Brass & Iron  [SILVER_METALWARE_COPPER_BRASS_IRON, /copper-brass-iron, new]  49 here, 0 also-in, 49 in all
+    Sterling & Solid Silver  [SILVER_METALWARE_STERLING_SOLID_SILVER, /sterling-solid-silver, new]  80 here, 0 also-in, 80 in all
+Sports  [SPORTS, /sports, kept]  32 here, 63 also-in, 121 in all
+    Cycling  [SPORTS_CYCLING, /cycling, new]  4 here, 3 also-in, 26 in all
+        Vintage Bicycles  [SPORTS_CYCLING_VINTAGE_BICYCLES, /vintage-bicycles, new]  19 here, 0 also-in, 19 in all
+Tools & Workshop  [GARAGE_TOOLS, /tools-workshop, kept]  24 here, 0 also-in, 120 in all
+    Hand Tools  [GARAGE_TOOLS_HAND_TOOLS, /hand-tools, new]  96 here, 0 also-in, 96 in all
+Toys & Games  [GAMES_TOYS, /toys-games, kept]  63 here, 0 also-in, 251 in all
+    Action Figures  [GAMES_TOYS_ACTION_FIGURES, /action-figures, new]  40 here, 0 also-in, 40 in all
+    Arcade & Pinball  [ARCADE_PINBALL, /arcade-pinball, kept]  53 here, 0 also-in, 53 in all
+    Diecast & Model Vehicles  [GAMES_TOYS_DIECAST_MODEL_VEHICLES, /diecast-model-vehicles, new]  18 here, 0 also-in, 18 in all
+    Dolls & Bears  [GAMES_TOYS_DOLLS_BEARS, /dolls-bears, new]  20 here, 0 also-in, 20 in all
+    Video Games  [VIDEO_GAMES, /video-games, kept]  57 here, 0 also-in, 57 in all
+Transportation  [TRANSPORTATION, /transportation, new]  0 here, 0 also-in, 119 in all
+    Aviation & Airlines  [TRANSPORTATION_AVIATION_AIRLINES, /aviation-airlines, new]  2 here, 84 also-in, 86 in all
+    Nautical & Ocean Liners  [NAUTICAL, /nautical-ocean-liners, kept]  7 here, 7 also-in, 14 in all
+    Railroadiana  [TRANSPORTATION_RAILROADIANA, /railroadiana, new]  0 here, 20 also-in, 20 in all
+Watches  [WATCHES, /watches, kept]  89 here, 0 also-in, 399 in all
+    Audemars Piguet  [WATCHES_AUDEMARS_PIGUET, /audemars-piguet, kept]  8 here, 0 also-in, 8 in all
+    Breitling  [WATCHES_BREITLING, /breitling, kept]  6 here, 0 also-in, 6 in all
+    Cartier  [WATCHES_CARTIER, /cartier, kept]  9 here, 0 also-in, 9 in all
+    Hamilton  [WATCHES_HAMILTON, /hamilton, kept]  6 here, 0 also-in, 6 in all
+    Heuer  [WATCHES_HEUER, /heuer, kept]  5 here, 0 also-in, 5 in all
+    IWC  [WATCHES_IWC, /iwc, kept]  8 here, 0 also-in, 8 in all
+    Longines  [WATCHES_LONGINES, /longines, kept]  5 here, 0 also-in, 5 in all
+    Omega  [WATCHES_OMEGA, /omega, kept]  26 here, 0 also-in, 81 in all
+        Omega Constellation  [WATCHES_OMEGA_OMEGA_CONSTELLATION, /omega-constellation, kept]  14 here, 0 also-in, 14 in all
+        Omega Genève  [WATCHES_OMEGA_OMEGA_GEN_VE, /omega-gen-ve, kept]  5 here, 0 also-in, 5 in all
+        Omega Seamaster  [WATCHES_OMEGA_OMEGA_SEAMASTER, /omega-seamaster, kept]  20 here, 0 also-in, 20 in all
+        Omega Speedmaster  [WATCHES_OMEGA_OMEGA_SPEEDMASTER, /omega-speedmaster, kept]  16 here, 0 also-in, 16 in all
+    Patek Philippe  [WATCHES_PATEK, /patek-philippe, kept]  27 here, 0 also-in, 27 in all
+    Rolex  [WATCHES_ROLEX, /rolex, kept]  26 here, 0 also-in, 113 in all
+        Rolex Datejust  [WATCHES_ROLEX_ROLEX_DATEJUST, /rolex-datejust, kept]  32 here, 0 also-in, 32 in all
+        Rolex Day-Date  [WATCHES_ROLEX_ROLEX_DAY_DATE, /rolex-day-date, kept]  12 here, 0 also-in, 12 in all
+        Rolex Daytona  [WATCHES_ROLEX_ROLEX_DAYTONA, /rolex-daytona, kept]  6 here, 0 also-in, 6 in all
+        Rolex Explorer  [WATCHES_ROLEX_ROLEX_EXPLORER, /rolex-explorer, kept]  7 here, 0 also-in, 7 in all
+        Rolex GMT-Master  [WATCHES_ROLEX_ROLEX_GMT_MASTER, /rolex-gmt-master, kept]  10 here, 0 also-in, 10 in all
+        Rolex Oyster  [WATCHES_ROLEX_ROLEX_OYSTER, /rolex-oyster, kept]  6 here, 0 also-in, 6 in all
+        Rolex Submariner  [WATCHES_ROLEX_ROLEX_SUBMARINER, /rolex-submariner, kept]  14 here, 0 also-in, 14 in all
+    Seiko  [WATCHES_SEIKO, /seiko, kept]  18 here, 0 also-in, 20 in all
+        King Seiko  [WATCHES_SEIKO_KING_SEIKO, /king-seiko, kept]  2 here, 0 also-in, 2 in all
+    Tudor  [WATCHES_TUDOR, /tudor, kept]  8 here, 0 also-in, 8 in all
+    Universal Genève  [WATCHES_UNIVERSAL_GEN_VE, /universal-gen-ve, kept]  8 here, 0 also-in, 8 in all
+    Vacheron Constantin  [WATCHES_VACHERON_CONSTANTIN, /vacheron-constantin, kept]  6 here, 0 also-in, 6 in all

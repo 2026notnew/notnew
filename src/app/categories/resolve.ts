@@ -1,15 +1,15 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
-import { categoryMaps, getCategories } from "@/lib/categories-db";
+import { categoryMaps, getCategories, redirectFor } from "@/lib/categories-db";
 import { ancestorsOf, categoryPath, type CategoryRow } from "@/lib/categories";
 
-// Old addresses of moved or retired categories.
+// Old addresses from before CategoryRedirect; every later move is a row there.
 const RETIRED: Record<string, string> = {
-  "rock-posters": "/categories/posters/rock",
-  "mid-century-modern": "/categories/design?style=mid-century",
+  "rock-posters": "/categories/posters/music-concert",
+  "mid-century-modern": "/categories/furniture?style=mid-century",
 };
 // Renamed slugs: old -> new.
-const RENAMED: Record<string, string> = { music: "records-audio", instruments: "musical-instruments" };
+const RENAMED: Record<string, string> = { music: "records", instruments: "musical-instruments" };
 
 /**
  * The category a /categories/a/b/c path names, by its last slug (slugs are
@@ -21,7 +21,12 @@ export async function resolveCategory(slugs: string[], query = ""): Promise<Cate
   if (RETIRED[last]) permanentRedirect(RETIRED[last]);
   const { bySlug } = await categoryMaps();
   const node = bySlug.get(RENAMED[last] ?? last);
-  if (!node) notFound();
+  if (!node) {
+    // A retired or re-slugged category: its old address goes where its finds went.
+    const to = await redirectFor(RENAMED[last] ?? last);
+    if (to) permanentRedirect(categoryPath(await getCategories(), to) + query);
+    notFound();
+  }
   const canonical = categoryPath(await getCategories(), node.key);
   if (canonical !== `/categories/${slugs.join("/")}`) permanentRedirect(canonical + query);
   return node;

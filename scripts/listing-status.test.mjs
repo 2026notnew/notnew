@@ -544,6 +544,7 @@ test("feeds: Shopify product to inbox item", () => {
       shop: "Analog Shift",
       imageUrl: "https://cdn.shopify.com/a.jpg",
       note: "Watch · Omega",
+      category: null,
     },
   });
   assert.deepEqual(productToItem({ ...p, variants: [{ price: "10", available: false }] }, shop, {}), { skip: "unavailable" });
@@ -892,8 +893,8 @@ test("keyword rules: cars, scooters, lamps, jet age and tin toys get their own c
     "1960 Lambretta 150 Li": "MOTORCYCLES",
     "Septima 5 ceiling lamp by Poul Henningsen for Louis Poulsen": "LIGHTING",
     "10-light Sputnik chandelier by Lobmeyr": "LIGHTING",
-    "Japanese battery tin space robot with guns": "TOYS",
-    "Sonicon Rocket tin toy by Modern Toys, Japan, with box": "TOYS",
+    "Japanese battery tin space robot with guns": "GAMES_TOYS",
+    "Sonicon Rocket tin toy by Modern Toys, Japan, with box": "GAMES_TOYS",
     "Space age daybed by Marc Berthier for Roche Bobois": "MID_CENTURY_MODERN",
     "Pan Am Jet Clipper inaugural flight rocks glass": "MID_CENTURY_MODERN",
   };
@@ -1311,4 +1312,46 @@ test("lists: every live find before every sold or expired one, order kept within
   const f = (id, availability = "AVAILABLE", expiresAt = null) => ({ id, availability, expiresAt });
   const out = liveFirst([f("sold1", "SOLD"), f("a"), f("lapsed", "AVAILABLE", past), f("b"), f("exp", "EXPIRED"), f("c")]);
   assert.deepEqual(out.map((x) => x.id), ["a", "b", "c", "sold1", "lapsed", "exp"]);
+});
+
+import { guarded, keywordHit, matchesAny } from "../src/lib/keywords.ts";
+import { withPosterRules } from "../src/lib/posters.ts";
+
+test("keyword guards: not-phrases and confirming words", () => {
+  const w = (s) => ` ${s.toLowerCase().replace(/[^a-z0-9&:+-]+/g, " ").trim()} `;
+  const records = ["lp", "vinyl", "45 rpm", "78 rpm", "record", "album"];
+  assert.equal(matchesAny(w("1980 Guerciotti Super Record, 61cm"), records), false);
+  assert.equal(matchesAny(w("Coin of Record proof florin"), records), false);
+  assert.equal(matchesAny(w("Record No. 05 smoothing plane"), records), false);
+  assert.equal(matchesAny(w("Blue Note record, 1958 mono pressing"), records), true);
+  assert.equal(matchesAny(w("Miles Davis LP"), records), true);
+  assert.equal(matchesAny(w("Brass life ring from a liner"), ["ring"]), false);
+  assert.equal(matchesAny(w("18k gold signet ring"), ["ring"]), true);
+  assert.equal(matchesAny(w("Heinke diving helmet"), ["helmet"]), false);
+  assert.equal(matchesAny(w("WW2 M1 helmet with liner"), ["helmet"]), true);
+  assert.equal(matchesAny(w("Pioneer Square street sign"), ["pioneer"]), false);
+  assert.equal(matchesAny(w("Pioneer SX-1250 receiver"), ["pioneer"]), true);
+  assert.equal(guarded(w("Aston Martin DB5 by Corgi")).includes(" aston "), false);
+  assert.equal(keywordHit(w("vintage road map"), "road"), true); // the guard list blanks phrases; "road" itself left the bike theme
+});
+
+test("theme matching uses the guards: a Campagnolo Super Record bike is not a record", () => {
+  const rules = [{ theme: "records", keywords: ["lp", "vinyl", "record", "album"] }, { theme: "bike", keywords: ["bike"] }];
+  assert.equal(themeOfMusic({ title: "1982 Gios Super Record road bike, 62cm" }, rules), "bike");
+  assert.equal(themeOfMusic({ title: "The Fall, Hit the North 12-inch record" }, rules), "records");
+});
+
+test("posters: a child's words send it to that child category, a placed poster stays put", () => {
+  assert.equal(withPosterRules("CURIOSITIES", { title: "Fillmore concert poster, 1967" }).category, "POSTERS_ROCK");
+  assert.equal(withPosterRules("POSTERS_ADVERTISING_AVIATION", { title: "Air France poster" }).category, "POSTERS_ADVERTISING_AVIATION");
+  assert.deepEqual(withPosterRules("CURIOSITIES", { title: "Fillmore concert poster, 1967" }).subcategories, []);
+  assert.equal(withPosterRules("WATCHES", { title: "Rolex Submariner 5513" }).category, "WATCHES");
+});
+
+test("feeds: a shop's default category and skipped titles", () => {
+  const shop = { name: "Cycle Limited", host: "cyclelimited.com", currency: "USD", category: "SPORTS_CYCLING", skipTitle: "(?<!\\d)20(1[6-9]|2[0-6])(?!\\d)" };
+  const p = { handle: "x", title: "Trek Domane SL 5 Road Bike - 2021, 52cm", variants: [{ price: "2400", available: true }], images: [{ src: "https://cdn/x.jpg" }] };
+  assert.deepEqual(productToItem(p, shop, { USD: 1 }), { skip: "excluded" });
+  const old = productToItem({ ...p, title: "1984 Colnago Super, Columbus SL" }, shop, { USD: 1 });
+  assert.equal(old.item.category, "SPORTS_CYCLING");
 });

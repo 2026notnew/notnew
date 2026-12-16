@@ -14,8 +14,8 @@ export type PosterRules = {
   notPoster: string[];
   /** Hosts that sell posters, so a title without the word still counts (flagged for review). */
   shops: string[];
-  /** Child slug -> words; `weak` words still count but flag the item for review. */
-  children: Record<string, { keywords: string[]; weak?: string[] }>;
+  /** Child slug -> words; `weak` words still count but flag the item for review. category: the child's Category key. */
+  children: Record<string, { keywords: string[]; weak?: string[]; category?: string }>;
   /** Themes from the importer that imply a child. */
   themes?: Record<string, string>;
 };
@@ -94,12 +94,20 @@ export function posterSubcategories(
   return category === "POSTERS" ? classifyPoster(POSTER_RULES, item).subcategories : [];
 }
 
-/** Category and children for an item, given the category the other rules chose. */
+/**
+ * Category for an item, given the category the other rules chose. A poster
+ * goes to the first child category its words name (Posters > Music & Concert),
+ * else Posters itself; children are real categories now, so no subcategories.
+ */
 export function withPosterRules<C extends string>(
   category: C,
   item: { title: string; note?: string | null; url?: string | null; theme?: string | null },
-): { category: C | "POSTERS"; subcategories: string[] } {
-  const v = classifyPoster(POSTER_RULES, item);
-  if (v.poster || category === "POSTERS") return { category: "POSTERS", subcategories: v.subcategories };
-  return { category, subcategories: [] };
+  rules: PosterRules = POSTER_RULES,
+): { category: C | string; subcategories: string[] } {
+  // Already placed inside Posters (keys under it start POSTERS_): keep it.
+  if (category.startsWith("POSTERS_")) return { category, subcategories: [] };
+  const v = classifyPoster(rules, item);
+  if (!v.poster && category !== "POSTERS") return { category, subcategories: [] };
+  const child = v.subcategories.map((s) => rules.children[s]?.category).find(Boolean);
+  return { category: child ?? "POSTERS", subcategories: [] };
 }

@@ -24,14 +24,16 @@ export async function CategoryView({ node, model: wanted, style: wantedStyle }: 
   // Models (Rolex: Submariner, GMT-Master) filter a maker's page; an unknown one is ignored.
   const models = await modelChips(node.key, staff);
   const model = wanted && models.some((m) => m.slug === wanted) ? wanted : null;
-  // Styles (Mid-Century, Art Deco) cut across Design's object categories.
+  // Styles (Mid-Century, Art Deco, French Provincial) cut across the design families (config/styles.json).
   const styled = inStyleScope(node.key, (k) => all.find((c) => c.key === k)?.parentKey ?? null);
   const styles = styled ? await styleChips(keys, staff) : [];
   const style = wantedStyle && STYLE_CONFIG.styles.some((s) => s.slug === wantedStyle) ? wantedStyle : null;
   const finds = await getFindsInCategory(keys, slugs, 48, staff, model, style, hide);
   const here = categoryPath(all, node.key);
-  // "Rock Posters" reads well for Posters' children; elsewhere the child's own label.
-  const label = parent?.key === "POSTERS" ? `${node.label} ${parent.label}` : node.label;
+  // "Aviation Posters" under Posters, "1980s Rock & Pop" for a decade under a genre; elsewhere the label.
+  const label = /^\d{4}s$/.test(node.label) && parent
+    ? `${node.label} ${parent.label}`
+    : trail.some((c) => c.key === "POSTERS") ? `${node.label} Posters` : node.label;
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">

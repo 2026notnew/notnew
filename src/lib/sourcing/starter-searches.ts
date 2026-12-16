@@ -66,16 +66,16 @@ export const STARTER_SEARCHES: StarterSearch[] = [
 
   // Music. Reverb only returns gear made 20+ years ago, so its queries can be
   // broad; the boost words lift the eras collectors chase.
-  { source: "REVERB", query: "fender", category: "MUSIC", boostWords: ["blackface", "tweed", "pre-cbs"] },
-  { source: "REVERB", query: "gibson", category: "MUSIC", boostWords: ["paf", "kalamazoo", "goldtop"] },
-  { source: "REVERB", query: "tube amp", category: "MUSIC", boostWords: ["tweed", "blackface", "plexi"] },
-  { source: "REVERB", query: "drum kit", category: "MUSIC", boostWords: ["ludwig", "slingerland", "rogers"] },
-  { source: "REVERB", query: "synthesizer", category: "MUSIC", boostWords: ["moog", "arp", "oberheim"] },
-  { source: "EBAY", query: "vintage stereo receiver", category: "MUSIC", boostWords: ["marantz", "mcintosh", "sansui"] },
-  { source: "EBAY", query: "vintage turntable", category: "MUSIC", boostWords: ["thorens", "garrard"] },
-  { source: "EBAY", query: "first pressing vinyl lp", category: "MUSIC", excludeWords: ["reissue", "repress"], boostWords: ["original pressing", "promo"] },
-  { source: "EBAY", query: "vintage jukebox", category: "MUSIC", boostWords: ["wurlitzer", "seeburg", "rock-ola"] },
-  { source: "ETSY", query: "vintage record player", category: "MUSIC" },
+  { source: "REVERB", query: "fender", category: "GUITARS", boostWords: ["blackface", "tweed", "pre-cbs"] },
+  { source: "REVERB", query: "gibson", category: "GUITARS", boostWords: ["paf", "kalamazoo", "goldtop"] },
+  { source: "REVERB", query: "tube amp", category: "MI_AMPS", boostWords: ["tweed", "blackface", "plexi"] },
+  { source: "REVERB", query: "drum kit", category: "MI_ORCHESTRAL", boostWords: ["ludwig", "slingerland", "rogers"] },
+  { source: "REVERB", query: "synthesizer", category: "MUSIC_INSTRUMENTS", boostWords: ["moog", "arp", "oberheim"] },
+  { source: "EBAY", query: "vintage stereo receiver", category: "MUSIC_HIFI", boostWords: ["marantz", "mcintosh", "sansui"] },
+  { source: "EBAY", query: "vintage turntable", category: "MUSIC_HIFI", boostWords: ["thorens", "garrard"] },
+  { source: "EBAY", query: "first pressing vinyl lp", category: "MUSIC_RECORDS", excludeWords: ["reissue", "repress"], boostWords: ["original pressing", "promo"] },
+  { source: "EBAY", query: "vintage jukebox", category: "ARCADE_PINBALL", boostWords: ["wurlitzer", "seeburg", "rock-ola"] },
+  { source: "ETSY", query: "vintage record player", category: "MUSIC_HIFI" },
 
   // Forums & niche sites (src/lib/sourcing/feeds.ts): every post in the
   // category's for-sale feeds, newest first.
@@ -89,5 +89,5 @@ export const STARTER_SEARCHES: StarterSearch[] = [
   { source: "GSA_AUCTIONS", query: "lathe|mill|anvil|drill press|machinist|tool chest|welder|vise", category: "GARAGE_TOOLS" },
   { source: "GSA_AUCTIONS", query: "sign|gas pump|globe|oil can", category: "PETROLIANA" },
   { source: "GSA_AUCTIONS", query: "herman miller|eames|knoll|steelcase|chair|desk|lamp", category: "MID_CENTURY_MODERN" },
-  { source: "GSA_AUCTIONS", query: "piano|organ|guitar|drum|trumpet|trombone|tuba|amplifier|turntable|jukebox", category: "MUSIC" },
+  { source: "GSA_AUCTIONS", query: "piano|organ|guitar|drum|trumpet|trombone|tuba|amplifier|turntable|jukebox", category: "MUSICAL_INSTRUMENTS" },
 ];

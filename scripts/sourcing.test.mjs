@@ -470,10 +470,13 @@ test("every starter search uses a real category and a searchable source", () => 
   // The categories every database starts with: those the migrations create.
   const sql = readFileSync(new URL("../prisma/migrations/20261213180000_category_table/migration.sql", import.meta.url), "utf8");
   const cats = new Set([...sql.matchAll(/^\s*\('([A-Z_]+)', '/gm)].map((m) => m[1]));
+  // ...and the family > genus > species tree scripts/category-tree.py builds on top of them.
+  const tree = readFileSync(new URL("./category-tree.py", import.meta.url), "utf8");
+  for (const m of tree.matchAll(/"([A-Z][A-Z0-9_]+)"/g)) cats.add(m[1]);
   assert.ok(cats.has("MUSIC") && cats.has("CURIOSITIES"));
   for (const s of STARTER_SEARCHES) {
     assert.ok(cats.has(s.category), `${s.query}: unknown category ${s.category}`);
     assert.ok(SEARCH_SOURCES.includes(s.source), `${s.query}: unknown source ${s.source}`);
   }
-  assert.ok(STARTER_SEARCHES.some((s) => s.source === "REVERB" && s.category === "MUSIC"));
+  assert.ok(STARTER_SEARCHES.some((s) => s.source === "REVERB" && s.category === "GUITARS"));
 });
