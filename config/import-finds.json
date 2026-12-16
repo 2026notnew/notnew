@@ -212,7 +212,20 @@
         "texaco",
         "mobilgas",
         "gilmore",
-        "shell oil"
+        "shell oil",
+        "petrol can",
+        "gas can",
+        "gasoline can",
+        "motor oil",
+        "motor spirit",
+        "mobiloil",
+        "castrol",
+        "aeroshell",
+        "esso",
+        "gulf oil",
+        "sinclair",
+        "gasoline",
+        "petrol"
       ]
     },
     {
@@ -226,7 +239,28 @@
         "lathe",
         "wrench",
         "snap-on",
-        "garage"
+        "garage",
+        "smooth plane",
+        "block plane",
+        "jointer plane",
+        "shoulder plane",
+        "rabbet plane",
+        "moulding plane",
+        "molding plane",
+        "plow plane",
+        "combination plane",
+        "chamfer plane",
+        "infill plane",
+        "spirit level",
+        "inclinometer",
+        "clinometer",
+        "boxwood rule",
+        "spokeshave",
+        "chisel",
+        "dividers",
+        "machinist square",
+        "hand vise",
+        "stanley no"
       ]
     },
     {

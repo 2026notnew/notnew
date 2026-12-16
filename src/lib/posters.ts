@@ -45,6 +45,7 @@ export type PosterVerdict = {
   poster: boolean;
   subcategories: string[]; // child slugs, in config order
   unsure: string[]; // why a person should look at it
+  byWord: boolean; // a poster word matched, not just the shop or theme
 };
 
 export function classifyPoster(
@@ -66,10 +67,10 @@ export function classifyPoster(
   const shop = rules.shops.find((s) => host === s || host.endsWith(`.${s}`));
   const themeChild = item.theme ? rules.themes?.[item.theme.toLowerCase()] : undefined;
 
-  if (blocked && !word) return { poster: false, subcategories: [], unsure: [] };
+  if (blocked && !word) return { poster: false, subcategories: [], unsure: [], byWord: false };
   if (blocked) unsure.push(`has "${blocked}" as well as "${word}"`);
   const poster = !!word || !!shop || !!themeChild;
-  if (!poster) return { poster: false, subcategories: [], unsure: [] };
+  if (!poster) return { poster: false, subcategories: [], unsure: [], byWord: false };
   if (!word && shop) unsure.push(`poster only because the shop is ${shop}`);
   if (!word && !shop && themeChild) unsure.push(`poster only from theme "${item.theme}"`);
 
@@ -80,7 +81,7 @@ export function classifyPoster(
     if (strong || weak || themeChild === slug) subcategories.push(slug);
     if (weak) unsure.push(`${slug} only from the word "${weak}"`);
   }
-  return { poster, subcategories, unsure };
+  return { poster, subcategories, unsure, byWord: !!word };
 }
 
 export const POSTER_RULES = rulesJson as PosterRules;
@@ -102,11 +103,15 @@ export function posterSubcategories(
 export function withPosterRules<C extends string>(
   category: C,
   item: { title: string; note?: string | null; url?: string | null; theme?: string | null },
+  chosen = false,
   rules: PosterRules = POSTER_RULES,
 ): { category: C | string; subcategories: string[] } {
   // Already placed inside Posters (keys under it start POSTERS_): keep it.
   if (category.startsWith("POSTERS_")) return { category, subcategories: [] };
   const v = classifyPoster(rules, item);
+  // A category the finder chose outright beats a poster-shop or theme guess;
+  // poster shops also sell enamel signs and oil cans.
+  if (chosen && category !== "POSTERS" && !v.byWord) return { category, subcategories: [] };
   if (!v.poster && category !== "POSTERS") return { category, subcategories: [] };
   const child = v.subcategories.map((s) => rules.children[s]?.category).find(Boolean);
   return { category: child ?? "POSTERS", subcategories: [] };

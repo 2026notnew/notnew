@@ -114,12 +114,17 @@ function toUsd(amount: number, currency: string): number | null {
 
 const CATEGORY_LABELS: Record<string, string> = {};
 
-function categoryFor(given: string, text: string, valid: Set<string>): string {
+function chosenCategory(given: string, valid: Set<string>): string | null {
   const label = RULES.labels?.[given.trim().toLowerCase()];
   if (label && valid.has(label)) return label;
   const key = given.toUpperCase().replace(/[^A-Z]+/g, "_").replace(/^_|_$/g, "");
   if (valid.has(key)) return key;
-  if (CATEGORY_LABELS[given.trim().toLowerCase()]) return CATEGORY_LABELS[given.trim().toLowerCase()];
+  return CATEGORY_LABELS[given.trim().toLowerCase()] ?? null;
+}
+
+function categoryFor(given: string, text: string, valid: Set<string>): string {
+  const chosen = chosenCategory(given, valid);
+  if (chosen) return chosen;
   for (const r of RULES.categories) {
     if (valid.has(r.category) && matchesAny(text, r.keywords)) return r.category;
   }
@@ -454,7 +459,7 @@ async function main() {
           note: str(raw?.note),
           url,
           theme: themeFor(str(raw.theme), text),
-        }),
+        }, categoryFor(str(raw.category), text, validCategories) !== "CURIOSITIES"),
         imageUrl: /^https?:\/\//i.test(given) ? given : null,
         sellerText: null,
         suggestedFeatured: raw.featured === true,
