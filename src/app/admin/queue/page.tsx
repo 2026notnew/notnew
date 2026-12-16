@@ -391,6 +391,11 @@ function QueueCard({
           {ago && ` · listed ${ago}`}
           {q.sourceImages.length > 0 && ` · ${q.sourceImages.length + 1} photos`}
         </p>
+        {q.description && (
+          <p className="mt-2 line-clamp-3 text-xs italic text-zinc-600 dark:text-zinc-400" title={q.description}>
+            {VOICE_BY_ID.get(q.voice ?? "")?.name ?? "Finder"}: {q.description}
+          </p>
+        )}
         {q.suggestedFeatured && (
           <p className="mt-2 rounded bg-amber-100 px-2 py-1 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-200">
             <strong className="font-bold uppercase tracking-wide">Suggested feature</strong>

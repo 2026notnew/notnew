@@ -37,8 +37,10 @@ export async function approveQueueItem(formData: FormData): Promise<void> {
   // The photo copy (a download from the shop, then S3) can take seconds, so it
   // runs after the response like the description; until then the draft shows
   // the shop's own photo.
+  // The finder's own write-up stands unless Chris picked a different author.
+  const written = item.description && item.voice && (picked === "rotate" || picked === item.voice) ? item.description : null;
   const [voice, botId] = await Promise.all([
-    chooseVoice(picked === "rotate" ? null : picked),
+    chooseVoice(written ? item.voice : picked === "rotate" ? null : picked),
     botUserId(),
   ]);
 
@@ -46,7 +48,7 @@ export async function approveQueueItem(formData: FormData): Promise<void> {
     data: {
       url: item.url,
       title: item.title,
-      description: "", // written in the background, below
+      description: written ?? "", // else written in the background, below
       category: item.category,
       subcategories: item.subcategories,
       sourceSite: item.source,
@@ -85,7 +87,7 @@ export async function approveQueueItem(formData: FormData): Promise<void> {
 
   after(() =>
     Promise.all([
-      describeFind(find.id),
+      written ? null : describeFind(find.id),
       cacheExternalImage(item.imageUrl).then((hero) =>
         hero
           ? prisma.find.updateMany({
