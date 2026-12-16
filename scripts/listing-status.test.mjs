@@ -1355,3 +1355,11 @@ test("feeds: a shop's default category and skipped titles", () => {
   const old = productToItem({ ...p, title: "1984 Colnago Super, Columbus SL" }, shop, { USD: 1 });
   assert.equal(old.item.category, "SPORTS_CYCLING");
 });
+
+import { isPlainDescription, plainDescription } from "../src/lib/sourcing/voices.ts";
+
+test("descriptions: the Spotted on fallback is recognised, written ones are not", () => {
+  assert.equal(isPlainDescription(plainDescription({ source: "eBay", location: "Leeds, UK", era: "1960s" })), true);
+  assert.equal(isPlainDescription(plainDescription({ source: "Etsy" })), true);
+  assert.equal(isPlainDescription("Spotted on a shelf in Leeds, this teak lamp hums."), false);
+});

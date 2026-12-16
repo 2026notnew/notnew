@@ -163,7 +163,7 @@ export function plainDescription(facts: FindFacts): string {
 
 /** True for the plainDescription fallback, the finds still waiting for a written description. */
 export function isPlainDescription(text: string): boolean {
-  return /^Spotted on .*See the original listing for every photo and detail\.$/s.test(text.trim());
+  return /^Spotted on [\s\S]*See the original listing for every photo and detail\.$/.test(text.trim());
 }
 
 /** "1960s" from a year; null when unknown. */
