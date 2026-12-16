@@ -1,0 +1,142 @@
+"use server";
+
+import { after } from "next/server";
+import { revalidatePath } from "next/cache";
+import type { QueueItem } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/admin";
+import { hasPhoto } from "@/lib/photos";
+import { cacheExternalImage } from "@/lib/s3";
+import { botUserId } from "@/lib/sourcing/run";
+import { factsOf } from "@/lib/sourcing/describe";
+import { eraLabel, plainDescription } from "@/lib/sourcing/voices";
+import { getCategories } from "@/lib/categories-db";
+import { findDataFrom } from "@/lib/queue-find";
+import { parseQueueFilter, queueWhere } from "@/lib/queue-filter";
+
+// Bulk review for the daily queue. Approve and Feature post straight away,
+// skipping the draft step: with thousands to get through, a second click per
+// find is the thing being removed. No model calls: a find gets the finder's
+// write-up, or the plain line describe.ts falls back to, and can be edited on
+// its page afterwards.
+
+export type BulkAction = "approve" | "feature" | "reject";
+export type BulkTarget = { ids: string[] } | { filter: Record<string, unknown> };
+export type BulkResult = { done: number; noPhoto: number; gone: number };
+
+/** One filtered run touches at most this many; run it again for the rest. */
+const MAX = 5000;
+
+export async function bulkQueue(action: BulkAction, target: BulkTarget): Promise<BulkResult> {
+  await requireAdmin();
+  if (action !== "approve" && action !== "feature" && action !== "reject") throw new Error("Unknown action");
+
+  const where =
+    "ids" in target
+      ? { id: { in: target.ids.map(String).slice(0, MAX) }, status: "QUEUED" as const }
+      : queueWhere(parseQueueFilter(target.filter ?? {}), await getCategories());
+  const asked = "ids" in target ? Math.min(target.ids.length, MAX) : null;
+
+  let result: BulkResult;
+  if (action === "reject") {
+    const { count } = await prisma.queueItem.updateMany({
+      where: "ids" in target ? where : { id: { in: await idsFor(where) } },
+      data: { status: "SKIPPED", reviewedAt: new Date() },
+    });
+    result = { done: count, noPhoto: 0, gone: asked === null ? 0 : asked - count };
+  } else {
+    const items = await prisma.queueItem.findMany({
+      where,
+      orderBy: [{ queuedAt: "desc" }, { score: "desc" }],
+      take: MAX,
+      include: { categoryRef: { select: { label: true } } },
+    });
+    result = await approveAll(items, action === "feature");
+    if (asked !== null) result.gone = asked - items.length;
+  }
+
+  revalidatePath("/admin/queue");
+  if (result.done && action !== "reject") revalidatePath("/");
+  return result;
+}
+
+async function idsFor(where: object): Promise<string[]> {
+  const rows = await prisma.queueItem.findMany({ where, select: { id: true }, take: MAX });
+  return rows.map((r) => r.id);
+}
+
+async function approveAll(
+  items: (QueueItem & { categoryRef: { label: string } })[],
+  featured: boolean,
+): Promise<BulkResult> {
+  const botId = await botUserId();
+  const now = new Date();
+  const posted: { findId: string; imageUrl: string; sourceImages: string[] }[] = [];
+  let noPhoto = 0;
+  let gone = 0;
+
+  for (const item of items) {
+    if (!hasPhoto({ images: [item.imageUrl], sourceImages: item.sourceImages })) {
+      noPhoto++;
+      continue;
+    }
+    const written = item.description && item.voice ? item.description : null;
+    const description =
+      written ??
+      plainDescription(
+        factsOf({
+          ...item,
+          sourceSite: item.source,
+          categoryLabel: item.categoryRef.label,
+          eraTag: eraLabel(item.eraYear),
+          price: item.priceUsd,
+        }),
+      );
+
+    // Claimed first, so a find approved meanwhile in another tab isn't posted twice.
+    const findId = await prisma.$transaction(async (tx) => {
+      const { count } = await tx.queueItem.updateMany({
+        where: { id: item.id, status: "QUEUED" },
+        data: { status: "APPROVED", reviewedAt: now },
+      });
+      if (!count) return null;
+      const find = await tx.find.create({
+        data: findDataFrom(item, {
+          description,
+          status: "APPROVED",
+          featured,
+          featuredReason: featured ? item.featuredReason : null,
+          featuredAt: featured ? now : null,
+          voice: written ? item.voice : null,
+          submittedBy: botId,
+        }),
+        select: { id: true },
+      });
+      await tx.queueItem.update({ where: { id: item.id }, data: { findId: find.id } });
+      return find.id;
+    });
+    if (findId) posted.push({ findId, imageUrl: item.imageUrl, sourceImages: item.sourceImages });
+    else gone++;
+  }
+
+  // Photos copy to S3 after the response, a few at a time; until then a find
+  // shows the shop's own photo, as with single Approve.
+  if (posted.length) after(() => copyPhotos(posted));
+  return { done: posted.length, noPhoto, gone };
+}
+
+async function copyPhotos(list: { findId: string; imageUrl: string; sourceImages: string[] }[]) {
+  const queue = [...list];
+  const worker = async () => {
+    for (let p = queue.shift(); p; p = queue.shift()) {
+      const hero = await cacheExternalImage(p.imageUrl).catch(() => null);
+      if (hero) {
+        await prisma.find.updateMany({
+          where: { id: p.findId, images: { isEmpty: true } },
+          data: { images: [hero], sourceImages: p.sourceImages },
+        });
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: 4 }, worker));
+}
