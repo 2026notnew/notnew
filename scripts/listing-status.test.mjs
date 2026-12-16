@@ -1167,6 +1167,16 @@ test("ffordes: the basket button means live; 404 and sold text still mean gone",
   assert.deepEqual(shopRulesFor("POSTERPLUS", url), { shopify: true });
 });
 
+test("shop page: protocol-relative schema.org availability", () => {
+  const url = "https://www.jimbodetools.com/products/stanley-45";
+  const ld = (av) =>
+    `<script type="application/ld+json">{"@type":"Product","offers":{"@type":"Offer","availability":"${av}"}}</script>`;
+  assert.deepEqual(classifyShopPage(200, url, url, ld("//schema.org/InStock")), { state: "live" });
+  assert.deepEqual(classifyShopPage(200, url, url, ld("//schema.org/OutOfStock")), { state: "gone", reason: "SOLD_OUT" });
+  const micro = '<link itemprop="availability" href="//schema.org/SoldOut">';
+  assert.deepEqual(classifyShopPage(200, url, url, micro), { state: "gone", reason: "SOLD_OUT" });
+});
+
 import { parseSearch, regionCountries, searchWords, toUsd, hasFilters } from "../src/lib/search.ts";
 
 test("search: words, phrases and wildcards", () => {

@@ -432,14 +432,15 @@ export function schemaAvailability(html: string): string | null {
       const nested = asArray(offer?.offers as Record<string, unknown> | Record<string, unknown>[]);
       for (const o of [offer, ...nested]) {
         const av = o && typeof o === "object" ? String(o.availability ?? "") : "";
-        const v = av.replace(/^https?:\/\/schema\.org\//i, "").trim();
+        // Some shops write it protocol-relative: "//schema.org/InStock" (jimbodetools.com).
+        const v = av.replace(/^(?:https?:)?\/\/schema\.org\//i, "").trim();
         if (v) return v;
       }
     }
   }
   const micro =
-    html.match(/itemprop=["']availability["'][^>]*(?:href|content)=["'](?:https?:\/\/schema\.org\/)?([A-Za-z]+)/i) ??
-    html.match(/(?:href|content)=["'](?:https?:\/\/schema\.org\/)?([A-Za-z]+)["'][^>]*itemprop=["']availability["']/i);
+    html.match(/itemprop=["']availability["'][^>]*(?:href|content)=["'](?:(?:https?:)?\/\/schema\.org\/)?([A-Za-z]+)/i) ??
+    html.match(/(?:href|content)=["'](?:(?:https?:)?\/\/schema\.org\/)?([A-Za-z]+)["'][^>]*itemprop=["']availability["']/i);
   if (micro) return micro[1];
   const meta = html.match(/property=["'](?:product|og):availability["'][^>]*content=["']([^"']+)/i);
   if (meta) {
