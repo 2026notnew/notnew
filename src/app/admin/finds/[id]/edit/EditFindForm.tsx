@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { CategoryOptions } from "@/components/CategoryOptions";
+import { CategorySelect } from "@/components/CategorySelect";
 import Link from "next/link";
 import { updateFind, type EditState } from "@/lib/actions";
 import { FIND_SOURCE_OPTIONS, SOURCE_LABELS, type CategoryOption } from "@/lib/categories";
@@ -111,14 +111,7 @@ export function EditFindForm({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-sm font-medium">
           Category
-          <select
-            name="category"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className={inputClass}
-          >
-            <CategoryOptions options={categories} favorites={favorites} />
-          </select>
+          <CategorySelect name="category" value={category} onChange={setCategory} options={categories} favorites={favorites} className={inputClass} />
         </label>
 
         <label className="flex flex-col gap-1 text-sm font-medium">

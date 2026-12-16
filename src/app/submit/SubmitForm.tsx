@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { CategoryOptions } from "@/components/CategoryOptions";
+import { CategorySelect } from "@/components/CategorySelect";
 import {
   submitFind,
   fetchListingMeta,
@@ -123,12 +123,7 @@ export function SubmitForm({ categories, favorites = [] }: { categories: Categor
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-sm font-medium">
           Category
-          <select name="category" required defaultValue="" className={inputClass}>
-            <option value="" disabled>
-              Choose…
-            </option>
-            <CategoryOptions options={categories} favorites={favorites} />
-          </select>
+          <CategorySelect name="category" required options={categories} favorites={favorites} className={inputClass} />
         </label>
 
         <label className="flex flex-col gap-1 text-sm font-medium">

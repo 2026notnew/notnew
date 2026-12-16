@@ -55,7 +55,7 @@
     },
     {
       "label": "Typewriters",
-      "parent": "Office & Writing",
+      "parent": "Pens & Office",
       "keywords": [
         "typewriter",
         "typewriters"
@@ -63,7 +63,7 @@
     },
     {
       "label": "Pens",
-      "parent": "Office & Writing",
+      "parent": "Pens & Office",
       "keywords": [
         "fountain pen",
         "fountain pens",
@@ -73,7 +73,7 @@
     },
     {
       "label": "Inkwells",
-      "parent": "Office & Writing",
+      "parent": "Pens & Office",
       "keywords": [
         "inkwell",
         "inkwells"
@@ -81,7 +81,7 @@
     },
     {
       "label": "Desk Accessories",
-      "parent": "Office & Writing",
+      "parent": "Pens & Office",
       "keywords": [
         "desk set",
         "letter opener",
@@ -196,7 +196,7 @@
     },
     {
       "label": "Clocks",
-      "parent": "Clocks & Instruments",
+      "parent": "Clocks",
       "keywords": [
         "clock",
         "clocks"
@@ -204,7 +204,7 @@
     },
     {
       "label": "Barometers",
-      "parent": "Clocks & Instruments",
+      "parent": "Science & Technology",
       "keywords": [
         "barometer",
         "barometers"
@@ -228,7 +228,7 @@
     },
     {
       "label": "Radios",
-      "parent": "Electronics",
+      "parent": "Science & Technology",
       "keywords": [
         "radio",
         "radios",
@@ -237,7 +237,7 @@
     },
     {
       "label": "Televisions",
-      "parent": "Electronics",
+      "parent": "Science & Technology",
       "keywords": [
         "television",
         "tv set"
@@ -245,7 +245,7 @@
     },
     {
       "label": "Telephones",
-      "parent": "Electronics",
+      "parent": "Science & Technology",
       "keywords": [
         "telephone",
         "telephones",
@@ -254,7 +254,7 @@
     },
     {
       "label": "Computers",
-      "parent": "Electronics",
+      "parent": "Science & Technology",
       "keywords": [
         "computer",
         "computers",
@@ -264,7 +264,7 @@
     },
     {
       "label": "Hi-Fi",
-      "parent": "Electronics",
+      "parent": "Hi-Fi & Audio",
       "keywords": [
         "amplifier",
         "turntable",
@@ -277,7 +277,7 @@
     },
     {
       "label": "Records",
-      "parent": "Music",
+      "parent": "Records",
       "keywords": [
         "vinyl",
         "lp",
@@ -288,7 +288,7 @@
     },
     {
       "label": "Instruments",
-      "parent": "Music",
+      "parent": "Musical Instruments",
       "keywords": [
         "synthesizer",
         "drum",
@@ -304,7 +304,7 @@
     },
     {
       "label": "Effects Pedals",
-      "parent": "Music",
+      "parent": "Musical Instruments",
       "keywords": [
         "pedal",
         "pedals",
@@ -392,7 +392,7 @@
     },
     {
       "label": "Vases",
-      "parent": "Ceramics & Glass",
+      "parent": "Ceramics",
       "keywords": [
         "vase",
         "vases"
@@ -400,7 +400,7 @@
     },
     {
       "label": "Art Glass",
-      "parent": "Ceramics & Glass",
+      "parent": "Glass",
       "keywords": [
         "art glass",
         "murano",
@@ -410,7 +410,7 @@
     },
     {
       "label": "Rugs & Textiles",
-      "parent": "Textiles",
+      "parent": "Home & Decor",
       "keywords": [
         "rug",
         "rugs",
@@ -423,7 +423,7 @@
     },
     {
       "label": "Kimono",
-      "parent": "Textiles",
+      "parent": "Clothing & Accessories",
       "keywords": [
         "kimono",
         "haori",
@@ -543,7 +543,7 @@
     },
     {
       "label": "Toys",
-      "parent": "Games & Toys",
+      "parent": "Toys & Games",
       "keywords": [
         "toy",
         "toys",
@@ -554,7 +554,7 @@
     },
     {
       "label": "Action Figures",
-      "parent": "Games & Toys",
+      "parent": "Toys & Games",
       "keywords": [
         "action figure",
         "action figures",
@@ -563,7 +563,7 @@
     },
     {
       "label": "Dolls",
-      "parent": "Games & Toys",
+      "parent": "Toys & Games",
       "keywords": [
         "doll",
         "dolls"
@@ -571,7 +571,7 @@
     },
     {
       "label": "Model Trains",
-      "parent": "Games & Toys",
+      "parent": "Toys & Games",
       "keywords": [
         "model train",
         "train set",
@@ -580,7 +580,7 @@
     },
     {
       "label": "Board Games",
-      "parent": "Games & Toys",
+      "parent": "Toys & Games",
       "keywords": [
         "board game",
         "board games"
@@ -588,7 +588,7 @@
     },
     {
       "label": "Video Games",
-      "parent": "Games & Toys",
+      "parent": "Toys & Games",
       "keywords": [
         "video game",
         "video games",
@@ -599,7 +599,7 @@
     },
     {
       "label": "Pinball & Arcade",
-      "parent": "Games & Toys",
+      "parent": "Toys & Games",
       "keywords": [
         "pinball",
         "arcade"
@@ -607,7 +607,7 @@
     },
     {
       "label": "Knives",
-      "parent": "Garage & Tools",
+      "parent": "Tools & Workshop",
       "keywords": [
         "knife",
         "knives",
@@ -616,7 +616,7 @@
     },
     {
       "label": "Tools",
-      "parent": "Garage & Tools",
+      "parent": "Tools & Workshop",
       "keywords": [
         "plane",
         "wrench",
@@ -627,7 +627,7 @@
     },
     {
       "label": "Bicycles",
-      "parent": "Automotive",
+      "parent": "Sports",
       "keywords": [
         "bicycle",
         "bicycles",
@@ -646,7 +646,7 @@
     },
     {
       "label": "Lighters",
-      "parent": "Smoking",
+      "parent": "Home & Decor",
       "keywords": [
         "lighter",
         "lighters",
@@ -655,7 +655,7 @@
     },
     {
       "label": "Pipes",
-      "parent": "Smoking",
+      "parent": "Home & Decor",
       "keywords": [
         "pipe",
         "pipes",
@@ -664,7 +664,7 @@
     },
     {
       "label": "Barware",
-      "parent": "Kitchen & Bar",
+      "parent": "Home & Decor",
       "keywords": [
         "cocktail shaker",
         "decanter",
@@ -674,7 +674,7 @@
     },
     {
       "label": "Kitchenware",
-      "parent": "Kitchen & Bar",
+      "parent": "Home & Decor",
       "keywords": [
         "cookware",
         "cast iron pan",
@@ -699,7 +699,7 @@
     },
     {
       "label": "Stamps",
-      "parent": "Stamps",
+      "parent": "Books & Paper",
       "keywords": [
         "stamp",
         "stamps"
@@ -707,7 +707,7 @@
     },
     {
       "label": "Luggage",
-      "parent": "Fashion",
+      "parent": "Clothing & Accessories",
       "keywords": [
         "trunk",
         "suitcase",
@@ -717,7 +717,7 @@
     },
     {
       "label": "Handbags",
-      "parent": "Fashion",
+      "parent": "Clothing & Accessories",
       "keywords": [
         "handbag",
         "handbags",
@@ -726,7 +726,7 @@
     },
     {
       "label": "Eyewear",
-      "parent": "Fashion",
+      "parent": "Clothing & Accessories",
       "keywords": [
         "sunglasses",
         "eyeglasses"
@@ -734,7 +734,7 @@
     },
     {
       "label": "Hats",
-      "parent": "Fashion",
+      "parent": "Clothing & Accessories",
       "keywords": [
         "hat",
         "hats",
@@ -743,7 +743,7 @@
     },
     {
       "label": "Fishing",
-      "parent": "Sporting Goods",
+      "parent": "Sports",
       "keywords": [
         "fishing reel",
         "fishing lure",
@@ -754,7 +754,7 @@
     },
     {
       "label": "Golf",
-      "parent": "Sporting Goods",
+      "parent": "Sports",
       "keywords": [
         "golf club",
         "golf clubs",
@@ -763,7 +763,7 @@
     },
     {
       "label": "Scientific Instruments",
-      "parent": "Antiques",
+      "parent": "Science & Technology",
       "keywords": [
         "microscope",
         "telescope",

@@ -16,6 +16,7 @@ import {
   cleanDescription,
   looksLikeMeta,
   plainDescription,
+  isPlainDescription,
   rotateVoice,
   wordCount,
   FEATURED_MIN_WORDS,
@@ -224,7 +225,8 @@ export async function redescribe(findId: string): Promise<"written" | "failed"> 
   const voice = await chooseVoice(find.voice);
   const facts = factsOf({ ...find, categoryLabel: find.categoryRef.label, priceText: find.queueItem?.priceText ?? null, sellerText: find.sellerText ?? find.queueItem?.sellerText ?? null });
   const photo = find.images[0] ?? find.sourceImages[0] ?? find.queueItem?.imageUrl ?? null;
-  const earlier = find.description && !looksLikeMeta(find.description) ? find.description : null;
+  // The "Spotted on ..." fallback says nothing a writer could build on.
+  const earlier = find.description && !looksLikeMeta(find.description) && !isPlainDescription(find.description) ? find.description : null;
   const { text, written } = await writeDescription(facts, voice, photo, find.featured ? { earlier } : undefined);
   if (!written || (find.featured && wordCount(text) < 100)) return "failed";
   await prisma.$transaction([

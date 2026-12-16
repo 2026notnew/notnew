@@ -71,7 +71,7 @@ export async function getHomeFinds(staff = false, favoriteKeys: readonly string[
   const scope = favoriteScope(await prisma.category.findMany({ select: { key: true, parentKey: true, slug: true } }), favoriteKeys, RELATED.related);
   const inScope = (sc: { keys: Set<string>; slugs: Set<string> }) =>
     prisma.find.findMany({
-      where: { ...listable(staff), ...hide, OR: [{ category: { in: [...sc.keys] } }, ...(sc.slugs.size ? [{ subcategories: { hasSome: [...sc.slugs] } }] : [])] },
+      where: { ...listable(staff), ...hide, OR: [{ category: { in: [...sc.keys] } }, { alsoIn: { some: { categoryKey: { in: [...sc.keys] } } } }, ...(sc.slugs.size ? [{ subcategories: { hasSome: [...sc.slugs] } }] : [])] },
       orderBy: { createdAt: "desc" },
       take: HOT_CANDIDATES,
       select: findCardSelect,
@@ -100,13 +100,13 @@ export async function getHotFinds(limit = 24, staff = false) {
   return variedHot(recent, (f) => effectiveAvailability(f) === "AVAILABLE", new Date(), limit);
 }
 
-/** Finds in a category or anything nested under it (keys), or tagged with one of those children (slugs). */
+/** Finds in a category or anything nested under it (keys), as primary or second category, or tagged with one of those children (slugs). */
 export async function getFindsInCategory(keys: string[], slugs: string[], limit = 48, staff = false, model: string | null = null, style: string | null = null, hide: Prisma.FindWhereInput = {}) {
   const finds = await prisma.find.findMany({
     where: {
       ...listable(staff),
       ...hide,
-      OR: [{ category: { in: keys } }, ...(slugs.length ? [{ subcategories: { hasSome: slugs } }] : [])],
+      OR: [{ category: { in: keys } }, { alsoIn: { some: { categoryKey: { in: keys } } } }, ...(slugs.length ? [{ subcategories: { hasSome: slugs } }] : [])],
       ...(model ? { model } : {}),
       ...(style ? { styles: { has: style } } : {}),
     },
@@ -174,7 +174,7 @@ export async function searchFinds(
     ...(f.countries ? { country: { in: f.countries } } : {}),
     ...price,
     AND: [
-      ...(cats ? [{ OR: [{ category: { in: cats.keys } }, { subcategories: { hasSome: cats.slugs } }] }] : []),
+      ...(cats ? [{ OR: [{ category: { in: cats.keys } }, { alsoIn: { some: { categoryKey: { in: cats.keys } } } }, { subcategories: { hasSome: cats.slugs } }] }] : []),
       ...f.words.map((w) => ({
       OR: [
         { title: { contains: w, mode: "insensitive" as const } },

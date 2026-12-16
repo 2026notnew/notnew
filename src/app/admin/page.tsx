@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SUGGEST } from "@/lib/children";
-import { CategoryOptions } from "@/components/CategoryOptions";
+import { CategorySelect } from "@/components/CategorySelect";
 import { CategoryPicker } from "@/components/CategoryPicker";
 import { categoryOptions, favoriteCategoryKeys } from "@/lib/categories-db";
 import { resolveFlagWithCategory } from "@/lib/category-actions";
@@ -239,18 +239,15 @@ export default async function AdminPage() {
                 {flag.reason === "WRONG_CATEGORY" ? (
                   <form action={resolveFlagWithCategory} className="flex shrink-0 items-center gap-1">
                     <input type="hidden" name="id" value={flag.id} />
-                    <select
+                    <CategorySelect
                       name="to"
                       defaultValue={flag.find.category}
-                      aria-label="Move to"
-                      className="max-w-[12rem] rounded border border-zinc-300 bg-white px-1.5 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-900"
-                    >
-                      <CategoryOptions
-                        options={options}
-                        favorites={favorites}
-                        labelFor={(o) => (o.key === flag.find.category ? `Keep in ${o.label}` : o.label)}
-                      />
-                    </select>
+                      ariaLabel="Move to"
+                      options={options}
+                      favorites={favorites}
+                      labels={{ [flag.find.category]: `Keep in ${options.find((o) => o.key === flag.find.category)?.label ?? flag.find.category}` }}
+                      className="w-[12rem] max-w-[12rem] rounded border border-zinc-300 bg-white px-1.5 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-900"
+                    />
                     <button className="rounded-md border border-zinc-300 px-3 py-1.5 text-xs font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
                       Resolve
                     </button>

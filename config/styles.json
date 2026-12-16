@@ -1,13 +1,20 @@
 {
-  "_why": "Style chips across Design and its children (src/lib/styles.ts). An item takes every style whose keywords appear in its title or seller description, so a teak sideboard is Furniture and also Mid-Century. Order is chip order.",
-  "scope": "DESIGN",
+  "_why": "Style chips on the design families (src/lib/styles.ts): a find takes every style whose keywords are in its title or seller description, so a teak sideboard is Furniture and also Mid-Century. Styles, not decades: a bare year or '1950s' names no style, so none is a keyword (the decade itself is a separate question, see docs/categories.md). Order is chip order, roughly by when each style began.",
+  "scope": ["FURNITURE", "LIGHTING", "CERAMICS", "DESIGN_GLASS", "SILVER_METALWARE", "HOME_DECOR", "CLOCKS_INSTRUMENTS", "JEWELRY", "POSTERS"],
   "styles": [
-    { "slug": "mid-century", "label": "Mid-Century", "keywords": ["mid-century", "mid century", "midcentury", "mcm", "danish modern", "1950s", "1960s", "50s", "60s", "eames", "wegner", "saarinen", "nelson", "noguchi", "knoll", "herman miller", "stilnovo", "arredoluce", "gio ponti", "teak sideboard", "jet age", "atomic"] },
-    { "slug": "space-age", "label": "Space Age", "keywords": ["space age", "space-age", "panton", "joe colombo", "pop art", "1970s", "70s", "eero aarnio", "pierre paulin", "guzzini", "kartell", "ball chair", "globe chair", "ufo"] },
+    { "slug": "french-provincial", "label": "French Provincial", "keywords": ["french provincial", "louis xv", "louis xvi", "louis philippe", "louis-philippe", "provencal", "country french", "french country", "rococo"] },
+    { "slug": "victorian", "label": "Victorian", "keywords": ["victorian", "edwardian", "aesthetic movement", "eastlake", "gothic revival"] },
+    { "slug": "arts-crafts", "label": "Arts & Crafts", "keywords": ["arts and crafts", "arts & crafts", "mission oak", "stickley", "roycroft", "limbert", "william morris", "morris & co", "liberty & co", "craftsman", "dirk van erp"] },
+    { "slug": "art-nouveau", "label": "Art Nouveau", "keywords": ["art nouveau", "jugendstil", "secession", "secessionist", "liberty style", "gallé", "galle", "majorelle", "guimard", "mucha", "loetz", "wmf", "tiffany studios"] },
+    { "slug": "art-deco", "label": "Art Deco", "keywords": ["art deco", "deco", "machine age", "streamline", "streamlined", "lalique", "ruhlmann", "cassandre", "chiparus"] },
+    { "slug": "bauhaus", "label": "Bauhaus", "keywords": ["bauhaus", "breuer", "marcel breuer", "mies van der rohe", "tubular steel", "rationalist", "wagenfeld", "marianne brandt", "kaiser idell"] },
+    { "slug": "modern", "label": "Modern", "keywords": ["modernist", "modernism", "le corbusier", "corbusier", "charlotte perriand", "perriand", "jean prouve", "prouve", "pierre jeanneret", "jeanneret", "eileen gray", "mallet-stevens", "rietveld", "de stijl", "jean-michel frank", "thonet"] },
+    { "slug": "hollywood-regency", "label": "Hollywood Regency", "keywords": ["hollywood regency", "regency moderne", "dorothy draper", "billy haines", "faux bamboo", "maison jansen", "brass palm", "palm tree lamp"] },
+    { "slug": "mid-century", "label": "Mid-Century", "keywords": ["mid-century", "mid century", "midcentury", "mcm", "danish modern", "eames", "wegner", "saarinen", "nelson", "noguchi", "knoll", "herman miller", "stilnovo", "arredoluce", "gio ponti", "teak sideboard", "jet age", "atomic"] },
     { "slug": "scandinavian", "label": "Scandinavian", "keywords": ["scandinavian", "danish", "swedish", "finnish", "norwegian", "nordic", "denmark", "sweden", "finland", "norway", "kaare klint", "borge mogensen", "finn juhl", "arne jacobsen", "alvar aalto", "poul henningsen", "kjaerholm", "ditzel", "iittala", "arabia", "royal copenhagen", "georg jensen", "soholm", "frandsen", "holmegaard", "orrefors", "kosta"] },
-    { "slug": "art-deco", "label": "Art Deco", "keywords": ["art deco", "deco", "1920s", "1930s", "machine age", "streamline", "streamlined", "lalique", "ruhlmann"] },
-    { "slug": "bauhaus", "label": "Bauhaus", "keywords": ["bauhaus", "breuer", "marcel breuer", "mies van der rohe", "tubular steel", "thonet", "rationalist", "wagenfeld", "marianne brandt", "kaiser idell"] },
+    { "slug": "space-age", "label": "Space Age", "keywords": ["space age", "space-age", "panton", "joe colombo", "pop art", "eero aarnio", "pierre paulin", "guzzini", "kartell", "ball chair", "globe chair", "ufo"] },
     { "slug": "brutalist", "label": "Brutalist", "keywords": ["brutalist", "brutalism", "biosca", "paul evans", "torch-cut", "sculpted bronze"] },
-    { "slug": "postmodern", "label": "Postmodern", "keywords": ["postmodern", "post-modern", "memphis", "sottsass", "ettore sottsass", "matteo thun", "michele de lucchi", "1980s", "80s", "alessi", "michael graves", "studio alchimia"] }
+    { "slug": "industrial", "label": "Industrial", "keywords": ["industrial", "machinist", "factory", "jielde", "tolix", "singer base", "loft lamp", "toolmaker"] },
+    { "slug": "postmodern", "label": "Postmodern", "keywords": ["postmodern", "post-modern", "memphis", "sottsass", "ettore sottsass", "matteo thun", "michele de lucchi", "alessi", "michael graves", "studio alchimia"] }
   ]
 }

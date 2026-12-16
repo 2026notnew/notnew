@@ -144,6 +144,7 @@ model Find {
   autoIngested Boolean      @default(false)
   origin       Origin       @default(HUMAN)
   // Child slugs under the category (Posters: rock, advertising). Empty = parent only.
+  // Superseded by FindCategory once Posters' children are real categories; kept until then.
   subcategories String[]    @default([])
   externalId   String?
   // Listing checks (src/lib/ingest/check.ts): when the source was last asked,
@@ -169,6 +170,8 @@ model Find {
   revisions FindRevision[]
   savedBy   SavedFind[]
   queueItem QueueItem?
+  alsoIn    FindCategory[] // secondary categories; `category` stays the one primary
+  moves     FindMove[]
 
   categorySuggestions UserCategorySuggestion[]
   @@index([status, category])
@@ -263,6 +266,8 @@ model QueueItem {
   voice        String?
   origin       Origin      @default(AUTOMATED)
   subcategories String[]   @default([])
+  // The finder's secondary categories (keys); Approve copies them to FindCategory.
+  alsoIn       String[]    @default([])
   sourceName   String? // shop name when source is OTHER, shown as the source label
   theme        String? // e.g. "movie posters"; a theme that reaches ~15 finds becomes a category
   // The finder's "feature this" flag from the inbox JSON; Chris decides on approve.
@@ -340,7 +345,9 @@ model Flag {
 
 
 // Categories live here, not in code: add, nest (parentKey) or rename rows and
-// the site follows. key is what items store and never changes; slug is the URL.
+// the site follows. key is each category's fixed id: items store it and it never
+// changes, even when the category is renamed or moved; slug is the URL, and an
+// old slug keeps working through CategoryRedirect.
 // Curiosities is the default and the feeder that suggestions grow out of.
 model Category {
   key           String     @id
@@ -353,10 +360,15 @@ model Category {
   // The importer theme that feeds it, for categories made from a suggestion.
   theme         String?    @unique
   sortOrder     Int        @default(0)
+  // What this category's children divide by, e.g. "maker" (Watches), "model"
+  // (Watches > Rolex), "conflict" (Militaria). Levels: family > genus > species.
+  childAxis     String?
   createdAt     DateTime   @default(now())
   createdByName String?
 
   finds         Find[]
+  alsoFinds     FindCategory[]
+  redirects     CategoryRedirect[]
   queueItems    QueueItem[]
   savedSearches SavedSearch[]
 
@@ -540,4 +552,52 @@ model CategoryModel {
   createdAt   DateTime @default(now())
 
   @@id([categoryKey, slug])
+}
+
+/// A find's secondary categories: an automotive advertising poster lives in
+/// Posters > Advertising (Find.category, the one primary) and also here under
+/// Automotive > Automobilia. Category pages list primary and secondary finds.
+/// At most two per find, never the primary or its ancestor (checked in app code).
+model FindCategory {
+  findId      String
+  find        Find     @relation(fields: [findId], references: [id], onDelete: Cascade)
+  categoryKey String
+  category    Category @relation(fields: [categoryKey], references: [key], onDelete: Cascade, onUpdate: Cascade)
+  origin      Origin   @default(HUMAN)
+  rule        String? // the deterministic remap rule that added it, e.g. "poster: airline"; null = by hand
+  createdAt   DateTime @default(now())
+
+  @@id([findId, categoryKey])
+  @@index([categoryKey])
+}
+
+/// Old category addresses and where they point now: a retired category's slug,
+/// or a kept category's slug before it changed. /categories/<fromSlug> redirects
+/// to toKey's page. Written by scripts/category-tree.py.
+model CategoryRedirect {
+  fromSlug  String   @id
+  fromKey   String
+  toKey     String
+  to        Category @relation(fields: [toKey], references: [key], onDelete: Cascade, onUpdate: Cascade)
+  batch     String
+  createdAt DateTime @default(now())
+
+  @@index([toKey])
+}
+
+/// One find's move in a re-sort of the tree: from where, to where, by which
+/// rule, so a batch can be reviewed or undone.
+model FindMove {
+  id        String   @id @default(cuid())
+  findId    String
+  find      Find     @relation(fields: [findId], references: [id], onDelete: Cascade)
+  fromKey   String
+  toKey     String
+  alsoIn    String[] @default([])
+  rule      String
+  batch     String
+  createdAt DateTime @default(now())
+
+  @@index([batch])
+  @@index([findId])
 }

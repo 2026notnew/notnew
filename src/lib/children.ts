@@ -4,7 +4,8 @@
  */
 import importRules from "../../config/import-finds.json" with { type: "json" };
 import suggestConfig from "../../config/category-suggestions.json" with { type: "json" };
-import { hasKeyword, words } from "./posters.ts";
+import { words } from "./posters.ts";
+import { matchesAny } from "./keywords.ts";
 
 export const SUGGEST = suggestConfig as {
   threshold: number;
@@ -35,7 +36,7 @@ export function currentThemes(): ThemeRule[] {
 export function themeOf(item: { title: string; theme?: string | null }, rules: ThemeRule[] = THEMES): string | null {
   if (item.theme) return item.theme.toLowerCase();
   const text = words(item.title);
-  return rules.find((r) => r.keywords.some((k) => hasKeyword(text, k)))?.theme ?? null;
+  return rules.find((r) => matchesAny(text, r.keywords))?.theme ?? null;
 }
 
 /**

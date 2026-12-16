@@ -1,0 +1,30 @@
+old slug	old key	new key	new path
+antiques	ANTIQUES	HOME_DECOR	Home & Decor
+antique-furniture	ANTIQUE_FURNITURE	FURNITURE	Furniture
+banque-dus	COINS_CURRENCY_BANQUE_DUS	COINS_CURRENCY_TOKENS_MEDALS	Coins & Currency › Tokens & Medals
+george-v	COINS_CURRENCY_GEORGE_V	COINS_CURRENCY	Coins & Currency
+design	DESIGN	FURNITURE	Furniture
+objects	DESIGN_OBJECTS	HOME_DECOR	Home & Decor
+glass-ceramics	GLASS_CERAMICS	CERAMICS	Ceramics
+japanese-art	JAPANESE_ART	ART_ASIAN_ART	Art › Asian Art
+memorabilia	MEMORABILIA	FILM_TV	Film & TV
+helmets	MILITARIA_HELMETS	MILITARIA	Militaria
+records-audio	MUSIC	MUSIC_RECORDS	Records
+parts	PARTS	AUTOMOTIVE	Automotive
+air-france	POSTERS_AIR_FRANCE	POSTERS_ADVERTISING_AVIATION	Posters › Advertising › Aviation
+david-klein	POSTERS_DAVID_KLEIN	POSTERS_ADVERTISING_AVIATION	Posters › Advertising › Aviation
+pan-am	POSTERS_PAN_AM	POSTERS_ADVERTISING_AVIATION	Posters › Advertising › Aviation
+shell	POSTERS_SHELL	POSTERS_ADVERTISING_AUTOMOTIVE	Posters › Advertising › Automotive
+united	POSTERS_UNITED	POSTERS_ADVERTISING_AVIATION	Posters › Advertising › Aviation
+toys	TOYS	GAMES_TOYS	Toys & Games
+clocks-instruments	CLOCKS_INSTRUMENTS	CLOCKS_INSTRUMENTS	Clocks
+clothing-fashion	CLOTHING_FASHION	CLOTHING_FASHION	Clothing & Accessories
+office-writing	OFFICE_WRITING	OFFICE_WRITING	Pens & Office
+garage-tools	GARAGE_TOOLS	GARAGE_TOOLS	Tools & Workshop
+games-toys	GAMES_TOYS	GAMES_TOYS	Toys & Games
+drawings	ART_DRAWINGS	ART_DRAWINGS	Art › Drawings & Watercolours
+tribal-art	TRIBAL_ART	TRIBAL_ART	Art › Tribal & Folk Art
+motorcycles	MOTORCYCLES	MOTORCYCLES	Automotive › Motorcycles & Scooters
+rock	POSTERS_ROCK	POSTERS_ROCK	Posters › Music & Concert
+nautical	NAUTICAL	NAUTICAL	Transportation › Nautical & Ocean Liners
+song-dynasties	CERAMICS_SONG_DYNASTIES	CERAMICS_SONG_DYNASTIES	Ceramics › Chinese Ceramics › Song Dynasty

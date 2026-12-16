@@ -168,8 +168,14 @@ export async function dropQueueFind(formData: FormData): Promise<void> {
 }
 
 /** Add the starter searches you don't already have. */
-/** Where retired categories went (scripts/retire-mcm.ts). */
-const STARTER_FALLBACK: Record<string, string> = { MID_CENTURY_MODERN: "DESIGN" };
+/**
+ * Where a starter search goes when its key isn't here: retired keys (scripts/retire-mcm.ts),
+ * and on a database without the 2026-12-16 tree (scripts/category-tree.py) the tree's keys.
+ */
+const STARTER_FALLBACK: Record<string, string> = {
+  MID_CENTURY_MODERN: "FURNITURE",
+  GUITARS: "MUSIC", MI_AMPS: "MUSIC", MI_ORCHESTRAL: "MUSIC", MUSIC_INSTRUMENTS: "MUSIC", MUSIC_HIFI: "MUSIC", MUSIC_RECORDS: "MUSIC", MUSICAL_INSTRUMENTS: "MUSIC", ARCADE_PINBALL: "GAMES_TOYS",
+};
 
 export async function addStarterSearches(): Promise<void> {
   await requireAdmin();

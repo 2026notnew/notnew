@@ -27,6 +27,11 @@ export async function categoryMaps() {
   };
 }
 
+/** Where an old category slug points now (CategoryRedirect), or null. */
+export const redirectFor = cache(async (slug: string): Promise<string | null> => {
+  const row = await prisma.categoryRedirect.findUnique({ where: { fromSlug: slug }, select: { toKey: true } });
+  return row?.toKey ?? null;
+});
 
 /** Who's looking, for stars: signed in or not, and their favorite category keys. Once per request. */
 export const favoriteState = cache(async (): Promise<{ signedIn: boolean; keys: string[] }> => {

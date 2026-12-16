@@ -1,0 +1,21 @@
+{
+  "_why": "src/lib/keywords.ts: single words that name the wrong thing too often. 'not' phrases are blanked out of a title before any category or theme keyword is matched (a Campagnolo Super Record groupset is not a record). 'confirm' lists, for a weak keyword, words at least one of which must also be in the title for it to count (a ring needs gold, silver, a stone or a size). Plain words, no AI.",
+  "not": [
+    "super record", "campagnolo record", "nuovo record", "c-record", "record no", "of record", "world record", "record breaking", "record player", "record cabinet", "record case", "record holder",
+    "aston martin",
+    "life ring", "lifebuoy", "serviette ring", "napkin ring", "key ring", "keyring", "curtain ring",
+    "diving helmet", "race-used", "race used", "race-worn", "race worn",
+    "road map", "road sign", "road atlas"
+  ],
+  "confirm": {
+    "record": ["lp", "vinyl", "album", "rpm", "7-inch", "10-inch", "12-inch", "single", "ep", "pressing", "45", "78", "mono", "stereo"],
+    "album": ["lp", "vinyl", "record", "rpm", "pressing", "2lp", "gatefold"],
+    "ring": ["gold", "silver", "sterling", "diamond", "sapphire", "ruby", "emerald", "opal", "pearl", "signet", "band", "carat", "ct", "platinum", "engagement", "wedding", "size", "18k", "14k", "9k", "9ct", "18ct", "jewel", "jewellery", "jewelry", "cocktail"],
+    "helmet": ["military", "army", "ww1", "wwi", "ww2", "wwii", "combat", "steel", "pickelhaube", "brodie", "m1", "stahlhelm", "adrian", "pith", "sun", "police", "tank", "paratrooper", "pilot", "flying"],
+    "parker": ["pen", "fountain", "51", "vacumatic", "duofold", "ballpoint", "sonnet", "75", "61", "pencil"],
+    "pioneer": ["receiver", "amplifier", "turntable", "stereo", "speaker", "speakers", "cassette", "tuner", "hifi", "hi-fi", "audio", "deck"],
+    "hamilton": ["watch", "wristwatch", "chronograph", "khaki", "ventura", "automatic", "electric"],
+    "canon": ["camera", "lens", "ae-1", "rangefinder", "f-1", "slr", "canonet", "eos", "35mm", "film"],
+    "arabia": ["finland", "finnish", "ceramic", "ceramics", "porcelain", "stoneware", "plate", "bowl", "vase", "cup", "mug", "moomin", "kaj franck", "paratiisi"]
+  }
+}

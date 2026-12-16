@@ -5,7 +5,7 @@ import Link from "next/link";
 
 type Item = { slug: string; label: string };
 
-/** Browse menu: the user's favorites (any level) under a heading, then the top-level categories. */
+/** Browse menu: the user's favorites (any level) as chips, then the top-level categories. */
 export function CategoryMenu({ categories, favorites = [] }: { categories: Item[]; favorites?: Item[] }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -43,47 +43,50 @@ export function CategoryMenu({ categories, favorites = [] }: { categories: Item[
       </button>
 
       {open && (
+        // 33 families don't fit a laptop screen in one column: two columns, favorites
+        // as chips, and the list scrolls inside the menu if the window is short anyway.
         <div
           role="menu"
-          className="absolute left-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-lg border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-800 dark:bg-zinc-950"
+          style={{ maxHeight: "calc(100dvh - 5rem)" }}
+          className="absolute left-0 top-full z-50 mt-2 flex w-[min(32rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-lg dark:border-zinc-800 dark:bg-zinc-950"
         >
           {favorites.length > 0 && (
-            <>
-              <p className="px-4 pb-1 pt-2 text-xs font-bold uppercase tracking-wider text-zinc-400">Favorites</p>
+            <div className="flex max-h-24 shrink-0 flex-wrap items-center gap-1.5 overflow-y-auto border-b border-zinc-100 px-3 py-2 dark:border-zinc-800">
+              <span aria-hidden className="text-amber-500">★</span>
               {favorites.map((c) => (
                 <Link
                   key={`fav-${c.slug}`}
                   href={`/categories/${c.slug}`}
                   role="menuitem"
                   onClick={() => setOpen(false)}
-                  className="block px-4 py-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-900"
+                  className="rounded-full border border-zinc-300 px-2.5 py-0.5 text-xs font-medium text-zinc-900 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-900"
                 >
-                  <span className="text-amber-500">★</span>{" "}
-                  <span className="font-medium text-zinc-900 dark:text-zinc-100">{c.label}</span>
+                  {c.label}
                 </Link>
               ))}
-              <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" />
-            </>
+            </div>
           )}
-          {categories.map((c) => (
-            <Link
-              key={c.slug}
-              href={`/categories/${c.slug}`}
-              role="menuitem"
-              onClick={() => setOpen(false)}
-              className="block px-4 py-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-900"
-            >
-              <span className="font-medium text-zinc-900 dark:text-zinc-100">
+          <div
+            style={{ "--rows": Math.ceil(categories.length / 2) } as React.CSSProperties}
+            className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto overscroll-contain py-1 sm:grid-flow-col sm:grid-cols-2 sm:[grid-template-rows:repeat(var(--rows),auto)]"
+          >
+            {categories.map((c) => (
+              <Link
+                key={c.slug}
+                href={`/categories/${c.slug}`}
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className="block truncate px-4 py-1.5 text-sm font-medium text-zinc-900 hover:bg-zinc-100 dark:text-zinc-100 dark:hover:bg-zinc-900"
+              >
                 {c.label}
-              </span>
-            </Link>
-          ))}
-          <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" />
+              </Link>
+            ))}
+          </div>
           <Link
             href="/categories"
             role="menuitem"
             onClick={() => setOpen(false)}
-            className="block px-4 py-2 text-sm font-medium text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-900"
+            className="block shrink-0 border-t border-zinc-100 px-4 py-2 text-sm font-medium text-zinc-500 hover:bg-zinc-100 dark:border-zinc-800 dark:hover:bg-zinc-900"
           >
             Browse all →
           </Link>

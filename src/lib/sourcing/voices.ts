@@ -161,6 +161,11 @@ export function plainDescription(facts: FindFacts): string {
   return `Spotted on ${facts.source}${where}.${era} See the original listing for every photo and detail.`;
 }
 
+/** True for the plainDescription fallback, the finds still waiting for a written description. */
+export function isPlainDescription(text: string): boolean {
+  return /^Spotted on [\s\S]*See the original listing for every photo and detail\.$/.test(text.trim());
+}
+
 /** "1960s" from a year; null when unknown. */
 export function eraLabel(year: number | null): string | null {
   if (year === null) return null;

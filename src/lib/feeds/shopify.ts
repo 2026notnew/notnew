@@ -20,6 +20,8 @@ export type FeedShop = {
   maxNewPerNight?: number;
   maxPages?: number;
   minPriceUsd?: number;
+  category?: string; // the shop's default Category key for its finds
+  skipTitle?: string; // a regular expression for titles the site doesn't take
 };
 
 export type InboxItem = {
@@ -29,6 +31,7 @@ export type InboxItem = {
   shop: string;
   imageUrl: string | null;
   note: string | null;
+  category: string | null;
 };
 
 export function productUrl(shop: FeedShop, handle: string): string {
@@ -37,14 +40,15 @@ export function productUrl(shop: FeedShop, handle: string): string {
 
 /**
  * One product as an inbox item, or why it's left out: sold out, no photo,
- * or under the minimum price.
+ * under the minimum price, or a title the shop's skipTitle rules out.
  */
 export function productToItem(
   p: ShopifyProduct,
   shop: FeedShop,
   usdPer: Record<string, number>,
-): { item: InboxItem } | { skip: "unavailable" | "no image" | "too cheap" | "incomplete" } {
+): { item: InboxItem } | { skip: "unavailable" | "no image" | "too cheap" | "incomplete" | "excluded" } {
   if (!p.handle || !p.title) return { skip: "incomplete" };
+  if (shop.skipTitle && new RegExp(shop.skipTitle, "i").test(p.title)) return { skip: "excluded" };
   const variants = p.variants ?? [];
   const live = variants.filter((v) => v.available !== false);
   if (!live.length) return { skip: "unavailable" };
@@ -62,6 +66,7 @@ export function productToItem(
       shop: shop.name,
       imageUrl: src.startsWith("//") ? `https:${src}` : src,
       note,
+      category: shop.category ?? null,
     },
   };
 }

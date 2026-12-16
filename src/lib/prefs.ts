@@ -29,7 +29,8 @@ export async function muteFilter(viewingKey: string | null = null): Promise<Pris
   if (!account?.muted.length) return {};
   const scope = mutedScope(await getCategories(), account.muted, viewingKey);
   if (!scope) return {};
-  return { NOT: { OR: [{ category: { in: scope.keys } }, { subcategories: { hasSome: scope.slugs } }] } };
+  // A second category counts too: muting Automotive also hides car posters.
+  return { NOT: { OR: [{ category: { in: scope.keys } }, { alsoIn: { some: { categoryKey: { in: scope.keys } } } }, { subcategories: { hasSome: scope.slugs } }] } };
 }
 
 /** For FindCard's save button: the set of saved ids, or undefined when signed out. */
