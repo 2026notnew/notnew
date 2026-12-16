@@ -5,7 +5,7 @@ import { viewerIsStaff } from "@/lib/auth";
 import { getHomeFinds } from "@/lib/queries";
 import { muteFilter, savedIds } from "@/lib/prefs";
 
-// A fresh Featured pick and Hot Finds shuffle on every load.
+// A fresh Hot Finds shuffle on every load.
 export const dynamic = "force-dynamic";
 
 export default async function Home() {

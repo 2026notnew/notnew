@@ -139,6 +139,8 @@ model Find {
   availability Availability @default(AVAILABLE)
   expiresAt    DateTime?
   featured     Boolean      @default(false)
+  featuredReason String? // one line on why, from the finder's suggestion or staff
+  featuredAt   DateTime? // when it was last featured; the home row is newest first
   autoIngested Boolean      @default(false)
   origin       Origin       @default(HUMAN)
   // Child slugs under the category (Posters: rock, advertising). Empty = parent only.
@@ -263,6 +265,9 @@ model QueueItem {
   subcategories String[]   @default([])
   sourceName   String? // shop name when source is OTHER, shown as the source label
   theme        String? // e.g. "movie posters"; a theme that reaches ~15 finds becomes a category
+  // The finder's "feature this" flag from the inbox JSON; Chris decides on approve.
+  suggestedFeatured Boolean @default(false)
+  featuredReason    String?
 
   searchId String?
   search   SavedSearch? @relation(fields: [searchId], references: [id], onDelete: SetNull)
