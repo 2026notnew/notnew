@@ -1177,6 +1177,16 @@ test("shop page: protocol-relative schema.org availability", () => {
   assert.deepEqual(classifyShopPage(200, url, url, micro), { state: "gone", reason: "SOLD_OUT" });
 });
 
+test("shop page: microdata availability in merchant-feed spelling", () => {
+  const url = "https://relicsmusic.co.nz/products/x";
+  const m = (v) => `<meta itemprop="availability" content="${v}">`;
+  assert.deepEqual(classifyShopPage(200, url, url, m("in stock")), { state: "live" });
+  assert.deepEqual(classifyShopPage(200, url, url, m("in_stock")), { state: "live" });
+  assert.deepEqual(classifyShopPage(200, url, url, m("out of stock")), { state: "gone", reason: "SOLD_OUT" });
+  assert.deepEqual(classifyShopPage(200, url, url, m("http://schema.org/InStock")), { state: "live" });
+  assert.equal(classifyShopPage(200, url, url, m("maybe")).state, "unknown");
+});
+
 import { parseSearch, regionCountries, searchWords, toUsd, hasFilters } from "../src/lib/search.ts";
 
 test("search: words, phrases and wildcards", () => {

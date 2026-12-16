@@ -439,9 +439,10 @@ export function schemaAvailability(html: string): string | null {
     }
   }
   const micro =
-    html.match(/itemprop=["']availability["'][^>]*(?:href|content)=["'](?:(?:https?:)?\/\/schema\.org\/)?([A-Za-z]+)/i) ??
-    html.match(/(?:href|content)=["'](?:(?:https?:)?\/\/schema\.org\/)?([A-Za-z]+)["'][^>]*itemprop=["']availability["']/i);
-  if (micro) return micro[1];
+    html.match(/itemprop=["']availability["'][^>]*(?:href|content)=["'](?:(?:https?:)?\/\/schema\.org\/)?([A-Za-z][A-Za-z _-]*)/i) ??
+    html.match(/(?:href|content)=["'](?:(?:https?:)?\/\/schema\.org\/)?([A-Za-z][A-Za-z _-]*)["'][^>]*itemprop=["']availability["']/i);
+  // Merchant-feed spellings ("in stock", "out_of_stock") read as the schema.org names.
+  if (micro) return micro[1].replace(/[^A-Za-z]/g, "");
   const meta = html.match(/property=["'](?:product|og):availability["'][^>]*content=["']([^"']+)/i);
   if (meta) {
     const v = meta[1].toLowerCase().replace(/[^a-z]/g, "");
