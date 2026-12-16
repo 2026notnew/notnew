@@ -255,6 +255,7 @@ export async function setAvailability(formData: FormData): Promise<void> {
       sourceGoneAt: null,
       sourceGoneReason: null,
       ...(availability === "AVAILABLE" ? { sourceCheckedAt: null } : {}),
+      ...(availability === "SOLD" ? { featured: false, featuredAt: null } : {}),
     },
   });
   revalidatePath("/admin");

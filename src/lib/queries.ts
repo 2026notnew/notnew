@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { effectiveAvailability } from "@/lib/availability";
+import { LIVE_FIRST, effectiveAvailability, liveFirst } from "@/lib/availability";
 import { HOT_CANDIDATES, favoriteScope, variedHot, variedHotFor } from "@/lib/hot";
 import RELATED from "../../config/related-categories.json";
 
@@ -102,7 +102,7 @@ export async function getHotFinds(limit = 24, staff = false) {
 
 /** Finds in a category or anything nested under it (keys), or tagged with one of those children (slugs). */
 export async function getFindsInCategory(keys: string[], slugs: string[], limit = 48, staff = false, model: string | null = null, style: string | null = null, hide: Prisma.FindWhereInput = {}) {
-  return prisma.find.findMany({
+  const finds = await prisma.find.findMany({
     where: {
       ...listable(staff),
       ...hide,
@@ -110,10 +110,11 @@ export async function getFindsInCategory(keys: string[], slugs: string[], limit 
       ...(model ? { model } : {}),
       ...(style ? { styles: { has: style } } : {}),
     },
-    orderBy: [{ score: "desc" }, { createdAt: "desc" }],
+    orderBy: [LIVE_FIRST, { score: "desc" }, { createdAt: "desc" }],
     take: limit,
     select: findCardSelect,
   });
+  return liveFirst(finds);
 }
 
 export type FindCardData = Awaited<ReturnType<typeof getHotFinds>>[number];
@@ -184,24 +185,24 @@ export async function searchFinds(
     ],
   };
   const orderBy =
-    f.sort === "price-asc" ? [{ price: { sort: "asc" as const, nulls: "last" as const } }, { createdAt: "desc" as const }]
-    : f.sort === "price-desc" ? [{ price: { sort: "desc" as const, nulls: "last" as const } }, { createdAt: "desc" as const }]
-    : f.sort === "newest" ? [{ createdAt: "desc" as const }]
-    : [{ score: "desc" as const }, { createdAt: "desc" as const }];
+    f.sort === "price-asc" ? [LIVE_FIRST, { price: { sort: "asc" as const, nulls: "last" as const } }, { createdAt: "desc" as const }]
+    : f.sort === "price-desc" ? [LIVE_FIRST, { price: { sort: "desc" as const, nulls: "last" as const } }, { createdAt: "desc" as const }]
+    : f.sort === "newest" ? [LIVE_FIRST, { createdAt: "desc" as const }]
+    : [LIVE_FIRST, { score: "desc" as const }, { createdAt: "desc" as const }];
   const pooled = (f.sort === "relevant" && f.words.length > 0) || (f.sort === "nearest" && !!origin);
   const [total, rows] = await Promise.all([
     prisma.find.count({ where }),
     prisma.find.findMany({ where, orderBy, take: pooled ? Math.max(SEARCH_POOL, km.size) : limit, select: findCardSelect }),
   ]);
   if (f.sort === "nearest" && origin) {
-    return { total, km, finds: rows.sort((a, b) => km.get(a.id)! - km.get(b.id)!).slice(0, limit) };
+    return { total, km, finds: liveFirst(rows.sort((a, b) => km.get(a.id)! - km.get(b.id)!)).slice(0, limit) };
   }
-  if (f.sort !== "relevant" || !f.words.length) return { total, km, finds: rows };
+  if (f.sort !== "relevant" || !f.words.length) return { total, km, finds: liveFirst(rows) };
   // Words in the title count for more than words only in the description.
   const hits = (t: string) => f.words.reduce((n, w) => n + (t.toLowerCase().includes(w) ? 1 : 0), 0);
   const ranked = rows
     .map((r, i) => ({ r, k: hits(r.title) * 1000 - i }))
     .sort((a, b) => b.k - a.k)
     .map((x) => x.r);
-  return { total, km, finds: ranked.slice(0, limit) };
+  return { total, km, finds: liveFirst(ranked).slice(0, limit) };
 }

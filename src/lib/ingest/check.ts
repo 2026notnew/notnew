@@ -312,6 +312,9 @@ export async function checkFind(find: Find): Promise<CheckResult> {
         where: { id: find.id, availability: "AVAILABLE" },
         data: {
           availability: "SOLD",
+          // Off the Featured row for good; the revision above keeps the old flag.
+          featured: false,
+          featuredAt: null,
           sourceGoneAt: now,
           sourceGoneReason: verdict.reason,
           sourceCheckedAt: now,

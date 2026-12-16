@@ -1303,3 +1303,12 @@ test("price arrows compare with the most specific group that has enough finds", 
   assert.equal(bands.get("WATCHES-rare-0")?.categoryKey, "WATCHES");
   assert.equal(bands.get("WATCHES-rare-0")?.dir, "low");
 });
+
+import { liveFirst } from "../src/lib/availability.ts";
+
+test("lists: every live find before every sold or expired one, order kept within each", () => {
+  const past = new Date(Date.now() - 864e5);
+  const f = (id, availability = "AVAILABLE", expiresAt = null) => ({ id, availability, expiresAt });
+  const out = liveFirst([f("sold1", "SOLD"), f("a"), f("lapsed", "AVAILABLE", past), f("b"), f("exp", "EXPIRED"), f("c")]);
+  assert.deepEqual(out.map((x) => x.id), ["a", "b", "c", "sold1", "lapsed", "exp"]);
+});
