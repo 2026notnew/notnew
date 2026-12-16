@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { effectiveAvailability } from "@/lib/availability";
-import { HOT_CANDIDATES, favoriteScope, pickFeatured, rankHot, variedHot, variedHotFor } from "@/lib/hot";
+import { HOT_CANDIDATES, favoriteScope, variedHot, variedHotFor } from "@/lib/hot";
 import RELATED from "../../config/related-categories.json";
 
 
@@ -35,16 +35,19 @@ export const findCardSelect = {
 export const listable = (staff = false) => ({ status: "APPROVED" as const, ...(staff ? {} : { hasPhoto: true }) });
 
 /**
- * Home page: Featured (a random pick each load, src/lib/hot.ts pickFeatured)
+ * Home page: Featured (the newest featured finds still for sale)
  * and Hot Finds (ranked, varied, lightly shuffled: variedHot). Never cached.
  */
+/** Hero plus five: fills the three-column grid. */
+const FEATURED_ROW = 6;
+
 /** `hide` leaves out the viewer's muted categories (muteFilter in src/lib/prefs.ts). */
 export async function getHomeFinds(staff = false, favoriteKeys: readonly string[] = [], hide: Prisma.FindWhereInput = {}) {
   const [featured, recent] = await Promise.all([
     prisma.find.findMany({
-      where: { status: "APPROVED", hasPhoto: true, featured: true, ...hide },
-      orderBy: { createdAt: "desc" },
-      take: 200,
+      where: { status: "APPROVED", hasPhoto: true, featured: true, availability: "AVAILABLE", ...hide },
+      orderBy: [{ featuredAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
+      take: 50,
       select: findCardSelect,
     }),
     prisma.find.findMany({
@@ -59,7 +62,7 @@ export async function getHomeFinds(staff = false, favoriteKeys: readonly string[
   const now = new Date();
   if (!favoriteKeys.length) {
     return {
-      featured: pickFeatured(featured, rankHot(recent, live, now, recent.length), (f) => live(f) && f.hasPhoto, 4),
+      featured: featured.filter(live).slice(0, FEATURED_ROW),
       hot: variedHot(recent, live, now, 24),
     };
   }
@@ -77,7 +80,7 @@ export async function getHomeFinds(staff = false, favoriteKeys: readonly string[
   const seen = new Set<string>();
   const pool = [...recent, ...fav, ...rel].filter((f) => !seen.has(f.id) && seen.add(f.id));
   return {
-    featured: pickFeatured(featured, rankHot(recent, live, now, recent.length), (f) => live(f) && f.hasPhoto, 4),
+    featured: featured.filter(live).slice(0, FEATURED_ROW),
     hot: variedHotFor(pool, live, scope, now, 24),
   };
 }

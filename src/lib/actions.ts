@@ -188,7 +188,7 @@ export async function approveFind(formData: FormData): Promise<void> {
 
   await prisma.find.update({
     where: { id },
-    data: { status: "APPROVED", featured },
+    data: { status: "APPROVED", featured, featuredAt: featured ? new Date() : null },
   });
 
   revalidatePath("/admin");
@@ -229,7 +229,7 @@ export async function setFeatured(formData: FormData): Promise<void> {
   const featured = String(formData.get("featured") ?? "") === "true";
   if (!id) return;
 
-  await prisma.find.update({ where: { id }, data: { featured } });
+  await prisma.find.update({ where: { id }, data: { featured, featuredAt: featured ? new Date() : null } });
   // Pages read cookies, so they render fresh; nothing to revalidate afterwards.
   if (featured) after(() => describeFeatured(id));
   revalidatePath("/admin");

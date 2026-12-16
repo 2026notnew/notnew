@@ -148,37 +148,6 @@ export function variedHot<T extends Varied>(
   return [...liveOut, ...goneOut];
 }
 
-// ---------------------------------------------------------------- featured
-
-/**
- * The home page's Featured row: a fresh random pick on every load from featured
- * finds that are available and have a photo (the first is the hero), topped up
- * from the best Hot Finds that qualify, never twice the same find.
- */
-export function pickFeatured<T extends { id: string }>(
-  featured: T[],
-  hotRanked: T[],
-  qualifies: (f: T) => boolean,
-  n = 4,
-  rand: () => number = Math.random,
-): T[] {
-  const pool = featured.filter(qualifies);
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  const out = pool.slice(0, n);
-  const seen = new Set(out.map((f) => f.id));
-  for (const f of hotRanked) {
-    if (out.length >= n) break;
-    if (!seen.has(f.id) && qualifies(f)) {
-      out.push(f);
-      seen.add(f.id);
-    }
-  }
-  return out;
-}
-
 // ---------------------------------------------------------------- favorites bias
 
 /** Share of Hot Finds given to a signed-in user's favorite categories, where enough exist. */

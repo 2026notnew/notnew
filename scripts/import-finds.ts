@@ -47,6 +47,8 @@ type InboxItem = {
   theme?: unknown;
   country?: unknown;
   location?: unknown;
+  featured?: unknown; // true = the finder suggests featuring it; Chris decides on approve
+  featuredReason?: unknown; // one line on why
 };
 type ShopRule = { source: string; match: string[]; currency?: string; country?: string };
 type Rules = {
@@ -397,6 +399,8 @@ async function main() {
       theme: string | null;
       imageUrl: string | null;
       sellerText: string | null;
+      suggestedFeatured: boolean;
+      featuredReason: string | null;
     };
     const prepared: Prepared[] = [];
     const seenInFile = new Set<string>();
@@ -446,6 +450,8 @@ async function main() {
         }),
         imageUrl: /^https?:\/\//i.test(given) ? given : null,
         sellerText: null,
+        suggestedFeatured: raw.featured === true,
+        featuredReason: raw.featured === true ? str(raw.featuredReason).replace(/\s+/g, " ").slice(0, 200) || null : null,
       });
     }
 
@@ -520,7 +526,8 @@ async function main() {
         console.log(
           `  would queue: [${p.source}${p.sourceName ? `: ${p.sourceName}` : ""}] ${p.category}${p.subcategories.length ? `>${p.subcategories.join("+")}` : ""}` +
             `${p.theme ? ` / ${p.theme}` : ""} · ${p.price ? p.price.text : "no price"}` +
-            `${usd != null && p.price?.currency !== "USD" ? ` (~$${usd})` : ""} · ${p.title.slice(0, 70)}`,
+            `${usd != null && p.price?.currency !== "USD" ? ` (~$${usd})` : ""} · ${p.title.slice(0, 70)}` +
+            (p.suggestedFeatured ? ` · suggested feature${p.featuredReason ? `: ${p.featuredReason}` : ""}` : ""),
         );
         continue;
       }
@@ -542,6 +549,8 @@ async function main() {
           fingerprint: fp,
           sourceName: p.sourceName,
           theme: p.theme,
+          suggestedFeatured: p.suggestedFeatured,
+          featuredReason: p.featuredReason,
         };
         await prisma.queueItem.upsert({
           where: { source_externalId: { source: p.source as never, externalId: p.externalId } },

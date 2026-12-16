@@ -209,6 +209,7 @@ export default async function QueuePage({
                             <input type="checkbox" name="featured" defaultChecked={f.featured} />
                             Feature
                           </label>
+                          {f.featuredReason && <span className="text-xs text-amber-800 dark:text-amber-300">{f.featuredReason}</span>}
                         </div>
                       </form>
                     )}
@@ -390,20 +391,33 @@ function QueueCard({
           {ago && ` · listed ${ago}`}
           {q.sourceImages.length > 0 && ` · ${q.sourceImages.length + 1} photos`}
         </p>
+        {q.suggestedFeatured && (
+          <p className="mt-2 rounded bg-amber-100 px-2 py-1 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+            <strong className="font-bold uppercase tracking-wide">Suggested feature</strong>
+            {q.featuredReason && <> · {q.featuredReason}</>}
+          </p>
+        )}
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <CategoryPicker item={`q:${q.id}`} current={q.category} options={options} favorites={favorites} />
-          {/* Sits by Move but belongs to the Approve form below (forms can't nest). */}
-          <label className="flex items-center gap-1 text-xs text-zinc-500" title="Featured on the home page, with the long write-up">
-            <input type="checkbox" name="featured" form={`approve-${q.id}`} />
-            Feature
-          </label>
         </div>
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
-          <form id={`approve-${q.id}`} action={approveQueueItem} className="flex items-center gap-2">
+          <form action={approveQueueItem} className="flex items-center gap-2">
             <input type="hidden" name="id" value={q.id} />
             <VoiceSelect />
             <button className="rounded-md bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-500">
               Approve
+            </button>
+            <button
+              name="featured"
+              value="on"
+              title="Approve and feature on the home page, with the long write-up"
+              className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
+                q.suggestedFeatured
+                  ? "bg-amber-500 text-black hover:bg-amber-400"
+                  : "border border-amber-400 text-amber-800 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-950"
+              }`}
+            >
+              Feature
             </button>
           </form>
           <form action={skipQueueItem}>

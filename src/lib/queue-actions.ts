@@ -72,6 +72,7 @@ export async function approveQueueItem(formData: FormData): Promise<void> {
       origin: item.origin,
       status: "DRAFT",
       featured,
+      featuredReason: featured ? item.featuredReason : null,
       voice: voice.id,
       submittedBy: botId,
     },
@@ -141,7 +142,7 @@ export async function postQueueFind(formData: FormData): Promise<void> {
 
   await prisma.find.updateMany({
     where: { id: findId, status: "DRAFT", queueItem: { isNot: null }, hasPhoto: true },
-    data: { description, featured, status: "APPROVED" },
+    data: { description, featured, featuredAt: featured ? new Date() : null, status: "APPROVED" },
   });
   // Ticked at Post rather than Approve: the short text goes up now and the
   // long write-up replaces it in the background (kept as a revision).

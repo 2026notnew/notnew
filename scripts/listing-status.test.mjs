@@ -653,7 +653,7 @@ test("user suggestions: grouped by name with counts and suggesters", () => {
 });
 
 // ---------------------------------------------------------------- hot finds variety + featured
-import { variedHot, capped, interleave, weightedShuffle, pickFeatured } from "../src/lib/hot.ts";
+import { variedHot, capped, interleave, weightedShuffle } from "../src/lib/hot.ts";
 
 // mulberry32: a small seeded random for repeatable tests.
 const seeded = (seed) => () => {
@@ -715,25 +715,6 @@ test("hot variety helpers: caps top up when short; interleave keeps order otherw
   assert.deepEqual(capped([f("1", "A"), f("2", "A"), f("3", "B")], 2, 1, 4).map((x) => x.id), ["1", "3"]);
   assert.deepEqual(capped([f("1", "A", "s"), f("2", "B", "s"), f("3", "C")], 2, 4, 1).map((x) => x.id), ["1", "3"]);
   assert.deepEqual(interleave([f("1", "A"), f("2", "A"), f("3", "B"), f("4", "C")]).map((x) => x.id), ["1", "3", "2", "4"]);
-});
-
-test("featured: random from qualifying featured, hero first, topped up from hot without duplicates", () => {
-  const q = (id, ok = true) => ({ id, ok });
-  const featured = [q("a"), q("b"), q("sold", false), q("c")];
-  const hot = [q("b"), q("h1"), q("nophoto", false), q("h2"), q("h3")];
-  const picks = new Set();
-  for (let s = 1; s <= 30; s++) {
-    const out = pickFeatured(featured, hot, (f) => f.ok, 4, seeded(s));
-    assert.equal(out.length, 4);
-    assert.equal(new Set(out.map((f) => f.id)).size, 4);
-    assert.deepEqual(out.slice(0, 3).map((f) => f.id).sort(), ["a", "b", "c"]); // all 3 featured, random order
-    assert.equal(out[3].id, "h1"); // top hot that qualifies and isn't already in
-    picks.add(out[0].id);
-  }
-  assert.equal(picks.size, 3, "every featured find gets to be the hero");
-  assert.deepEqual(pickFeatured([], hot, (f) => f.ok, 4, seeded(1)).map((f) => f.id), ["b", "h1", "h2", "h3"]);
-  const many = Array.from({ length: 10 }, (_, i) => q(`m${i}`));
-  assert.ok(pickFeatured(many, hot, (f) => f.ok, 4, seeded(5)).every((f) => f.id.startsWith("m")));
 });
 
 // ---------------------------------------------------------------- on-demand suggestion check
