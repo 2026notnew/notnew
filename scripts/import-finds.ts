@@ -34,6 +34,7 @@ import { currentThemes, routeToThemed } from "../src/lib/children";
 import { modelOf } from "../src/lib/models";
 import { loadModels } from "../src/lib/models-db";
 import { loadThemes } from "../src/lib/themes-db";
+import { VOICE_BY_ID, cleanDescription, looksLikeMeta, wordCount } from "../src/lib/sourcing/voices";
 dotenv.config({ path: ".env.local" });
 
 type InboxItem = {
@@ -49,7 +50,17 @@ type InboxItem = {
   location?: unknown;
   featured?: unknown; // true = the finder suggests featuring it; Chris decides on approve
   featuredReason?: unknown; // one line on why
+  description?: unknown; // written by the finder in `voice` (src/lib/sourcing/voices.ts)
+  voice?: unknown;
 };
+
+/** The finder's own description, if it reads like one in a known voice. */
+function finderDescription(raw: InboxItem): { description: string; voice: string } | null {
+  const voice = str(raw.voice);
+  const text = cleanDescription(str(raw.description), 2400);
+  if (!VOICE_BY_ID.has(voice) || wordCount(text) < 30 || looksLikeMeta(text)) return null;
+  return { description: text, voice };
+}
 type ShopRule = { source: string; match: string[]; currency?: string; country?: string };
 type Rules = {
   usdPer: Record<string, number>;
@@ -401,6 +412,7 @@ async function main() {
       sellerText: string | null;
       suggestedFeatured: boolean;
       featuredReason: string | null;
+      written: { description: string; voice: string } | null;
     };
     const prepared: Prepared[] = [];
     const seenInFile = new Set<string>();
@@ -452,6 +464,7 @@ async function main() {
         sellerText: null,
         suggestedFeatured: raw.featured === true,
         featuredReason: raw.featured === true ? str(raw.featuredReason).replace(/\s+/g, " ").slice(0, 200) || null : null,
+        written: finderDescription(raw),
       });
     }
 
@@ -527,7 +540,8 @@ async function main() {
           `  would queue: [${p.source}${p.sourceName ? `: ${p.sourceName}` : ""}] ${p.category}${p.subcategories.length ? `>${p.subcategories.join("+")}` : ""}` +
             `${p.theme ? ` / ${p.theme}` : ""} · ${p.price ? p.price.text : "no price"}` +
             `${usd != null && p.price?.currency !== "USD" ? ` (~$${usd})` : ""} · ${p.title.slice(0, 70)}` +
-            (p.suggestedFeatured ? ` · suggested feature${p.featuredReason ? `: ${p.featuredReason}` : ""}` : ""),
+            (p.suggestedFeatured ? ` · suggested feature${p.featuredReason ? `: ${p.featuredReason}` : ""}` : "") +
+            (p.written ? ` · written by ${p.written.voice}, ${wordCount(p.written.description)} words` : ""),
         );
         continue;
       }
@@ -551,6 +565,8 @@ async function main() {
           theme: p.theme,
           suggestedFeatured: p.suggestedFeatured,
           featuredReason: p.featuredReason,
+          description: p.written?.description ?? null,
+          voice: p.written?.voice ?? null,
         };
         await prisma.queueItem.upsert({
           where: { source_externalId: { source: p.source as never, externalId: p.externalId } },
