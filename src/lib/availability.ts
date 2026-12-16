@@ -17,6 +17,21 @@ export function effectiveAvailability(find: {
 }
 
 /**
+ * Every live find before every sold or expired one, each group keeping the
+ * order it came in. Queries also sort on availability so a `take` limit keeps
+ * the live ones; this catches finds past expiresAt that nobody marked.
+ */
+export function liveFirst<T extends { availability: Availability; expiresAt: Date | null }>(finds: T[]): T[] {
+  const live: T[] = [];
+  const gone: T[] = [];
+  for (const f of finds) (effectiveAvailability(f) === "AVAILABLE" ? live : gone).push(f);
+  return [...live, ...gone];
+}
+
+/** Prisma orderBy key: the enum sorts AVAILABLE, SOLD, EXPIRED. */
+export const LIVE_FIRST = { availability: "asc" } as const;
+
+/**
  * The banner line for an unavailable find. When the listing checker saw the
  * listing go, it says what the source said ("this eBay listing has ended").
  */

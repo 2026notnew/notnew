@@ -9,6 +9,7 @@ import { getCategories } from "@/lib/categories-db";
 import { categoryPath, pathLabel } from "@/lib/categories";
 import { RADII, unitFor } from "@/lib/search";
 import { findCardSelect } from "@/lib/queries";
+import { liveFirst } from "@/lib/availability";
 import { FindCard } from "@/components/FindCard";
 import { MuteButton } from "@/components/MuteButton";
 
@@ -44,7 +45,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   ]);
   const currencies = [...FIRST.filter((c) => rates[c]), ...Object.keys(rates).filter((c) => !FIRST.includes(c)).sort()];
   const autoUnit = unitFor(viewer.country);
-  const finds = saved.map((s) => s.find);
+  const finds = liveFirst(saved.map((s) => s.find));
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
