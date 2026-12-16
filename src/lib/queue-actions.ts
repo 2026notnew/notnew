@@ -9,7 +9,7 @@ import { requireAdmin } from "@/lib/admin";
 import { cacheExternalImage, deleteImages } from "@/lib/s3";
 import { botUserId } from "@/lib/sourcing/run";
 import { chooseVoice, describeFeatured, describeFind } from "@/lib/sourcing/describe";
-import { eraLabel } from "@/lib/sourcing/voices";
+import { findDataFrom } from "@/lib/queue-find";
 import { STARTER_SEARCHES } from "@/lib/sourcing/starter-searches";
 
 // --- The daily finds queue (ADMIN only) ---
@@ -45,39 +45,14 @@ export async function approveQueueItem(formData: FormData): Promise<void> {
   ]);
 
   const find = await prisma.find.create({
-    data: {
-      url: item.url,
-      title: item.title,
+    data: findDataFrom(item, {
       description: written ?? "", // else written in the background, below
-      category: item.category,
-      subcategories: item.subcategories,
-      sourceSite: item.source,
-      sourceName: item.sourceName,
-      country: item.country,
-      model: item.model,
-      sellerText: item.sellerText,
-      styles: item.styles,
-      theme: item.theme,
-      price: item.priceUsd,
-      priceAmount: item.priceAmount,
-      priceCurrency: item.priceCurrency,
-      location: item.location,
-      postcode: item.postcode,
-      lat: item.lat,
-      lng: item.lng,
-      placeFrom: item.placeFrom,
-      eraTag: eraLabel(item.eraYear),
-      images: [],
-      sourceImages: [item.imageUrl, ...item.sourceImages],
-      externalId: item.externalId,
-      autoIngested: true,
-      origin: item.origin,
       status: "DRAFT",
       featured,
       featuredReason: featured ? item.featuredReason : null,
       voice: voice.id,
       submittedBy: botId,
-    },
+    }),
   });
 
   await prisma.queueItem.update({

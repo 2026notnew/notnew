@@ -24,10 +24,15 @@ import { QUEUE } from "@/lib/sourcing/config";
 import { VOICES, VOICE_BY_ID, eraLabel } from "@/lib/sourcing/voices";
 import { listedAgo, priceLine } from "@/lib/sourcing/format";
 import { descriptionsEnabled } from "@/lib/sourcing/describe";
+import { QueueBulkList, type QueueRow } from "@/components/QueueBulkList";
+import { hasFilters, parseQueueFilter, queueFilterQuery, queueWhere, type QueueFilter } from "@/lib/queue-filter";
+import { SOURCE_LABELS } from "@/lib/categories";
+import { countryName } from "@/lib/country";
 
 export const metadata: Metadata = { title: "Daily queue — NotNew" };
 
 const PAGE_SIZE = 100;
+const LIST_SIZE = 200;
 const selectClass =
   "rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-900";
 const quietButton =
@@ -49,16 +54,21 @@ function VoiceSelect({ defaultValue = "rotate" }: { defaultValue?: string }) {
 export default async function QueuePage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; origin?: string; nophoto?: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
 }) {
-  const labels = new Map((await categoryMaps()).all.map((c) => [c.key, c.label]));
+  const tree = (await categoryMaps()).all;
+  const labels = new Map(tree.map((c) => [c.key, c.label]));
   const options = await categoryOptions();
   const favorites = await favoriteCategoryKeys();
   await requireAdmin();
-  const { page: pageRaw, origin: originRaw, nophoto } = await searchParams;
+  const params = await searchParams;
+  const { page: pageRaw, origin: originRaw, nophoto } = params;
   const page = Math.max(1, Number(pageRaw) || 1);
   const show: "all" | "human" | "automated" =
     originRaw === "human" || originRaw === "automated" ? originRaw : "all";
+  const cards = params.view === "cards";
+  const filter = parseQueueFilter(params);
+  if (!cards) return <QueueListPage filter={filter} page={page} nophoto={nophoto} tree={tree} labels={labels} options={options} favorites={favorites} />;
 
   const now = new Date();
   const today = new Date(now);
@@ -93,7 +103,7 @@ export default async function QueuePage({
   ]);
 
   const pages = Math.ceil(waiting / PAGE_SIZE);
-  const qs = (n: number) => `/admin/queue?page=${n}${show === "all" ? "" : `&origin=${show}`}`;
+  const qs = (n: number) => `/admin/queue?view=cards&page=${n}${show === "all" ? "" : `&origin=${show}`}`;
   const writing = ready.some((f) => f.description === "");
   const usShare = Math.round(QUEUE.usShare * 100);
 
@@ -115,6 +125,9 @@ export default async function QueuePage({
         </div>
         <Link href="/admin/sources" className={`${quietButton} shrink-0`}>
           Searches ({searches}) →
+        </Link>
+        <Link href="/admin/queue" className={`${quietButton} shrink-0`}>
+          List view
         </Link>
       </header>
 
@@ -250,7 +263,7 @@ export default async function QueuePage({
         ).map(([key, label, n]) => (
           <Link
             key={key}
-            href={key === "all" ? "/admin/queue" : `/admin/queue?origin=${key}`}
+            href={key === "all" ? "/admin/queue?view=cards" : `/admin/queue?view=cards&origin=${key}`}
             className={`rounded-full border px-3 py-1 ${
               show === key
                 ? "border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-black"
@@ -434,5 +447,215 @@ function QueueCard({
         </div>
       </div>
     </li>
+  );
+}
+
+/** The default view: filters, then one dense list for bulk review (QueueBulkList). */
+async function QueueListPage({
+  filter,
+  page,
+  nophoto,
+  tree,
+  labels,
+  options,
+  favorites,
+}: {
+  filter: QueueFilter;
+  page: number;
+  nophoto?: string;
+  tree: { key: string; parentKey: string | null }[];
+  labels: Map<string, string>;
+  options: CategoryOption[];
+  favorites: string[];
+}) {
+  const now = new Date();
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  const where = queueWhere(filter, tree);
+
+  const [items, matching, waiting, drafts, approvedToday, skippedToday, bySource, byCountry, byCategory] = await Promise.all([
+    prisma.queueItem.findMany({
+      where,
+      // People's submissions first, then newest batch, best first.
+      orderBy: [{ origin: "asc" }, { queuedAt: "desc" }, { score: "desc" }],
+      skip: (page - 1) * LIST_SIZE,
+      take: LIST_SIZE,
+    }),
+    prisma.queueItem.count({ where }),
+    prisma.queueItem.count({ where: { status: "QUEUED" } }),
+    prisma.find.count({ where: { status: "DRAFT", queueItem: { isNot: null } } }),
+    prisma.queueItem.count({ where: { status: "APPROVED", reviewedAt: { gte: today } } }),
+    prisma.queueItem.count({ where: { status: "SKIPPED", reviewedAt: { gte: today } } }),
+    prisma.queueItem.groupBy({ by: ["source", "sourceName"], where: { status: "QUEUED" }, _count: true }),
+    prisma.queueItem.groupBy({ by: ["country"], where: { status: "QUEUED" }, _count: true }),
+    prisma.queueItem.groupBy({ by: ["category"], where: { status: "QUEUED" }, _count: true }),
+  ]);
+
+  const sources = bySource
+    .map((s) => ({
+      value: s.source === "OTHER" || s.source === "FORUMS" ? `${s.source}:${s.sourceName ?? ""}` : s.source,
+      label: s.source === "OTHER" || s.source === "FORUMS" ? s.sourceName || SOURCE_LABELS[s.source] : SOURCE_LABELS[s.source],
+      n: s._count,
+    }))
+    // eBay and the other named sites are one entry each, whatever their shop.
+    .reduce<{ value: string; label: string; n: number }[]>((acc, s) => {
+      const had = acc.find((a) => a.value === s.value);
+      if (had) had.n += s.n;
+      else acc.push(s);
+      return acc;
+    }, [])
+    .sort((a, b) => a.label.localeCompare(b.label));
+  const countries = byCountry
+    .map((c) => ({ value: c.country ?? "none", label: c.country ? countryName(c.country) : "Unknown", n: c._count }))
+    .sort((a, b) => b.n - a.n);
+  const catCounts = new Map(byCategory.map((c) => [c.category, c._count]));
+
+  const rows: QueueRow[] = items.map((q) => {
+    const era = eraLabel(q.eraYear);
+    const ago = listedAgo(q.listedAt, now);
+    return {
+      id: q.id,
+      title: q.title,
+      url: q.url,
+      imageUrl: q.imageUrl,
+      human: q.origin === "HUMAN",
+      price: priceLine(q.priceUsd, q.priceText),
+      source: sourceLabel(q.source, q.sourceName, q.url),
+      category: q.category,
+      categoryLabel: [labels.get(q.category) ?? q.category, ...q.subcategories.map(childLabel)].join(" › "),
+      country: q.country,
+      meta: [era, ago && `listed ${ago}`, q.sourceImages.length > 0 && `${q.sourceImages.length + 1} photos`, q.theme]
+        .filter(Boolean)
+        .join(" · "),
+      suggestedFeatured: q.suggestedFeatured,
+      featuredReason: q.featuredReason,
+      description: q.description ? `${VOICE_BY_ID.get(q.voice ?? "")?.name ?? "Finder"}: ${q.description}` : null,
+    };
+  });
+
+  const pages = Math.ceil(matching / LIST_SIZE);
+  const field = "rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-900";
+
+  return (
+    <main className="mx-auto max-w-7xl px-4 py-6">
+      <header className="mb-4 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <Link href="/admin" className="text-sm text-zinc-500 hover:underline">
+            ← Moderation
+          </Link>
+          <h1 className="mt-1 text-2xl font-black tracking-tight">Daily queue</h1>
+          <p className="mt-1 text-sm text-zinc-500">
+            {`${waiting.toLocaleString("en-US")} to review · ${approvedToday} approved and ${skippedToday} rejected today. `}
+            Approve and Feature post right away, with the finder&apos;s write-up or a plain line you can edit on the find&apos;s page.
+          </p>
+        </div>
+        <div className="flex shrink-0 gap-2">
+          <Link href="/admin/queue?view=cards" className={quietButton}>
+            Card view{drafts ? ` (${drafts} drafts to post)` : ""}
+          </Link>
+          <Link href="/admin/sources" className={quietButton}>
+            Searches →
+          </Link>
+        </div>
+      </header>
+
+      {nophoto && (
+        <div role="alert" className="mb-4 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-300">
+          <strong>Not posted: “{nophoto}” has no photo.</strong> {NO_PHOTO_MSG}
+        </div>
+      )}
+
+      <form method="get" className="mb-4 flex flex-wrap items-end gap-2 rounded-lg border border-zinc-200 p-3 text-xs dark:border-zinc-800">
+        <label className="flex flex-col gap-1">
+          From
+          <select name="origin" defaultValue={filter.origin ?? ""} className={field}>
+            <option value="">Everyone</option>
+            <option value="human">Human</option>
+            <option value="automated">Automated</option>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1">
+          Source
+          <select name="source" defaultValue={filter.source ?? ""} className={`${field} max-w-[14rem]`}>
+            <option value="">Any source</option>
+            {sources.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label} ({s.n})
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1">
+          Category
+          <select name="category" defaultValue={filter.category ?? ""} className={`${field} max-w-[14rem]`}>
+            <option value="">Any category</option>
+            {options.map((o) => (
+              <option key={o.key} value={o.key}>
+                {o.label}
+                {catCounts.get(o.key) ? ` (${catCounts.get(o.key)})` : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1">
+          Country
+          <select name="country" defaultValue={filter.country ?? ""} className={field}>
+            <option value="">Anywhere</option>
+            {countries.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label} ({c.n})
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1">
+          Price $
+          <span className="flex items-center gap-1">
+            <input name="min" type="number" min={0} defaultValue={filter.min} placeholder="min" className={`${field} w-20`} />
+            –
+            <input name="max" type="number" min={0} defaultValue={filter.max} placeholder="max" className={`${field} w-20`} />
+          </span>
+        </label>
+        <label className="flex flex-col gap-1">
+          Suggested feature
+          <select name="feat" defaultValue={filter.feat ?? ""} className={field}>
+            <option value="">Either</option>
+            <option value="yes">Suggested</option>
+            <option value="no">Not suggested</option>
+          </select>
+        </label>
+        <button className="rounded-md bg-zinc-900 px-3 py-1.5 font-semibold text-white dark:bg-white dark:text-black">Filter</button>
+        {(hasFilters(filter) || filter.origin) && (
+          <Link href="/admin/queue" className="px-2 py-1.5 text-zinc-500 hover:underline">
+            Clear
+          </Link>
+        )}
+        <span className="ml-auto self-center text-zinc-500">{matching.toLocaleString("en-US")} match</span>
+      </form>
+
+      <QueueBulkList rows={rows} filter={filter} matching={matching} options={options} favorites={favorites} />
+
+      {pages > 1 && (
+        <nav className="mt-4 flex items-center justify-between text-sm">
+          {page > 1 ? (
+            <Link href={queueFilterQuery(filter, { page: page - 1 })} className="hover:underline">
+              ← Newer
+            </Link>
+          ) : (
+            <span />
+          )}
+          <span className="text-zinc-500">
+            Page {page} of {pages}
+          </span>
+          {page < pages ? (
+            <Link href={queueFilterQuery(filter, { page: page + 1 })} className="hover:underline">
+              Older →
+            </Link>
+          ) : (
+            <span />
+          )}
+        </nav>
+      )}
+    </main>
   );
 }
