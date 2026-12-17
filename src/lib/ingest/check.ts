@@ -204,6 +204,20 @@ async function shopVerdict(find: Find): Promise<Verdict & { viaBrowser?: boolean
   );
 }
 
+/** What the source says about one listing, with no database writes. */
+export async function sourceVerdict(
+  find: Pick<Find, "sourceSite" | "url" | "externalId" | "title" | "price" | "location" | "images" | "sourceImages">,
+): Promise<Verdict & { viaBrowser?: boolean }> {
+  const f = find as Find;
+  return f.sourceSite === "CRAIGSLIST"
+    ? craigslistVerdict(f)
+    : f.sourceSite === "EBAY"
+      ? ebayVerdict(f)
+      : f.sourceSite === "ETSY"
+        ? etsyVerdict(f)
+        : shopVerdict(f);
+}
+
 /** Search the posting's region for the same item, relisted. */
 async function findRelisting(find: Find): Promise<SearchResult | null> {
   const posting = parseCraigslistUrl(find.url);
@@ -246,14 +260,7 @@ export async function checkFind(find: Find): Promise<CheckResult> {
       return { outcome: "skipped" };
     }
 
-    const verdict: Verdict & { viaBrowser?: boolean } =
-      find.sourceSite === "CRAIGSLIST"
-        ? await craigslistVerdict(find)
-        : find.sourceSite === "EBAY"
-          ? await ebayVerdict(find)
-          : find.sourceSite === "ETSY"
-            ? await etsyVerdict(find)
-            : await shopVerdict(find);
+    const verdict = await sourceVerdict(find);
 
     // Blocked, or a real answer either way: keep the Sources badge current.
     if (verdict.state !== "unknown" || verdict.blocked) {
