@@ -9,9 +9,12 @@ import {
   classifyEbayItem,
   classifyEtsyListing,
   classifyShopifyProduct,
+  classifyShopifySecondOpinion,
   classifyShopPage,
   ebayItemPath,
   etsyListingId,
+  isShopifyPage,
+  SHOPIFY_UNAVAILABLE,
   parseCraigslistUrl,
   parseSearchResults,
   pickRelisting,
@@ -197,11 +200,22 @@ async function shopVerdict(find: Find): Promise<Verdict & { viaBrowser?: boolean
       classifyShopifyProduct(status, json(body)),
     );
   }
-  return fetchOrBrowser(
+  let shopify = false;
+  const page = await fetchOrBrowser(
     find.url,
     { "User-Agent": SHOP_UA, Accept: "text/html,application/xhtml+xml", "Accept-Language": "en-US,en;q=0.9" },
-    (status, body, finalUrl) => classifyShopPage(status, find.url, finalUrl, body, rules),
+    (status, body, finalUrl) => {
+      shopify = isShopifyPage(body);
+      return classifyShopPage(status, find.url, finalUrl, body, rules);
+    },
   );
+  // A Shopify page that loaded but doesn't say: ask its product JSON.
+  const secondJs = page.state === "unknown" && !page.blocked && shopify ? shopifyProductJs(find.url) : null;
+  if (!secondJs) return page;
+  await sleep(SHOP_GAP_MS);
+  const res = await request(secondJs, { headers: { "User-Agent": SHOP_UA, Accept: "application/json" } });
+  const second = res && classifyShopifySecondOpinion(res.status, json(res.body));
+  return { ...(second ?? page), viaBrowser: page.viaBrowser };
 }
 
 /** What the source says about one listing, with no database writes. */
@@ -432,6 +446,8 @@ export async function sweepListings(): Promise<SweepResult> {
     lastAsked[host] = Date.now();
 
     const r = await checkFind(find);
+    // A check can make a second request, so the gap counts from its end.
+    lastAsked[host] = Date.now();
     result.checked++;
     if (r.viaBrowser) result.viaBrowser++;
     const h = (result.byHost[host] ??= { answered: 0, refused: 0, unclear: 0 });
@@ -448,7 +464,7 @@ export async function sweepListings(): Promise<SweepResult> {
       skipped: 0,
     });
     tally[r.outcome]++;
-    if (r.outcome === "gone" || r.outcome === "relisted" || r.note === "error") {
+    if (r.outcome === "gone" || r.outcome === "relisted" || r.note === "error" || r.note === SHOPIFY_UNAVAILABLE) {
       result.notes.push(`${src} ${find.id} "${find.title.slice(0, 60)}": ${r.note ?? r.outcome}`);
     }
 

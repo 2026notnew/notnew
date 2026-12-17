@@ -1187,6 +1187,20 @@ test("shop page: microdata availability in merchant-feed spelling", () => {
   assert.equal(classifyShopPage(200, url, url, m("maybe")).state, "unknown");
 });
 
+import { classifyShopifySecondOpinion, isShopifyPage, SHOPIFY_UNAVAILABLE } from "../src/lib/ingest/listing-status.ts";
+
+test("shopify second opinion: only 'available: true' settles an unclear page", () => {
+  assert.equal(isShopifyPage('<link href="//cdn.shopify.com/s/files/1/a.css">'), true);
+  assert.equal(isShopifyPage('<script>Shopify.shop = "x.myshopify.com";</script>'), true);
+  assert.equal(isShopifyPage("<p>We moved from Shopify to our own site</p>"), false);
+  assert.deepEqual(classifyShopifySecondOpinion(200, { available: true }), { state: "live" });
+  // Reported, never marked gone.
+  assert.deepEqual(classifyShopifySecondOpinion(200, { available: false }), { state: "unknown", why: SHOPIFY_UNAVAILABLE });
+  // The page itself loaded, so a missing or refused JSON changes nothing.
+  for (const status of [404, 403, 429, 500]) assert.equal(classifyShopifySecondOpinion(status, null), null);
+  assert.equal(classifyShopifySecondOpinion(200, {}), null);
+});
+
 import { parseSearch, regionCountries, searchWords, toUsd, hasFilters } from "../src/lib/search.ts";
 
 test("search: words, phrases and wildcards", () => {

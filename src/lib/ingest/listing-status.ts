@@ -545,3 +545,23 @@ export function classifyShopifyProduct(status: number, body: unknown): Verdict {
   if (av === false) return { state: "gone", reason: "SOLD_OUT" };
   return { state: "unknown", why: "no availability in product JSON" };
 }
+
+/** Does the page say it runs on Shopify? (theme assets or the storefront's own script) */
+export function isShopifyPage(html: string): boolean {
+  return /\/\/cdn\.shopify\.com\/|\bShopify\.(?:shop|theme)\s*=/.test(html);
+}
+
+export const SHOPIFY_UNAVAILABLE = "Shopify JSON says unavailable";
+
+/**
+ * Second opinion for a Shopify page that loaded but didn't state availability:
+ * its /products/<handle>.js. Only a "true" settles it. "false" is reported for
+ * a person to look at, and a 404 or refusal here says nothing, because the
+ * listing's own page did load. Null means keep the page's verdict.
+ */
+export function classifyShopifySecondOpinion(status: number, body: unknown): Verdict | null {
+  const v = classifyShopifyProduct(status, body);
+  if (v.state === "live") return v;
+  if (v.state === "gone" && v.reason === "SOLD_OUT") return { state: "unknown", why: SHOPIFY_UNAVAILABLE };
+  return null;
+}
