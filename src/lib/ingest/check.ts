@@ -210,7 +210,8 @@ async function shopVerdict(find: Find): Promise<Verdict & { viaBrowser?: boolean
     },
   );
   // A Shopify page that loaded but doesn't say: ask its product JSON.
-  const secondJs = page.state === "unknown" && !page.blocked && shopify ? shopifyProductJs(find.url) : null;
+  if (page.state !== "unknown" || page.blocked || !shopify) return page;
+  const secondJs = shopifyProductJs(find.url);
   if (!secondJs) return page;
   await sleep(SHOP_GAP_MS);
   // Shops that refused Node's fetch for the page refuse it for the JSON too.
@@ -218,7 +219,10 @@ async function shopVerdict(find: Find): Promise<Verdict & { viaBrowser?: boolean
     classifyShopifyProduct(status, json(body)),
   );
   const second = shopifySecondOpinion(js2);
-  return { ...(second ?? page), viaBrowser: page.viaBrowser || (second ? js2.viaBrowser : undefined) };
+  if (second) return { ...second, viaBrowser: page.viaBrowser || js2.viaBrowser };
+  // Said in the pass report, so an unclear Shopify shop shows why the JSON didn't settle it.
+  const jsWhy = js2.state === "unknown" ? js2.why : js2.state === "gone" && js2.reason === "NOT_FOUND" ? "HTTP 404" : js2.state;
+  return { ...page, why: `${page.why}; Shopify JSON ${jsWhy}` };
 }
 
 /** What the source says about one listing, with no database writes. */
