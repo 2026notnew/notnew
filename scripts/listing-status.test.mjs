@@ -1201,6 +1201,17 @@ test("shopify second opinion: only 'available: true' settles an unclear page", (
   assert.equal(classifyShopifySecondOpinion(200, {}), null);
 });
 
+import { shopifySecondOpinion } from "../src/lib/ingest/listing-status.ts";
+
+test("shopify second opinion over an answer fetched as Chrome", () => {
+  assert.deepEqual(shopifySecondOpinion({ state: "live" }), { state: "live" });
+  assert.deepEqual(shopifySecondOpinion({ state: "gone", reason: "SOLD_OUT" }), { state: "unknown", why: SHOPIFY_UNAVAILABLE });
+  // Still refused after the Chrome retry, or sent to another site: keep the page's verdict.
+  assert.equal(shopifySecondOpinion({ state: "unknown", why: "HTTP 403", blocked: true }), null);
+  assert.equal(shopifySecondOpinion({ state: "unknown", why: "redirected to example.com", blocked: true }), null);
+  assert.equal(shopifySecondOpinion({ state: "gone", reason: "NOT_FOUND" }), null);
+});
+
 import { parseSearch, regionCountries, searchWords, toUsd, hasFilters } from "../src/lib/search.ts";
 
 test("search: words, phrases and wildcards", () => {

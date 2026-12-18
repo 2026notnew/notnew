@@ -560,7 +560,11 @@ export const SHOPIFY_UNAVAILABLE = "Shopify JSON says unavailable";
  * listing's own page did load. Null means keep the page's verdict.
  */
 export function classifyShopifySecondOpinion(status: number, body: unknown): Verdict | null {
-  const v = classifyShopifyProduct(status, body);
+  return shopifySecondOpinion(classifyShopifyProduct(status, body));
+}
+
+/** The same rule over an already-judged product JSON answer. */
+export function shopifySecondOpinion(v: Verdict): Verdict | null {
   if (v.state === "live") return v;
   if (v.state === "gone" && v.reason === "SOLD_OUT") return { state: "unknown", why: SHOPIFY_UNAVAILABLE };
   return null;

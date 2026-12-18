@@ -9,7 +9,7 @@ import {
   classifyEbayItem,
   classifyEtsyListing,
   classifyShopifyProduct,
-  classifyShopifySecondOpinion,
+  shopifySecondOpinion,
   classifyShopPage,
   ebayItemPath,
   etsyListingId,
@@ -213,9 +213,12 @@ async function shopVerdict(find: Find): Promise<Verdict & { viaBrowser?: boolean
   const secondJs = page.state === "unknown" && !page.blocked && shopify ? shopifyProductJs(find.url) : null;
   if (!secondJs) return page;
   await sleep(SHOP_GAP_MS);
-  const res = await request(secondJs, { headers: { "User-Agent": SHOP_UA, Accept: "application/json" } });
-  const second = res && classifyShopifySecondOpinion(res.status, json(res.body));
-  return { ...(second ?? page), viaBrowser: page.viaBrowser };
+  // Shops that refused Node's fetch for the page refuse it for the JSON too.
+  const js2 = await fetchOrBrowser(secondJs, { "User-Agent": SHOP_UA, Accept: "application/json" }, (status, body) =>
+    classifyShopifyProduct(status, json(body)),
+  );
+  const second = shopifySecondOpinion(js2);
+  return { ...(second ?? page), viaBrowser: page.viaBrowser || (second ? js2.viaBrowser : undefined) };
 }
 
 /** What the source says about one listing, with no database writes. */
