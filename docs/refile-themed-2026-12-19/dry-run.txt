@@ -1,0 +1,53 @@
+SCIENTIFIC_INSTRUMENTS (scientific instruments): 12 finds, 0 queue items
+    [SCIENCE_TECHNOLOGY] SOMSO anatomical viper head model
+    [SCIENCE_TECHNOLOGY] Large grey marble apothecary mortar
+    [SCIENCE_TECHNOLOGY] Vintage German anatomical model
+    [SCIENCE_TECHNOLOGY] Early apothecary cabinet
+    [SCIENCE_TECHNOLOGY] Amber apothecary jar
+    [SCIENCE_TECHNOLOGY] Plaster anatomical model of a white rabbit
+    [SCIENCE_TECHNOLOGY] Nérée Boubée polychrome anatomical model c.1930
+    [SCIENCE_TECHNOLOGY] Twelve antique apothecary bottles
+    [SCIENCE_TECHNOLOGY] 19th century anatomical torso with removable organs
+    [SCIENCE_TECHNOLOGY] 19th century treen apothecary's double measure
+    [SCIENCE_TECHNOLOGY] Old apothecary cabinet
+    [SCIENCE_TECHNOLOGY] Set of 9 Victorian apothecary storage jars
+SPORTS_FISHING (fishing tackle): 7 finds, 0 queue items
+    [SPORTS] Heddon Abbey & Imbrie Nickel Plate King Stanley
+    [SPORTS] Heddon Great Vamp 7540, 9PAS Allen Stripey Color - Tough 6" Length
+    [SPORTS] 1926 SOUTH BEND BAIT COMPANY Antique Fishing Lure CATALOG
+    [SPORTS] Heddon River Runt Spook Go-Deeper D-9110 BP Blue Pearl Color with Box/Catalog
+    [SPORTS] WEEDLESS HARDWARE • ANTIQUE TOM BAIT COMPANY TOP-RUNNING GIZMO Fishing Lure with
+    [SPORTS] PRETZ-L-LURE • THE SIDEWINDER Mechanical Fishing Lure from AN-O-MATED LURE COMPA
+    [SPORTS] Heddon King Basser 8550, 2M White/Red Gills Color
+DESIGN_TABLEWARE_BARWARE (barware): 8 finds, 0 queue items
+    [DESIGN_TABLEWARE] Silver tomato ice bucket, Italy 1960
+    [DESIGN_TABLEWARE] Guzzini ball-shaped ice bucket, 1970s
+    [DESIGN_TABLEWARE] Ettore Sottsass "Mela" ice bucket for Rinnovel, 1960s
+    [DESIGN_TABLEWARE] Teghini Firenze silver-plated apple ice bucket, 1970
+    [DESIGN_TABLEWARE] Ceramic sailor decanter
+    [DESIGN_TABLEWARE] Ettore Sottsass "Mela" ice bucket for Rinnovel, 1960
+    [DESIGN_TABLEWARE] Hans Turnwald Freddotherm apple ice bucket, 1970s
+    [DESIGN_TABLEWARE] Blue glass and metal ice bucket, Italy
+ART_SCULPTURE (sculpture): 1 finds, 0 queue items
+    [ART] Small bust of a lady on marble base
+ART_PRINTS (prints): 2 finds, 0 queue items
+    [ART] Bessie Pease Gutmann portrait print
+    [ART] Jerzy Pietrewicz Signed Lithograph 'Stol', 1977
+LIGHTING_FLOOR_LAMPS (floor lamp): 1 finds, 0 queue items
+    [LIGHTING] Hans-Agne Jakobsson Fringe G-109 floor lamp
+CERAMICS_ARNE_BANG (arne bang): 2 finds, 0 queue items
+    [CERAMICS_SCANDINAVIAN_CERAMICS] Arne Bang stoneware vase, AB188
+    [CERAMICS_SCANDINAVIAN_CERAMICS] Arne Bang fluted stoneware bowl
+ART_PAINTINGS (paintings): 5 finds, 0 queue items
+    [ART] Large old landscape oil painting
+    [ART] Angus Winneke watercolour, Arcadia
+    [ART] Antique oval bentwood box with folk painting
+    [ART] Charles Sim Mottram, High Tide off Trebar with shipwreck, watercolor
+    [ART] W.J. Wadham watercolour, Tasmanian river view c.1890
+SPORTS_CYCLING_COMPONENTS (bicycle components): 1 finds, 2 queue items
+    [SPORTS_CYCLING] Bic. Priori Campagnolo Detto Pietro wool jersey by Castelli
+    [SPORTS_CYCLING] Pinarello Dogma 65.1 Think 2 Campagnolo Super Record EPS Road Bike - 2014, 51.5c
+    [SPORTS_CYCLING] 2005 Moots Vamoots titanium road bike, Campagnolo, 54cm
+WATCHES_PATEK (patek philippe): 0 finds, 1 queue items
+    [WATCHES] 1970s Patek Philippe Ladies Ellipse 18K WG (Ref. 4217/1) Blue "Sigma" Dial
+42 items would move (dry run)
