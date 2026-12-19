@@ -1,0 +1,54 @@
+{
+ "finds_considered": 509,
+ "moved": 100,
+ "moved_out": {
+  "GAMES_TOYS": 3,
+  "FURNITURE_STORAGE": 1,
+  "ARCADE_PINBALL": 1,
+  "HOME_DECOR_DECORATIVE_OBJECTS": 2,
+  "PETROLIANA": 2,
+  "MUSIC_INSTRUMENTS": 1,
+  "SIGNS": 3,
+  "ADVERTISING": 8,
+  "SPORTS_CYCLING_VINTAGE_BICYCLES": 1,
+  "AUTOMOTIVE_AUTOMOBILIA": 1,
+  "SPORTS": 1,
+  "TRIBAL_ART": 1,
+  "CURIOSITIES": 1,
+  "NAUTICAL": 1,
+  "SCIENCE_MEDICAL": 3,
+  "SCIENTIFIC_INSTRUMENTS": 1
+ },
+ "pulled_in_from": {
+  "SCIENTIFIC_INSTRUMENTS": 8,
+  "CURIOSITIES": 5,
+  "SILVER_METALWARE": 5,
+  "FURNITURE_SEATING": 1,
+  "HOME_DECOR_DECORATIVE_OBJECTS": 1,
+  "ADVERTISING": 1
+ },
+ "stay_at_parent": 7,
+ "created": [
+  "Woodworking",
+  "Automotive & Garage",
+  "Blacksmith & Farrier",
+  "Hardware & Locks"
+ ],
+ "waiting_for_a_find": [],
+ "queued": 8,
+ "tree": [
+  "- Tools & Garage — 478 (7 directly)",
+  "  - Automotive & Garage — 7",
+  "  - Blacksmith & Farrier — 3",
+  "  - Catalogs & Literature — 2",
+  "  - Hardware & Locks — 4",
+  "  - Measuring & Layout — 39",
+  "  - Metalworking & Machinist — 9",
+  "  - Tool Storage — 18",
+  "  - Woodworking — 389 (11 directly)",
+  "    - Braces & Drills — 20",
+  "    - Chisels & Edge Tools — 19",
+  "    - Planes — 298",
+  "    - Saws — 41"
+ ]
+}

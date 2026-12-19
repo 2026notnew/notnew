@@ -31,7 +31,7 @@ search), not categories. Inside a type, makers and series nest under it
 
 Art & Posters · Books, Maps & Comics · Clothing & Jewelry · Collectibles ·
 Electronics · Home & Design · Militaria · Motoring · Musical Instruments ·
-Photography · Records & Media · Science & Technology · Sports · Tools · Toys & Games ·
+Photography · Records & Media · Science & Technology · Sports · Tools & Garage · Toys & Games ·
 Watches & Clocks. The subs and the reasoning are in the "notnew category map v2"
 doc; scripts/category-map-v2.py holds the exact tree and the word rules that placed
 every find, and docs/category-map-v2/ the dry-run report.
@@ -42,6 +42,20 @@ every find, and docs/category-map-v2/ the dry-run report.
   Memorabilia. A format sub exists once a find lands in it. Movie genre is a
   filter. Players, decks and Walkmans stay in Electronics
   (scripts/category-records-media.py).
+- Tools & Garage (key `GARAGE_TOOLS`, renamed 12/19) is by trade: Woodworking
+  (Planes, Saws, Chisels & Edge Tools, Braces & Drills; cooper's, wheelwright's
+  and chairmaker's tools at Woodworking itself), Metalworking & Machinist,
+  Automotive & Garage, Blacksmith & Farrier, Measuring & Layout, Tool Storage,
+  Hardware & Locks, Catalogs & Literature. Maker, era and material are filters;
+  salesman sample and miniature are tags. If it fixes, makes or measures, it's
+  Tools & Garage; if it held, pumped, sold or advertised fuel or oil, it's
+  Motoring › Petroliana. A vehicle-specific tool kit stays with the vehicle
+  (Motoring › Parts & Automobilia; railroad locks and keys in Motoring › Rail).
+  Bench gear goes with its trade. Micrometers, verniers, dial indicators, height
+  and thickness gauges go to Machinist; rules, levels and squares to Measuring &
+  Layout. Pocket knives go to Collectibles › Knives, and tool-brand signs and
+  displays to Collectibles › Advertising & Signs. Leatherworking waits for about
+  15 finds (scripts/category-tools-garage.py).
 - Tiebreakers: an advertising poster is Art & Posters › Posters › Advertising; a
   pedal car or toy vehicle is Toys & Games; a WWII motorcycle is Motoring; a
   service flight jacket is Militaria, a civilian one Clothing; a signed record is
