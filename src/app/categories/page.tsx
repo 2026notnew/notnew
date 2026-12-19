@@ -21,7 +21,11 @@ export default async function CategoriesIndexPage() {
         Every NotNew vertical, curated to the same standard.
       </p>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {/* Down one column, then the next: an alphabetical list reads top to bottom (16 parents, two columns of 8). */}
+      <div
+        style={{ "--rows": Math.ceil(top.length / 2) } as React.CSSProperties}
+        className="grid grid-cols-1 gap-4 sm:grid-flow-col sm:grid-cols-2 sm:[grid-template-rows:repeat(var(--rows),auto)]"
+      >
         {top.map((c) => {
           const kids = all.filter((k) => k.parentKey === c.key);
           return (

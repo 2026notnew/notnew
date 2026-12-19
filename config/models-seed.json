@@ -46,7 +46,7 @@
     { "slug": "compacts", "label": "Compacts", "keywords": ["cm", "mini zoom", "minilux", "point & shoot"] },
     { "slug": "lenses", "label": "Lenses", "keywords": ["summaron", "elmar", "summicron", "summilux", "elmarit", "noctilux", "summar", "lens"] }
   ],
-  "CAMERAS_ROLLEI": [
+  "CAMERAS": [
     { "slug": "rolleiflex", "label": "Rolleiflex", "keywords": ["rolleiflex"] },
     { "slug": "rolleicord", "label": "Rolleicord", "keywords": ["rolleicord"] },
     { "slug": "rollei-35", "label": "Rollei 35", "keywords": ["rollei 35", "rollei 35af", "rollei 35s", "rollei 35t"] }
