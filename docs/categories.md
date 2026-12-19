@@ -31,12 +31,17 @@ search), not categories. Inside a type, makers and series nest under it
 
 Art & Posters · Books, Maps & Comics · Clothing & Jewelry · Collectibles ·
 Electronics · Home & Design · Militaria · Motoring · Musical Instruments ·
-Photography · Records · Science & Technology · Sports · Tools · Toys & Games ·
+Photography · Records & Media · Science & Technology · Sports · Tools · Toys & Games ·
 Watches & Clocks. The subs and the reasoning are in the "notnew category map v2"
 doc; scripts/category-map-v2.py holds the exact tree and the word rules that placed
 every find, and docs/category-map-v2/ the dry-run report.
 
 - Bicycles sit under Motoring and Furniture under Home & Design, for now.
+- Records & Media (key `MUSIC_RECORDS`, renamed 12/19) is by format first: Vinyl
+  (with the genre subs under it), Tapes, CDs, VHS, Laserdisc & Film, and Music
+  Memorabilia. A format sub exists once a find lands in it. Movie genre is a
+  filter. Players, decks and Walkmans stay in Electronics
+  (scripts/category-records-media.py).
 - Tiebreakers: an advertising poster is Art & Posters › Posters › Advertising; a
   pedal car or toy vehicle is Toys & Games; a WWII motorcycle is Motoring; a
   service flight jacket is Militaria, a civilian one Clothing; a signed record is
