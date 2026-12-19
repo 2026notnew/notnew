@@ -1,7 +1,7 @@
 /**
  * Writes a find's description in one of the voices in voices.ts. One short
- * model call, made only when you approve a find (or ask for a rewrite), never
- * for the whole queue. Without ANTHROPIC_API_KEY, or if a call fails, the
+ * model call per item: when it's imported into the queue (describeQueued), when
+ * you approve one that has none, or when you ask for a rewrite. Without ANTHROPIC_API_KEY, or if a call fails, the
  * find gets a plain one-line description you can edit before posting.
  */
 import Anthropic, { BadRequestError } from "@anthropic-ai/sdk";
@@ -18,6 +18,7 @@ import {
   plainDescription,
   isPlainDescription,
   rotateVoice,
+  eraLabel,
   wordCount,
   FEATURED_MIN_WORDS,
   type FindFacts,
@@ -234,4 +235,95 @@ export async function redescribe(findId: string): Promise<"written" | "failed"> 
     prisma.find.updateMany({ where: { id: findId, description: find.description }, data: { description: text, voice: voice.id } }),
   ]);
   return "written";
+}
+
+/**
+ * Descriptions for queued items, written when they're imported so the queue
+ * and the bulk approver show real text. Approve keeps an item's description
+ * (approveQueueItem in queue-actions.ts). Covers every QUEUED item with none
+ * yet, so an item whose call failed last run is tried again on the next one;
+ * a failed call leaves it empty, and Approve falls back as before.
+ */
+export async function describeQueued(opts: { limit?: number; concurrency?: number; log?: (line: string) => void } = {}): Promise<{ written: number; failed: number }> {
+  const tally = { written: 0, failed: 0 };
+  if (!descriptionsEnabled()) return tally;
+  const items = await prisma.queueItem.findMany({
+    where: { status: "QUEUED", description: null },
+    orderBy: { queuedAt: "desc" },
+    take: opts.limit ?? 500,
+    include: { categoryRef: { select: { label: true } } },
+  });
+  if (!items.length) return tally;
+  // Spread the voices: count what posted finds and earlier queue texts use, then
+  // hand each item the least used one so a big import doesn't all get the same author.
+  const [finds, queued] = await Promise.all([
+    prisma.find.groupBy({ by: ["voice"], where: { voice: { in: VOICES.map((v) => v.id) } }, _count: { _all: true } }),
+    prisma.queueItem.groupBy({ by: ["voice"], where: { status: "QUEUED", description: { not: null }, voice: { in: VOICES.map((v) => v.id) } }, _count: { _all: true } }),
+  ]);
+  const usage = new Map<string, number>();
+  for (const c of [...finds, ...queued]) usage.set(c.voice ?? "", (usage.get(c.voice ?? "") ?? 0) + c._count._all);
+
+  let next = 0;
+  const worker = async () => {
+    for (let i = next++; i < items.length; i = next++) {
+      const q = items[i];
+      const voice = rotateVoice(usage);
+      usage.set(voice.id, (usage.get(voice.id) ?? 0) + 1);
+      const { text, written } = await writeQueueDescription(q, voice);
+      if (!written) {
+        tally.failed++;
+        opts.log?.(`  description failed, will retry next run: ${q.title.slice(0, 60)}`);
+        continue;
+      }
+      // Only fill a blank: an item approved or written meanwhile is left alone.
+      const r = await prisma.queueItem.updateMany({ where: { id: q.id, status: "QUEUED", description: null }, data: { description: text, voice: voice.id } });
+      if (r.count) tally.written++;
+    }
+  };
+  await Promise.all(Array.from({ length: opts.concurrency ?? 4 }, worker));
+  return tally;
+}
+
+type QueueFacts = {
+  title: string; category: string; categoryRef: { label: string } | null; source: SourceSite; url: string; sourceName: string | null;
+  eraYear: number | null; priceUsd: number | null; location: string | null; priceText: string | null; sellerText: string | null; imageUrl: string;
+};
+
+/** One queued item's description in `voice`; writes nothing. */
+export function writeQueueDescription(q: QueueFacts, voice: Voice) {
+  const facts = factsOf({
+    title: q.title,
+    category: q.category,
+    categoryLabel: q.categoryRef?.label,
+    sourceSite: q.source,
+    url: q.url,
+    sourceName: q.sourceName,
+    eraTag: eraLabel(q.eraYear),
+    price: q.priceUsd,
+    location: q.location,
+    priceText: q.priceText,
+    sellerText: q.sellerText,
+  });
+  return writeDescription(facts, voice, q.imageUrl || null);
+}
+
+/**
+ * A fresh description for the edit page's Generate / Regenerate button. It
+ * writes nothing: the text goes into the form, and saving the form keeps it.
+ */
+export async function draftDescription(findId: string): Promise<{ text: string; voice: string } | null> {
+  const find = await prisma.find.findUnique({
+    where: { id: findId },
+    include: {
+      queueItem: { select: { priceText: true, imageUrl: true, sellerText: true } },
+      categoryRef: { select: { label: true } },
+    },
+  });
+  if (!find || !descriptionsEnabled()) return null;
+  const voice = await chooseVoice(find.voice);
+  const facts = factsOf({ ...find, categoryLabel: find.categoryRef.label, priceText: find.queueItem?.priceText ?? null, sellerText: find.sellerText ?? find.queueItem?.sellerText ?? null });
+  const photo = find.images[0] ?? find.sourceImages[0] ?? find.queueItem?.imageUrl ?? null;
+  const earlier = find.description && !looksLikeMeta(find.description) && !isPlainDescription(find.description) ? find.description : null;
+  const { text, written } = await writeDescription(facts, voice, photo, find.featured ? { earlier } : undefined);
+  return written ? { text, voice: voice.id } : null;
 }
