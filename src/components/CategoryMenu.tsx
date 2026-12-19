@@ -43,8 +43,8 @@ export function CategoryMenu({ categories, favorites = [] }: { categories: Item[
       </button>
 
       {open && (
-        // 33 families don't fit a laptop screen in one column: two columns, favorites
-        // as chips, and the list scrolls inside the menu if the window is short anyway.
+        // Two columns read down (8 and 8 of the 16 parents), favorites as chips on top,
+        // and the list scrolls inside the menu if the window is short anyway.
         <div
           role="menu"
           style={{ maxHeight: "calc(100dvh - 5rem)" }}

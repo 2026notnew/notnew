@@ -1,0 +1,214 @@
+# Category map v2: dry run
+
+Approved finds per category after the move (12399 in all). New: *. Alphabetical, as the site shows them.
+
+- Art & Posters — 2305 (45 directly)
+  - Folk & Outsider Art — 70
+  - Paintings — 45
+  - Photographs * — 8
+  - Posters — 1913 (363 directly)
+    - Advertising — 275
+    - Aviation — 451
+    - Exhibitions — 99
+    - Film — 187
+    - Motor Racing — 92
+    - Music — 20
+    - Political — 55
+    - Sports — 50
+    - Travel — 321
+  - Sculpture — 59
+  - Works on Paper & Prints — 165 (113 directly)
+    - Japanese Woodblock — 52
+- Books, Maps & Comics — 1028 (55 directly)
+  - Comics — 235 (21 directly)
+    - DC — 48 (40 directly)
+      - Batman — 8
+    - Golden Age & Other Publishers — 28
+    - Marvel — 138 (77 directly)
+      - Amazing Spider-Man — 10
+      - Fantastic Four — 18
+      - Strange Tales — 5
+      - X-Men — 28
+  - Ephemera & Autographs — 89
+  - Maps & Globes — 416 (205 directly)
+    - Antique Maps — 194
+    - Globes — 17
+  - Rare Books — 233
+- Clothing & Jewelry — 328
+  - Bags & Accessories * — 25
+  - Children’s * — 3
+  - Jewelry — 101 (51 directly)
+    - Rings — 50
+  - Men’s * — 16
+  - Unisex * — 99 (34 directly)
+    - Outerwear * — 28
+    - Tops * — 20
+    - Workwear * — 17
+  - Women’s * — 84 (8 directly)
+    - Dresses & Suits * — 76
+- Collectibles * — 1023
+  - Advertising & Signs — 138 (24 directly)
+    - Signs — 96
+    - Tins & Packaging — 18
+  - Coins & Currency — 104 (15 directly)
+    - Coins — 34
+    - Tokens & Medals — 55
+  - Curiosities — 349
+  - Film & TV — 35
+  - Knives — 54
+  - Natural History — 114 (81 directly)
+    - Taxidermy — 33
+  - Pens & Writing — 191 (19 directly)
+    - Pens — 69 (32 directly)
+      - Parker — 37
+    - Typewriters — 103
+  - Shaving & Barbering — 23
+  - Tiki & Hawaiiana — 15
+- Electronics * — 102
+  - Hi-Fi & Audio — 94
+  - Radios * — 3
+  - Tape & Reel * — 4
+  - TV & Video * — 1
+- Home & Design — 2332
+  - Barware — 108
+  - Ceramics & Pottery — 362 (314 directly)
+    - Arabia — 13
+    - Arne Bang — 13
+    - Royal Doulton — 22
+  - Decor & Objects — 158
+  - Furniture — 820 (191 directly)
+    - Cabinets — 61
+    - Coffee Tables — 49
+    - Desks & Bureaus — 37
+    - Dining Chairs — 92
+    - Lounge Chairs — 68
+    - Seating — 84
+    - Shelving & Wall Units — 18
+    - Side Tables — 32
+    - Sideboards & Credenzas — 42
+    - Sofas & Daybeds — 50
+    - Storage — 31
+    - Tables — 65
+  - Glass — 159
+  - Kitchenalia — 52
+  - Lighting — 341 (144 directly)
+    - Ceiling & Chandeliers — 64
+    - Floor Lamps — 25
+    - Table & Desk Lamps — 108
+  - Silver & Metalware — 310
+  - Textiles & Rugs — 22
+- Militaria — 292 (95 directly)
+  - Documents * — 8
+  - Field Gear — 61
+  - Helmets * — 40
+  - Medals & Insignia — 52
+  - Uniforms & Flight Jackets * — 36
+- Motoring — 1179 (150 directly)
+  - Aviation — 196
+  - Bicycles — 54
+  - Boats & Nautical — 113
+  - Cars — 128
+  - Motorcycles & Mopeds — 88
+  - Parts & Automobilia — 152
+  - Petroliana — 117 (97 directly)
+    - Pumps & Globes — 20
+  - Rail — 181
+- Musical Instruments — 746 (4 directly)
+  - Amplifiers & Effects — 114
+  - Banjos, Mandolins & Ukuleles * — 22
+  - Basses * — 19
+  - Brass & Woodwind * — 5
+  - Drums & Percussion * — 12
+  - Guitars — 521 (126 directly)
+    - Epiphone — 21
+    - Fender — 148
+    - Gibson — 167
+    - Martin — 47
+    - Rickenbacker — 12
+  - Keyboards — 44
+  - Orchestral Strings — 5
+- Photography * — 265
+  - Cameras — 243 (99 directly)
+    - Canon — 18
+    - Leica — 65
+    - Minolta — 20
+    - Nikon — 16
+    - Polaroid — 25 (18 directly)
+      - Polaroid SX-70 — 7
+  - Film * — 1
+  - Lenses * — 16
+  - Movie Cameras * — 5
+- Records — 397 (38 directly)
+  - Blues * — 1
+  - Classical * — 2
+  - Country & Folk * — 5
+  - Electronic — 20
+  - Jazz — 38
+  - Music Memorabilia * — 5
+  - Rock — 233
+  - Soul & Funk — 23
+  - Soundtracks * — 8
+  - World — 24
+- Science & Technology — 222 (13 directly)
+  - Calculators & Computing — 21
+  - Medical * — 24
+  - Navigation * — 3
+  - Scientific Instruments — 98
+  - Space & NASA — 63
+- Sports — 200 (42 directly)
+  - Cycling — 26
+  - Fishing & Hunting — 78
+  - Motorsport Memorabilia — 54
+- Tools — 488 (67 directly)
+  - Axes & Edge Tools * — 18
+  - Braces & Drills * — 24
+  - Catalogs * — 1
+  - Hand Planes * — 276
+  - Machinist * — 15
+  - Measuring & Layout * — 28
+  - Saws * — 42
+  - Tool Chests * — 17
+- Toys & Games — 679 (118 directly)
+  - Action Figures — 53
+  - Banks * — 6
+  - Board Games — 22
+  - Cap Guns & Western * — 3
+  - Die-cast & Models — 238
+  - Dolls & Bears — 22
+  - Pinball & Arcade — 96
+  - Tin & Wind-up * — 54
+  - Video Games & Consoles — 67
+- Watches & Clocks * — 813
+  - Clocks — 167 (81 directly)
+    - Mantel Clocks * — 41
+    - Mystery & Automaton Clocks * — 2
+    - Tall Case Clocks * — 15
+    - Wall Clocks * — 28
+  - Pocket Watches * — 7
+  - Wristwatches — 639 (148 directly)
+    - Audemars Piguet — 10
+    - Breitling — 8
+    - Cartier — 17
+    - Hamilton — 6
+    - Heuer — 9
+    - IWC — 12
+    - Longines — 15
+    - Omega — 111 (41 directly)
+      - Omega Constellation — 18
+      - Omega Genève — 5
+      - Omega Seamaster — 25
+      - Omega Speedmaster — 22
+    - Patek Philippe — 59
+    - Rolex — 184 (40 directly)
+      - Rolex Datejust — 46
+      - Rolex Day-Date — 26
+      - Rolex Daytona — 8
+      - Rolex Explorer — 9
+      - Rolex GMT-Master — 14
+      - Rolex Oyster — 16
+      - Rolex Submariner — 25
+    - Seiko — 25 (20 directly)
+      - King Seiko — 5
+    - Tudor — 14
+    - Universal Genève — 8
+    - Vacheron Constantin — 13
