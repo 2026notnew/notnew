@@ -459,6 +459,23 @@ function wooStockStatus(html: string): "live" | "gone" | null {
   return m[1].toLowerCase() === "outofstock" ? "gone" : "live";
 }
 
+/**
+ * WooCommerce's single-product template wraps the listing in
+ * <div id="product-123" class="product type-product ... instock">, the stock
+ * status being one of the classes. Only that id'd wrapper counts: related
+ * products further down are plain <li class="product ... outofstock">.
+ */
+function wooProductClass(html: string): "live" | "gone" | null {
+  for (const m of html.matchAll(/<[a-z]+\b[^>]*\bid=["']product-\d+["'][^>]*>/gi)) {
+    const cls = m[0].match(/\bclass=["']([^"']*)["']/i)?.[1].split(/\s+/) ?? [];
+    if (!cls.includes("type-product")) continue;
+    if (cls.includes("outofstock")) return "gone";
+    if (cls.includes("instock") || cls.includes("onbackorder")) return "live";
+    return null;
+  }
+  return null;
+}
+
 function normPath(u: URL): string {
   return decodeURIComponent(u.pathname).replace(/\/+$/, "").toLowerCase() || "/";
 }
@@ -487,7 +504,8 @@ export function redirectedAway(original: string, final: string): boolean {
 /**
  * Judge a shop's listing page from its HTTP status, final URL and HTML.
  * Only positive evidence marks it gone: 404/410, a redirect off the listing,
- * schema.org SoldOut/OutOfStock/Discontinued, WooCommerce outofstock, or a
+ * schema.org SoldOut/OutOfStock/Discontinued, WooCommerce outofstock (analytics
+ * data or the product wrapper's class), or a
  * shop's own sold/reserved wording (per-shop rules only). Anything else,
  * blocks and errors included, is "unknown" and never shows the banner.
  */
@@ -517,7 +535,7 @@ export function classifyShopPage(
   const av = schemaAvailability(html);
   if (av && SCHEMA_GONE.test(av)) return { state: "gone", reason: "SOLD_OUT" };
   if (av && SCHEMA_LIVE.test(av)) return { state: "live" };
-  const woo = wooStockStatus(html);
+  const woo = wooStockStatus(html) ?? wooProductClass(html);
   if (woo === "gone") return { state: "gone", reason: "SOLD_OUT" };
   if (woo === "live") return { state: "live" };
   for (const re of rules.liveText ?? []) {

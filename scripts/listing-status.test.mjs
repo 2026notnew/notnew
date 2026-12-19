@@ -260,6 +260,23 @@ test("shop page: WooCommerce stockstatus", () => {
   assert.deepEqual(classifyShopPage(200, U, U, woo("outofstock")), { state: "gone", reason: "SOLD_OUT" });
 });
 
+// WooCommerce core template markup (content-single-product.php), not yet
+// seen on a shop's real page: written from the template, 2026-12-19.
+test("shop page: WooCommerce product wrapper class", () => {
+  const wrap = (s, related = "") =>
+    `<html><body><div id="product-4121" class="product type-product post-4121 status-publish first ${s} product_cat-tools has-post-title">` +
+    `<button type="submit" name="add-to-cart">Add</button></div>${related}</body></html>`;
+  assert.equal(classifyShopPage(200, U, U, wrap("instock")).state, "live");
+  assert.equal(classifyShopPage(200, U, U, wrap("onbackorder")).state, "live");
+  assert.deepEqual(classifyShopPage(200, U, U, wrap("outofstock")), { state: "gone", reason: "SOLD_OUT" });
+  const relatedSold = '<ul class="products"><li class="product type-product post-99 outofstock">x</li></ul>';
+  assert.equal(classifyShopPage(200, U, U, wrap("instock", relatedSold)).state, "live");
+  assert.equal(classifyShopPage(200, U, U, `<div>${relatedSold}</div>`).state, "unknown");
+  const classFirst = '<article class="product type-product outofstock" id="product-7">x</article>';
+  assert.deepEqual(classifyShopPage(200, U, U, classFirst), { state: "gone", reason: "SOLD_OUT" });
+  assert.equal(classifyShopPage(200, U, U, '<div id="product-7" class="outofstock">x</div>').state, "unknown");
+});
+
 test("shop page: 404/410 gone, blocks unknown", () => {
   assert.deepEqual(classifyShopPage(404, U, U, ""), { state: "gone", reason: "NOT_FOUND" });
   assert.deepEqual(classifyShopPage(410, U, U, ""), { state: "gone", reason: "NOT_FOUND" });
