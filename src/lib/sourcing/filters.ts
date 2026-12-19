@@ -11,6 +11,7 @@ import {
   USD_PER,
   VINTAGE_WORDS,
 } from "./config";
+import { refusedFor } from "./refuse";
 
 /** Lowercase, strip accents, turn punctuation into single spaces. */
 export function norm(s: string): string {
@@ -157,6 +158,7 @@ export type ScreenReason =
   | "no photo"
   | "under minimum price"
   | "blocked word"
+  | "refused"
   | "listed as new"
   | "not old enough"
   | "no sign of age";
@@ -185,6 +187,7 @@ export function screen(
   if (blockedWord(item.title, opts.excludeWords)) {
     return { ok: false, reason: "blocked word" };
   }
+  if (refusedFor(item.title)) return { ok: false, reason: "refused" };
 
   const titleYear = eraYear(item.title, opts.nowYear);
   const cutoff = opts.nowYear - QUEUE.minAgeYears;
