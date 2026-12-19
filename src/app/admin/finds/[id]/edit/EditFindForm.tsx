@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { CategorySelect } from "@/components/CategorySelect";
 import Link from "next/link";
-import { updateFind, type EditState } from "@/lib/actions";
+import { generateDescription, updateFind, type EditState } from "@/lib/actions";
+import { isPlainDescription } from "@/lib/sourcing/voices";
 import { FIND_SOURCE_OPTIONS, SOURCE_LABELS, type CategoryOption } from "@/lib/categories";
 import { ImageManager } from "@/components/ImageManager";
 
@@ -32,10 +33,12 @@ export function EditFindForm({
   find,
   categories,
   favorites = [],
+  canGenerate = false,
 }: {
   find: EditFind;
   categories: CategoryOption[];
   favorites?: string[];
+  canGenerate?: boolean; // admin, and the site has an API key
 }) {
   const [state, action, pending] = useActionState<EditState, FormData>(
     updateFind,
@@ -50,6 +53,17 @@ export function EditFindForm({
   const [category, setCategory] = useState(find.category);
   const [sourceSite, setSourceSite] = useState(find.sourceSite);
   const [hero, setHero] = useState(find.images[0] ?? find.sourceImages[0] ?? "");
+  const [description, setDescription] = useState(find.description);
+  const [generating, startGenerating] = useTransition();
+  const [generateError, setGenerateError] = useState<string | null>(null);
+  const fresh = !description.trim() || isPlainDescription(description);
+  const generate = () =>
+    startGenerating(async () => {
+      setGenerateError(null);
+      const r = await generateDescription(find.id);
+      if ("text" in r) setDescription(r.text);
+      else setGenerateError(r.error);
+    });
 
   const priceLabel = price
     ? new Intl.NumberFormat("en-US", {
@@ -92,16 +106,34 @@ export function EditFindForm({
         />
       </label>
 
-      <label className="flex flex-col gap-1 text-sm font-medium">
-        Description
+      <div className="flex flex-col gap-1 text-sm font-medium">
+        <div className="flex items-center justify-between gap-2">
+          <label htmlFor="description">Description</label>
+          {canGenerate && (
+            <button
+              type="button"
+              onClick={generate}
+              disabled={generating}
+              className="rounded-md border border-zinc-300 px-2 py-1 text-xs font-semibold hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
+            >
+              {generating ? "Writing…" : fresh ? "Generate" : "Regenerate"}
+            </button>
+          )}
+        </div>
         <textarea
+          id="description"
           name="description"
-          defaultValue={find.description}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
           rows={4}
           required
           className={inputClass}
         />
-      </label>
+        {generateError && <span className="text-xs font-normal text-red-700 dark:text-red-300">{generateError}</span>}
+        {canGenerate && description !== find.description && !generating && (
+          <span className="text-xs font-normal text-zinc-500">Not saved yet: Save changes keeps it.</span>
+        )}
+      </div>
 
       <label className="flex flex-col gap-1 text-sm font-medium">
         Link to the listing

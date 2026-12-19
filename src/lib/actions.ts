@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { describeFeatured } from "@/lib/sourcing/describe";
+import { describeFeatured, draftDescription } from "@/lib/sourcing/describe";
 import { inferCountry, normalizeCountry } from "@/lib/country";
 import { convert, normalizeCurrency } from "@/lib/money";
 import { getRates } from "@/lib/fx";
@@ -826,4 +826,14 @@ export async function deleteComment(formData: FormData): Promise<void> {
   await prisma.comment.deleteMany({ where: { id: { in: ids } } });
   revalidatePath(`/finds/${c.findId}`);
   revalidatePath("/admin/comments");
+}
+
+/**
+ * Generate / Regenerate on the edit page: one model call, admin only. Returns
+ * the text for the form and saves nothing; Save on the form keeps it.
+ */
+export async function generateDescription(findId: string): Promise<{ text: string } | { error: string }> {
+  await requireAdmin();
+  const draft = await draftDescription(findId).catch(() => null);
+  return draft ? { text: draft.text } : { error: "Couldn't write a description just now. Try again, or write one by hand." };
 }

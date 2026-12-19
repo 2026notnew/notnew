@@ -7,6 +7,7 @@ import { requireStaff } from "@/lib/admin";
 import { restoreRevision } from "@/lib/actions";
 import { EditFindForm } from "./EditFindForm";
 import { categoryOptions, favoriteCategoryKeys } from "@/lib/categories-db";
+import { descriptionsEnabled } from "@/lib/sourcing/describe";
 
 function timeAgo(date: Date): string {
   const mins = Math.round((Date.now() - date.getTime()) / 60000);
@@ -26,7 +27,7 @@ export default async function EditFindPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ nophoto?: string }>;
 }) {
-  await requireStaff();
+  const staff = await requireStaff();
   const { id } = await params;
   const { nophoto } = await searchParams;
 
@@ -62,6 +63,7 @@ export default async function EditFindPage({
       <EditFindForm
         categories={await categoryOptions()}
         favorites={await favoriteCategoryKeys()}
+        canGenerate={staff.role === "ADMIN" && descriptionsEnabled()}
         find={{
           id: find.id,
           title: find.title,

@@ -9,7 +9,9 @@
  *   config/import-finds.json
  * Each file is moved to inbox/done/ once read.
  *
- * Usage: npx tsx scripts/import-finds.ts [--dry-run] [--inbox DIR]
+ * Usage: npx tsx scripts/import-finds.ts [--dry-run] [--inbox DIR] [--no-describe]
+ * After importing, writes descriptions for queued items that have none (describeQueued;
+ * DESCRIBE_PER_RUN caps a run, default 500).
  */
 import { currencyForCountry, parsePrice } from "../src/lib/money";
 import dotenv from "dotenv";
@@ -620,6 +622,15 @@ async function main() {
   if (!dryRun && all.queued) {
     const { assignModels } = await import("../src/lib/models-db");
     console.log(`Model and style chips: ${await assignModels(prisma)} items updated`);
+  }
+  // Covers every queued item still without one, so a call that failed on an earlier import is retried here.
+  if (!dryRun && !process.argv.includes("--no-describe")) {
+    const { describeQueued, descriptionsEnabled } = await import("../src/lib/sourcing/describe");
+    if (descriptionsEnabled()) {
+      const limit = Number(process.env.DESCRIBE_PER_RUN) || 500;
+      const d = await describeQueued({ limit, log: (l) => console.log(l) });
+      console.log(`Descriptions written on import: ${d.written}, failed ${d.failed} (retried next run)`);
+    }
   }
   await prisma.$disconnect();
   if (badFiles) process.exitCode = 1;
