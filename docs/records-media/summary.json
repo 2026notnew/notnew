@@ -1,0 +1,25 @@
+{
+ "finds_in_records": 397,
+ "approved": 397,
+ "queued": 0,
+ "moved": 40,
+ "moved_by_rule": {
+  "vinyl (no other format named)": 38,
+  "format": 2
+ },
+ "formats_created": [
+  "CDs"
+ ],
+ "formats_waiting_for_a_find": [
+  "Tapes",
+  "VHS",
+  "Laserdisc & Film"
+ ],
+ "media_finds_outside_records": 2,
+ "tree": [
+  "- Records & Media — 397",
+  "  - CDs — 2",
+  "  - Music Memorabilia — 5",
+  "  - Vinyl — 390 (38 directly)\n    - Blues — 1\n    - Classical — 2\n    - Country & Folk — 5\n    - Electronic — 20\n    - Jazz — 38\n    - Rock — 231\n    - Soul & Funk — 23\n    - Soundtracks — 8\n    - World — 24"
+ ]
+}
