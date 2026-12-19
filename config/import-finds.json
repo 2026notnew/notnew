@@ -186,6 +186,8 @@
         "pocket watch"
       ]
     },
+    { "category": "MILITARIA_HELMETS", "overridesCuriosities": true, "keywords": ["flight helmet", "flying helmet", "steel helmet", "combat helmet", "stahlhelm", "brodie helmet", "brodie", "adrian helmet", "pickelhaube", "m1 helmet", "m-1 helmet", "m1c helmet", "paratrooper helmet", "tank helmet", "tanker helmet", "pilot helmet", "pilot's helmet", "sun helmet"] },
+    { "category": "AUTOMOTIVE_MOTORSPORT", "overridesCuriosities": true, "keywords": ["race-used", "race used", "race-worn", "race worn", "racing helmet", "racing suit", "racing leathers", "racing leather", "racing gloves", "racing jacket", "driver's suit", "driver suit", "grand prix", "indianapolis 500", "indy 500", "indycar", "formula 1", "f1", "nascar", "le mans", "scca", "can-am", "sprint car", "funny car", "drag racing", "midget racing", "race program", "racing program", "speedway program", "motorsport", "motor racing", "bell star"] },
     {
       "category": "MOTORCYCLES",
       "keywords": [
@@ -658,6 +660,20 @@
     "art & ceramics": "CERAMICS",
     "bottles": "DESIGN_GLASS",
     "bottles & glass": "DESIGN_GLASS",
+    "automobilia > motorsport": "AUTOMOTIVE_MOTORSPORT",
+    "automobilia > racing memorabilia": "AUTOMOTIVE_MOTORSPORT",
+    "automobilia > race used helmet": "AUTOMOTIVE_MOTORSPORT",
+    "automobilia > formula 1 collection": "AUTOMOTIVE_MOTORSPORT",
+    "automobilia > indycar collection": "AUTOMOTIVE_MOTORSPORT",
+    "automobilia > motorcycle racing collection": "AUTOMOTIVE_MOTORSPORT",
+    "automotive > motorsport": "AUTOMOTIVE_MOTORSPORT",
+    "automotive > motorsport memorabilia": "AUTOMOTIVE_MOTORSPORT",
+    "motorsport": "AUTOMOTIVE_MOTORSPORT",
+    "motorsport memorabilia": "AUTOMOTIVE_MOTORSPORT",
+    "militaria > wwi > helmets": "MILITARIA_HELMETS",
+    "militaria > wwii > helmets": "MILITARIA_HELMETS",
+    "militaria > cold war > u.s. > helmets": "MILITARIA_HELMETS",
+    "militaria > helmets": "MILITARIA_HELMETS",
     "brocante": "CURIOSITIES",
     "silver": "SILVER_METALWARE",
     "metalware": "SILVER_METALWARE",

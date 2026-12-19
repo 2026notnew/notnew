@@ -70,7 +70,7 @@ type Rules = {
   heroImage?: Canvas;
   shopCountries?: Record<string, string>;
   shops: ShopRule[];
-  categories: { category: string; keywords: string[] }[];
+  categories: { category: string; keywords: string[]; overridesCuriosities?: boolean }[];
   labels?: Record<string, string>;
   themes: { theme: string; keywords: string[] }[];
 };
@@ -117,8 +117,13 @@ function toUsd(amount: number, currency: string): number | null {
 const CATEGORY_LABELS: Record<string, string> = {};
 
 function chosenCategory(given: string, valid: Set<string>): string | null {
-  const label = RULES.labels?.[given.trim().toLowerCase()];
-  if (label && valid.has(label)) return label;
+  // Finders send shop breadcrumbs ("Automobilia > Motorsport > Helmets"); the longest listed prefix wins.
+  // Not a lone first segment: "Sports > Fishing" must not become Sports.
+  const parts = given.trim().toLowerCase().split(/\s*>\s*/);
+  for (let n = parts.length; n >= Math.min(2, parts.length); n--) {
+    const label = RULES.labels?.[parts.slice(0, n).join(" > ")];
+    if (label && valid.has(label)) return label;
+  }
   const key = given.toUpperCase().replace(/[^A-Z]+/g, "_").replace(/^_|_$/g, "");
   if (valid.has(key)) return key;
   return CATEGORY_LABELS[given.trim().toLowerCase()] ?? null;
@@ -126,8 +131,10 @@ function chosenCategory(given: string, valid: Set<string>): string | null {
 
 function categoryFor(given: string, text: string, valid: Set<string>): string {
   const chosen = chosenCategory(given, valid);
-  if (chosen) return chosen;
+  if (chosen && chosen !== "CURIOSITIES") return chosen;
   for (const r of RULES.categories) {
+    // A finder's "Curiosities" is usually a shrug; only rules marked overridesCuriosities may correct it.
+    if (chosen && !r.overridesCuriosities) continue;
     if (valid.has(r.category) && matchesAny(text, r.keywords)) return r.category;
   }
   return "CURIOSITIES";
