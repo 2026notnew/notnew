@@ -31,6 +31,7 @@ import {
 } from "../src/lib/ingest/page-images";
 import { withPosterRules, words as guardWords } from "../src/lib/posters";
 import { matchesAny } from "../src/lib/keywords";
+import { refusedFor } from "../src/lib/sourcing/refuse";
 import { inferCountry } from "../src/lib/country";
 import { fillsCanvas, probeImageSize, type Canvas, type ImageSize } from "../src/lib/image-size";
 import { currentThemes, routeToThemed } from "../src/lib/children";
@@ -339,7 +340,7 @@ async function fillImages<T extends { url: string; imageUrl: string | null; sell
   return why;
 }
 
-type Totals = { read: number; queued: number; dupes: number; noImage: number; tooSmall: number; errors: number };
+type Totals = { read: number; queued: number; dupes: number; refused: number; noImage: number; tooSmall: number; errors: number };
 
 /** Pixel sizes of the chosen photos, a few at a time; null where unreadable. */
 async function photoSizes<T extends { imageUrl: string | null }>(items: T[]): Promise<Map<T, ImageSize | null>> {
@@ -385,13 +386,13 @@ async function main() {
     return;
   }
 
-  const all: Totals = { read: 0, queued: 0, dupes: 0, noImage: 0, tooSmall: 0, errors: 0 };
+  const all: Totals = { read: 0, queued: 0, dupes: 0, refused: 0, noImage: 0, tooSmall: 0, errors: 0 };
   // Per shop: photos looked for, found, and why the rest had none.
   const hostStats: Record<string, { tried: number; got: number; why: Partial<Record<NoImageWhy, number>> }> = {};
   let badFiles = 0;
   for (const file of files) {
     const path = join(INBOX, file);
-    const t: Totals = { read: 0, queued: 0, dupes: 0, noImage: 0, tooSmall: 0, errors: 0 };
+    const t: Totals = { read: 0, queued: 0, dupes: 0, refused: 0, noImage: 0, tooSmall: 0, errors: 0 };
     let items: InboxItem[];
     try {
       const parsed = JSON.parse(readFileSync(path, "utf8"));
@@ -434,6 +435,13 @@ async function main() {
       } catch {
         t.errors++;
         console.error(`  ${file}: skipped, needs a http(s) url and a title: ${url || "(no url)"}`);
+        continue;
+      }
+      // Before any page fetch: config/refuse.json (no Nazi militaria, nothing showing a swastika).
+      const refused = refusedFor(`${title} ${str(raw.note)} ${str(raw.category)}`);
+      if (refused) {
+        t.refused++;
+        console.log(`  refused (${refused}) · ${title.slice(0, 70)} · ${url}`);
         continue;
       }
       const shop = shopFor(str(raw.shop), u);
@@ -526,6 +534,13 @@ async function main() {
         fileWhy[w] = (fileWhy[w] ?? 0) + 1;
         continue;
       }
+      // The shop's own description arrives with the photo; it can show what the title doesn't.
+      const refusedText = refusedFor("", p.sellerText);
+      if (refusedText) {
+        t.refused++;
+        console.log(`  refused (${refusedText}) · ${p.title.slice(0, 70)} · ${p.url}`);
+        continue;
+      }
       const size = sizes.get(p);
       if (canvas && size && !fillsCanvas(size, canvas)) {
         t.tooSmall++;
@@ -600,7 +615,7 @@ async function main() {
     }
 
     console.log(
-      `${file}: read ${t.read}, queued ${t.queued}, dupes ${t.dupes}, no image ${t.noImage}` +
+      `${file}: read ${t.read}, queued ${t.queued}, dupes ${t.dupes}, refused ${t.refused}, no image ${t.noImage}` +
         (t.noImage ? ` (${whyText(fileWhy)})` : "") +
         `, image too small ${t.tooSmall}` +
         `, errors ${t.errors}`,
@@ -613,7 +628,7 @@ async function main() {
   }
 
   console.log(
-    `${dryRun ? "[dry run] " : ""}Total: read ${all.read}, queued ${all.queued}, dupes ${all.dupes}, ` +
+    `${dryRun ? "[dry run] " : ""}Total: read ${all.read}, queued ${all.queued}, dupes ${all.dupes}, refused ${all.refused}, ` +
       `no image ${all.noImage}, image too small ${all.tooSmall}, errors ${all.errors}` +
       (badFiles ? `, ${badFiles} unreadable file(s) left in the inbox` : ""),
   );

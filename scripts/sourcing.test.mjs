@@ -480,3 +480,38 @@ test("every starter search uses a real category and a searchable source", () => 
   }
   assert.ok(STARTER_SEARCHES.some((s) => s.source === "REVERB" && s.category === "GUITARS"));
 });
+
+import { refusedFor } from "../src/lib/sourcing/refuse.ts";
+
+test("refusedFor: Nazi militaria and swastikas are refused", () => {
+  for (const t of [
+    "Kriegsmarine Gösch U-Boat Flag, 50 x 85 cm",
+    "WW2 German Luftwaffe M40 Three-Tone Camouflage Helmet",
+    "Original German WWII Rare Early SS Officer Brocade Belt Buckle",
+    "WW2 German SA M33 Dagger with Hanger",
+    "WWII German M35 Stahlhelm Combat Helmet",
+    "Original German Wehrmacht Model 1931 (M31) Canteen",
+    "WW2 German HJ Hitler Youth Knife In Scabbard",
+    "Third Reich Mother's Cross in bronze",
+    "1939 Iron Cross 2nd Class",
+    "Nazi party armband",
+  ]) assert.ok(refusedFor(t), t);
+  assert.ok(refusedFor("Deutsche Lufthansa Fast to the Goal poster", "a propeller plane with the Nazi swastika flag on the tail"));
+});
+
+test("refusedFor: look-alikes stay", () => {
+  for (const t of [
+    "1964 Chevrolet Impala SS Hardtop in Ember Red",
+    "SS Norway Stern Letters - Norwegian Cruise Line 1979",
+    "S.S. Stewart Thoroughbred open-back banjo, 1896",
+    "Panzer Dragoon (complete in box), Sega Saturn",
+    "Greco Illuminazione 'Feltre' wall lights, set of eight",
+    "1914 Iron Cross 1st Class EK1, Square Maker's Mark, Vaulted",
+    "WWI Prussian M1915 Jäger zu Pferde lobster-tail helmet",
+    "WW1 German M16 helmet relic from Arras",
+    "Transformers Premium Finish SS-05 Voyager Class Optimus Prime",
+    "1935 DKW Reichsklasse",
+  ]) assert.equal(refusedFor(t), null, t);
+  // History told in passing in a shop's text is not a reason to refuse.
+  assert.equal(refusedFor("Capri Italia poster", "printed before the Nazi occupation of Italy"), null);
+});
