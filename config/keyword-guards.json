@@ -75,6 +75,7 @@
     "martin guitar case"
   ],
   "confirm": {
+    "f1": ["race", "racing", "grand prix", "team", "driver", "signed", "ferrari", "mclaren", "lotus", "williams", "tyrrell", "brabham", "arrows", "alfa romeo", "senna", "sidepod", "wing", "flaps", "steering", "helmet", "suit", "cap", "shirt", "jacket", "season", "world champion"],
     "record": [
       "lp",
       "vinyl",
