@@ -75,6 +75,7 @@ export default async function EditFindPage({
           priceAmount: find.priceAmount,
           priceCurrency: find.priceCurrency,
           eraTag: find.eraTag,
+          condition: find.condition,
           location: find.location,
           country: find.country,
           expiresAt,

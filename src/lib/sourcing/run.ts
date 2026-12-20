@@ -12,6 +12,7 @@
  * and descriptions written only when you approve a find.
  */
 import type { SourceSite } from "@prisma/client";
+import { conditionFor } from "@/lib/condition";
 import { prisma } from "@/lib/prisma";
 import { ebayAdapter } from "@/lib/ingest/ebay";
 import { etsyAdapter } from "@/lib/ingest/etsy";
@@ -262,6 +263,7 @@ export async function runSourcing(now = new Date()): Promise<SourcingResult> {
               sourceImages: c.sourceImages.slice(0, 11),
               ...withPosterRules(routeByTheme(s.category, { title: c.title }, themed), { title: c.title, url: c.url }),
               eraYear: c.eraYear,
+              condition: conditionFor({ source: sourceOf(c), conditionId: c.conditionId, title: c.title }),
               listedAt: c.listedAt ?? null,
               seller: c.seller ?? null,
               favorites: c.favorites ?? null,

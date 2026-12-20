@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { LIVE_FIRST, effectiveAvailability, liveFirst } from "@/lib/availability";
 import { HOT_CANDIDATES, favoriteScope, variedHot, variedHotFor } from "@/lib/hot";
+import type { ConditionKey } from "@/lib/condition";
 import RELATED from "../../config/related-categories.json";
 
 
@@ -23,6 +24,7 @@ export const findCardSelect = {
   categoryRef: { select: { slug: true, label: true } },
   subcategories: true,
   eraTag: true,
+  condition: true,
   location: true,
   availability: true,
   expiresAt: true,
@@ -157,7 +159,7 @@ const SEARCH_POOL = 600;
  * unknown. minUsd/maxUsd are already in dollars (Find.price).
  */
 export async function searchFinds(
-  f: { words: string[]; countries: string[] | null; sort: "relevant" | "nearest" | "newest" | "price-asc" | "price-desc" },
+  f: { words: string[]; countries: string[] | null; conditions?: ConditionKey[] | null; sort: "relevant" | "nearest" | "newest" | "price-asc" | "price-desc" },
   cats: { keys: string[]; slugs: string[] } | null,
   origin: { lat: number; lng: number; km: number } | null,
   minUsd: number | null,
@@ -183,6 +185,7 @@ export async function searchFinds(
     ...listable(staff),
     ...(origin ? { id: { in: [...km.keys()] } } : {}),
     ...(f.countries ? { country: { in: f.countries } } : {}),
+    ...(f.conditions ? { condition: { in: f.conditions } } : {}),
     ...price,
     AND: [
       ...(cats ? [{ OR: [{ category: { in: cats.keys } }, { alsoIn: { some: { categoryKey: { in: cats.keys } } } }, { subcategories: { hasSome: cats.slugs } }] }] : []),

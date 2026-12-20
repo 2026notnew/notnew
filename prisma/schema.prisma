@@ -71,6 +71,18 @@ enum QueueStatus {
   EXPIRED
 }
 
+// How the item is: picked on submit, guessed for imports (src/lib/condition.ts),
+// corrected by staff. UNKNOWN until someone says.
+enum Condition {
+  NOS
+  NEW_OPEN_BOX
+  USED_EXCELLENT
+  USED_GOOD
+  USED_FAIR
+  FOR_PARTS
+  UNKNOWN
+}
+
 enum FlagReason {
   ALREADY_SOLD
   NOT_VINTAGE
@@ -132,6 +144,7 @@ model Find {
   category     String @default("CURIOSITIES")
   categoryRef Category @relation(fields: [category], references: [key], onUpdate: Cascade)
   eraTag       String?
+  condition    Condition @default(UNKNOWN)
   location     String? // the seller's town as listed, e.g. "Macclesfield, Cheshire"
   postcode     String?
   lat          Float? // from the listing or a cached geocode of location/postcode (src/lib/geocode.ts)
@@ -183,6 +196,7 @@ model Find {
   @@index([submittedBy])
   @@index([externalId])
   @@index([status, hasPhoto, createdAt])
+  @@index([status, condition])
 }
 
 model FindRevision {
@@ -254,6 +268,7 @@ model QueueItem {
   category     String @default("CURIOSITIES")
   categoryRef Category @relation(fields: [category], references: [key], onUpdate: Cascade)
   eraYear      Int?
+  condition    Condition @default(UNKNOWN) // from the source's field or the words; Approve copies it
   listedAt     DateTime?
   seller       String?
   favorites    Int?
