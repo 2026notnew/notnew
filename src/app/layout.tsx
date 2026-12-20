@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { AccountStatusBanner } from "@/components/AccountStatusBanner";
 import { CookieNotice } from "@/components/CookieNotice";
 import { CurrencySetting } from "@/components/CurrencySetting";
+import { FeedbackButton } from "@/components/FeedbackButton";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -39,6 +40,7 @@ export default function RootLayout({
           <AccountStatusBanner />
           <div className="flex-1">{children}</div>
           <CookieNotice />
+          <FeedbackButton />
           <footer className="border-t border-zinc-200 py-8 dark:border-zinc-800">
             <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 text-sm text-zinc-500">
               <nav className="flex flex-wrap justify-center gap-x-5 gap-y-2">
