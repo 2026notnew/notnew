@@ -24,6 +24,7 @@ import { FlagButton } from "@/components/FlagButton";
 import { SourceGallery } from "@/components/SourceGallery";
 import { Price } from "@/components/Price";
 import { PriceArrow } from "@/components/PriceArrow";
+import { SITE_NAME } from "@/lib/site";
 
 async function getFind(id: string, staff: boolean) {
   return prisma.find.findFirst({
@@ -47,8 +48,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const find = await getFind(id, await viewerIsStaff());
-  if (!find) return { title: "Not found — NotNew" };
-  return { title: `${find.title} — NotNew`, description: find.description };
+  if (!find) return { title: `Not found — ${SITE_NAME}` };
+  return { title: `${find.title} — ${SITE_NAME}`, description: find.description };
 }
 
 export default async function FindDetailPage({

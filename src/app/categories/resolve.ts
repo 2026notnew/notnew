@@ -2,6 +2,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { categoryMaps, getCategories, redirectFor } from "@/lib/categories-db";
 import { ancestorsOf, categoryPath, type CategoryRow } from "@/lib/categories";
+import { SITE_NAME } from "@/lib/site";
 
 // Old addresses from before CategoryRedirect; every later move is a row there.
 const RETIRED: Record<string, string> = {
@@ -36,9 +37,9 @@ export async function categoryMetadata(slugs: string[]): Promise<Metadata> {
   const last = slugs[slugs.length - 1];
   const { bySlug } = await categoryMaps();
   const node = bySlug.get(RENAMED[last] ?? last);
-  if (!node) return { title: "Not found — NotNew" };
+  if (!node) return { title: `Not found — ${SITE_NAME}` };
   const up = ancestorsOf(await getCategories(), node.key).reverse();
-  return { title: [node.label, ...up.map((c) => c.label), "NotNew"].join(" — "), description: node.blurb || up[0]?.blurb };
+  return { title: [node.label, ...up.map((c) => c.label), `${SITE_NAME}`].join(" — "), description: node.blurb || up[0]?.blurb };
 }
 
 export type ChipQuery = Promise<{ model?: string; style?: string }>;

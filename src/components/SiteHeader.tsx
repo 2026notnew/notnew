@@ -5,6 +5,7 @@ import { isStaff } from "@/lib/admin";
 import { favoriteCategoryKeys, getCategories } from "@/lib/categories-db";
 import { pathLabel } from "@/lib/categories";
 import { splitFavorites } from "@/lib/favorites";
+import { SITE_NAME } from "@/lib/site";
 
 export async function SiteHeader() {
   const staff = await isStaff();
@@ -17,7 +18,7 @@ export async function SiteHeader() {
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <div className="flex items-center gap-5">
           <Link href="/" className="text-xl font-black tracking-tight">
-            NotNew
+            {SITE_NAME}
           </Link>
           <CategoryMenu
             categories={top.map((c) => ({ slug: c.slug, label: c.label }))}

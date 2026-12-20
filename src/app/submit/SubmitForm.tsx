@@ -9,6 +9,7 @@ import {
 } from "@/lib/actions";
 import { FIND_SOURCE_OPTIONS, type CategoryOption } from "@/lib/categories";
 import { ImageUploader } from "@/components/ImageUploader";
+import { SITE_NAME } from "@/lib/site";
 
 const inputClass =
   "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-zinc-100";
@@ -229,7 +230,7 @@ export function SubmitForm({ categories, favorites = [] }: { categories: Categor
       </button>
 
       <p className="text-xs text-zinc-500">
-        Submissions are reviewed before they appear. NotNew is for vintage and
+        Submissions are reviewed before they appear. {SITE_NAME} is for vintage and
         collectible items $100 and up — not commodities.
       </p>
     </form>

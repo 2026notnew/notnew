@@ -27,6 +27,7 @@ import { pickDaily, type Pickable } from "./allocate";
 import { priceText } from "./format";
 import { withPosterRules } from "@/lib/posters";
 import { routeByTheme, themedCategories } from "@/lib/children-db";
+import { SITE_NAME, SITE_DOMAIN } from "@/lib/site";
 
 const ADAPTERS: Partial<Record<SourceSite, SourceAdapter>> = {
   EBAY: ebayAdapter,
@@ -51,7 +52,7 @@ export function startOfDay(now: Date): Date {
 }
 
 /** Shown to customers wherever the system account is the submitter or editor. */
-export const STAFF_DISPLAY_NAME = "NotNew Staff";
+export const STAFF_DISPLAY_NAME = `${SITE_NAME} Staff`;
 
 let themed: { key: string; theme: string | null; parentKey: string | null }[] = [];
 
@@ -62,7 +63,7 @@ export async function botUserId(): Promise<string> {
     update: {},
     create: {
       clerkId: "system_ingest",
-      email: "bot@notnew.com",
+      email: `bot@${SITE_DOMAIN}`,
       username: STAFF_DISPLAY_NAME,
       role: "ADMIN",
     },
