@@ -111,6 +111,16 @@ function externalIdFor(url: URL): string {
   return `${url.hostname.replace(/^www\./, "").toLowerCase()}${path.toLowerCase()}`;
 }
 
+// Shops park "price on request" items at a dummy (1,000,000 / 9,999,999 / 1,000,000,000), and
+// Shopify Markets converts it, so Halmo's EUR 1,000,000 arrived as USD 1,082,801. Only vehicles
+// have really been over $1M (a $3.2M Bugatti); anything else that high is held back unpriced.
+const PRICE_CAP_USD = 1_000_000;
+const VEHICLE_CAP_USD = 20_000_000;
+function isPlaceholderPrice(amount: number, usd: number | null, category: string): boolean {
+  if (amount >= 1_000_000 && /^(10+|9+)$/.test(String(Math.round(amount)))) return true;
+  return usd != null && usd > (["AUTOMOTIVE", "CARS", "MOTORCYCLES", "NAUTICAL"].includes(category) ? VEHICLE_CAP_USD : PRICE_CAP_USD);
+}
+
 function toUsd(amount: number, currency: string): number | null {
   const rate = RULES.usdPer[currency.toUpperCase()];
   return rate ? Math.round(amount * rate * 100) / 100 : null;
@@ -547,6 +557,10 @@ async function main() {
         t.tooSmall++;
         console.log(`  image too small: ${size.width}x${size.height} (need ${canvas.minWidth}x${canvas.minHeight}) · ${p.title.slice(0, 60)} · ${p.url}`);
         continue;
+      }
+      if (p.price && isPlaceholderPrice(p.price.amount, toUsd(p.price.amount, p.price.currency), p.category)) {
+        console.log(`  placeholder price dropped (${p.price.text}) · ${p.title.slice(0, 70)} · ${p.url}`);
+        p.price = null;
       }
       const usd = p.price ? toUsd(p.price.amount, p.price.currency) : null;
       const fp = fingerprint(p.title, usd, `${p.source}:${p.externalId}`);
