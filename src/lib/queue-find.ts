@@ -1,5 +1,6 @@
 import type { Prisma, QueueItem } from "@prisma/client";
 import { eraLabel } from "@/lib/sourcing/voices";
+import { guessCondition } from "@/lib/condition";
 
 /** A queue item's fields as a new Find. Approve and the bulk actions share it. */
 export function findDataFrom(
@@ -28,6 +29,8 @@ export function findDataFrom(
     lng: item.lng,
     placeFrom: item.placeFrom,
     eraTag: eraLabel(item.eraYear),
+    // Set when queued; older queue items get a guess from their words now.
+    condition: item.condition !== "UNKNOWN" ? item.condition : guessCondition(item.title, item.sellerText),
     images: [],
     sourceImages: [item.imageUrl, ...item.sourceImages],
     externalId: item.externalId,

@@ -16,6 +16,7 @@ import {
 } from "@/lib/actions";
 import { sourceLabel } from "@/lib/categories";
 import { ConfirmButton } from "@/components/ConfirmButton";
+import { ConditionSelect } from "@/components/ConditionSelect";
 
 /** How many items the moderation overview shows per section before linking to the full list. */
 export const OVERVIEW_LIMIT = 10;
@@ -162,6 +163,11 @@ export async function PendingList({ finds }: { finds: PendingFind[] }) {
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <form action={approveFind} className="flex items-center gap-2">
                 <input type="hidden" name="id" value={find.id} />
+                <ConditionSelect
+                  defaultValue={find.condition}
+                  ariaLabel="Condition"
+                  className="rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                />
                 <label className="flex items-center gap-1 text-xs text-zinc-500">
                   <input type="checkbox" name="featured" />
                   Feature

@@ -27,6 +27,7 @@ import { snapshotOf, type FindSnapshot } from "@/lib/find-snapshot";
 import { parseWords } from "@/lib/sourcing/format";
 import { ABROAD_SOURCES } from "@/lib/sourcing/config";
 import { SITE_NAME } from "@/lib/site";
+import { isCondition, parseCondition } from "@/lib/condition";
 
 // Shown to paused/banned users when they attempt to contribute.
 const BLOCKED_MSG =
@@ -82,6 +83,7 @@ export async function submitFind(
   const sourceSite = String(formData.get("sourceSite") ?? "");
   const priceRaw = String(formData.get("price") ?? "").trim();
   const eraTag = String(formData.get("eraTag") ?? "").trim() || null;
+  const condition = parseCondition(formData.get("condition"));
   let location = String(formData.get("location") ?? "").trim().slice(0, 120) || null;
   const expiresRaw = String(formData.get("expiresAt") ?? "").trim();
   let expiresAt: Date | null = null;
@@ -160,6 +162,7 @@ export async function submitFind(
       priceAmount,
       priceCurrency: priceAmount === null ? null : priceCurrency,
       eraTag,
+      condition,
       location,
       country: inferCountry({ place: location, url }),
       expiresAt,
@@ -181,6 +184,8 @@ export async function approveFind(formData: FormData): Promise<void> {
   await requireStaff();
   const id = String(formData.get("id") ?? "");
   const featured = formData.get("featured") === "on";
+  // The condition picker beside Approve; absent from older forms, so only set when sent.
+  const condition = formData.get("condition");
   if (!id) return;
 
   const find = await prisma.find.findUnique({ where: { id }, select: { images: true, sourceImages: true } });
@@ -189,7 +194,7 @@ export async function approveFind(formData: FormData): Promise<void> {
 
   await prisma.find.update({
     where: { id },
-    data: { status: "APPROVED", featured, featuredAt: featured ? new Date() : null },
+    data: { status: "APPROVED", featured, featuredAt: featured ? new Date() : null, ...(isCondition(condition) ? { condition } : {}) },
   });
 
   revalidatePath("/admin", "layout");
@@ -596,6 +601,7 @@ export async function updateFind(
   const url = String(formData.get("url") ?? "").trim();
   const priceRaw = String(formData.get("price") ?? "").trim();
   const eraTag = String(formData.get("eraTag") ?? "").trim() || null;
+  const condition = parseCondition(formData.get("condition"));
   const location =
     String(formData.get("location") ?? "").trim().slice(0, 120) || null;
   const expiresRaw = String(formData.get("expiresAt") ?? "").trim();
@@ -664,6 +670,7 @@ export async function updateFind(
       priceAmount,
       priceCurrency: priceAmount === null ? null : priceCurrency,
       eraTag,
+      condition,
       location,
       // Typed code wins; blank means work it out again from the place and link.
       country: normalizeCountry(formData.get("country")) ?? inferCountry({ place: location, url }),
@@ -733,6 +740,7 @@ export async function restoreRevision(formData: FormData): Promise<void> {
       priceAmount: snap.priceAmount ?? snap.price,
       priceCurrency: snap.priceAmount != null ? (snap.priceCurrency ?? null) : snap.price != null ? "USD" : null,
       eraTag: snap.eraTag,
+      ...(snap.condition ? { condition: parseCondition(snap.condition) } : {}),
       location: snap.location,
       expiresAt: snap.expiresAt ? new Date(snap.expiresAt) : null,
       availability: snap.availability as never,

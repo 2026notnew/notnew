@@ -11,6 +11,7 @@ export type FindSnapshot = {
   priceAmount?: number | null; // older snapshots predate these two
   priceCurrency?: string | null;
   eraTag: string | null;
+  condition?: string; // older snapshots predate it
   location: string | null;
   expiresAt: string | null;
   availability: string;
@@ -29,6 +30,7 @@ export function snapshotOf(f: {
   priceAmount: number | null;
   priceCurrency: string | null;
   eraTag: string | null;
+  condition: string;
   location: string | null;
   expiresAt: Date | null;
   availability: string;
@@ -46,6 +48,7 @@ export function snapshotOf(f: {
     priceAmount: f.priceAmount,
     priceCurrency: f.priceCurrency,
     eraTag: f.eraTag,
+    condition: f.condition,
     location: f.location,
     expiresAt: f.expiresAt ? f.expiresAt.toISOString() : null,
     availability: f.availability,

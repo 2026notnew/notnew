@@ -9,6 +9,7 @@ import { PriceArrow } from "@/components/PriceArrow";
 import { LocationBadge } from "@/components/ItemLocation";
 import { childLabel } from "@/lib/children";
 import { SaveFindButton } from "@/components/SaveFindButton";
+import { ConditionBadge } from "@/components/ConditionBadge";
 
 function formatDate(date: Date): string {
   return new Intl.DateTimeFormat("en-US", {
@@ -86,6 +87,7 @@ export function FindCard({
             </Link>
           ))}
           {find.eraTag && <span>· {find.eraTag}</span>}
+          <ConditionBadge condition={find.condition} />
           {away && <span className="ml-auto whitespace-nowrap font-semibold text-zinc-700 dark:text-zinc-300">📍 {away}</span>}
           {saved !== undefined && (
             <span className={`text-base ${away ? "" : "ml-auto"}`}>
