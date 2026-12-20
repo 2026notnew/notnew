@@ -106,6 +106,7 @@ model User {
   mutedCategories    MutedCategory[]
   savedFinds         SavedFind[]
   preference         UserPreference?
+  feedback           Feedback[]
   @@index([clerkId])
   @@index([username])
 }
@@ -600,4 +601,29 @@ model FindMove {
 
   @@index([batch])
   @@index([findId])
+}
+
+// Site feedback from the popup. Staff approve or deny each one; approved rows
+// are the to-do list Claude reads with scripts/feedback.ts and marks DONE.
+enum FeedbackStatus {
+  PENDING
+  APPROVED
+  DENIED
+  DONE
+}
+
+model Feedback {
+  id         String         @id @default(cuid())
+  body       String
+  page       String?
+  status     FeedbackStatus @default(PENDING)
+  note       String?
+  createdAt  DateTime       @default(now())
+  reviewedAt DateTime?
+  doneAt     DateTime?
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
 }

@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test:listings": "node --import ./scripts/ts-resolve.mjs --test scripts/listing-status.test.mjs",
-    "test:sourcing": "node --import ./scripts/ts-resolve.mjs --test scripts/sourcing.test.mjs"
+    "test:sourcing": "node --import ./scripts/ts-resolve.mjs --test scripts/sourcing.test.mjs",
+    "test:feedback": "node --import ./scripts/ts-resolve.mjs --test scripts/feedback.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
