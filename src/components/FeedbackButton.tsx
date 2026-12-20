@@ -18,7 +18,7 @@ export function FeedbackButton() {
       <button
         type="button"
         onClick={() => dialog.current?.showModal()}
-        className="fixed bottom-4 right-4 z-40 rounded-full bg-zinc-900 px-4 py-2 text-sm font-semibold text-white shadow-lg hover:bg-zinc-700 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
+        className="fixed bottom-[calc(1rem+var(--cookie-bar,0px))] right-4 z-40 rounded-full bg-zinc-900 px-4 py-2 text-sm font-semibold text-white shadow-lg hover:bg-zinc-700 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
       >
         Feedback
       </button>
