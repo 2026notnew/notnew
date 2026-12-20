@@ -147,9 +147,10 @@ export function parsePrice(
     code ?? sym ?? (text.includes("$") ? (DOLLARS.has(fallbackCurrency) ? fallbackCurrency : "USD") : fallbackCurrency);
   const num = text.match(/\d[\d.,\s]*/)?.[0].replace(/\s/g, "");
   if (!num) return null;
-  // The last separator followed by exactly two digits is the decimal point.
-  const dec = num.match(/[.,](\d{2})$/);
-  const whole = (dec ? num.slice(0, -3) : num).replace(/[.,]/g, "");
+  // The last separator followed by one or two digits is the decimal point
+  // ("219.7" is 219.70, not 2,197); thousands groups always have three.
+  const dec = num.match(/[.,](\d{1,2})$/);
+  const whole = (dec ? num.slice(0, -1 - dec[1].length) : num).replace(/[.,]/g, "");
   const amount = Number(dec ? `${whole}.${dec[1]}` : whole);
   return Number.isFinite(amount) && amount > 0 ? { amount, currency, text } : null;
 }
