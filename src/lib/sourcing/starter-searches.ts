@@ -45,8 +45,8 @@ export const STARTER_SEARCHES: StarterSearch[] = [
   { source: "ETSY", query: "vintage tool box", category: "GARAGE_TOOLS" },
 
   // Motorcycles
-  { source: "EBAY", query: "vintage motorcycle gas tank", category: "MOTORCYCLES" },
-  { source: "EBAY", query: "vintage harley davidson parts", category: "MOTORCYCLES" },
+  { source: "EBAY", query: "vintage motorcycle gas tank", category: "MOTORCYCLES_PARTS" },
+  { source: "EBAY", query: "vintage harley davidson parts", category: "MOTORCYCLES_PARTS" },
   { source: "EBAY", query: "vintage triumph motorcycle", category: "MOTORCYCLES" },
   { source: "EBAY", query: "vintage motorcycle helmet", category: "MOTORCYCLES" },
 
@@ -85,7 +85,7 @@ export const STARTER_SEARCHES: StarterSearch[] = [
   // GSA Auctions (federal surplus). Only lots whose name dates them 20+ years
   // back or says vintage get through, so these can be broad.
   { source: "GSA_AUCTIONS", query: "jeep|truck|pickup|sedan|coupe|wagon|bus|fire engine|ambulance", category: "AUTOMOTIVE" },
-  { source: "GSA_AUCTIONS", query: "motorcycle|harley|indian|scooter", category: "MOTORCYCLES" },
+  { source: "GSA_AUCTIONS", query: "motorcycle|harley|indian motorcycle|indian chief|indian scout|scooter", category: "MOTORCYCLES" },
   { source: "GSA_AUCTIONS", query: "lathe|mill|anvil|drill press|machinist|tool chest|welder|vise", category: "GARAGE_TOOLS" },
   { source: "GSA_AUCTIONS", query: "sign|gas pump|globe|oil can", category: "PETROLIANA" },
   { source: "GSA_AUCTIONS", query: "herman miller|eames|knoll|steelcase|chair|desk|lamp", category: "MID_CENTURY_MODERN" },
