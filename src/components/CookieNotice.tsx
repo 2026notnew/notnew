@@ -48,7 +48,7 @@ export function CookieNotice() {
     <div ref={bar} className="fixed inset-x-0 bottom-0 z-50 border-t border-zinc-200 bg-white/95 backdrop-blur dark:border-zinc-800 dark:bg-black/95">
       <div className="mx-auto flex max-w-4xl flex-col items-center gap-3 px-4 py-3 text-sm sm:flex-row sm:justify-between">
         <p className="text-zinc-600 dark:text-zinc-400">
-          {SITE_NAME} uses only the cookies needed to keep you signed in and run the
+          {SITE_NAME}{" "}uses only the cookies needed to keep you signed in and run the
           site. We don&apos;t use advertising or tracking cookies. See our{" "}
           <a href="/privacy" className="font-medium underline">
             Privacy Policy

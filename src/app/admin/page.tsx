@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { shownName } from "@/lib/site";
 import { SUGGEST } from "@/lib/children";
 import { CategorySelect } from "@/components/CategorySelect";
 import { CategoryPicker } from "@/components/CategoryPicker";
@@ -41,7 +42,7 @@ export default async function AdminPage() {
     prisma.find.findMany({
       where: { status: "PENDING" },
       orderBy: { createdAt: "asc" },
-      include: { submittedByUser: { select: { username: true } } },
+      include: { submittedByUser: { select: { username: true, clerkId: true } } },
     }),
     prisma.flag.findMany({
       where: { status: "OPEN" },
@@ -54,7 +55,7 @@ export default async function AdminPage() {
     prisma.find.findMany({
       where: { status: "APPROVED" },
       orderBy: { createdAt: "desc" },
-      include: { submittedByUser: { select: { username: true } } },
+      include: { submittedByUser: { select: { username: true, clerkId: true } } },
     }),
     prisma.categorySuggestion.count({ where: { status: "OPEN", count: { gte: SUGGEST.threshold } } }),
     prisma.userCategorySuggestion.count({ where: { status: "OPEN" } }),
@@ -153,7 +154,7 @@ export default async function AdminPage() {
                       <p className="mt-0.5 text-xs text-zinc-500">
                         {category?.label} · {sourceLabel(find.sourceSite, find.sourceName)} ·{" "}
                         {find.price ? `$${find.price}` : "no price"} · by{" "}
-                        {find.submittedByUser.username}
+                        {shownName(find.submittedByUser)}
                       </p>
                       <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
                         {find.description}
@@ -312,7 +313,7 @@ export default async function AdminPage() {
                     )}
                     <p className="mt-0.5 text-xs text-zinc-500">
                       {category?.label} · {sourceLabel(find.sourceSite, find.sourceName)} · ▲{" "}
-                      {find.score} · by {find.submittedByUser.username}
+                      {find.score} · by {shownName(find.submittedByUser)}
                     </p>
                   </div>
 

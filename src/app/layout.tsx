@@ -62,7 +62,7 @@ export default function RootLayout({
                 </a>
               </nav>
               <CurrencySetting />
-              <p>{SITE_NAME} · Curated, never commodity.</p>
+              <p>{SITE_NAME}{" "}· Curated, never commodity.</p>
             </div>
           </footer>
         </body>

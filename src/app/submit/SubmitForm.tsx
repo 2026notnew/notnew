@@ -230,7 +230,7 @@ export function SubmitForm({ categories, favorites = [] }: { categories: Categor
       </button>
 
       <p className="text-xs text-zinc-500">
-        Submissions are reviewed before they appear. {SITE_NAME} is for vintage and
+        Submissions are reviewed before they appear. {SITE_NAME}{" "}is for vintage and
         collectible items $100 and up — not commodities.
       </p>
     </form>

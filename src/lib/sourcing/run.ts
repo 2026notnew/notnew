@@ -27,7 +27,7 @@ import { pickDaily, type Pickable } from "./allocate";
 import { priceText } from "./format";
 import { withPosterRules } from "@/lib/posters";
 import { routeByTheme, themedCategories } from "@/lib/children-db";
-import { SITE_NAME, SITE_DOMAIN } from "@/lib/site";
+import { SITE_NAME, SITE_DOMAIN, STAFF_DISPLAY_NAME, SYSTEM_CLERK_ID } from "@/lib/site";
 
 const ADAPTERS: Partial<Record<SourceSite, SourceAdapter>> = {
   EBAY: ebayAdapter,
@@ -51,18 +51,17 @@ export function startOfDay(now: Date): Date {
   return d;
 }
 
-/** Shown to customers wherever the system account is the submitter or editor. */
-export const STAFF_DISPLAY_NAME = `${SITE_NAME} Staff`;
+export { STAFF_DISPLAY_NAME };
 
 let themed: { key: string; theme: string | null; parentKey: string | null }[] = [];
 
 /** The system account that owns finds from the queue. Keyed on its fixed clerkId; the username is only what people see. */
 export async function botUserId(): Promise<string> {
   const bot = await prisma.user.upsert({
-    where: { clerkId: "system_ingest" },
+    where: { clerkId: SYSTEM_CLERK_ID },
     update: {},
     create: {
-      clerkId: "system_ingest",
+      clerkId: SYSTEM_CLERK_ID,
       email: `bot@${SITE_DOMAIN}`,
       username: STAFF_DISPLAY_NAME,
       role: "ADMIN",

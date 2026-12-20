@@ -14,13 +14,13 @@ export default function AboutPage() {
 
       <div className="mt-8 flex flex-col gap-4 text-zinc-700 dark:text-zinc-300">
         <p>
-          {SITE_NAME} is a curated home for vintage and collectible items worth
+          {SITE_NAME}{" "}is a curated home for vintage and collectible items worth
           stopping for. Not the new, not the mass-produced, not the disposable —
           the things with a story, a maker, and a reason to last.
         </p>
         <p>
           The web is full of places to buy and sell. Almost none of them have
-          taste. {SITE_NAME} is built on a simple belief: a knowledgeable eye is worth
+          taste. {SITE_NAME}{" "}is built on a simple belief: a knowledgeable eye is worth
           more than an infinite search box. Every find here is reviewed before it
           appears, voted on by people who actually know the category, and held to
           one standard — would a collector look twice?
@@ -28,7 +28,7 @@ export default function AboutPage() {
         <p>
           We start where the good stuff already lives: rock posters, automotive
           and petroliana, garage and tools, motorcycles, and watches. Listings
-          link out to where the item is sold today; {SITE_NAME} is the place that
+          link out to where the item is sold today; {SITE_NAME}{" "}is the place that
           tells you it&apos;s worth your attention.
         </p>
         <p>
