@@ -7,7 +7,7 @@
 Category map v2 (2026-12-19): 16 parents, category = what the object is.
 
 Source: the "notnew category map v2" doc (claude.ai/artifact/P4M8ydVXq3BMtFLmfVj1rb) and
-Chris's 12/19 notes: Bicycles under Motoring, Furniture in Home & Design for now. Artist,
+Chris's 12/19 notes: Furniture in Home & Design for now. Artist,
 maker, era, format, platform, lens mount, conflict, style and country are filters, so
 categories that only named one of those retire into their type (Rock › 1970s into Rock,
 Militaria › WWII into the militaria types, Ceramics › Chinese into Ceramics & Pottery).
@@ -154,7 +154,6 @@ TREE = [
     ("AUTOMOTIVE", "Motoring", None),
     ("CARS", "Cars", "AUTOMOTIVE"),
     ("MOTORCYCLES", "Motorcycles & Mopeds", "AUTOMOTIVE"),
-    ("SPORTS_CYCLING_VINTAGE_BICYCLES", "Bicycles", "AUTOMOTIVE"),
     ("NAUTICAL", "Boats & Nautical", "AUTOMOTIVE"),
     ("TRANSPORTATION_AVIATION_AIRLINES", "Aviation", "AUTOMOTIVE"),
     ("TRANSPORTATION_RAILROADIANA", "Rail", "AUTOMOTIVE"),
@@ -224,6 +223,7 @@ TREE = [
     ("SPORTS_GOLF", "Golf", "SPORTS"),  # NEW
     ("SPORTS_BASEBALL", "Baseball", "SPORTS"),  # NEW
     ("SPORTS_CYCLING", "Cycling", "SPORTS"),
+    ("SPORTS_CYCLING_VINTAGE_BICYCLES", "Bicycles", "SPORTS_CYCLING"),  # Chris 12/20: out of Motoring
     ("SPORTS_FISHING", "Fishing & Hunting", "SPORTS"),
     ("SPORTS_BOXING", "Boxing", "SPORTS"),  # NEW
     ("AUTOMOTIVE_MOTORSPORT", "Motorsport Memorabilia", "SPORTS"),
@@ -251,7 +251,7 @@ BLURB = {
     "COLLECTIBLES": "Tiki, pens, shaving, knives, coins, signs, film and natural history.",
     "WATCHES_CLOCKS": "Wristwatches by maker, pocket watches and clocks.",
     "MUSICAL_INSTRUMENTS": "Guitars, basses, amps, keyboards, drums and everything else you play.",
-    "AUTOMOTIVE": "Cars, motorcycles, bicycles, boats, aviation, rail, parts and petroliana.",
+    "AUTOMOTIVE": "Cars, motorcycles, boats, aviation, rail, parts and petroliana.",
     "MUSIC_RECORDS": "Records by genre, and music memorabilia.",
     "GAMES_TOYS": "Tin toys, die-cast, banks, board games, pinball and video games.",
     "CLOTHING_FASHION": "Vintage clothing for men, women and children, jewelry, bags and accessories.",
