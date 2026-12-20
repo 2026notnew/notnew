@@ -7,6 +7,8 @@ import { generateDescription, updateFind, type EditState } from "@/lib/actions";
 import { isPlainDescription } from "@/lib/sourcing/voices";
 import { FIND_SOURCE_OPTIONS, SOURCE_LABELS, type CategoryOption } from "@/lib/categories";
 import { ImageManager } from "@/components/ImageManager";
+import { ConditionSelect } from "@/components/ConditionSelect";
+import type { ConditionKey } from "@/lib/condition";
 
 const inputClass =
   "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-zinc-100";
@@ -22,6 +24,7 @@ export type EditFind = {
   priceAmount: number | null;
   priceCurrency: string | null;
   eraTag: string | null;
+  condition: ConditionKey;
   location: string | null;
   country: string | null;
   expiresAt: string | null; // yyyy-mm-dd
@@ -188,6 +191,11 @@ export function EditFindForm({
         <label className="flex flex-col gap-1 text-sm font-medium">
           Era / decade
           <input name="eraTag" defaultValue={find.eraTag ?? ""} className={inputClass} />
+        </label>
+
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          Condition
+          <ConditionSelect defaultValue={find.condition} className={inputClass} />
         </label>
 
         <label className="flex flex-col gap-1 text-sm font-medium">

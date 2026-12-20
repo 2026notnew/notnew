@@ -10,6 +10,7 @@ import {
 import { FIND_SOURCE_OPTIONS, type CategoryOption } from "@/lib/categories";
 import { ImageUploader } from "@/components/ImageUploader";
 import { SITE_NAME } from "@/lib/site";
+import { ConditionSelect } from "@/components/ConditionSelect";
 
 const inputClass =
   "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-zinc-100";
@@ -157,6 +158,11 @@ export function SubmitForm({ categories, favorites = [] }: { categories: Categor
         <label className="flex flex-col gap-1 text-sm font-medium">
           Era / decade (optional)
           <input name="eraTag" placeholder="1960s" className={inputClass} />
+        </label>
+
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          Condition
+          <ConditionSelect className={inputClass} unknownLabel="Not sure / listing doesn't say" />
         </label>
 
         <label className="flex flex-col gap-1 text-sm font-medium">

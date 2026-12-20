@@ -31,6 +31,7 @@ import {
 } from "../src/lib/ingest/page-images";
 import { withPosterRules, words as guardWords } from "../src/lib/posters";
 import { matchesAny } from "../src/lib/keywords";
+import { guessCondition } from "../src/lib/condition";
 import { refusedFor } from "../src/lib/sourcing/refuse";
 import { inferCountry } from "../src/lib/country";
 import { fillsCanvas, probeImageSize, type Canvas, type ImageSize } from "../src/lib/image-size";
@@ -582,6 +583,7 @@ async function main() {
           abroad: !!p.country && p.country !== "US",
           imageUrl: p.imageUrl,
           sellerText: p.sellerText,
+          condition: guessCondition(p.title, p.sellerText),
           category: p.category as never,
           subcategories: p.subcategories,
           fingerprint: fp,

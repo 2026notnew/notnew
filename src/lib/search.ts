@@ -8,6 +8,8 @@
  * which only finds whose seller's town is known have.
  */
 
+import { conditionScope, type ConditionKey } from "@/lib/condition";
+
 export const REGIONS: Record<string, { label: string; countries: string[] }> = {
   "north-america": { label: "North America", countries: ["US", "CA", "MX"] },
   "uk-ireland": { label: "UK & Ireland", countries: ["GB", "IE"] },
@@ -26,7 +28,7 @@ export const REGIONS: Record<string, { label: string; countries: string[] }> = {
 export const SORTS = { relevant: "Best", nearest: "Nearest first", newest: "Newest", "price-asc": "Price: low to high", "price-desc": "Price: high to low" } as const;
 export type Sort = keyof typeof SORTS;
 
-export type SearchQuery = { q?: string; region?: string; min?: string; max?: string; sort?: string; cat?: string | string[]; near?: string; within?: string };
+export type SearchQuery = { q?: string; region?: string; min?: string; max?: string; sort?: string; cat?: string | string[]; near?: string; within?: string; cond?: string | string[] };
 
 export type SearchFilters = {
   q: string;
@@ -37,6 +39,8 @@ export type SearchFilters = {
   max: number | null;
   sort: Sort;
   cats: string[];
+  /** Conditions to show; null = all, Unknown included. */
+  conditions: ConditionKey[] | null;
   near: string;
   within: number;
   unit: "mi" | "km";
@@ -94,7 +98,7 @@ export function parseSearch(p: SearchQuery, viewerCountry: string, defaults: Sea
   const w = Number(p.within);
   const within = RADII.includes(w) ? w : RADII.includes(defaults.within ?? 0) ? defaults.within! : 50;
   const finalSort = sort === "nearest" && !near ? "relevant" : sort;
-  return { q, words: searchWords(q), region: countries ? region : "", countries, min, max, sort: finalSort, cats, near, within, unit: defaults.unit ?? unitFor(viewerCountry) };
+  return { q, words: searchWords(q), region: countries ? region : "", countries, min, max, sort: finalSort, cats, conditions: conditionScope(p.cond), near, within, unit: defaults.unit ?? unitFor(viewerCountry) };
 }
 
 /** A bound in the viewer's currency as US dollars, the unit Find.price is stored in. */
@@ -104,7 +108,7 @@ export function toUsd(value: number | null, usdPerUnit: number | undefined): num
 
 /** True when a search asks for anything; an empty /search shows the form only. */
 export function hasFilters(f: SearchFilters): boolean {
-  return f.words.length > 0 || !!f.countries || f.min !== null || f.max !== null || f.cats.length > 0 || !!f.near;
+  return f.words.length > 0 || !!f.countries || f.min !== null || f.max !== null || f.cats.length > 0 || !!f.conditions || !!f.near;
 }
 
 /**

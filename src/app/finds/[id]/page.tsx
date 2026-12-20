@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CONDITION_LABELS } from "@/lib/condition";
 import { LocationLine } from "@/components/ItemLocation";
 import { notFound } from "next/navigation";
 import { CategoryPicker } from "@/components/CategoryPicker";
@@ -99,6 +100,7 @@ export default async function FindDetailPage({
           </Link>
         ))}
         {find.eraTag && <span> · {find.eraTag}</span>}
+        {find.condition !== "UNKNOWN" && <span> · Condition: {CONDITION_LABELS[find.condition]}</span>}
       </div>
 
       <h1 className="text-3xl font-black tracking-tight">{find.title}</h1>
