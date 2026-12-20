@@ -153,7 +153,7 @@ TREE = [
     # 7. Motoring
     ("AUTOMOTIVE", "Motoring", None),
     ("CARS", "Cars", "AUTOMOTIVE"),
-    ("MOTORCYCLES", "Motorcycles & Mopeds", "AUTOMOTIVE"),
+    ("MOTORCYCLES", "Motorcycles, Mopeds & Scooters", "AUTOMOTIVE"),
     ("NAUTICAL", "Boats & Nautical", "AUTOMOTIVE"),
     ("TRANSPORTATION_AVIATION_AIRLINES", "Aviation", "AUTOMOTIVE"),
     ("TRANSPORTATION_RAILROADIANA", "Rail", "AUTOMOTIVE"),
@@ -251,7 +251,7 @@ BLURB = {
     "COLLECTIBLES": "Tiki, pens, shaving, knives, coins, signs, film and natural history.",
     "WATCHES_CLOCKS": "Wristwatches by maker, pocket watches and clocks.",
     "MUSICAL_INSTRUMENTS": "Guitars, basses, amps, keyboards, drums and everything else you play.",
-    "AUTOMOTIVE": "Cars, motorcycles, boats, aviation, rail, parts and petroliana.",
+    "AUTOMOTIVE": "Cars, motorcycles, scooters, boats, aviation, rail, parts and petroliana.",
     "MUSIC_RECORDS": "Records by genre, and music memorabilia.",
     "GAMES_TOYS": "Tin toys, die-cast, banks, board games, pinball and video games.",
     "CLOTHING_FASHION": "Vintage clothing for men, women and children, jewelry, bags and accessories.",
