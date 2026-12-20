@@ -8,7 +8,7 @@ export default function GuidelinesPage() {
   return (
     <LegalPage title="Community Guidelines" updated="June 17, 2026">
       <p>
-        {SITE_NAME} is a curated home for vintage and collectible items worth stopping
+        {SITE_NAME}{" "}is a curated home for vintage and collectible items worth stopping
         for. These guidelines keep it that way.
       </p>
 
