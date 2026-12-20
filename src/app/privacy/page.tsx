@@ -10,7 +10,7 @@ export default function PrivacyPage() {
       <p>
         This Privacy Policy explains how [{SITE_NAME}, LLC] (&ldquo;{SITE_NAME},&rdquo;
         &ldquo;we,&rdquo; &ldquo;us&rdquo;) collects, uses, and shares
-        information when you use {SITE_DOMAIN} (the &ldquo;Service&rdquo;).
+        information when you use {SITE_DOMAIN}{" "}(the &ldquo;Service&rdquo;).
       </p>
 
       <h2>Information we collect</h2>

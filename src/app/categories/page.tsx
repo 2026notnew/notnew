@@ -19,7 +19,7 @@ export default async function CategoriesIndexPage() {
     <main className="mx-auto max-w-4xl px-4 py-8">
       <h1 className="text-3xl font-black tracking-tight">Categories</h1>
       <p className="mt-1 mb-8 text-zinc-600 dark:text-zinc-400">
-        Every {SITE_NAME} vertical, curated to the same standard.
+        Every {SITE_NAME}{" "}vertical, curated to the same standard.
       </p>
 
       {/* Down one column, then the next: an alphabetical list reads top to bottom (16 parents, two columns of 8). */}

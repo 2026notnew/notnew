@@ -8,14 +8,14 @@ export default function DmcaPage() {
   return (
     <LegalPage title="Copyright & DMCA Policy" updated="June 17, 2026">
       <p>
-        {SITE_NAME} respects the intellectual property of others and responds to
+        {SITE_NAME}{" "}respects the intellectual property of others and responds to
         notices of alleged copyright infringement under the Digital Millennium
         Copyright Act (DMCA).
       </p>
 
       <h2>Reporting infringement</h2>
       <p>
-        If you believe content on {SITE_NAME} infringes your copyright, send a written
+        If you believe content on {SITE_NAME}{" "}infringes your copyright, send a written
         notice to our Designated Agent (below) including:
       </p>
       <ul>
@@ -63,7 +63,7 @@ export default function DmcaPage() {
 
       <h2>About linked content</h2>
       <p>
-        Many {SITE_NAME} listings link to items hosted on third-party sites. For
+        Many {SITE_NAME}{" "}listings link to items hosted on third-party sites. For
         material hosted elsewhere, the host site&apos;s copyright process may
         also apply.
       </p>

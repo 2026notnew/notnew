@@ -9,7 +9,7 @@ export default function TermsPage() {
     <LegalPage title="Terms of Service" updated="June 17, 2026">
       <p>
         These Terms of Service (&ldquo;Terms&rdquo;) govern your use of
-        {SITE_DOMAIN} (the &ldquo;Service&rdquo;), operated by [{SITE_NAME}, LLC]. By
+        {SITE_DOMAIN}{" "}(the &ldquo;Service&rdquo;), operated by [{SITE_NAME}, LLC]. By
         using the Service, you agree to these Terms.
       </p>
 
@@ -19,9 +19,9 @@ export default function TermsPage() {
         activity under your account and for keeping your credentials secure.
       </p>
 
-      <h2>What {SITE_NAME} is</h2>
+      <h2>What {SITE_NAME}{" "}is</h2>
       <p>
-        {SITE_NAME} is a curated discovery platform. During this phase, listings link
+        {SITE_NAME}{" "}is a curated discovery platform. During this phase, listings link
         to items hosted on third-party sites. We are not a party to, and are not
         responsible for, any transaction you enter into on a third-party site.
         We do not verify the accuracy of listings, the condition or authenticity
@@ -31,7 +31,7 @@ export default function TermsPage() {
       <h2>User content</h2>
       <ul>
         <li>
-          You retain ownership of content you submit. You grant {SITE_NAME} a
+          You retain ownership of content you submit. You grant {SITE_NAME}{" "}a
           worldwide, non-exclusive, royalty-free license to host, display, and
           distribute it on the Service.
         </li>
@@ -57,13 +57,13 @@ export default function TermsPage() {
       <h2>Disclaimers</h2>
       <p>
         The Service is provided &ldquo;as is&rdquo; without warranties of any
-        kind. To the fullest extent permitted by law, {SITE_NAME} disclaims all
+        kind. To the fullest extent permitted by law, {SITE_NAME}{" "}disclaims all
         warranties, express or implied.
       </p>
 
       <h2>Limitation of liability</h2>
       <p>
-        To the fullest extent permitted by law, {SITE_NAME} will not be liable for
+        To the fullest extent permitted by law, {SITE_NAME}{" "}will not be liable for
         indirect, incidental, or consequential damages, or for any transaction
         between you and a third party.
       </p>
