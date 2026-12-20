@@ -352,7 +352,7 @@ export async function resolveFlagWithCategory(formData: FormData): Promise<void>
     await tx.flag.update({ where: { id }, data: { status: "RESOLVED" } });
     await log(tx, staff, "RESOLVE_FLAG", moved?.to ?? null, { flagId: id, reason: flag.reason, findId: flag.findId, moved });
   });
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   revalidatePath(`/finds/${flag.findId}`);
   done();
 }
