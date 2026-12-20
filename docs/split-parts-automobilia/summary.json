@@ -1,0 +1,257 @@
+{
+ "batch": "split-parts-automobilia-2026-12-20",
+ "finds_considered": 2399,
+ "queued_considered": 1224,
+ "moves": 1546,
+ "per_destination": {
+  "ADVERTISING_TINS_PACKAGING": {
+   "finds": 3,
+   "queued": 1
+  },
+  "ART_PRINTS": {
+   "finds": 0,
+   "queued": 1
+  },
+  "ART_SCULPTURE": {
+   "finds": 2,
+   "queued": 0
+  },
+  "AUTOMOBILIA_ART": {
+   "finds": 48,
+   "queued": 53
+  },
+  "AUTOMOBILIA_BADGES": {
+   "finds": 65,
+   "queued": 16
+  },
+  "AUTOMOBILIA_DEALER": {
+   "finds": 111,
+   "queued": 77
+  },
+  "AUTOMOBILIA_GIFTS": {
+   "finds": 54,
+   "queued": 36
+  },
+  "AUTOMOBILIA_LITERATURE": {
+   "finds": 119,
+   "queued": 30
+  },
+  "AUTOMOBILIA_MASCOTS": {
+   "finds": 89,
+   "queued": 4
+  },
+  "AUTOMOBILIA_MODELS": {
+   "finds": 9,
+   "queued": 0
+  },
+  "AUTOMOBILIA_PLATES": {
+   "finds": 172,
+   "queued": 139
+  },
+  "AUTOMOTIVE_AUTOMOBILIA": {
+   "finds": 5,
+   "queued": 2
+  },
+  "AUTOMOTIVE_MOTORSPORT": {
+   "finds": 26,
+   "queued": 20
+  },
+  "BOOKS_PAPER": {
+   "finds": 1,
+   "queued": 0
+  },
+  "BOOKS_PAPER_EPHEMERA": {
+   "finds": 0,
+   "queued": 33
+  },
+  "CAMERAS": {
+   "finds": 1,
+   "queued": 0
+  },
+  "CARS": {
+   "finds": 1,
+   "queued": 0
+  },
+  "CARS_PARTS": {
+   "finds": 2,
+   "queued": 0
+  },
+  "CARS_PARTS_BODY": {
+   "finds": 8,
+   "queued": 3
+  },
+  "CARS_PARTS_ENGINE": {
+   "finds": 6,
+   "queued": 4
+  },
+  "CARS_PARTS_INTERIOR": {
+   "finds": 10,
+   "queued": 3
+  },
+  "CARS_PARTS_LIGHTING": {
+   "finds": 12,
+   "queued": 0
+  },
+  "CARS_PARTS_WHEELS": {
+   "finds": 25,
+   "queued": 1
+  },
+  "CERAMICS": {
+   "finds": 2,
+   "queued": 2
+  },
+  "CLOTHING_BAGS_ACCESSORIES": {
+   "finds": 2,
+   "queued": 0
+  },
+  "CLOTHING_MENS": {
+   "finds": 3,
+   "queued": 2
+  },
+  "CLOTHING_WOMENS": {
+   "finds": 2,
+   "queued": 0
+  },
+  "CURIOSITIES": {
+   "finds": 1,
+   "queued": 0
+  },
+  "ELECTRONICS": {
+   "finds": 3,
+   "queued": 0
+  },
+  "GAMES_TOYS": {
+   "finds": 13,
+   "queued": 4
+  },
+  "GAMES_TOYS_ACTION_FIGURES": {
+   "finds": 1,
+   "queued": 0
+  },
+  "GAMES_TOYS_DIECAST_MODEL_VEHICLES": {
+   "finds": 22,
+   "queued": 16
+  },
+  "GAMES_TOYS_DOLLS_BEARS": {
+   "finds": 8,
+   "queued": 0
+  },
+  "GAMES_TOYS_RPG": {
+   "finds": 0,
+   "queued": 1
+  },
+  "HOME_DECOR_DECORATIVE_OBJECTS": {
+   "finds": 8,
+   "queued": 6
+  },
+  "HOME_DECOR_KITCHENALIA": {
+   "finds": 1,
+   "queued": 1
+  },
+  "KNIVES": {
+   "finds": 1,
+   "queued": 0
+  },
+  "LIGHTING_TABLE_DESK_LAMPS": {
+   "finds": 4,
+   "queued": 0
+  },
+  "MAPS_GLOBES": {
+   "finds": 1,
+   "queued": 0
+  },
+  "MOTORCYCLES_PARTS": {
+   "finds": 9,
+   "queued": 0
+  },
+  "NAUTICAL": {
+   "finds": 1,
+   "queued": 2
+  },
+  "OFFICE_WRITING": {
+   "finds": 1,
+   "queued": 0
+  },
+  "PETROLIANA": {
+   "finds": 30,
+   "queued": 0
+  },
+  "PETROLIANA_PUMPS_GLOBES": {
+   "finds": 27,
+   "queued": 0
+  },
+  "SILVER_METALWARE": {
+   "finds": 1,
+   "queued": 0
+  },
+  "SPORTS": {
+   "finds": 1,
+   "queued": 0
+  },
+  "SPORTS_CYCLING": {
+   "finds": 24,
+   "queued": 23
+  },
+  "TOYS_TIN_WINDUP": {
+   "finds": 28,
+   "queued": 20
+  },
+  "TRANSPORTATION_AVIATION_AIRLINES": {
+   "finds": 0,
+   "queued": 10
+  },
+  "TRANSPORTATION_RAILROADIANA": {
+   "finds": 4,
+   "queued": 0
+  },
+  "WATCHES": {
+   "finds": 6,
+   "queued": 69
+  },
+  "WATCHES_POCKET": {
+   "finds": 0,
+   "queued": 1
+  }
+ },
+ "toys_by_source_category": {
+  "AUTOMOTIVE -> GAMES_TOYS": 2,
+  "AUTOMOTIVE -> GAMES_TOYS_DIECAST_MODEL_VEHICLES": 3,
+  "AUTOMOTIVE -> TOYS_TIN_WINDUP": 7,
+  "AUTOMOTIVE_AUTOMOBILIA -> GAMES_TOYS": 8,
+  "AUTOMOTIVE_AUTOMOBILIA -> GAMES_TOYS_DIECAST_MODEL_VEHICLES": 19,
+  "AUTOMOTIVE_AUTOMOBILIA -> GAMES_TOYS_DOLLS_BEARS": 6,
+  "AUTOMOTIVE_AUTOMOBILIA -> TOYS_TIN_WINDUP": 11,
+  "AUTOMOTIVE_MOTORSPORT -> GAMES_TOYS": 1,
+  "AUTOMOTIVE_MOTORSPORT -> GAMES_TOYS_DIECAST_MODEL_VEHICLES": 7,
+  "AUTOMOTIVE_MOTORSPORT -> TOYS_TIN_WINDUP": 2,
+  "MOTORCYCLES -> GAMES_TOYS_DIECAST_MODEL_VEHICLES": 4,
+  "MOTORCYCLES -> TOYS_TIN_WINDUP": 17,
+  "NAUTICAL -> GAMES_TOYS_DIECAST_MODEL_VEHICLES": 2,
+  "NAUTICAL -> GAMES_TOYS_RPG": 1,
+  "NAUTICAL -> TOYS_TIN_WINDUP": 3,
+  "PETROLIANA -> GAMES_TOYS": 1,
+  "PETROLIANA -> GAMES_TOYS_DIECAST_MODEL_VEHICLES": 1,
+  "PETROLIANA -> GAMES_TOYS_DOLLS_BEARS": 1,
+  "PETROLIANA -> TOYS_TIN_WINDUP": 1,
+  "TRANSPORTATION_RAILROADIANA -> GAMES_TOYS": 1,
+  "TRANSPORTATION_RAILROADIANA -> TOYS_TIN_WINDUP": 1
+ },
+ "categories": {
+  "AUTOMOTIVE_AUTOMOBILIA": "Automobilia",
+  "AUTOMOBILIA_PLATES": "License Plates & Toppers",
+  "AUTOMOBILIA_LITERATURE": "Brochures, Manuals & Books",
+  "AUTOMOBILIA_MASCOTS": "Hood Ornaments & Mascots",
+  "AUTOMOBILIA_BADGES": "Badges & Emblems",
+  "AUTOMOBILIA_DEALER": "Dealer Items & Advertising",
+  "AUTOMOBILIA_ART": "Photos & Art",
+  "AUTOMOBILIA_GIFTS": "Clubs, Clocks & Gifts",
+  "AUTOMOBILIA_MODELS": "Promo & Styling Models",
+  "CARS_PARTS": "Car Parts",
+  "CARS_PARTS_LIGHTING": "Lighting",
+  "CARS_PARTS_WHEELS": "Wheels, Hubcaps & Tires",
+  "CARS_PARTS_ENGINE": "Engine & Mechanical",
+  "CARS_PARTS_BODY": "Body & Trim",
+  "CARS_PARTS_INTERIOR": "Dash, Gauges & Interior",
+  "MOTORCYCLES_PARTS": "Motorcycle Parts"
+ }
+}

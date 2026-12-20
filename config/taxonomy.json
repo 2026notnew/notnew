@@ -638,10 +638,12 @@
       "label": "Automobilia",
       "parent": "Automotive",
       "keywords": [
-        "hubcap",
         "license plate",
         "car badge",
-        "grille"
+        "grille badge",
+        "hood ornament",
+        "car mascot",
+        "sales brochure"
       ]
     },
     {
