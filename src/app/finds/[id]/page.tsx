@@ -24,13 +24,13 @@ import { FlagButton } from "@/components/FlagButton";
 import { SourceGallery } from "@/components/SourceGallery";
 import { Price } from "@/components/Price";
 import { PriceArrow } from "@/components/PriceArrow";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, shownName } from "@/lib/site";
 
 async function getFind(id: string, staff: boolean) {
   return prisma.find.findFirst({
     where: { id, status: "APPROVED", ...(staff ? {} : { hasPhoto: true }) },
     include: {
-      submittedByUser: { select: { username: true } },
+      submittedByUser: { select: { username: true, clerkId: true } },
       categoryRef: { select: { slug: true, label: true } },
       comments: {
         where: { approved: true, parentId: null },
@@ -215,7 +215,7 @@ export default async function FindDetailPage({
           <LocationLine find={find} />
           <p className="mb-2 text-sm text-zinc-500">
             Seen on {seenOn} · submitted by{" "}
-            {find.submittedByUser.username}
+            {shownName(find.submittedByUser)}
           </p>
           {find.relistedAt && !unavailable && (
             <p className="mb-2 text-xs text-zinc-500">
