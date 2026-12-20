@@ -1,4 +1,5 @@
 import type { Find, SourceSite } from "@prisma/client";
+import { STAFF_DISPLAY_NAME } from "@/lib/site";
 import { prisma } from "@/lib/prisma";
 import { snapshotOf } from "@/lib/find-snapshot";
 import { getToken as getEbayToken } from "./ebay";
@@ -58,7 +59,7 @@ const SHOP_UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 const EBAY_API = "https://api.ebay.com";
 const ETSY_API = "https://openapi.etsy.com/v3/application/listings";
-const BOT_NAME = "NotNew Staff (listing check)";
+const BOT_NAME = `${STAFF_DISPLAY_NAME} (listing check)`;
 
 // Pause between requests to one source during the sweep. Craigslist has no
 // API, so it gets the longest gap.
