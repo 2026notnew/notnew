@@ -1,4 +1,6 @@
+import { NextResponse } from "next/server";
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { GATE_COOKIE, gateEnabled, gateToken, isInsideHost } from "@/lib/site-gate";
 
 // Routes that require an authenticated user. Browsing/reading stays public;
 // submitting, voting, commenting, and admin are gated.
@@ -13,6 +15,16 @@ const isProtectedRoute = createRouteMatcher([
 ]);
 
 export default clerkMiddleware(async (auth, req) => {
+  // Outside visitors need the shared password first (src/lib/site-gate.ts); the house doesn't.
+  // Visitors can fake the Host header, so the outside proxy's stamp always counts as outside.
+  const outside = req.headers.get("x-notnew-outside") === "1" || !isInsideHost(req.headers.get("host"));
+  if (gateEnabled() && outside && req.nextUrl.pathname !== "/enter") {
+    if (req.cookies.get(GATE_COOKIE)?.value !== (await gateToken())) {
+      const to = new URL("/enter", req.url);
+      to.searchParams.set("next", req.nextUrl.pathname + req.nextUrl.search);
+      return NextResponse.redirect(to);
+    }
+  }
   if (isProtectedRoute(req)) {
     await auth.protect();
   }
