@@ -26,6 +26,7 @@ import type { SourceSite } from "@prisma/client";
 import { snapshotOf, type FindSnapshot } from "@/lib/find-snapshot";
 import { parseWords } from "@/lib/sourcing/format";
 import { ABROAD_SOURCES } from "@/lib/sourcing/config";
+import { SITE_NAME } from "@/lib/site";
 
 // Shown to paused/banned users when they attempt to contribute.
 const BLOCKED_MSG =
@@ -108,7 +109,7 @@ export async function submitFind(
   const usd = priceAmount === null ? null : convert(priceAmount, priceCurrency, "USD", rates);
   const price = usd === null ? null : Math.round(usd * 100) / 100;
   if (price !== null && price < 100)
-    return { error: "NotNew is for items $100 and up." };
+    return { error: `${SITE_NAME} is for items $100 and up.` };
 
   // Durable hero/gallery images we host (uploaded to our own bucket/CDN).
   const images = formData
@@ -617,7 +618,7 @@ export async function updateFind(
   const usd = priceAmount === null ? null : convert(priceAmount, priceCurrency, "USD", rates);
   const price = usd === null ? null : Math.round(usd * 100) / 100;
   if (price !== null && price < 100)
-    return { error: "NotNew is for items $100 and up." };
+    return { error: `${SITE_NAME} is for items $100 and up.` };
 
   let expiresAt: Date | null = null;
   if (expiresRaw) {

@@ -12,8 +12,9 @@ import { findCardSelect } from "@/lib/queries";
 import { liveFirst } from "@/lib/availability";
 import { FindCard } from "@/components/FindCard";
 import { MuteButton } from "@/components/MuteButton";
+import { SITE_NAME } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Account — NotNew" };
+export const metadata: Metadata = { title: `Account — ${SITE_NAME}` };
 export const dynamic = "force-dynamic";
 
 const FIRST = ["USD", "EUR", "GBP", "CAD", "AUD", "JPY", "CHF"];

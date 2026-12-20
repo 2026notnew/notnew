@@ -1,4 +1,5 @@
 import { getCurrentUser } from "@/lib/auth";
+import { SITE_DOMAIN } from "@/lib/site";
 
 export async function AccountStatusBanner() {
   const user = await getCurrentUser();
@@ -26,8 +27,8 @@ export async function AccountStatusBanner() {
         </>
       )}{" "}
       Questions? Contact{" "}
-      <a href="mailto:support@notnew.com" className="underline">
-        support@notnew.com
+      <a href={`mailto:support@${SITE_DOMAIN}`} className="underline">
+        support@{SITE_DOMAIN}
       </a>
       .
     </div>

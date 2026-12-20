@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
+import { SITE_NAME } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Community Guidelines — NotNew" };
+export const metadata: Metadata = { title: `Community Guidelines — ${SITE_NAME}` };
 
 export default function GuidelinesPage() {
   return (
     <LegalPage title="Community Guidelines" updated="June 17, 2026">
       <p>
-        NotNew is a curated home for vintage and collectible items worth stopping
+        {SITE_NAME} is a curated home for vintage and collectible items worth stopping
         for. These guidelines keep it that way.
       </p>
 

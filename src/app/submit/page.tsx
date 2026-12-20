@@ -3,9 +3,10 @@ import { SignInButton } from "@clerk/nextjs";
 import { getCurrentUser } from "@/lib/auth";
 import { SubmitForm } from "./SubmitForm";
 import { categoryOptions, favoriteCategoryKeys } from "@/lib/categories-db";
+import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Submit a Find — NotNew",
+  title: `Submit a Find — ${SITE_NAME}`,
 };
 
 export default async function SubmitPage({

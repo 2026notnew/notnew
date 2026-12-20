@@ -6,6 +6,7 @@ import { AccountStatusBanner } from "@/components/AccountStatusBanner";
 import { CookieNotice } from "@/components/CookieNotice";
 import { CurrencySetting } from "@/components/CurrencySetting";
 import "./globals.css";
+import { SITE_NAME } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,7 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "NotNew — Curated vintage finds",
+  title: `${SITE_NAME} — Curated vintage finds`,
   description:
     "Hand-picked vintage and collectible finds worth knowing about. Rock posters, automotive, petroliana, tools, motorcycles, and watches.",
 };
@@ -59,7 +60,7 @@ export default function RootLayout({
                 </a>
               </nav>
               <CurrencySetting />
-              <p>NotNew · Curated, never commodity.</p>
+              <p>{SITE_NAME} · Curated, never commodity.</p>
             </div>
           </footer>
         </body>

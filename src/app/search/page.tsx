@@ -10,12 +10,13 @@ import { orderTree } from "@/lib/categories";
 import { geocodeSearch } from "@/lib/geocode";
 import { RADII, REGIONS, SORTS, categoryScope, fromKm, hasFilters, parseSearch, toKm, toUsd, type SearchQuery } from "@/lib/search";
 import { getAccount } from "@/lib/prefs";
+import { SITE_NAME } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<SearchQuery> }): Promise<Metadata> {
   const q = (await searchParams).q?.trim();
-  return { title: q ? `“${q}” · Search · NotNew` : "Search · NotNew", robots: { index: false } };
+  return { title: q ? `“${q}” · Search · ${SITE_NAME}` : `Search · ${SITE_NAME}`, robots: { index: false } };
 }
 
 const field =
