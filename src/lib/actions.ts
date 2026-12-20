@@ -192,7 +192,7 @@ export async function approveFind(formData: FormData): Promise<void> {
     data: { status: "APPROVED", featured, featuredAt: featured ? new Date() : null },
   });
 
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   revalidatePath("/");
 }
 
@@ -206,7 +206,7 @@ export async function rejectFind(formData: FormData): Promise<void> {
     data: { status: "REJECTED" },
   });
 
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
 }
 
 export async function resolveFlag(formData: FormData): Promise<void> {
@@ -219,7 +219,7 @@ export async function resolveFlag(formData: FormData): Promise<void> {
     data: { status: "RESOLVED" },
   });
 
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
 }
 
 // --- Post-publication management (staff only) ---
@@ -233,7 +233,7 @@ export async function setFeatured(formData: FormData): Promise<void> {
   await prisma.find.update({ where: { id }, data: { featured, featuredAt: featured ? new Date() : null } });
   // Pages read cookies, so they render fresh; nothing to revalidate afterwards.
   if (featured) after(() => describeFeatured(id));
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   revalidatePath("/");
   revalidatePath(`/finds/${id}`);
 }
@@ -259,7 +259,7 @@ export async function setAvailability(formData: FormData): Promise<void> {
       ...(availability === "SOLD" ? { featured: false, featuredAt: null } : {}),
     },
   });
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   revalidatePath("/");
   revalidatePath(`/finds/${id}`);
 }
@@ -274,7 +274,7 @@ export async function unpublishFind(formData: FormData): Promise<void> {
     where: { id },
     data: { status: "PENDING", featured: false },
   });
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   revalidatePath("/");
   revalidatePath(`/finds/${id}`);
 }
@@ -301,7 +301,7 @@ export async function deleteFind(formData: FormData): Promise<void> {
   await prisma.find.delete({ where: { id } }); // revisions cascade
   await deleteImages([...all]);
 
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   revalidatePath("/");
 }
 
@@ -439,7 +439,7 @@ export async function submitFlag(
     },
   });
 
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   return { ok: true };
 }
 
@@ -571,7 +571,7 @@ export async function runIngestionNow(): Promise<void> {
   await runSourcing();
   revalidatePath("/admin/sources");
   revalidatePath("/admin/queue");
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
 }
 
 // --- Editing a find (staff only) ---
@@ -676,7 +676,7 @@ export async function updateFind(
 
   revalidatePath(`/finds/${id}`);
   revalidatePath(`/admin/finds/${id}/edit`);
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   revalidatePath("/");
   return { ok: true };
 }
@@ -744,7 +744,7 @@ export async function restoreRevision(formData: FormData): Promise<void> {
 
   revalidatePath(`/finds/${rev.findId}`);
   revalidatePath(`/admin/finds/${rev.findId}/edit`);
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   revalidatePath("/");
 }
 
