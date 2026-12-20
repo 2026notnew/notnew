@@ -4,3 +4,5 @@
  */
 export const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME || "NotNew";
 export const SITE_DOMAIN = process.env.NEXT_PUBLIC_SITE_DOMAIN || "notnew.com";
+/** Header wordmark only, so a temporary label doesn't touch titles, legal pages or emails. */
+export const HEADER_NAME = process.env.NEXT_PUBLIC_HEADER_NAME || SITE_NAME;
