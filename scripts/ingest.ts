@@ -30,7 +30,13 @@ async function main() {
   const refusing = Object.entries(c.byHost).filter(([, h]) => h.refused > 0).sort((a, b) => b[1].refused - a[1].refused);
   if (refusing.length) console.log(`  still refusing: ${refusing.map(([host, h]) => `${host} ${h.refused}/${h.refused + h.answered}`).join(", ")}`);
   const unclear = Object.entries(c.byHost).filter(([, h]) => h.unclear > 0).sort((a, b) => b[1].unclear - a[1].unclear);
-  if (unclear.length) console.log(`  answered but page doesn't say: ${unclear.map(([host, h]) => `${host} ${h.unclear} (${h.why})`).join(", ")}`);
+  // A shop answering with an error status (e.g. Shopify's 402 for a closed store)
+  // needs a different look than a page that loaded without stating availability.
+  const errored = unclear.filter(([, h]) => h.why?.startsWith("HTTP "));
+  const silent = unclear.filter(([, h]) => !h.why?.startsWith("HTTP "));
+  const list = (rows: typeof unclear) => rows.map(([host, h]) => `${host} ${h.unclear} (${h.why})`).join(", ");
+  if (errored.length) console.log(`  answered with an error status: ${list(errored)}`);
+  if (silent.length) console.log(`  answered but page doesn't say: ${list(silent)}`);
   for (const s of c.stopped) console.log(`  ${s}: stopped after repeated blocks`);
   for (const n of c.notes) console.log(`  ${n}`);
   if (checkOnly) return;
