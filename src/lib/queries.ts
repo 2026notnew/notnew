@@ -41,6 +41,17 @@ export const listable = (staff = false) => ({ status: "APPROVED" as const, ...(s
 /** Hero plus five: fills the three-column grid. */
 const FEATURED_ROW = 6;
 
+/**
+ * The hero rotates on every load among the featured finds still for sale, so
+ * one pick doesn't sit on top until something newer is featured. The rest of
+ * the row keeps newest-featured order.
+ */
+function rotateHero<T>(live: T[]): T[] {
+  if (live.length < 2) return live.slice(0, FEATURED_ROW);
+  const i = Math.floor(Math.random() * live.length);
+  return [live[i], ...live.filter((_, j) => j !== i)].slice(0, FEATURED_ROW);
+}
+
 /** `hide` leaves out the viewer's muted categories (muteFilter in src/lib/prefs.ts). */
 export async function getHomeFinds(staff = false, favoriteKeys: readonly string[] = [], hide: Prisma.FindWhereInput = {}) {
   const [featured, recent] = await Promise.all([
@@ -62,7 +73,7 @@ export async function getHomeFinds(staff = false, favoriteKeys: readonly string[
   const now = new Date();
   if (!favoriteKeys.length) {
     return {
-      featured: featured.filter(live).slice(0, FEATURED_ROW),
+      featured: rotateHero(featured.filter(live)),
       hot: variedHot(recent, live, now, 24),
     };
   }
@@ -80,7 +91,7 @@ export async function getHomeFinds(staff = false, favoriteKeys: readonly string[
   const seen = new Set<string>();
   const pool = [...recent, ...fav, ...rel].filter((f) => !seen.has(f.id) && seen.add(f.id));
   return {
-    featured: featured.filter(live).slice(0, FEATURED_ROW),
+    featured: rotateHero(featured.filter(live)),
     hot: variedHotFor(pool, live, scope, now, 24),
   };
 }
