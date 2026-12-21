@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { runCategorySuggestions } from "@/lib/suggest-run";
 import type { Prisma, User } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin, requireStaff } from "@/lib/admin";
+import { requireStaff } from "@/lib/admin";
 import { DEFAULT_CATEGORY, descendantKeys, fitsUnder } from "@/lib/categories";
 import { SUGGEST, keyOf, labelOf, slugOf, themeOf } from "@/lib/children";
 import { addThemes, loadThemes } from "@/lib/themes-db";
@@ -14,7 +14,6 @@ import { hasKeyword, words } from "@/lib/posters";
 import { matchesAny } from "@/lib/keywords";
 import { BRAND_KEYWORDS, CHILD_KEYWORDS, WATCH_BRANDS } from "@/lib/watch-brands";
 import { assignModels } from "@/lib/models-db";
-import { DRAFT, placeInDraft } from "@/lib/category-draft";
 import { getCurrentUser } from "@/lib/auth";
 import { cleanName, readSuggestion, underLimit, USER_SUGGEST } from "@/lib/user-suggestions";
 
@@ -29,7 +28,7 @@ async function log(tx: Tx, staff: User, action: string, categoryKey: string | nu
 function done() {
   // Items may have changed maker, so their model chip may have too.
   after(() => assignModels(prisma).then(() => undefined));
-  revalidatePath("/admin/categories");
+  revalidatePath("/admin/categories", "layout");
   revalidatePath("/categories", "layout");
   revalidatePath("/", "layout");
 }
@@ -256,6 +255,8 @@ export async function mergeCategory(formData: FormData): Promise<void> {
     });
   });
   done();
+  // Merged from its own page: that page is gone, so land on where it went.
+  if (str(formData, "from") === "page") redirect(`/admin/categories/${encodeURIComponent(into)}`);
 }
 
 // ---------------------------------------------------------------- items
@@ -278,62 +279,6 @@ export async function moveItems(formData: FormData): Promise<void> {
     await tx.queueItem.updateMany({ where: { id: { in: queue } }, data: { category: to, ...tagsFor(to) } });
     await log(tx, staff, "MOVE_ITEMS", to, { count: before.length, items: before });
   });
-  done();
-}
-
-// ---------------------------------------------------------------- the starting draft
-
-/** Create the draft's new nodes, nest existing ones as drafted, and move Curiosities items in. */
-export async function applyDraft(): Promise<void> {
-  // Admins only: the starting tree is the owner's call.
-  const staff = await requireAdmin();
-  await prisma.$transaction(
-    async (tx) => {
-      const created: string[] = [];
-      const nested: string[] = [];
-      for (const n of DRAFT.nodes) {
-        const have = await tx.category.findUnique({ where: { key: n.key } });
-        if (!have) {
-          const slug = n.slug ?? slugOf(n.label);
-          if (await tx.category.findUnique({ where: { slug } })) continue;
-          await tx.category.create({
-            data: {
-              key: n.key,
-              slug,
-              label: n.label,
-              parentKey: n.parentKey ?? null,
-              theme: n.theme && !(await tx.category.findUnique({ where: { theme: n.theme } })) ? n.theme : null,
-              createdByName: staff.username,
-            },
-          });
-          created.push(n.key);
-        } else if (n.parentKey && have.parentKey !== n.parentKey) {
-          await tx.category.update({ where: { key: n.key }, data: { parentKey: n.parentKey } });
-          nested.push(n.key);
-        }
-      }
-      const [finds, queue] = await Promise.all([
-        tx.find.findMany({ where: { category: DEFAULT_CATEGORY, status: { not: "REJECTED" } }, select: { id: true, title: true, url: true, theme: true } }),
-        tx.queueItem.findMany({ where: { category: DEFAULT_CATEGORY, status: { in: ["POOL", "QUEUED"] } }, select: { id: true, title: true, url: true, theme: true } }),
-      ]);
-      const moved: Record<string, number> = {};
-      const keys = new Set((await tx.category.findMany({ select: { key: true } })).map((c) => c.key));
-      for (const [kind, rows] of [["find", finds], ["queue", queue]] as const) {
-        const byKey = new Map<string, string[]>();
-        for (const r of rows) {
-          const p = placeInDraft(r);
-          if (p && keys.has(p.key)) byKey.set(p.key, [...(byKey.get(p.key) ?? []), r.id]);
-        }
-        for (const [key, ids] of byKey) {
-          if (kind === "find") await tx.find.updateMany({ where: { id: { in: ids } }, data: { category: key } });
-          else await tx.queueItem.updateMany({ where: { id: { in: ids } }, data: { category: key } });
-          moved[key] = (moved[key] ?? 0) + ids.length;
-        }
-      }
-      await log(tx, staff, "APPLY_DRAFT", null, { created, nested, moved });
-    },
-    { timeout: 60_000 },
-  );
   done();
 }
 
@@ -401,20 +346,22 @@ export async function suggestCategoryForFind(_prev: UserSuggestState, formData: 
 }
 
 /**
- * A moderator's call on one group of open suggestions: accept (move the finds
- * to the suggested category, creating a new one if needed), merge (a new name
- * goes into an existing category instead) or dismiss.
+ * A moderator's call on one user suggestion, one find at a time: accept (move
+ * that find to the suggested category, creating it first if it's new), move it
+ * to another existing category instead ("merge"), or dismiss. Other open
+ * suggestions of the same thing for the same find close with it.
  */
-export async function decideUserSuggestions(formData: FormData): Promise<void> {
+export async function decideUserSuggestion(formData: FormData): Promise<void> {
   const staff = await requireStaff();
-  const groupKey = str(formData, "group");
+  const id = str(formData, "id");
   const decision = str(formData, "decision");
-  if (!groupKey || !["accept", "merge", "dismiss"].includes(decision)) return;
+  if (!id || !["accept", "merge", "dismiss"].includes(decision)) return;
+  const row = await prisma.userCategorySuggestion.findUnique({ where: { id }, include: { user: { select: { username: true } } } });
+  if (!row || row.status !== "OPEN") return;
   const rows = await prisma.userCategorySuggestion.findMany({
-    where: { groupKey, status: "OPEN" },
+    where: { findId: row.findId, groupKey: row.groupKey, status: "OPEN" },
     include: { user: { select: { username: true } } },
   });
-  if (!rows.length) return;
 
   await prisma.$transaction(async (tx) => {
     let resultKey: string | null = null;
@@ -424,32 +371,33 @@ export async function decideUserSuggestions(formData: FormData): Promise<void> {
       if (!(await tx.category.findUnique({ where: { key: into } }))) return;
       resultKey = into;
     } else if (decision === "accept") {
-      if (rows[0].targetKey) {
-        if (!(await tx.category.findUnique({ where: { key: rows[0].targetKey } }))) return;
-        resultKey = rows[0].targetKey;
+      if (row.targetKey) {
+        if (!(await tx.category.findUnique({ where: { key: row.targetKey } }))) return;
+        resultKey = row.targetKey;
       } else {
-        const label = cleanName(str(formData, "label") || rows[0].name || "");
+        const label = cleanName(str(formData, "label") || row.name || "");
         const key = label ? keyOf(label) : "";
         const slug = label ? slugOf(label) : "";
         if (!label || !key || !slug) return;
-        const parent = str(formData, "parent");
+        const parent = formData.has("parent") ? str(formData, "parent") : (row.parentKey ?? "");
         const parentKey = parent && (await tx.category.findUnique({ where: { key: parent } })) ? parent : null;
+        // A name approved on an earlier line already made the category: this find just joins it.
         const same = await tx.category.findFirst({ where: { OR: [{ key }, { slug }] } });
         if (same) {
           resultKey = same.key;
         } else {
+          if (parentKey && !fitsUnder(await tx.category.findMany({ select: { key: true, parentKey: true } }), null, parentKey)) return;
           await tx.category.create({ data: { key, slug, label, parentKey, createdByName: staff.username } });
-          await log(tx, staff, "CREATE", key, { label, slug, parentKey, via: "user suggestions" });
+          await log(tx, staff, "CREATE", key, { label, slug, parentKey, via: "user suggestion" });
           resultKey = key;
           created = true;
         }
       }
     }
     const status = decision === "dismiss" ? "DISMISSED" : decision === "merge" ? "MERGED" : "ACCEPTED";
-    const findIds = [...new Set(rows.map((r) => r.findId))];
     let moved: { id: string; category: string }[] = [];
     if (resultKey) {
-      moved = (await tx.find.findMany({ where: { id: { in: findIds } }, select: { id: true, category: true } })).filter(
+      moved = (await tx.find.findMany({ where: { id: row.findId }, select: { id: true, category: true } })).filter(
         (f) => f.category !== resultKey,
       );
       await tx.find.updateMany({ where: { id: { in: moved.map((f) => f.id) } }, data: { category: resultKey, ...tagsFor(resultKey) } });
@@ -458,8 +406,9 @@ export async function decideUserSuggestions(formData: FormData): Promise<void> {
       where: { id: { in: rows.map((r) => r.id) } },
       data: { status, decidedAt: new Date(), decidedByName: staff.username, resultKey },
     });
-    await log(tx, staff, `USER_SUGGESTIONS_${status}`, resultKey, {
-      group: groupKey,
+    await log(tx, staff, `USER_SUGGESTION_${status}`, resultKey, {
+      find: row.findId,
+      group: row.groupKey,
       suggestions: rows.length,
       suggestedBy: [...new Set(rows.map((r) => r.user.username))],
       created,
