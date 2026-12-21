@@ -94,5 +94,8 @@
     { "slug": "acoustics", "label": "Acoustics", "keywords": ["texan", "ft-79", "ft-130", "frontier"] },
     { "slug": "les-paul", "label": "Les Paul", "keywords": ["les paul"] },
     { "slug": "coronet", "label": "Coronet", "keywords": ["coronet"] }
+  ],
+  "POSTERS_ADVERTISING_AUTOMOTIVE": [
+    { "slug": "racing", "label": "Racing", "keywords": ["grand prix", "gran premio", "grosser preis", "le mans", "24 heures", "heures du mans", "24 hours", "mille miglia", "targa florio", "sebring", "nurburgring", "nürburgring", "monaco gp", "indianapolis", "indy 500", "indy", "rally", "rallye", "monza", "brands hatch", "silverstone", "goodwood", "brooklands", "watkins glen", "daytona", "can-am", "nascar", "formula one", "formula 1", "formula 2", "f1", "1000 km", "eifelrennen", "rennen", "interserie", "carrera panamericana", "tourist trophy", "trans-am", "race", "races", "racing", "circuit", "speedway", "drag racing", "hillclimb", "bergmeister", "course de cote"] }
   ]
 }
