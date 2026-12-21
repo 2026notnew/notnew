@@ -33,7 +33,8 @@ import { withPosterRules, words as guardWords } from "../src/lib/posters";
 import { brandAdRoute } from "../src/lib/brand-ads";
 import { matchesAny } from "../src/lib/keywords";
 import { guessCondition } from "../src/lib/condition";
-import { refusedFor } from "../src/lib/sourcing/refuse";
+import { checkRule, imageKey, moderate, verdictFor, type ModerationVerdict } from "../src/lib/sourcing/moderate";
+import { logModeration, type ModerationEntry } from "../src/lib/moderation-log";
 import { inferCountry } from "../src/lib/country";
 import { fillsCanvas, probeImageSize, type Canvas, type ImageSize } from "../src/lib/image-size";
 import { currentThemes, routeToThemed } from "../src/lib/children";
@@ -435,6 +436,15 @@ async function main() {
       suggestedFeatured: boolean;
       featuredReason: string | null;
       written: { description: string; voice: string } | null;
+      note: string;
+      rawCategory: string;
+      hold: ModerationVerdict | null;
+    };
+    const blocked: ModerationEntry[] = [];
+    const block = (p: { url: string; title: string; sourceName: string | null }, v: ModerationVerdict) => {
+      t.refused++;
+      console.log(`  refused (${v.reason}) · ${p.title.slice(0, 70)} · ${p.url}`);
+      blocked.push({ action: "rule_block", kind: "import", url: p.url, title: p.title, shop: p.sourceName, ruleId: v.ruleId, reason: v.reason });
     };
     const prepared: Prepared[] = [];
     const seenInFile = new Set<string>();
@@ -448,13 +458,6 @@ async function main() {
       } catch {
         t.errors++;
         console.error(`  ${file}: skipped, needs a http(s) url and a title: ${url || "(no url)"}`);
-        continue;
-      }
-      // Before any page fetch: config/refuse.json (no Nazi militaria, nothing showing a swastika).
-      const refused = refusedFor(`${title} ${str(raw.note)} ${str(raw.category)}`);
-      if (refused) {
-        t.refused++;
-        console.log(`  refused (${refused}) · ${title.slice(0, 70)} · ${url}`);
         continue;
       }
       const shop = shopFor(str(raw.shop), u);
@@ -495,6 +498,9 @@ async function main() {
         suggestedFeatured: raw.featured === true,
         featuredReason: raw.featured === true ? str(raw.featuredReason).replace(/\s+/g, " ").slice(0, 200) || null : null,
         written: finderDescription(raw),
+        note: str(raw.note),
+        rawCategory: str(raw.category),
+        hold: null,
         alsoIn: [],
       });
     }
@@ -506,6 +512,17 @@ async function main() {
     for (const p of prepared) {
       const b = brandAdRoute(p.category, p, validCategories);
       if (b.rule) Object.assign(p, { category: b.category, alsoIn: b.alsoIn });
+    }
+
+    // config/moderation-rules.json, before any page fetch: block rules refuse, review rules hold.
+    const ruleFor = (p: Prepared, extra: { sellerText?: string | null; imageUrl?: string | null } = {}) =>
+      moderate({ title: p.title, note: p.note, rawCategory: p.rawCategory, category: p.category, url: p.url, shop: p.sourceName, ...extra });
+    for (let i = prepared.length - 1; i >= 0; i--) {
+      const v = ruleFor(prepared[i], { imageUrl: prepared[i].imageUrl });
+      if (v?.action === "block") {
+        block(prepared[i], v);
+        prepared.splice(i, 1);
+      } else prepared[i].hold = v;
     }
 
     // Skip ones already known before spending a page fetch on their image.
@@ -544,6 +561,21 @@ async function main() {
     const canvas = RULES.heroImage;
     const sizes = canvas ? await photoSizes(fresh.filter((p) => p.imageUrl)) : new Map();
 
+    // P1: one photo on several listings is a shop logo or placeholder, not the item.
+    const shared = checkRule("sharedImage");
+    const imageUses = new Map<string, number>();
+    if (shared) {
+      const keys = fresh.map((p) => imageKey(p.imageUrl)).filter((k): k is string => !!k);
+      for (const k of keys) imageUses.set(k, (imageUses.get(k) ?? 0) + 1);
+      if (keys.length) {
+        const rows = await prisma.$queryRaw<{ k: string; n: bigint }[]>`
+          select split_part(lower("imageUrl"), '?', 1) as k, count(*) as n from "QueueItem"
+          where split_part(lower("imageUrl"), '?', 1) = any(${[...new Set(keys)]}) group by 1`;
+        for (const r of rows) imageUses.set(r.k, (imageUses.get(r.k) ?? 0) + Number(r.n));
+      }
+    }
+    const unreadable = checkRule("imageUnreadable");
+
     const now = new Date();
     for (const p of fresh) {
       if (!p.imageUrl) {
@@ -554,14 +586,24 @@ async function main() {
         fileWhy[w] = (fileWhy[w] ?? 0) + 1;
         continue;
       }
-      // The shop's own description arrives with the photo; it can show what the title doesn't.
-      const refusedText = refusedFor("", p.sellerText);
-      if (refusedText) {
-        t.refused++;
-        console.log(`  refused (${refusedText}) · ${p.title.slice(0, 70)} · ${p.url}`);
+      // The shop's own description and the final photo arrive now; they can show what the title doesn't.
+      const late = ruleFor(p, { sellerText: p.sellerText, imageUrl: p.imageUrl });
+      if (late?.action === "block") {
+        block(p, late);
         continue;
       }
+      const uses = imageUses.get(imageKey(p.imageUrl) ?? "") ?? 0;
+      if (shared && uses >= (shared.minShared ?? 3)) {
+        const v = verdictFor(shared, `${uses} listings`);
+        if (v.action === "block") {
+          block(p, v);
+          continue;
+        }
+        p.hold ??= v;
+      }
+      p.hold ??= late;
       const size = sizes.get(p);
+      if (canvas && unreadable && sizes.has(p) && size === null) p.hold ??= verdictFor(unreadable);
       if (canvas && size && !fillsCanvas(size, canvas)) {
         t.tooSmall++;
         console.log(`  image too small: ${size.width}x${size.height} (need ${canvas.minWidth}x${canvas.minHeight}) · ${p.title.slice(0, 60)} · ${p.url}`);
@@ -589,7 +631,8 @@ async function main() {
             `${p.theme ? ` / ${p.theme}` : ""} · ${p.price ? p.price.text : "no price"}` +
             `${usd != null && p.price?.currency !== "USD" ? ` (~$${usd})` : ""} · ${p.title.slice(0, 70)}` +
             (p.suggestedFeatured ? ` · suggested feature${p.featuredReason ? `: ${p.featuredReason}` : ""}` : "") +
-            (p.written ? ` · written by ${p.written.voice}, ${wordCount(p.written.description)} words` : ""),
+            (p.written ? ` · written by ${p.written.voice}, ${wordCount(p.written.description)} words` : "") +
+            (p.hold ? ` · HOLD ${p.hold.reason}` : ""),
         );
         continue;
       }
@@ -617,6 +660,8 @@ async function main() {
           featuredReason: p.featuredReason,
           description: p.written?.description ?? null,
           voice: p.written?.voice ?? null,
+          ruleId: p.hold?.ruleId ?? null,
+          holdReason: p.hold?.reason ?? null,
         };
         await prisma.queueItem.upsert({
           where: { source_externalId: { source: p.source as never, externalId: p.externalId } },
@@ -647,6 +692,7 @@ async function main() {
         `, errors ${t.errors}`,
     );
     for (const k of Object.keys(all) as (keyof Totals)[]) all[k] += t[k];
+    if (!dryRun) await logModeration(prisma, { id: null, username: "importer" }, blocked);
     if (!dryRun) {
       mkdirSync(join(INBOX, "done"), { recursive: true });
       renameSync(path, join(INBOX, "done", basename(file)));
