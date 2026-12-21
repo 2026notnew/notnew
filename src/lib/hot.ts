@@ -42,14 +42,15 @@ export const HOT_VARIETY = {
   /** Most slots any one category or shop may take. */
   perCategory: 4,
   perShop: 4,
-  /** Light randomness: weighted draw from this many of the best scored. */
-  pool: 60,
+  /** Randomness: weighted draw from this many of the best scored. */
+  pool: 150,
   /**
-   * Rank weight 1 / (rank + softness)^steepness. With 4 and 2 the best find
-   * makes the first 6 about 86% of loads and the 60th about 1%.
+   * Rank weight 1 / (rank + softness)^steepness. With 8 and 1 two loads share
+   * about 6 of 24 finds (it was about 16 with 4 and 2, which read as the same
+   * list every time) and the best find makes the first 6 about 1 load in 4.
    */
-  softness: 4,
-  steepness: 2,
+  softness: 8,
+  steepness: 1,
 };
 
 type Varied = {
@@ -129,7 +130,7 @@ export function interleave<T extends { category: string }>(items: T[]): T[] {
 }
 
 /**
- * The 24 Hot Finds: ranked (rankHot), lightly shuffled, capped per category
+ * The 24 Hot Finds: ranked (rankHot), shuffled, capped per category
  * and shop, interleaved. Available finds always come before sold or expired.
  */
 export function variedHot<T extends Varied>(
