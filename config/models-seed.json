@@ -97,5 +97,14 @@
   ],
   "POSTERS_ADVERTISING_AUTOMOTIVE": [
     { "slug": "racing", "label": "Racing", "keywords": ["grand prix", "gran premio", "grosser preis", "le mans", "24 heures", "heures du mans", "24 hours", "mille miglia", "targa florio", "sebring", "nurburgring", "nürburgring", "monaco gp", "indianapolis", "indy 500", "indy", "rally", "rallye", "monza", "brands hatch", "silverstone", "goodwood", "brooklands", "watkins glen", "daytona", "can-am", "nascar", "formula one", "formula 1", "formula 2", "f1", "1000 km", "eifelrennen", "rennen", "interserie", "carrera panamericana", "tourist trophy", "trans-am", "race", "races", "racing", "circuit", "speedway", "drag racing", "hillclimb", "bergmeister", "course de cote"] }
+  ],
+  "CLOTHING_FOOTWEAR_SNEAKERS": [
+    {"slug": "nike-jordan", "label": "Nike & Jordan", "keywords": ["nike", "air jordan", "jordan 1", "jordan retro", "dunk low", "dunk high", "sb dunk", "air max", "air force 1", "cortez", "waffle trainer"]},
+    {"slug": "adidas", "label": "Adidas", "keywords": ["adidas", "stan smith", "superstar", "samba", "gazelle", "yeezy"]},
+    {"slug": "converse", "label": "Converse", "keywords": ["converse", "chuck taylor", "chuck taylors", "all star", "run star"]},
+    {"slug": "reebok", "label": "Reebok", "keywords": ["reebok"]},
+    {"slug": "new-balance", "label": "New Balance", "keywords": ["new balance"]},
+    {"slug": "vans", "label": "Vans", "keywords": ["vans", "old skool", "sk8-hi"]},
+    {"slug": "designer", "label": "Designer", "keywords": ["chanel", "hermes", "hermès", "gucci", "louis vuitton", "balenciaga", "prada", "sergio rossi", "dior", "saint laurent", "yves saint laurent", "valentino", "bottega veneta", "golden goose", "common projects", "maison margiela", "alexander mcqueen", "givenchy", "fendi", "off-white"]}
   ]
 }

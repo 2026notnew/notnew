@@ -56,7 +56,7 @@
     { "name": "Danish Modern L.A.", "host": "www.danishmodernla.com", "currency": "USD", "category": "FURNITURE_STORAGE", "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b" },
     { "name": "DeVinylHunter Records", "host": "www.devinylhunter-records.de", "currency": "EUR", "category": "MUSIC_RECORDS_ROCK_POP", "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b" },
     { "name": "Dutch Vinyl", "host": "www.dutchvinyl.com.au", "currency": "AUD", "category": "MUSIC_RECORDS", "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b" },
-    { "name": "Eco Depot Montreal", "host": "www.ecodepotmontreal.com", "currency": "CAD", "category": "CURIOSITIES", "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b" },
+    { "name": "Eco Depot Montreal", "host": "www.ecodepotmontreal.com", "currency": "CAD", "category": "CURIOSITIES", "skipTitle": "^(?!.*\\b(sneakers?|air jordan|jordan \\d+|dunk (low|high)|air max|air force 1|chuck taylors?|converse|reebok|new balance|yeezy|adidas|nike|vans|puma|asics|saucony)\\b).*\\b(199[5-9]|20[0-2]\\d)\\b" },
     { "name": "Ethel 20th Century Living", "host": "www.ethel20thcenturyliving.com", "currency": "USD", "category": "HOME_DECOR_DECORATIVE_OBJECTS", "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b" },
     { "name": "FilmArt Gallery", "host": "www.filmartgallery.com", "currency": "USD", "category": "POSTERS", "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b" },
     { "name": "Fossil Realm", "host": "www.fossilrealm.com", "currency": "USD", "category": "NATURAL_HISTORY", "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b" },

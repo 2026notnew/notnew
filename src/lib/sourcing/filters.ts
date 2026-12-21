@@ -12,6 +12,7 @@ import {
   VINTAGE_WORDS,
 } from "./config";
 import { refusedFor } from "./refuse";
+import { isSneaker, sneakerVerdict } from "../sneakers";
 
 /** Lowercase, strip accents, turn punctuation into single spaces. */
 export function norm(s: string): string {
@@ -173,6 +174,7 @@ export type ScreenReason =
  * - Reverb: not brand new or B-stock, and its year field or title dates it
  *   20+ years back or says vintage;
  * - forums whose own rules only allow old things (the HAMB): nothing more;
+ * - sneakers (src/lib/sneakers.ts): secondary market by their own rule;
  * - everything else (Craigslist, other forums, GSA surplus): no condition
  *   field, so the title must date it or say vintage.
  */
@@ -191,6 +193,14 @@ export function screen(
 
   const titleYear = eraYear(item.title, opts.nowYear);
   const cutoff = opts.nowYear - QUEUE.minAgeYears;
+
+  // Sneakers have their own secondary-market rule: a 2015 pair is old to a
+  // sneakerhead, a 2026 drop is not, and the 20-year rule would refuse both.
+  if (isSneaker(item.title)) {
+    const worn = item.source === "EBAY" && !!item.conditionId && !isEbayNew(item.conditionId);
+    const v = sneakerVerdict({ title: item.title, condition: worn ? "USED_GOOD" : null }, opts.nowYear);
+    return v.ok ? { ok: true, eraYear: titleYear } : { ok: false, reason: "listed as new" };
+  }
 
   if (item.source === "EBAY") {
     if (isEbayNew(item.conditionId) && !hasVintageSign(item.title, opts.nowYear)) {

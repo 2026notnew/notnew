@@ -48,6 +48,13 @@ export const STARTER_SEARCHES: StarterSearch[] = [
   { source: "EBAY", query: "vintage motorcycle gas tank", category: "MOTORCYCLES_PARTS" },
   { source: "EBAY", query: "vintage harley davidson parts", category: "MOTORCYCLES_PARTS" },
   { source: "EBAY", query: "vintage triumph motorcycle", category: "MOTORCYCLES" },
+  // Sneakers: secondary market only; src/lib/sneakers.ts screens out new drops.
+  { source: "EBAY", query: "vintage nike sneakers 1980s", category: "CLOTHING_FOOTWEAR_SNEAKERS", excludeWords: ["replica", "custom", "pre-order"] },
+  { source: "EBAY", query: "air jordan 1985 original", category: "CLOTHING_FOOTWEAR_SNEAKERS", excludeWords: ["replica", "custom", "retro 2025", "2026"] },
+  { source: "EBAY", query: "deadstock 1990s sneakers", category: "CLOTHING_FOOTWEAR_SNEAKERS", excludeWords: ["replica", "custom"] },
+  { source: "EBAY", query: "nike sample sneakers", category: "CLOTHING_FOOTWEAR_SNEAKERS", excludeWords: ["replica", "custom"] },
+  { source: "EBAY", query: "vintage adidas made in west germany shoes", category: "CLOTHING_FOOTWEAR_SNEAKERS", excludeWords: ["replica"] },
+  { source: "EBAY", query: "vintage converse made in usa", category: "CLOTHING_FOOTWEAR_SNEAKERS", excludeWords: ["replica"] },
   { source: "EBAY", query: "vintage motorcycle helmet", category: "MOTORCYCLES" },
 
   // Watches

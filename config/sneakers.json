@@ -1,0 +1,11 @@
+{
+  "_why": "Sneakers on notnew are the secondary market only, never new drops (Chris, 2026-12-20). src/lib/sneakers.ts reads this: what counts as a sneaker, what is refused outright, and which shops sell only worn or resale pairs. Words are whole-word, case-insensitive.",
+  "sneaker": ["sneaker", "sneakers", "air jordan", "jordan 1", "jordan 3", "jordan 4", "jordan 5", "jordan 11", "jordan retro", "dunk low", "dunk high", "sb dunk", "nike sb", "air max", "air force 1", "chuck taylor", "chuck taylors", "all star hi", "yeezy", "stan smith", "adidas superstar", "adidas samba", "adidas gazelle", "gel-lyte", "onitsuka tiger", "new balance", "reebok pump", "reebok classic", "club c", "vans old skool", "vans sk8-hi", "sk8-hi", "vans era", "puma suede", "puma clyde", "basketball shoes", "running shoes", "high tops", "hi-tops", "trainers"],
+  "notSneaker": ["advertisement", "advert", "ad", "poster", "catalog", "catalogue", "magazine", "print ad", "sign", "display", "keychain", "figure", "toy"],
+  "refuse": ["new release", "pre-order", "preorder", "pre order", "restock", "replica", "reps", "ua", "unauthorized authentic", "inspired by", "custom", "customized", "1:1", "dupe"],
+  "dated": ["og", "vintage", "original 19", "made in korea", "made in taiwan", "made in west germany", "made in france", "made in usa", "player exclusive", "pe", "sample"],
+  "deadstock": ["deadstock", "ds", "vnds", "nos", "new old stock"],
+  "brandNew": ["brand new", "bnib", "new in box", "new with box", "nwb", "nwt"],
+  "resaleHosts": ["ecodepotmontreal.com", "labellov.com"],
+  "minAgeYears": 3
+}

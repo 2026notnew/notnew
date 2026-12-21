@@ -473,6 +473,9 @@ test("every starter search uses a real category and a searchable source", () => 
   // ...and the family > genus > species tree scripts/category-tree.py builds on top of them.
   const tree = readFileSync(new URL("./category-tree.py", import.meta.url), "utf8");
   for (const m of tree.matchAll(/"([A-Z][A-Z0-9_]+)"/g)) cats.add(m[1]);
+  // ...and the v2 tree, where categories added since then (Car Parts, Sneakers) live.
+  const v2 = readFileSync(new URL("./category-map-v2.py", import.meta.url), "utf8");
+  for (const m of v2.matchAll(/\("([A-Z][A-Z0-9_]+)", "/g)) cats.add(m[1]);
   assert.ok(cats.has("MUSIC") && cats.has("CURIOSITIES"));
   for (const s of STARTER_SEARCHES) {
     assert.ok(cats.has(s.category), `${s.query}: unknown category ${s.category}`);
