@@ -28,7 +28,7 @@ import {
 } from "./voices";
 
 /** Override with DESCRIPTION_MODEL in .env.local. */
-const MODEL = process.env.DESCRIPTION_MODEL || "claude-opus-5-5";
+const MODEL = process.env.DESCRIPTION_MODEL || "claude-haiku-5-5";
 
 export function descriptionsEnabled(): boolean {
   return !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
