@@ -30,6 +30,7 @@ import {
   type NoImageWhy,
 } from "../src/lib/ingest/page-images";
 import { withPosterRules, words as guardWords } from "../src/lib/posters";
+import { brandAdRoute } from "../src/lib/brand-ads";
 import { matchesAny } from "../src/lib/keywords";
 import { guessCondition } from "../src/lib/condition";
 import { checkRule, imageKey, moderate, verdictFor, type ModerationVerdict } from "../src/lib/sourcing/moderate";
@@ -428,6 +429,7 @@ async function main() {
       price: ReturnType<typeof parsePrice>;
       category: string;
       subcategories: string[];
+      alsoIn: string[];
       theme: string | null;
       imageUrl: string | null;
       sellerText: string | null;
@@ -499,11 +501,18 @@ async function main() {
         note: str(raw.note),
         rawCategory: str(raw.category),
         hold: null,
+        alsoIn: [],
       });
     }
 
     // A Curiosities item whose theme now has its own category goes there.
     for (const p of prepared) p.category = routeToThemed(p.category, p, themed);
+
+    // A maker's ad or dealer sign goes to Advertising & Signs > <maker>, cross-listed to the maker.
+    for (const p of prepared) {
+      const b = brandAdRoute(p.category, p, validCategories);
+      if (b.rule) Object.assign(p, { category: b.category, alsoIn: b.alsoIn });
+    }
 
     // config/moderation-rules.json, before any page fetch: block rules refuse, review rules hold.
     const ruleFor = (p: Prepared, extra: { sellerText?: string | null; imageUrl?: string | null } = {}) =>
@@ -643,6 +652,7 @@ async function main() {
           condition: guessCondition(p.title, p.sellerText),
           category: p.category as never,
           subcategories: p.subcategories,
+          alsoIn: p.alsoIn,
           fingerprint: fp,
           sourceName: p.sourceName,
           theme: p.theme,
