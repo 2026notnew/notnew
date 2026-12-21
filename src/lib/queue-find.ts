@@ -36,6 +36,16 @@ export function findDataFrom(
     externalId: item.externalId,
     autoIngested: true,
     origin: item.origin,
+    // The importer's cross-lists (e.g. a Rolex ad also shown under Wristwatches > Rolex).
+    ...(item.alsoIn.length
+      ? {
+          alsoIn: {
+            create: [...new Set(item.alsoIn)]
+              .filter((k) => k !== item.category)
+              .map((categoryKey) => ({ categoryKey, origin: "AUTOMATED" as const, rule: "queue alsoIn" })),
+          },
+        }
+      : {}),
     ...extra,
   };
 }
