@@ -186,6 +186,7 @@
         "pocket watch"
       ]
     },
+    { "category": "CLOTHING_FOOTWEAR_SNEAKERS", "overridesCuriosities": true, "keywords": ["sneaker", "sneakers", "air jordan", "dunk low", "dunk high", "sb dunk", "air max", "air force 1", "chuck taylor", "chuck taylors", "yeezy", "stan smith", "gel-lyte", "onitsuka tiger", "reebok pump", "basketball shoes", "running shoes", "high tops", "hi-tops"] },
     { "category": "TOYS_TIN_WINDUP", "overridesCuriosities": true, "keywords": ["tin toy", "tin litho", "tin-litho", "tinplate", "tin wind-up", "tin windup", "wind-up car", "windup car", "wind-up motorcycle", "friction car", "friction drive", "friction toy", "clockwork car", "clockwork toy", "battery operated toy", "marx", "linemar", "schuco", "lehmann", "distler", "yonezawa", "bandai tin", "nomura", "cragstan"] },
     { "category": "GAMES_TOYS_DIECAST_MODEL_VEHICLES", "overridesCuriosities": true, "keywords": ["die-cast", "diecast", "die cast", "dinky", "corgi", "matchbox", "lesney", "hot wheels", "tootsietoy", "tootsie toy", "hubley", "minichamps", "pressed steel", "buddy l", "tonka", "structo", "nylint", "smith-miller", "ertl", "slot car", "model car kit", "toy car", "toy truck", "toy motorcycle", "toy train", "1:18", "1/18", "1:43", "1/43", "1:24", "1/24", "1:12", "1/12", "1:8", "1/8"] },
     { "category": "GAMES_TOYS", "overridesCuriosities": true, "keywords": ["pedal car", "elastolin", "lineol", "timpco", "toy soldiers", "playset"] },
@@ -725,6 +726,9 @@
     "typewriters": "OFFICE_WRITING_TYPEWRITERS",
     "desk": "OFFICE_WRITING",
     "clothing": "CLOTHING_FASHION",
+    "sneakers": "CLOTHING_FOOTWEAR_SNEAKERS",
+    "footwear": "CLOTHING_FOOTWEAR",
+    "shoes": "CLOTHING_FOOTWEAR",
     "fashion": "CLOTHING_FASHION",
     "vintage clothing": "CLOTHING_FASHION",
     "apparel": "CLOTHING_FASHION",
