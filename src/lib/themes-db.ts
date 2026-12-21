@@ -4,12 +4,14 @@
  */
 import type { PrismaClient } from "@prisma/client";
 import { CONFIG_THEMES, currentThemes, setThemes, type ThemeRule } from "./children";
+import { withBrandKeywords } from "./watch-brands";
 
 let loadedAt = 0;
 
 export async function loadThemes(db: Pick<PrismaClient, "theme">, opts: { fresh?: boolean } = {}): Promise<ThemeRule[]> {
   if (!opts.fresh && Date.now() - loadedAt < 60_000) return currentThemes();
-  const rows = await db.theme.findMany({ orderBy: { position: "asc" }, select: { theme: true, keywords: true } });
+  // Watch makers' spellings live in config/watch-brands.json and join their Theme rows here.
+  const rows = withBrandKeywords(await db.theme.findMany({ orderBy: { position: "asc" }, select: { theme: true, keywords: true } }));
   setThemes(rows);
   loadedAt = Date.now();
   return rows.length ? rows : CONFIG_THEMES;
