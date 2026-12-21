@@ -14,6 +14,8 @@
 import dotenv from "dotenv";
 dotenv.config({ path: ".env.local" });
 
+const MANY_GONE = 10;
+
 async function main() {
   const checkOnly = process.argv.includes("--check-only");
 
@@ -37,6 +39,10 @@ async function main() {
   const list = (rows: typeof unclear) => rows.map(([host, h]) => `${host} ${h.unclear} (${h.why})`).join(", ");
   if (errored.length) console.log(`  answered with an error status: ${list(errored)}`);
   if (silent.length) console.log(`  answered but page doesn't say: ${list(silent)}`);
+  // Many finds gone at one shop in one night is more often a bad URL pattern or a
+  // site change than a sell-out (2026-12-21: 98 doubled thevintagetoolshoppe.com URLs).
+  const manyGone = Object.entries(c.byHost).filter(([, h]) => h.gone >= MANY_GONE).sort((a, b) => b[1].gone - a[1].gone);
+  if (manyGone.length) console.log(`  many gone at one shop, open two before trusting: ${manyGone.map(([host, h]) => `${host} ${h.gone}/${h.answered}`).join(", ")}`);
   for (const s of c.stopped) console.log(`  ${s}: stopped after repeated blocks`);
   for (const n of c.notes) console.log(`  ${n}`);
   if (checkOnly) return;

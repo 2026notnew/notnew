@@ -406,7 +406,7 @@ export type SweepResult = {
   /** Answered only after the Chrome-like retry. */
   viaBrowser: number;
   /** Per shop host: checks that got an answer, and refusals even as Chrome. */
-  byHost: Record<string, { answered: number; refused: number; unclear: number; why?: string }>;
+  byHost: Record<string, { answered: number; refused: number; unclear: number; gone: number; why?: string }>;
   notes: string[];
 };
 
@@ -461,7 +461,8 @@ export async function sweepListings(): Promise<SweepResult> {
     lastAsked[host] = Date.now();
     result.checked++;
     if (r.viaBrowser) result.viaBrowser++;
-    const h = (result.byHost[host] ??= { answered: 0, refused: 0, unclear: 0 });
+    const h = (result.byHost[host] ??= { answered: 0, refused: 0, unclear: 0, gone: 0 });
+    if (r.outcome === "gone") h.gone++;
     if (r.outcome === "unknown" && r.blocked) h.refused++;
     else if (r.outcome === "unknown") {
       h.unclear++;
