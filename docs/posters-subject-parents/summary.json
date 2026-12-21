@@ -1,0 +1,225 @@
+{
+ "finds_moved": 536,
+ "queued_moved": 297,
+ "by_destination": {
+  "AUTOMOBILIA_ART": [
+   1,
+   25
+  ],
+  "AUTOMOBILIA_BADGES": [
+   0,
+   9
+  ],
+  "AUTOMOBILIA_DEALER": [
+   0,
+   2
+  ],
+  "AUTOMOBILIA_GIFTS": [
+   0,
+   8
+  ],
+  "AUTOMOBILIA_LITERATURE": [
+   0,
+   16
+  ],
+  "AUTOMOBILIA_MODELS": [
+   0,
+   1
+  ],
+  "CARS_PARTS": [
+   0,
+   5
+  ],
+  "CERAMICS": [
+   1,
+   0
+  ],
+  "CLOTHING_UNISEX_WORKWEAR": [
+   1,
+   0
+  ],
+  "DESIGN_TABLEWARE_BARWARE": [
+   1,
+   0
+  ],
+  "MILITARIA": [
+   1,
+   0
+  ],
+  "NAUTICAL": [
+   1,
+   1
+  ],
+  "POSTERS_ADVERTISING_AUTOMOTIVE": [
+   134,
+   70
+  ],
+  "POSTERS_ADVERTISING_AVIATION": [
+   51,
+   26
+  ],
+  "POSTERS_FILM": [
+   23,
+   40
+  ],
+  "POSTERS_RAIL_TRAVEL": [
+   322,
+   92
+  ],
+  "POSTERS_SPORTS": [
+   0,
+   1
+  ],
+  "TOYS_TIN_WINDUP": [
+   0,
+   1
+  ]
+ },
+ "by_source_rule": {
+  "POSTERS -> AUTOMOBILIA_ART (not a poster)": [
+   1,
+   25
+  ],
+  "POSTERS -> AUTOMOBILIA_BADGES (not a poster)": [
+   0,
+   9
+  ],
+  "POSTERS -> AUTOMOBILIA_DEALER (not a poster)": [
+   0,
+   2
+  ],
+  "POSTERS -> AUTOMOBILIA_GIFTS (not a poster)": [
+   0,
+   8
+  ],
+  "POSTERS -> AUTOMOBILIA_LITERATURE (not a poster)": [
+   0,
+   16
+  ],
+  "POSTERS -> AUTOMOBILIA_MODELS (not a poster)": [
+   0,
+   1
+  ],
+  "POSTERS -> CARS_PARTS (not a poster)": [
+   0,
+   5
+  ],
+  "POSTERS -> POSTERS_ADVERTISING_AUTOMOTIVE (car)": [
+   31,
+   16
+  ],
+  "POSTERS -> POSTERS_ADVERTISING_AUTOMOTIVE (motorcycle)": [
+   4,
+   4
+  ],
+  "POSTERS -> POSTERS_ADVERTISING_AUTOMOTIVE (oil)": [
+   2,
+   0
+  ],
+  "POSTERS -> POSTERS_ADVERTISING_AUTOMOTIVE (racing)": [
+   84,
+   41
+  ],
+  "POSTERS -> POSTERS_ADVERTISING_AVIATION (airline)": [
+   4,
+   23
+  ],
+  "POSTERS -> POSTERS_FILM (film)": [
+   14,
+   34
+  ],
+  "POSTERS -> POSTERS_RAIL_TRAVEL (rail)": [
+   14,
+   8
+  ],
+  "POSTERS -> TOYS_TIN_WINDUP (not a poster)": [
+   0,
+   1
+  ],
+  "POSTERS_ADVERTISING -> POSTERS_ADVERTISING_AUTOMOTIVE (car)": [
+   6,
+   4
+  ],
+  "POSTERS_ADVERTISING -> POSTERS_ADVERTISING_AUTOMOTIVE (motorcycle)": [
+   3,
+   1
+  ],
+  "POSTERS_ADVERTISING -> POSTERS_ADVERTISING_AUTOMOTIVE (oil)": [
+   2,
+   1
+  ],
+  "POSTERS_ADVERTISING -> POSTERS_ADVERTISING_AUTOMOTIVE (racing)": [
+   2,
+   3
+  ],
+  "POSTERS_ADVERTISING -> POSTERS_ADVERTISING_AVIATION (airline)": [
+   39,
+   3
+  ],
+  "POSTERS_ADVERTISING -> POSTERS_FILM (film)": [
+   1,
+   1
+  ],
+  "POSTERS_ADVERTISING -> POSTERS_RAIL_TRAVEL (rail)": [
+   12,
+   0
+  ],
+  "POSTERS_ADVERTISING_AUTOMOTIVE -> CERAMICS (not a poster)": [
+   1,
+   0
+  ],
+  "POSTERS_ADVERTISING_AUTOMOTIVE -> CLOTHING_UNISEX_WORKWEAR (not a poster)": [
+   1,
+   0
+  ],
+  "POSTERS_ADVERTISING_AUTOMOTIVE -> MILITARIA (not a poster)": [
+   1,
+   0
+  ],
+  "POSTERS_ADVERTISING_AUTOMOTIVE -> POSTERS_ADVERTISING_AVIATION (airline)": [
+   3,
+   0
+  ],
+  "POSTERS_ADVERTISING_AUTOMOTIVE -> POSTERS_FILM (film)": [
+   8,
+   5
+  ],
+  "POSTERS_ADVERTISING_AVIATION -> DESIGN_TABLEWARE_BARWARE (not a poster)": [
+   1,
+   0
+  ],
+  "POSTERS_ADVERTISING_AVIATION -> NAUTICAL (not a poster)": [
+   1,
+   1
+  ],
+  "POSTERS_ADVERTISING_AVIATION -> POSTERS_SPORTS (sport)": [
+   0,
+   1
+  ],
+  "POSTERS_ADVERTISING_TRAVEL_PLACES -> POSTERS_ADVERTISING_AVIATION (airline)": [
+   5,
+   0
+  ],
+  "POSTERS_ADVERTISING_TRAVEL_PLACES -> POSTERS_RAIL_TRAVEL (rail)": [
+   296,
+   84
+  ]
+ },
+ "skipped_secondaries_full": 2,
+ "secondaries": {
+  "TRANSPORTATION_RAILROADIANA": 308,
+  "AUTOMOTIVE_AUTOMOBILIA": 235,
+  "TRANSPORTATION_AVIATION_AIRLINES": 420,
+  "MOTORCYCLES": 14,
+  "PETROLIANA": 9,
+  "NAUTICAL": 12
+ },
+ "queue_secondaries": {
+  "AUTOMOTIVE_AUTOMOBILIA": 79,
+  "PETROLIANA": 1,
+  "TRANSPORTATION_AVIATION_AIRLINES": 210,
+  "TRANSPORTATION_RAILROADIANA": 92,
+  "NAUTICAL": 12,
+  "MOTORCYCLES": 5
+ }
+}
