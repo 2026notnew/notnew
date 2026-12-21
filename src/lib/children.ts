@@ -6,6 +6,7 @@ import importRules from "../../config/import-finds.json" with { type: "json" };
 import suggestConfig from "../../config/category-suggestions.json" with { type: "json" };
 import { words } from "./posters.ts";
 import { matchesAny } from "./keywords.ts";
+import { CHILD_KEYWORDS } from "./watch-brands.ts";
 
 export const SUGGEST = suggestConfig as {
   threshold: number;
@@ -75,12 +76,13 @@ export function discoverWordThemes(
   return out.map((o) => o.rule);
 }
 
+/** Accents and letters like ø folded to plain ASCII first, so "Universal Genève" is universal-geneve, not universal-gen-ve. */
 export function slugOf(theme: string): string {
-  return theme.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return words(theme).trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
 export function keyOf(theme: string): string {
-  return theme.toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_|_$/g, "");
+  return slugOf(theme).toUpperCase().replace(/-/g, "_");
 }
 
 export function labelOf(slugOrTheme: string): string {
@@ -154,7 +156,10 @@ export function routeToThemed(
   }
   // Into the matching child, then on down (Musical Instruments > Guitars & Basses > Gibson).
   const kids = themed.filter((c) => c.parentKey === category && c.theme);
-  const kidRules = rules.filter((r) => kids.some((k) => k.theme === r.theme));
+  // Inside a parent the looser spellings count too: a bare "Tudor" or "Daytona" in Wristwatches > Rolex.
+  const kidRules = rules
+    .filter((r) => kids.some((k) => k.theme === r.theme))
+    .map((r) => (CHILD_KEYWORDS.get(r.theme)?.length ? { ...r, keywords: [...r.keywords, ...CHILD_KEYWORDS.get(r.theme)!] } : r));
   const theme = kids.length ? themeOf({ title: item.title }, kidRules) : null;
   const hit = theme ? kids.find((k) => k.theme === theme)?.key : undefined;
   if (hit) return routeToThemed(hit, { title: item.title }, themed, rules);

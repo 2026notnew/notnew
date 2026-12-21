@@ -1,0 +1,162 @@
+{
+ "batch": "watch-brands-2026-12-20",
+ "create": [
+  "Piaget (WATCHES_PIAGET, /piaget)",
+  "Jaeger-LeCoultre (WATCHES_JAEGER_LECOULTRE, /jaeger-lecoultre)",
+  "A. Lange & Söhne (WATCHES_A_LANGE_SOHNE, /a-lange-sohne)",
+  "Movado (WATCHES_MOVADO, /movado)",
+  "Zenith (WATCHES_ZENITH, /zenith)",
+  "Tissot (WATCHES_TISSOT, /tissot)",
+  "Eterna (WATCHES_ETERNA, /eterna)",
+  "Certina (WATCHES_CERTINA, /certina)",
+  "Citizen (WATCHES_CITIZEN, /citizen)",
+  "Waltham (WATCHES_WALTHAM, /waltham)",
+  "Vostok Europe (WATCHES_VOSTOK_EUROPE, /vostok-europe)",
+  "Sturmanskie (WATCHES_STURMANSKIE, /sturmanskie)",
+  "RONT (WATCHES_RONT, /ront)"
+ ],
+ "notCreatedNoItems": [],
+ "newThemes": [
+  "piaget",
+  "jaeger lecoultre",
+  "a lange & sohne",
+  "movado",
+  "zenith watches",
+  "tissot",
+  "eterna",
+  "certina",
+  "citizen watches",
+  "waltham watches",
+  "vostok europe",
+  "sturmanskie",
+  "ront"
+ ],
+ "reslug": [
+  "WATCHES_UNIVERSAL_GEN_VE: universal-gen-ve -> universal-geneve",
+  "WATCHES_OMEGA_OMEGA_GEN_VE: omega-gen-ve -> omega-geneve"
+ ],
+ "moved": {
+  "Movado": {
+   "finds": 5,
+   "queue": 0
+  },
+  "Jaeger-LeCoultre": {
+   "finds": 7,
+   "queue": 6
+  },
+  "A. Lange & Söhne": {
+   "finds": 8,
+   "queue": 8
+  },
+  "Piaget": {
+   "finds": 5,
+   "queue": 1
+  },
+  "Bulova": {
+   "finds": 1,
+   "queue": 0
+  },
+  "Eterna": {
+   "finds": 4,
+   "queue": 3
+  },
+  "Citizen": {
+   "finds": 3,
+   "queue": 2
+  },
+  "Tissot": {
+   "finds": 2,
+   "queue": 1
+  },
+  "Hamilton": {
+   "finds": 1,
+   "queue": 0
+  },
+  "Waltham": {
+   "finds": 1,
+   "queue": 2
+  },
+  "Certina": {
+   "finds": 4,
+   "queue": 1
+  },
+  "Zenith": {
+   "finds": 1,
+   "queue": 2
+  },
+  "Tudor": {
+   "finds": 1,
+   "queue": 4
+  },
+  "Omega Seamaster": {
+   "finds": 1,
+   "queue": 3
+  },
+  "Rolex Submariner": {
+   "finds": 2,
+   "queue": 0
+  },
+  "Rolex Oyster": {
+   "finds": 2,
+   "queue": 2
+  },
+  "Rolex Day-Date": {
+   "finds": 2,
+   "queue": 0
+  },
+  "Rolex Datejust": {
+   "finds": 3,
+   "queue": 0
+  },
+  "Rolex Daytona": {
+   "finds": 2,
+   "queue": 0
+  },
+  "RONT": {
+   "finds": 0,
+   "queue": 15
+  },
+  "Sturmanskie": {
+   "finds": 0,
+   "queue": 7
+  },
+  "Pocket Watches": {
+   "finds": 0,
+   "queue": 3
+  },
+  "Vacheron Constantin": {
+   "finds": 0,
+   "queue": 3
+  },
+  "Vostok Europe": {
+   "finds": 0,
+   "queue": 7
+  },
+  "Omega Constellation": {
+   "finds": 0,
+   "queue": 1
+  },
+  "Motorsport Memorabilia": {
+   "finds": 1,
+   "queue": 0
+  }
+ },
+ "totalMoved": 127,
+ "adsLeftInPlace": 75,
+ "stillInWristwatches": {
+  "finds": 106,
+  "queue": 163
+ },
+ "suggestionsMarkedCreated": [
+  "WATCHES/lange & -> WATCHES_A_LANGE_SOHNE",
+  "WATCHES/ront -> WATCHES_RONT",
+  "WATCHES/citizen -> WATCHES_CITIZEN",
+  "WATCHES/vostok europe -> WATCHES_VOSTOK_EUROPE",
+  "WATCHES/sturmanskie -> WATCHES_STURMANSKIE",
+  "WATCHES/piaget -> WATCHES_PIAGET",
+  "WATCHES/jaeger-lecoultre -> WATCHES_JAEGER_LECOULTRE",
+  "WATCHES/tissot -> WATCHES_TISSOT",
+  "WATCHES/certina -> WATCHES_CERTINA",
+  "WATCHES/jaeger lecoultre -> WATCHES_JAEGER_LECOULTRE"
+ ]
+}

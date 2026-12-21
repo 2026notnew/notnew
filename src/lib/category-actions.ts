@@ -11,6 +11,8 @@ import { DEFAULT_CATEGORY, descendantKeys, fitsUnder } from "@/lib/categories";
 import { SUGGEST, keyOf, labelOf, slugOf, themeOf } from "@/lib/children";
 import { addThemes, loadThemes } from "@/lib/themes-db";
 import { hasKeyword, words } from "@/lib/posters";
+import { matchesAny } from "@/lib/keywords";
+import { BRAND_KEYWORDS, CHILD_KEYWORDS, WATCH_BRANDS } from "@/lib/watch-brands";
 import { assignModels } from "@/lib/models-db";
 import { DRAFT, placeInDraft } from "@/lib/category-draft";
 import { getCurrentUser } from "@/lib/auth";
@@ -91,16 +93,18 @@ export async function acceptSuggestion(formData: FormData): Promise<void> {
     }
 
     const maker = s.theme.includes("/") ? s.theme.slice(s.theme.indexOf("/") + 1) : null;
-    const label = s.label ?? labelOf(maker ?? s.theme);
-    const key = parentKey ? `${parentKey}_${keyOf(label)}` : keyOf(s.theme);
+    // A watch maker from config/watch-brands.json keeps its official name, key, slug and every spelling.
+    const brand = maker && parentKey?.startsWith("WATCHES") ? WATCH_BRANDS.find((b) => b.theme === maker) : undefined;
+    const label = brand?.label ?? s.label ?? labelOf(maker ?? s.theme);
+    const key = brand?.key ?? (parentKey ? `${parentKey}_${keyOf(label)}` : keyOf(s.theme));
     // A maker's theme is its name, unless another category already routes on that name.
     let theme = maker ?? s.theme;
-    if (maker && (await tx.category.findFirst({ where: { theme, NOT: { key } } }))) theme = `${maker} ${parentSlug.replace(/-/g, " ")}`;
-    if (maker) await addThemes(tx, [{ theme, keywords: [maker] }], "staff");
+    if (maker && !brand && (await tx.category.findFirst({ where: { theme, NOT: { key } } }))) theme = `${maker} ${parentSlug.replace(/-/g, " ")}`;
+    if (maker) await addThemes(tx, [{ theme, keywords: brand ? (BRAND_KEYWORDS.get(brand.theme)?.length ? BRAND_KEYWORDS.get(brand.theme)! : [maker]) : [maker] }], "staff");
 
     const exists = await tx.category.findUnique({ where: { key } });
     if (!exists) {
-      const slug = parentKey ? await free(slugOf(label), parentSlug) : slugOf(s.theme);
+      const slug = brand?.slug && !(await tx.category.findFirst({ where: { slug: brand.slug } })) ? brand.slug : parentKey ? await free(slugOf(label), parentSlug) : slugOf(s.theme);
       await tx.category.create({
         data: { key, slug, label, theme, parentKey, createdByName: staff.username },
       });
@@ -116,7 +120,8 @@ export async function acceptSuggestion(formData: FormData): Promise<void> {
         tx.find.findMany({ where: { category: parentKey, status: { not: "REJECTED" } }, select: { id: true, title: true } }),
         tx.queueItem.findMany({ where: { category: parentKey, status: { in: ["POOL", "QUEUED"] } }, select: { id: true, title: true } }),
       ]);
-      const named = (x: { title: string }) => hasKeyword(words(x.title), maker);
+      const spelled = brand ? [...(BRAND_KEYWORDS.get(brand.theme) ?? []), ...(CHILD_KEYWORDS.get(brand.theme) ?? [])] : [];
+      const named = (x: { title: string }) => (spelled.length ? matchesAny(words(x.title), spelled) : hasKeyword(words(x.title), maker));
       finds = f.filter(named).map((x) => x.id);
       queue = q.filter(named).map((x) => x.id);
     } else {

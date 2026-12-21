@@ -7,6 +7,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { hasKeyword, words } from "./posters.ts";
+import { WATCH_BRANDS, brandOf } from "./watch-brands.ts";
 
 export type ChildCfg = {
   minItems: number;
@@ -32,6 +33,7 @@ export type ChildSuggestion = {
 type Cat = { key: string; parentKey: string | null; label: string; theme: string | null };
 type Item = { category: string; title: string };
 
+const WATCHY = /\b(watch|watches|wristwatch|chronograph|advertisement|ad|ads|dial|ref\.?|reference)\b/i;
 const YEARISH = /^(c|ca|circa)?\d{2,4}(s|'s|’s)?$|^\d{2,4}s?\/\d{2,4}s?$|^\d+(st|nd|rd|th)$/;
 
 /** The name-like words a title leads with, and the words after " by ". */
@@ -54,6 +56,13 @@ export function pluralize(word: string): string {
   return `${word}s`;
 }
 
+/** "ロント(RONT" -> "RONT", "STURMANSKIE(シュトゥルマンスキー" -> "STURMANSKIE": the Latin half of a half-translated name. */
+export function latinPart(label: string): string {
+  if (!/[\u3000-\u9fff\uff00-\uffef]/u.test(label)) return label;
+  const latin = label.split(/[\s()（）\/・「」]+/).filter((p) => p && !/[\u3000-\u9fff\uff00-\uffef]/u.test(p) && /\p{L}/u.test(p));
+  return latin.join(" ") || label;
+}
+
 /** The title's own spelling of a name ("Børge Mogensen", "IWC"); falls back to title case. */
 function labelFor(name: string, titles: string[]): string {
   const k = name.split(" ").length;
@@ -65,7 +74,8 @@ function labelFor(name: string, titles: string[]): string {
       if (words(raw).trim() === name) counts.set(raw, (counts.get(raw) ?? 0) + 1);
     }
   }
-  const best = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const top = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const best = top && latinPart(top);
   const title = (x: string) => x.replace(/(^|\s)(\p{L})/gu, (_m, sp: string, c: string) => sp + c.toUpperCase());
   if (!best) return title(name);
   // A name written lower-case after its first word ("Bracket clock") is a kind of thing,
@@ -122,13 +132,48 @@ export function childSuggestions(items: Item[], cats: Cat[], themeKeywords: Map<
     }
     // Two-word names on their own (Hans Wegner, Kaare Klint).
     for (const [ab, m] of bi) if (m.size >= cfg.minItems && !picked.has(ab) && !picked.has(ab.split(" ")[0])) picked.set(ab, m);
+    const inWatches = isWatchTree(cat.key, cats);
+    const made = new Map<string, ChildSuggestion>();
     for (const [name] of picked) {
       // Count every title that names it anywhere, not only as its lead.
-      const hits = own.filter((it) => hasKeyword(words(it.title), name));
+      let hits = own.filter((it) => hasKeyword(words(it.title), name));
       if (hits.length < cfg.minItems) continue;
+      // A watch maker gets its one official name, whatever the titles do ("Lange &" and
+      // "Jaeger LeCoultre" / "Jaeger-LeCoultre" are A. Lange & Söhne and Jaeger-LeCoultre).
+      // (Inside a maker's own category its name is the parent, not a child: Rolex > Datejust.)
+      const brands = hits.map((h) => brandOf(h.title, inWatches)).map((b) => (b && b.theme !== cat.theme ? b : null));
+      const brand = brands.find((b) => b && brands.filter((x) => x === b).length >= hits.length * 0.6) ?? null;
+      if (brand) {
+        // Already filed under this category, or watches and watch ads sitting outside Watches (Rolex ads in
+        // Automobilia): a maker child there would be a second Rolex. Cartier jewelry under Jewelry is fine.
+        if (cats.some((c) => c.parentKey === cat.key && c.theme === brand.theme)) continue;
+        if (!inWatches && hits.filter((h) => WATCHY.test(h.title)).length >= hits.length * 0.5) continue;
+        hits = own.filter((it) => brandOf(it.title, inWatches) === brand);
+        if (hits.length < cfg.minItems) continue;
+        const prev = made.get(brand.theme);
+        if (prev && prev.count >= hits.length) continue;
+        made.set(brand.theme, { parentKey: cat.key, name: brand.theme, label: brand.label, count: hits.length, examples: hits.map((h) => h.title).slice(0, cfg.examples) });
+        continue;
+      }
       const titles = hits.map((h) => h.title);
       out.push({ parentKey: cat.key, name, label: labelFor(name, titles), count: hits.length, examples: titles.slice(0, cfg.examples) });
     }
+    // Watch makers counted straight from the brand list too, so spellings split across
+    // "Jaeger-LeCoultre" and "Jaeger LeCoultre" add up (a maker category's own children are models).
+    if (inWatches && !cat.theme) {
+      for (const b of WATCH_BRANDS) {
+        if (made.has(b.theme) || cats.some((c) => c.parentKey === cat.key && c.theme === b.theme)) continue;
+        const hits = own.filter((it) => brandOf(it.title, true) === b);
+        if (hits.length >= cfg.minItems) made.set(b.theme, { parentKey: cat.key, name: b.theme, label: b.label, count: hits.length, examples: hits.map((h) => h.title).slice(0, cfg.examples) });
+      }
+    }
+    out.push(...made.values());
   }
   return out.sort((a, b) => b.count - a.count);
+}
+
+/** Watches & Clocks and everything under it. */
+function isWatchTree(key: string, cats: Cat[]): boolean {
+  for (let k: string | null | undefined = key; k; k = cats.find((c) => c.key === k)?.parentKey) if (k.startsWith("WATCHES")) return true;
+  return false;
 }
