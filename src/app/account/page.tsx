@@ -59,7 +59,11 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 
       <section id="username" className="mb-12 max-w-2xl scroll-mt-20">
         <h2 className={heading}>Username</h2>
-        {sp.nameSaved && <p className="mb-3 text-sm text-green-700 dark:text-green-400">Username saved.</p>}
+        {sp.nameSaved && (
+          <p className="mb-3 text-sm text-green-700 dark:text-green-400">
+            {sp.nameSaved === "display" ? "Saved as your name on comments. Signing in with it isn't switched on yet." : "Username saved."}
+          </p>
+        )}
         {sp.nameError && <p className="mb-3 text-sm text-red-700 dark:text-red-400">{USERNAME_MESSAGES[sp.nameError] ?? USERNAME_MESSAGES.clerk}</p>}
         <form action={saveUsername} className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-sm font-medium">
