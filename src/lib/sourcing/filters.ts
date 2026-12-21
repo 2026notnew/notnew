@@ -11,8 +11,8 @@ import {
   USD_PER,
   VINTAGE_WORDS,
 } from "./config";
-import { isSneaker, sneakerVerdict } from "../sneakers";
 import { moderate, type ModerationVerdict } from "./moderate";
+import { isSneaker, sneakerVerdict } from "../sneakers";
 
 /** Lowercase, strip accents, turn punctuation into single spaces. */
 export function norm(s: string): string {
@@ -205,7 +205,7 @@ export function screen(
   if (isSneaker(item.title)) {
     const worn = item.source === "EBAY" && !!item.conditionId && !isEbayNew(item.conditionId);
     const v = sneakerVerdict({ title: item.title, condition: worn ? "USED_GOOD" : null }, opts.nowYear);
-    return v.ok ? { ok: true, eraYear: titleYear } : { ok: false, reason: "listed as new" };
+    return v.ok ? { ok: true, eraYear: titleYear, ...hold } : { ok: false, reason: "listed as new" };
   }
 
   if (item.source === "EBAY") {

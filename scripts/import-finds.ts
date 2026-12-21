@@ -37,6 +37,7 @@ import { guessCondition } from "../src/lib/condition";
 import { isSneaker, sneakerVerdict } from "../src/lib/sneakers";
 import { checkRule, imageKey, moderate, verdictFor, type ModerationVerdict } from "../src/lib/sourcing/moderate";
 import { logModeration, type ModerationEntry } from "../src/lib/moderation-log";
+import { isSneaker, sneakerVerdict } from "../src/lib/sneakers";
 import { inferCountry } from "../src/lib/country";
 import { fillsCanvas, probeImageSize, type Canvas, type ImageSize } from "../src/lib/image-size";
 import { currentThemes, routeToThemed } from "../src/lib/children";
