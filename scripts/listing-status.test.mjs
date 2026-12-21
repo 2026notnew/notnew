@@ -1429,3 +1429,27 @@ test("descriptions: the Spotted on fallback is recognised, written ones are not"
   assert.equal(isPlainDescription(plainDescription({ source: "Etsy" })), true);
   assert.equal(isPlainDescription("Spotted on a shelf in Leeds, this teak lamp hums."), false);
 });
+
+test("sneakers: secondary market only", async () => {
+  const { isSneaker, sneakerVerdict } = await import("../src/lib/sneakers.ts");
+  const { screen } = await import("../src/lib/sourcing/filters.ts");
+  const v = (title, extra = {}) => sneakerVerdict({ title, ...extra }, 2026).ok;
+  assert.equal(isSneaker("Air Jordan 1 Mid SE GS Game Royal, Youth 7Y"), true);
+  assert.equal(isSneaker("1988 Nike Air Jordan 3 feat. Spike Lee Advertisement"), false);
+  assert.equal(isSneaker("Ferry-Boat Dunkerque-Douvres SNCF"), false);
+  assert.equal(isSneaker("Dunklings the Jewellers wristwatch catalogue"), false);
+  assert.equal(v("1985 Nike Air Jordan 1 Chicago OG, size 10"), true);
+  assert.equal(v("Nike Dunk Low Panda 2026 new release"), false);
+  assert.equal(v("Air Jordan 4 Retro 2025 brand new in box"), false);
+  assert.equal(v("Air Jordan 4 Retro 2025", { condition: "USED_GOOD" }), true);
+  assert.equal(v("Air Jordan 11 Concord deadstock"), true);
+  assert.equal(v("Yeezy 350 reps 1:1"), false);
+  assert.equal(v("Nike Air Max 90 brand new in box"), false);
+  assert.equal(v("Hermes Day Sneakers size 40", { url: "https://www.labellov.com/products/x" }), true);
+  assert.equal(v("Converse Chuck Taylor All Star Hi, Made in USA"), true);
+  const opts = { minPrice: 100, excludeWords: [], nowYear: 2026 };
+  const ebay = (title, conditionId) => screen({ source: "EBAY", title, priceUsd: 300, imageUrl: "https://i.ebayimg.com/x.jpg", conditionId }, opts).ok;
+  assert.equal(ebay("2015 Air Jordan 1 Retro High OG Bred", "1000"), true);
+  assert.equal(ebay("Nike Dunk Low 2026 Panda", "1000"), false);
+  assert.equal(ebay("Nike Air Max 1 sneakers", "3000"), true);
+});
