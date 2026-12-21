@@ -1,0 +1,23 @@
+{
+  "_why": "Learned moderation rules (Chris approved 2026-12-21; see ~/Claude/notnew-modlog/PROPOSED-RULES.md). One file for every importer. block = never queued; review = queued with holdReason/ruleId. Regexes run on the title unless `on` says otherwise; flags default to i.",
+  "rules": [
+    { "id": "R1", "name": "modern bicycle tyre", "action": "block", "added": "2026-12-20", "why": "39 rejects (out: bicycle tyre)",
+      "match": "\\b(tires?|tyres?)\\b", "also": "tubeless|clincher|tubular|folding|\\b700 ?c?\\b|\\b650b\\b|\\b2[679](\\.5)?\\s?x|\\btpi\\b|e-?bike|studs?\\b|casing|\\bwire\\b" },
+    { "id": "R1b", "name": "Cycle Limited tyre", "action": "block", "added": "2026-12-20", "why": "R1, shop-scoped", "shops": ["cyclelimited.com"], "match": "\\b(tires?|tyres?)\\b" },
+    { "id": "R2", "name": "modern bicycle (2006+)", "action": "block", "added": "2026-12-20", "why": "41 rejects",
+      "match": "\\b(road|mountain|gravel|triathlon|track|cyclocross|cx|tt|hybrid|commuter|fat)\\s?(e-)?bike\\b|\\bframeset\\b|\\bwheelset\\b|\\be-?bike\\b", "minYear": 2006 },
+    { "id": "R3", "name": "Cycle Limited modern parts", "action": "block", "added": "2026-12-20", "why": "57 rejects; bulk approvals of these were slips", "shops": ["cyclelimited.com"],
+      "match": "\\b(di2|axs|etap|grx|ultegra|dura-?ace|105|tiagra|cues|deore|xtr|sram|shimano|tubeless|dropper|hydraulic|disc brake|hammer|crankbrothers|roval|zipp|enve|fox factory|rockshox|garmin|wahoo|servings?|capsules?|drink mix|fsa|k-force|lever|caliper|pedals?)\\b", "noYearBefore": 2000 },
+    { "id": "R4", "name": "The Modern Shop", "action": "block", "added": "2026-12-20", "why": "new production, 1,348 rejects", "shops": ["themodernshop.com"], "shopNames": ["The Modern Shop"] },
+    { "id": "R5", "name": "firearm or cap/toy gun", "action": "block", "added": "2026-12-20", "why": "no guns (Chris 12/17), 42 rejects",
+      "match": "\\b(revolvers?|pistols?|rifles?|carbines?|muskets?|shotguns?|blunderbuss(es)?|flintlocks?|derringers?|pepperbox|(sub-?)?machine ?guns?|machine pistol|(cap|toy|miniature) ?guns?|tanegashima|sturmgewehr|ppsh|stg ?44|mp ?44|yellow ?boy|gatling|percussion (army |belt |pocket )*(revolver|pistol|rifle))\\b",
+      "unless": "holster|bayonet|scabbard|poster|\\bsign\\b|advert|catalog|\\bknife\\b|regiment|grip saw|musketeer|ray ?gun|space|\\bprop\\b|flashlight|cartridge belt|\\bad\\b|lithograph|print\\b|\\bbook\\b|manual|powder flask|\\btin\\b|water pistol|typewriter|musket ball|lighter|battalion|saw set|rick derringer|three rifles|spanners?|gun ?metal" },
+    { "id": "R7", "name": "Antiques.co.uk", "action": "block", "added": "2026-12-20", "why": "35 of 36 rejected", "shops": ["antiques.co.uk"], "shopNames": ["Antiques.co.uk"] },
+    { "id": "R8", "name": "Racing Champs", "action": "block", "added": "2026-12-20", "why": "12 of 13 rejected", "shopNames": ["Racing Champs"] },
+    { "id": "R9", "name": "Raider Moto (sold stock?)", "action": "review", "added": "2026-12-20", "why": "12 of 14 rejected", "shops": ["raidermoto.com"], "shopNames": ["Raider Moto"] },
+    { "id": "R10", "name": "Global Vintage Sports", "action": "review", "added": "2026-12-20", "why": "11 near-identical rejects, one batch", "shopNames": ["Global Vintage Sports"] },
+    { "id": "R11", "name": "Galerie 123", "action": "review", "added": "2026-12-20", "why": "8 rejects, one batch", "shops": ["galerie123.com"], "shopNames": ["Galerie 123"] },
+    { "id": "R13", "name": "vehicle-shaped decor filed as vehicle (move to Art/Decor?)", "action": "review", "added": "2026-12-20", "why": "3 rejects",
+      "categories": "^(MOTORCYCLES|AUTOMOTIVE$)", "match": "wicker|rattan|bamboo|sculpture|artwork|\\bpainting\\b" }
+  ]
+}
