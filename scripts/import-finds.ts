@@ -29,13 +29,14 @@ import {
   shopifyJsUrl,
   type NoImageWhy,
 } from "../src/lib/ingest/page-images";
+import { externalIdFor, unwrapDoubledUrl } from "../src/lib/ingest/find-url";
 import { withPosterRules, words as guardWords } from "../src/lib/posters";
 import { brandAdRoute } from "../src/lib/brand-ads";
 import { matchesAny } from "../src/lib/keywords";
 import { guessCondition } from "../src/lib/condition";
+import { isSneaker, sneakerVerdict } from "../src/lib/sneakers";
 import { checkRule, imageKey, moderate, verdictFor, type ModerationVerdict } from "../src/lib/sourcing/moderate";
 import { logModeration, type ModerationEntry } from "../src/lib/moderation-log";
-import { isSneaker, sneakerVerdict } from "../src/lib/sneakers";
 import { inferCountry } from "../src/lib/country";
 import { fillsCanvas, probeImageSize, type Canvas, type ImageSize } from "../src/lib/image-size";
 import { currentThemes, routeToThemed } from "../src/lib/children";
@@ -106,12 +107,6 @@ function shopFor(shop: string, url: URL): ShopRule & { sourceName: string | null
   return rule
     ? { ...rule, sourceName: null }
     : { source: "OTHER", match: [], sourceName: shop || url.hostname.replace(/^www\./, "") };
-}
-
-/** Same listing, same key: host + path, no query, no trailing slash, any case. */
-function externalIdFor(url: URL): string {
-  const path = decodeURIComponent(url.pathname).replace(/\/+$/, "") || "/";
-  return `${url.hostname.replace(/^www\./, "").toLowerCase()}${path.toLowerCase()}`;
 }
 
 // Shops park "price on request" items at a dummy (1,000,000 / 9,999,999 / 1,000,000,000), and
@@ -450,7 +445,7 @@ async function main() {
     const prepared: Prepared[] = [];
     const seenInFile = new Set<string>();
     for (const raw of items) {
-      const url = str(raw?.url);
+      const url = unwrapDoubledUrl(str(raw?.url));
       const title = str(raw?.title).slice(0, 300);
       let u: URL;
       try {

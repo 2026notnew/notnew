@@ -1518,3 +1518,53 @@ test("maker suggestions: official watch names, Latin labels", () => {
   const got = childSuggestions(items, cats, new Map(), cfg).map((c) => `${c.parentKey}/${c.name}=${c.label}:${c.count}`).sort();
   assert.deepEqual(got, ["WATCHES/a lange & sohne=A. Lange & Söhne:3", "WATCHES/jaeger lecoultre=Jaeger-LeCoultre:4"]);
 });
+
+test("sneakers: secondary market only", async () => {
+  const { isSneaker, sneakerVerdict } = await import("../src/lib/sneakers.ts");
+  const { screen } = await import("../src/lib/sourcing/filters.ts");
+  const v = (title, extra = {}) => sneakerVerdict({ title, ...extra }, 2026).ok;
+  assert.equal(isSneaker("Air Jordan 1 Mid SE GS Game Royal, Youth 7Y"), true);
+  assert.equal(isSneaker("1988 Nike Air Jordan 3 feat. Spike Lee Advertisement"), false);
+  assert.equal(isSneaker("Ferry-Boat Dunkerque-Douvres SNCF"), false);
+  assert.equal(isSneaker("Dunklings the Jewellers wristwatch catalogue"), false);
+  assert.equal(v("1985 Nike Air Jordan 1 Chicago OG, size 10"), true);
+  assert.equal(v("Nike Dunk Low Panda 2026 new release"), false);
+  assert.equal(v("Air Jordan 4 Retro 2025 brand new in box"), false);
+  assert.equal(v("Air Jordan 4 Retro 2025", { condition: "USED_GOOD" }), true);
+  assert.equal(v("Air Jordan 11 Concord deadstock"), true);
+  assert.equal(v("Yeezy 350 reps 1:1"), false);
+  assert.equal(v("Nike Air Max 90 brand new in box"), false);
+  assert.equal(v("Hermes Day Sneakers size 40", { url: "https://www.labellov.com/products/x" }), true);
+  assert.equal(v("Converse Chuck Taylor All Star Hi, Made in USA"), true);
+  const opts = { minPrice: 100, excludeWords: [], nowYear: 2026 };
+  const ebay = (title, conditionId) => screen({ source: "EBAY", title, priceUsd: 300, imageUrl: "https://i.ebayimg.com/x.jpg", conditionId }, opts).ok;
+  assert.equal(ebay("2015 Air Jordan 1 Retro High OG Bred", "1000"), true);
+  assert.equal(ebay("Nike Dunk Low 2026 Panda", "1000"), false);
+  assert.equal(ebay("Nike Air Max 1 sneakers", "3000"), true);
+});
+
+test("doubled find URLs: the inner URL on the same shop is the real one", async () => {
+  const { unwrapDoubledUrl } = await import("../src/lib/ingest/find-url.ts");
+  assert.equal(
+    unwrapDoubledUrl("https://thevintagetoolshoppe.com/products/https://thevintagetoolshoppe.com/product/stanley-no-80m-malleable-iron-cabinet-scraper-usa-26091602/"),
+    "https://thevintagetoolshoppe.com/product/stanley-no-80m-malleable-iron-cabinet-scraper-usa-26091602/",
+  );
+  assert.equal(
+    unwrapDoubledUrl("https://www.tooltique.co.uk/products/https://www.tooltique.co.uk/shop/vintage-6-pair-brass-trammel-points-refurbished-ready-to-use/"),
+    "https://www.tooltique.co.uk/shop/vintage-6-pair-brass-trammel-points-refurbished-ready-to-use/",
+  );
+  assert.equal(
+    unwrapDoubledUrl("https://thevintagetoolshoppe.com/products/https%3A%2F%2Fthevintagetoolshoppe.com%2Fproduct%2Fx%2F"),
+    "https://thevintagetoolshoppe.com/product/x/",
+  );
+  assert.equal(
+    unwrapDoubledUrl("https://thevintagetoolshoppe.com/products/https://thevintagetoolshoppe.com/product/stanley-no-100%c2%bd-squirrel-tail/"),
+    "https://thevintagetoolshoppe.com/product/stanley-no-100%c2%bd-squirrel-tail/",
+  );
+  const plain = "https://shop.example/products/plain-handle";
+  assert.equal(unwrapDoubledUrl(plain), plain);
+  const other = "https://shop.example/out/https://elsewhere.example/item/1";
+  assert.equal(unwrapDoubledUrl(other), other);
+  const query = "https://shop.example/redirect?to=https://shop.example/item/1";
+  assert.equal(unwrapDoubledUrl(query), query);
+});
