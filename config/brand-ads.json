@@ -1,0 +1,135 @@
+{
+  "_why": "src/lib/brand-ads.ts: a maker's print ads, dealer signs and shop displays file under Collectibles > Advertising & Signs > <maker> advertising, cross-listed to the maker's own category (Chris 2026-12-21). Posters keep Posters as their home and only gain the cross-lists. Keys that don't exist in the Category table are dropped, so a maker can be listed before its category exists.",
+  "adWords": [
+    "advertisement",
+    "advertising",
+    "advert",
+    "ad",
+    "ads",
+    "magazine ad",
+    "print ad",
+    "brochure",
+    "catalog",
+    "catalogue",
+    "leaflet",
+    "promotional"
+  ],
+  "signWords": [
+    "sign",
+    "dealer sign",
+    "display",
+    "shop display",
+    "counter display",
+    "window display",
+    "dealer display",
+    "official agent",
+    "dealer clock"
+  ],
+  "notAd": [
+    "ad dial",
+    "display back",
+    "display caseback",
+    "display case back",
+    "display case-back",
+    "display box",
+    "with box",
+    "box and papers",
+    "manual wind",
+    "aston martin",
+    "parker knoll",
+    "charles dana gibson",
+    "with brochure",
+    "original brochure",
+    "and brochure",
+    "with catalog",
+    "with catalogue",
+    "with leaflet",
+    "showroom condition"
+  ],
+  "makers": [
+    {
+      "words": [
+        "rolex"
+      ],
+      "ad": "ADVERTISING_WATCHES_ROLEX",
+      "brand": "WATCHES_ROLEX"
+    },
+    {
+      "words": [
+        "omega"
+      ],
+      "ad": "ADVERTISING_WATCHES_OMEGA",
+      "brand": "WATCHES_OMEGA"
+    },
+    {
+      "words": [
+        "tag heuer",
+        "heuer"
+      ],
+      "ad": "ADVERTISING_WATCHES_TAG_HEUER",
+      "brand": "WATCHES_TAG_HEUER"
+    },
+    {
+      "words": [
+        "longines"
+      ],
+      "ad": "ADVERTISING_WATCHES",
+      "brand": "WATCHES_LONGINES"
+    },
+    {
+      "words": [
+        "iwc"
+      ],
+      "ad": "ADVERTISING_WATCHES",
+      "brand": "WATCHES_IWC"
+    },
+    {
+      "words": [
+        "cartier"
+      ],
+      "ad": "ADVERTISING_WATCHES",
+      "brand": "WATCHES_CARTIER"
+    },
+    {
+      "words": [
+        "jaeger-lecoultre",
+        "jaeger lecoultre",
+        "lecoultre"
+      ],
+      "ad": "ADVERTISING_WATCHES",
+      "brand": "WATCHES_JAEGER_LECOULTRE"
+    },
+    {
+      "words": [
+        "audemars piguet"
+      ],
+      "ad": "ADVERTISING_WATCHES",
+      "brand": "WATCHES_AUDEMARS_PIGUET"
+    },
+    {
+      "words": [
+        "hamilton watch",
+        "hamilton watches"
+      ],
+      "ad": "ADVERTISING_WATCHES",
+      "brand": "WATCHES_HAMILTON"
+    },
+    {
+      "words": [
+        "leica",
+        "leitz"
+      ],
+      "ad": "ADVERTISING_CAMERAS",
+      "brand": "CAMERAS_LEICA"
+    }
+  ],
+  "keepAsCrossList": [
+    "AUTOMOTIVE_MOTORSPORT",
+    "AUTOMOBILIA_DEALER",
+    "AUTOMOTIVE_AUTOMOBILIA",
+    "NAUTICAL",
+    "TRANSPORTATION_AVIATION_AIRLINES",
+    "TRANSPORTATION_RAILROADIANA",
+    "SPORTS"
+  ]
+}

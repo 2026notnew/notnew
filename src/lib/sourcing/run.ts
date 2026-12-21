@@ -27,6 +27,7 @@ import { scoreCandidate, searchWeight } from "./score";
 import { pickDaily, type Pickable } from "./allocate";
 import { priceText } from "./format";
 import { withPosterRules } from "@/lib/posters";
+import { brandAdRoute } from "@/lib/brand-ads";
 import { routeByTheme, themedCategories } from "@/lib/children-db";
 import { SITE_NAME, SITE_DOMAIN, STAFF_DISPLAY_NAME, SYSTEM_CLERK_ID } from "@/lib/site";
 
@@ -55,6 +56,14 @@ export function startOfDay(now: Date): Date {
 export { STAFF_DISPLAY_NAME };
 
 let themed: { key: string; theme: string | null; parentKey: string | null }[] = [];
+let categoryKeys = new Set<string>();
+
+/** Category and cross-lists for a candidate: theme, then poster, then brand-advertising rules. */
+function placed(category: string, item: { title: string; url: string }) {
+  const p = withPosterRules(routeByTheme(category, { title: item.title }, themed), item);
+  const b = brandAdRoute(p.category, item, categoryKeys);
+  return b.rule ? { category: b.category, subcategories: p.subcategories, alsoIn: b.alsoIn } : p;
+}
 
 /** The system account that owns finds from the queue. Keyed on its fixed clerkId; the username is only what people see. */
 export async function botUserId(): Promise<string> {
@@ -100,6 +109,7 @@ export type SourcingResult = {
 
 export async function runSourcing(now = new Date()): Promise<SourcingResult> {
   themed = await themedCategories();
+  categoryKeys = new Set((await prisma.category.findMany({ select: { key: true } })).map((c) => c.key));
   const result: SourcingResult = {
     fetched: 0,
     added: 0,
@@ -261,7 +271,7 @@ export async function runSourcing(now = new Date()): Promise<SourcingResult> {
               location: c.location,
               imageUrl: c.imageUrl!,
               sourceImages: c.sourceImages.slice(0, 11),
-              ...withPosterRules(routeByTheme(s.category, { title: c.title }, themed), { title: c.title, url: c.url }),
+              ...placed(s.category, { title: c.title, url: c.url }),
               eraYear: c.eraYear,
               condition: conditionFor({ source: sourceOf(c), conditionId: c.conditionId, title: c.title }),
               listedAt: c.listedAt ?? null,
