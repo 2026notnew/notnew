@@ -392,7 +392,7 @@ const P = (title, url = "https://shop.example/x") => classifyPoster(POSTER_RULES
 
 test("posters: children, both, and parent only", () => {
   assert.deepEqual(P("1967 Fillmore concert poster, Grateful Dead").subcategories, ["rock"]);
-  assert.deepEqual(P("Pan Am travel poster, 1950s").subcategories, ["advertising"]);
+  assert.deepEqual(P("Pan Am travel poster, 1950s").subcategories, ["air-travel", "advertising"]);
   assert.deepEqual(P("Bill Graham concert poster sponsored by Coca-Cola").subcategories, ["rock", "advertising"]);
   const film = P("For a Few Dollars More, 1965 British quad");
   assert.equal(film.poster, true);
@@ -911,7 +911,7 @@ test("keyword rules: cars, scooters, lamps, jet age and tin toys get their own c
     "Septima 5 ceiling lamp by Poul Henningsen for Louis Poulsen": "LIGHTING",
     "10-light Sputnik chandelier by Lobmeyr": "LIGHTING",
     "Japanese battery tin space robot with guns": "GAMES_TOYS",
-    "Sonicon Rocket tin toy by Modern Toys, Japan, with box": "GAMES_TOYS",
+    "Sonicon Rocket tin toy by Modern Toys, Japan, with box": "TOYS_TIN_WINDUP",
     "Space age daybed by Marc Berthier for Roche Bobois": "MID_CENTURY_MODERN",
     "Pan Am Jet Clipper inaugural flight rocks glass": "MID_CENTURY_MODERN",
   };
@@ -1406,6 +1406,10 @@ test("theme matching uses the guards: a Campagnolo Super Record bike is not a re
 test("posters: a child's words send it to that child category, a placed poster stays put", () => {
   assert.equal(withPosterRules("CURIOSITIES", { title: "Fillmore concert poster, 1967" }).category, "POSTERS_ROCK");
   assert.equal(withPosterRules("POSTERS_ADVERTISING_AVIATION", { title: "Air France poster" }).category, "POSTERS_ADVERTISING_AVIATION");
+  assert.equal(withPosterRules("CURIOSITIES", { title: "1955 Mille Miglia poster" }).category, "POSTERS_ADVERTISING_AUTOMOTIVE");
+  assert.equal(withPosterRules("CURIOSITIES", { title: "Fly TWA poster, David Klein" }).category, "POSTERS_ADVERTISING_AVIATION");
+  assert.equal(withPosterRules("CURIOSITIES", { title: "Scarborough LNER railway poster" }).category, "POSTERS_RAIL_TRAVEL");
+  assert.equal(withPosterRules("CURIOSITIES", { title: "Cinzano advertising poster" }).category, "POSTERS_ADVERTISING");
   assert.deepEqual(withPosterRules("CURIOSITIES", { title: "Fillmore concert poster, 1967" }).subcategories, []);
   assert.equal(withPosterRules("WATCHES", { title: "Rolex Submariner 5513" }).category, "WATCHES");
 });
@@ -1424,6 +1428,30 @@ test("descriptions: the Spotted on fallback is recognised, written ones are not"
   assert.equal(isPlainDescription(plainDescription({ source: "eBay", location: "Leeds, UK", era: "1960s" })), true);
   assert.equal(isPlainDescription(plainDescription({ source: "Etsy" })), true);
   assert.equal(isPlainDescription("Spotted on a shelf in Leeds, this teak lamp hums."), false);
+});
+
+test("sneakers: secondary market only", async () => {
+  const { isSneaker, sneakerVerdict } = await import("../src/lib/sneakers.ts");
+  const { screen } = await import("../src/lib/sourcing/filters.ts");
+  const v = (title, extra = {}) => sneakerVerdict({ title, ...extra }, 2026).ok;
+  assert.equal(isSneaker("Air Jordan 1 Mid SE GS Game Royal, Youth 7Y"), true);
+  assert.equal(isSneaker("1988 Nike Air Jordan 3 feat. Spike Lee Advertisement"), false);
+  assert.equal(isSneaker("Ferry-Boat Dunkerque-Douvres SNCF"), false);
+  assert.equal(isSneaker("Dunklings the Jewellers wristwatch catalogue"), false);
+  assert.equal(v("1985 Nike Air Jordan 1 Chicago OG, size 10"), true);
+  assert.equal(v("Nike Dunk Low Panda 2026 new release"), false);
+  assert.equal(v("Air Jordan 4 Retro 2025 brand new in box"), false);
+  assert.equal(v("Air Jordan 4 Retro 2025", { condition: "USED_GOOD" }), true);
+  assert.equal(v("Air Jordan 11 Concord deadstock"), true);
+  assert.equal(v("Yeezy 350 reps 1:1"), false);
+  assert.equal(v("Nike Air Max 90 brand new in box"), false);
+  assert.equal(v("Hermes Day Sneakers size 40", { url: "https://www.labellov.com/products/x" }), true);
+  assert.equal(v("Converse Chuck Taylor All Star Hi, Made in USA"), true);
+  const opts = { minPrice: 100, excludeWords: [], nowYear: 2026 };
+  const ebay = (title, conditionId) => screen({ source: "EBAY", title, priceUsd: 300, imageUrl: "https://i.ebayimg.com/x.jpg", conditionId }, opts).ok;
+  assert.equal(ebay("2015 Air Jordan 1 Retro High OG Bred", "1000"), true);
+  assert.equal(ebay("Nike Dunk Low 2026 Panda", "1000"), false);
+  assert.equal(ebay("Nike Air Max 1 sneakers", "3000"), true);
 });
 
 import { spellings, brandOf, withBrandKeywords } from "../src/lib/watch-brands.ts";
