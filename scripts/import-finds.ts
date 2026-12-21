@@ -29,6 +29,7 @@ import {
   shopifyJsUrl,
   type NoImageWhy,
 } from "../src/lib/ingest/page-images";
+import { unwrapDoubledUrl } from "../src/lib/ingest/find-url";
 import { withPosterRules, words as guardWords } from "../src/lib/posters";
 import { matchesAny } from "../src/lib/keywords";
 import { guessCondition } from "../src/lib/condition";
@@ -438,7 +439,7 @@ async function main() {
     const prepared: Prepared[] = [];
     const seenInFile = new Set<string>();
     for (const raw of items) {
-      const url = str(raw?.url);
+      const url = unwrapDoubledUrl(str(raw?.url));
       const title = str(raw?.title).slice(0, 300);
       let u: URL;
       try {

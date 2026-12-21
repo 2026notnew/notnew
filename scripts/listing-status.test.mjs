@@ -1518,3 +1518,29 @@ test("sneakers: secondary market only", async () => {
   assert.equal(ebay("Nike Dunk Low 2026 Panda", "1000"), false);
   assert.equal(ebay("Nike Air Max 1 sneakers", "3000"), true);
 });
+
+test("doubled find URLs: the inner URL on the same shop is the real one", async () => {
+  const { unwrapDoubledUrl } = await import("../src/lib/ingest/find-url.ts");
+  assert.equal(
+    unwrapDoubledUrl("https://thevintagetoolshoppe.com/products/https://thevintagetoolshoppe.com/product/stanley-no-80m-malleable-iron-cabinet-scraper-usa-26091602/"),
+    "https://thevintagetoolshoppe.com/product/stanley-no-80m-malleable-iron-cabinet-scraper-usa-26091602/",
+  );
+  assert.equal(
+    unwrapDoubledUrl("https://www.tooltique.co.uk/products/https://www.tooltique.co.uk/shop/vintage-6-pair-brass-trammel-points-refurbished-ready-to-use/"),
+    "https://www.tooltique.co.uk/shop/vintage-6-pair-brass-trammel-points-refurbished-ready-to-use/",
+  );
+  assert.equal(
+    unwrapDoubledUrl("https://thevintagetoolshoppe.com/products/https%3A%2F%2Fthevintagetoolshoppe.com%2Fproduct%2Fx%2F"),
+    "https://thevintagetoolshoppe.com/product/x/",
+  );
+  assert.equal(
+    unwrapDoubledUrl("https://thevintagetoolshoppe.com/products/https://thevintagetoolshoppe.com/product/stanley-no-100%c2%bd-squirrel-tail/"),
+    "https://thevintagetoolshoppe.com/product/stanley-no-100%c2%bd-squirrel-tail/",
+  );
+  const plain = "https://shop.example/products/plain-handle";
+  assert.equal(unwrapDoubledUrl(plain), plain);
+  const other = "https://shop.example/out/https://elsewhere.example/item/1";
+  assert.equal(unwrapDoubledUrl(other), other);
+  const query = "https://shop.example/redirect?to=https://shop.example/item/1";
+  assert.equal(unwrapDoubledUrl(query), query);
+});
