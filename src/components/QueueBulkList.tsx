@@ -6,6 +6,8 @@ import type { CategoryOption } from "@/lib/categories";
 import { CategoryPicker } from "@/components/CategoryPicker";
 import { bulkQueue, type BulkAction, type BulkResult } from "@/lib/queue-bulk-actions";
 import type { QueueFilter } from "@/lib/queue-filter";
+import { HoldBadge } from "@/components/HoldBadge";
+import { REJECT_REASONS } from "@/lib/moderation-log";
 
 export type QueueRow = {
   id: string;
@@ -22,6 +24,7 @@ export type QueueRow = {
   suggestedFeatured: boolean;
   featuredReason: string | null;
   description: string | null; // the finder's, with its author
+  hold: string | null; // a review rule's reason, from config/moderation-rules.json
 };
 
 const VERB: Record<BulkAction, string> = { approve: "Approved", feature: "Featured", reject: "Rejected" };
@@ -50,6 +53,7 @@ export function QueueBulkList({
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [cursor, setCursor] = useState(0);
   const [note, setNote] = useState<string | null>(null);
+  const [reason, setReason] = useState("");
   const anchor = useRef<number | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
@@ -65,7 +69,7 @@ export function QueueBulkList({
       setSelected(new Set());
       startTransition(async () => {
         try {
-          const r: BulkResult = await bulkQueue(action, ids ? { ids } : { filter });
+          const r: BulkResult = await bulkQueue(action, ids ? { ids } : { filter }, action === "reject" ? reason || undefined : undefined);
           setNote(
             `${VERB[action]} ${r.done}.` +
               (r.noPhoto ? ` ${r.noPhoto} left in the queue: no photo.` : "") +
@@ -79,7 +83,7 @@ export function QueueBulkList({
         router.refresh();
       });
     },
-    [filter, router],
+    [filter, router, reason],
   );
 
   const toggle = useCallback(
@@ -157,6 +161,20 @@ export function QueueBulkList({
         <button disabled={!picked.length || pending} onClick={() => run("reject", { ids: picked.map((r) => r.id) })} className={`${button} border border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800`}>
           Reject
         </button>
+        <select
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          aria-label="Reason for rejects (optional)"
+          title="Saved with every reject until you change it"
+          className="rounded-md border border-zinc-300 bg-white px-1.5 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-900"
+        >
+          <option value="">Reject reason…</option>
+          {REJECT_REASONS.map((r) => (
+            <option key={r} value={r}>
+              {r}
+            </option>
+          ))}
+        </select>
         {across && (
           <span className="ml-2 flex items-center gap-1 border-l border-zinc-300 pl-3 text-xs dark:border-zinc-700">
             All {matching.toLocaleString("en-US")} matching:
@@ -217,6 +235,7 @@ export function QueueBulkList({
                   {r.human && (
                     <span className="shrink-0 rounded bg-sky-100 px-1 text-[10px] font-bold uppercase text-sky-800 dark:bg-sky-950 dark:text-sky-300">Human</span>
                   )}
+                  {r.hold && <HoldBadge reason={r.hold} />}
                   {r.suggestedFeatured && (
                     <span className="shrink-0 rounded bg-amber-100 px-1 text-[10px] font-bold uppercase text-amber-900 dark:bg-amber-950 dark:text-amber-200" title={r.featuredReason ?? ""}>
                       Suggested feature

@@ -1,23 +1,294 @@
 {
-  "_why": "Learned moderation rules (Chris approved 2026-12-21; see ~/Claude/notnew-modlog/PROPOSED-RULES.md). One file for every importer. block = never queued; review = queued with holdReason/ruleId. Regexes run on the title unless `on` says otherwise; flags default to i.",
+  "_why": "The one list of learned moderation rules, read by every importer (scripts/import-finds.ts, which the nightly feeds also go through, src/lib/sourcing/filters.ts screen() for saved searches, scripts/feed-shops.ts, and finder/findgen via findgen/moderation.py). Evaluated by src/lib/sourcing/moderate.ts. block = never queued (logged in ModerationLog as rule_block); review = queued with QueueItem.ruleId/holdReason, shown as a badge on /admin/queue. Fields: match/also/unless are regexes (flags default 'i') on `on` = title (default) | listing (title + finder note + category) | sellerText | imageUrl; shops = hosts; shopNames = sourceName; categories = regex on the category key; minYear = needs a year >= it in the title; noYearBefore = skip when the title has an earlier year; check = a rule the importer evaluates itself (sharedImage, imageUnreadable). Proposal and measurements: ~/Claude/notnew-modlog/PROPOSED-RULES.md (2026-12-20/21).",
   "rules": [
-    { "id": "R1", "name": "modern bicycle tyre", "action": "block", "added": "2026-12-20", "why": "39 rejects (out: bicycle tyre)",
-      "match": "\\b(tires?|tyres?)\\b", "also": "tubeless|clincher|tubular|folding|\\b700 ?c?\\b|\\b650b\\b|\\b2[679](\\.5)?\\s?x|\\btpi\\b|e-?bike|studs?\\b|casing|\\bwire\\b" },
-    { "id": "R1b", "name": "Cycle Limited tyre", "action": "block", "added": "2026-12-20", "why": "R1, shop-scoped", "shops": ["cyclelimited.com"], "match": "\\b(tires?|tyres?)\\b" },
-    { "id": "R2", "name": "modern bicycle (2006+)", "action": "block", "added": "2026-12-20", "why": "41 rejects",
-      "match": "\\b(road|mountain|gravel|triathlon|track|cyclocross|cx|tt|hybrid|commuter|fat)\\s?(e-)?bike\\b|\\bframeset\\b|\\bwheelset\\b|\\be-?bike\\b", "minYear": 2006 },
-    { "id": "R3", "name": "Cycle Limited modern parts", "action": "block", "added": "2026-12-20", "why": "57 rejects; bulk approvals of these were slips", "shops": ["cyclelimited.com"],
-      "match": "\\b(di2|axs|etap|grx|ultegra|dura-?ace|105|tiagra|cues|deore|xtr|sram|shimano|tubeless|dropper|hydraulic|disc brake|hammer|crankbrothers|roval|zipp|enve|fox factory|rockshox|garmin|wahoo|servings?|capsules?|drink mix|fsa|k-force|lever|caliper|pedals?)\\b", "noYearBefore": 2000 },
-    { "id": "R4", "name": "The Modern Shop", "action": "block", "added": "2026-12-20", "why": "new production, 1,348 rejects", "shops": ["themodernshop.com"], "shopNames": ["The Modern Shop"] },
-    { "id": "R5", "name": "firearm or cap/toy gun", "action": "block", "added": "2026-12-20", "why": "no guns (Chris 12/17), 42 rejects",
+    {
+      "id": "P1",
+      "name": "placeholder photo (shop logo shared by 3+ listings)",
+      "action": "block",
+      "added": "2026-12-21",
+      "why": "Chris 12/21: 64 rejects were logo photos (Antiques.co.uk logo.svg, Main Drag Music, Galerie 123, Timing Chest)",
+      "check": "sharedImage",
+      "minShared": 3
+    },
+    {
+      "id": "P2",
+      "name": "broken signed photo URL (imgix signature missing or cut)",
+      "action": "block",
+      "added": "2026-12-21",
+      "why": "Chris 12/21: 28 Car & Classic rejects; the CDN answers 403",
+      "on": "imageUrl",
+      "match": "[?&]ixlib=",
+      "unless": "[?&]s=[0-9a-f]{32}(&|$)",
+      "flags": ""
+    },
+    {
+      "id": "P3",
+      "name": "photo didn't load at import",
+      "action": "review",
+      "added": "2026-12-21",
+      "why": "the hero-image probe got no image; used to pass silently",
+      "check": "imageUnreadable"
+    },
+    {
+      "id": "R1",
+      "name": "modern bicycle tyre",
+      "action": "block",
+      "added": "2026-12-20",
+      "why": "39 rejects (out: bicycle tyre)",
+      "match": "\\b(tires?|tyres?)\\b",
+      "also": "tubeless|clincher|tubular|folding|\\b700 ?c?\\b|\\b650b\\b|\\b2[679](\\.5)?\\s?x|\\btpi\\b|e-?bike|studs?\\b|casing|\\bwire\\b"
+    },
+    {
+      "id": "R1b",
+      "name": "Cycle Limited tyre",
+      "action": "block",
+      "added": "2026-12-20",
+      "why": "R1, shop-scoped",
+      "shops": [
+        "cyclelimited.com"
+      ],
+      "match": "\\b(tires?|tyres?)\\b"
+    },
+    {
+      "id": "R2",
+      "name": "modern bicycle (2006+)",
+      "action": "block",
+      "added": "2026-12-20",
+      "why": "41 rejects",
+      "match": "\\b(road|mountain|gravel|triathlon|track|cyclocross|cx|tt|hybrid|commuter|fat)\\s?(e-)?bike\\b|\\bframeset\\b|\\bwheelset\\b|\\be-?bike\\b",
+      "minYear": 2006
+    },
+    {
+      "id": "R3",
+      "name": "Cycle Limited modern parts",
+      "action": "block",
+      "added": "2026-12-20",
+      "why": "57 rejects; bulk approvals of these were slips",
+      "shops": [
+        "cyclelimited.com"
+      ],
+      "match": "\\b(di2|axs|etap|grx|ultegra|dura-?ace|105|tiagra|cues|deore|xtr|sram|shimano|tubeless|dropper|hydraulic|disc brake|hammer|crankbrothers|roval|zipp|enve|fox factory|rockshox|garmin|wahoo|servings?|capsules?|drink mix|fsa|k-force|lever|caliper|pedals?)\\b",
+      "noYearBefore": 2000
+    },
+    {
+      "id": "R4",
+      "name": "The Modern Shop",
+      "action": "block",
+      "added": "2026-12-20",
+      "why": "new production, 1,348 rejects",
+      "shops": [
+        "themodernshop.com"
+      ],
+      "shopNames": [
+        "The Modern Shop"
+      ]
+    },
+    {
+      "id": "R5",
+      "name": "firearm or cap/toy gun",
+      "action": "block",
+      "added": "2026-12-20",
+      "why": "no guns (Chris 12/17), 42 rejects",
       "match": "\\b(revolvers?|pistols?|rifles?|carbines?|muskets?|shotguns?|blunderbuss(es)?|flintlocks?|derringers?|pepperbox|(sub-?)?machine ?guns?|machine pistol|(cap|toy|miniature) ?guns?|tanegashima|sturmgewehr|ppsh|stg ?44|mp ?44|yellow ?boy|gatling|percussion (army |belt |pocket )*(revolver|pistol|rifle))\\b",
-      "unless": "holster|bayonet|scabbard|poster|\\bsign\\b|advert|catalog|\\bknife\\b|regiment|grip saw|musketeer|ray ?gun|space|\\bprop\\b|flashlight|cartridge belt|\\bad\\b|lithograph|print\\b|\\bbook\\b|manual|powder flask|\\btin\\b|water pistol|typewriter|musket ball|lighter|battalion|saw set|rick derringer|three rifles|spanners?|gun ?metal" },
-    { "id": "R7", "name": "Antiques.co.uk", "action": "block", "added": "2026-12-20", "why": "35 of 36 rejected", "shops": ["antiques.co.uk"], "shopNames": ["Antiques.co.uk"] },
-    { "id": "R8", "name": "Racing Champs", "action": "block", "added": "2026-12-20", "why": "12 of 13 rejected", "shopNames": ["Racing Champs"] },
-    { "id": "R9", "name": "Raider Moto (sold stock?)", "action": "review", "added": "2026-12-20", "why": "12 of 14 rejected", "shops": ["raidermoto.com"], "shopNames": ["Raider Moto"] },
-    { "id": "R10", "name": "Global Vintage Sports", "action": "review", "added": "2026-12-20", "why": "11 near-identical rejects, one batch", "shopNames": ["Global Vintage Sports"] },
-    { "id": "R11", "name": "Galerie 123", "action": "review", "added": "2026-12-20", "why": "8 rejects, one batch", "shops": ["galerie123.com"], "shopNames": ["Galerie 123"] },
-    { "id": "R13", "name": "vehicle-shaped decor filed as vehicle (move to Art/Decor?)", "action": "review", "added": "2026-12-20", "why": "3 rejects",
-      "categories": "^(MOTORCYCLES|AUTOMOTIVE$)", "match": "wicker|rattan|bamboo|sculpture|artwork|\\bpainting\\b" }
+      "unless": "holster|bayonet|scabbard|poster|\\bsign\\b|advert|catalog|\\bknife\\b|regiment|grip saw|musketeer|ray ?gun|space|\\bprop\\b|flashlight|cartridge belt|\\bad\\b|lithograph|print\\b|\\bbook\\b|manual|powder flask|\\btin\\b|water pistol|typewriter|musket ball|lighter|battalion|saw set|rick derringer|three rifles|spanners?|gun ?metal"
+    },
+    {
+      "id": "R6",
+      "name": "Nazi-era: Nazi / NSDAP",
+      "action": "block",
+      "added": "2026-12-19",
+      "why": "no Nazi militaria or swastikas (Chris 12/19, PR #18; was config/refuse.json)",
+      "on": "listing",
+      "match": "\\bnazis?\\b|\\bnsdap\\b|\\bn\\.s\\.d\\.a\\.p\\b",
+      "flags": "i"
+    },
+    {
+      "id": "R6",
+      "name": "Nazi-era: Third Reich",
+      "action": "block",
+      "added": "2026-12-19",
+      "why": "no Nazi militaria or swastikas (Chris 12/19, PR #18; was config/refuse.json)",
+      "on": "listing",
+      "match": "\\b(third|3rd) reich\\b|\\bdrittes reich\\b|\\breich(sadler|skriegsflagge|sarbeitsdienst|skanzlei|spropagandaleitung|sparteitag)\\b",
+      "flags": "i"
+    },
+    {
+      "id": "R6",
+      "name": "Nazi-era: swastika",
+      "action": "block",
+      "added": "2026-12-19",
+      "why": "no Nazi militaria or swastikas (Chris 12/19, PR #18; was config/refuse.json)",
+      "on": "listing",
+      "match": "swastika|hakenkreuz",
+      "flags": "i"
+    },
+    {
+      "id": "R6",
+      "name": "Nazi-era: Hitler / Hitler Youth",
+      "action": "block",
+      "added": "2026-12-19",
+      "why": "no Nazi militaria or swastikas (Chris 12/19, PR #18; was config/refuse.json)",
+      "on": "listing",
+      "match": "\\bhitler|\\bhitlerjugend\\b",
+      "flags": "i"
+    },
+    {
+      "id": "R6",
+      "name": "Nazi-era: Hitler Youth (HJ)",
+      "action": "block",
+      "added": "2026-12-19",
+      "why": "no Nazi militaria or swastikas (Chris 12/19, PR #18; was config/refuse.json)",
+      "on": "listing",
+      "match": "\\bHJ\\b",
+      "flags": ""
+    },
+    {
+      "id": "R6",
+      "name": "Nazi-era: Wehrmacht / Kriegsmarine / Luftwaffe",
+      "action": "block",
+      "added": "2026-12-19",
+      "why": "no Nazi militaria or swastikas (Chris 12/19, PR #18; was config/refuse.json)",
+      "on": "listing",
+      "match": "\\bwehrmacht|\\bkriegsmarine\\b|\\bluftwaffe",
+      "flags": "i"
+    },
+    {
+      "id": "R6",
+      "name": "Nazi-era: SS",
+      "action": "block",
+      "added": "2026-12-19",
+      "why": "no Nazi militaria or swastikas (Chris 12/19, PR #18; was config/refuse.json)",
+      "on": "listing",
+      "match": "\\bwaffen[- ]?ss\\b|\\btotenkopf|\\bleibstandarte\\b|\\bgestapo\\b|\\bsturmabteilung\\b",
+      "flags": "i"
+    },
+    {
+      "id": "R6",
+      "name": "Nazi-era: SS / SA insignia",
+      "action": "block",
+      "added": "2026-12-19",
+      "why": "no Nazi militaria or swastikas (Chris 12/19, PR #18; was config/refuse.json)",
+      "on": "listing",
+      "match": "\\bSS-VT\\b|\\b(Allgemeine|Totenkopf) SS\\b|\\b(SS|SA)[- ](officer|officers|dagger|daggers|helmet|ring|runes?|uniform|tunic|cap|visor|badge|buckle|camo|camouflage|division|honou?r|sword|insignia|collar|flag|armband|trooper|soldier|man|mann|M33|sports)\\b",
+      "flags": ""
+    },
+    {
+      "id": "R6",
+      "name": "Nazi-era: WWII German",
+      "action": "block",
+      "added": "2026-12-19",
+      "why": "no Nazi militaria or swastikas (Chris 12/19, PR #18; was config/refuse.json)",
+      "on": "listing",
+      "match": "\\b(ww ?ii|ww ?2|world war (ii|2|two)|second world war)\\b[ ,-]*(era )?german\\b|\\bgerman (ww ?ii|ww ?2|world war (ii|2|two))\\b",
+      "flags": "i"
+    },
+    {
+      "id": "R6",
+      "name": "Nazi-era: Third Reich medals",
+      "action": "block",
+      "added": "2026-12-19",
+      "why": "no Nazi militaria or swastikas (Chris 12/19, PR #18; was config/refuse.json)",
+      "on": "listing",
+      "match": "\\bknight'?s cross\\b|\\britterkreuz\\b|\\b(german|deutsches) cross\\b|\\biron cross\\b[^.]{0,25}\\b1939\\b|\\b1939\\b[^.]{0,25}\\biron cross\\b|\\bmother'?s cross\\b|\\bmutterkreuz\\b|\\bafrika ?korps\\b",
+      "flags": "i"
+    },
+    {
+      "id": "R6",
+      "name": "Nazi-era: WWII German helmet",
+      "action": "block",
+      "added": "2026-12-19",
+      "why": "no Nazi militaria or swastikas (Chris 12/19, PR #18; was config/refuse.json)",
+      "on": "listing",
+      "match": "\\bm ?(19)?(35|40|42)\\b[^.]{0,40}\\bstahlhelm\\b|\\bstahlhelm\\b[^.]{0,40}\\bm ?(19)?(35|40|42)\\b|\\bgerman m ?(19)?(35|40|42)\\b",
+      "flags": "i"
+    },
+    {
+      "id": "R6",
+      "name": "Nazi-era (seller text): swastika",
+      "action": "block",
+      "added": "2026-12-19",
+      "why": "as R6, on the shop's own description; narrower because history is told in passing",
+      "on": "sellerText",
+      "match": "swastika|hakenkreuz",
+      "flags": "i"
+    },
+    {
+      "id": "R6",
+      "name": "Nazi-era (seller text): Nazi insignia",
+      "action": "block",
+      "added": "2026-12-19",
+      "why": "as R6, on the shop's own description; narrower because history is told in passing",
+      "on": "sellerText",
+      "match": "\\bnsdap\\b|\\bwaffen[- ]?ss\\b|\\bhitlerjugend\\b|\\bhitler youth\\b|\\breichskriegsflagge\\b|\\breichspropagandaleitung\\b|\\bnazi (flag|banner|armband|badge|pin|medal|dagger|insignia|eagle|party)",
+      "flags": "i"
+    },
+    {
+      "id": "R7",
+      "name": "Antiques.co.uk",
+      "action": "block",
+      "added": "2026-12-20",
+      "why": "35 of 36 rejected",
+      "shops": [
+        "antiques.co.uk"
+      ],
+      "shopNames": [
+        "Antiques.co.uk"
+      ]
+    },
+    {
+      "id": "R8",
+      "name": "Racing Champs",
+      "action": "block",
+      "added": "2026-12-20",
+      "why": "12 of 13 rejected",
+      "shopNames": [
+        "Racing Champs"
+      ]
+    },
+    {
+      "id": "R9",
+      "name": "Raider Moto (sold stock?)",
+      "action": "review",
+      "added": "2026-12-20",
+      "why": "12 of 14 rejected",
+      "shops": [
+        "raidermoto.com"
+      ],
+      "shopNames": [
+        "Raider Moto"
+      ]
+    },
+    {
+      "id": "R10",
+      "name": "Global Vintage Sports",
+      "action": "review",
+      "added": "2026-12-20",
+      "why": "11 near-identical rejects, one batch",
+      "shopNames": [
+        "Global Vintage Sports"
+      ]
+    },
+    {
+      "id": "R11",
+      "name": "Galerie 123",
+      "action": "review",
+      "added": "2026-12-20",
+      "why": "8 rejects, one batch",
+      "shops": [
+        "galerie123.com"
+      ],
+      "shopNames": [
+        "Galerie 123"
+      ]
+    },
+    {
+      "id": "R13",
+      "name": "vehicle-shaped decor filed as vehicle (move to Art/Decor?)",
+      "action": "review",
+      "added": "2026-12-20",
+      "why": "3 rejects",
+      "categories": "^(MOTORCYCLES|AUTOMOTIVE$)",
+      "match": "wicker|rattan|bamboo|sculpture|artwork|\\bpainting\\b"
+    }
   ]
 }

@@ -292,6 +292,9 @@ model QueueItem {
   // Written by the finder as it found the item, in `voice`; Approve uses it
   // instead of asking describe.ts.
   description       String?
+  // A review rule in config/moderation-rules.json matched: queued with a badge on /admin/queue.
+  ruleId     String?
+  holdReason String?
 
   searchId String?
   search   SavedSearch? @relation(fields: [searchId], references: [id], onDelete: SetNull)
@@ -305,6 +308,7 @@ model QueueItem {
   @@index([fingerprint])
   @@index([theme])
   @@index([searchId, status])
+  @@index([status, ruleId])
 }
 
 model Comment {
@@ -603,6 +607,29 @@ model CategoryRedirect {
 
 /// One find's move in a re-sort of the tree: from where, to where, by which
 /// rule, so a batch can be reviewed or undone.
+// Who did what to a queue item or find, and why: every human moderation action
+// plus every importer rule block (config/moderation-rules.json).
+model ModerationLog {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  actorId   String? // User.id; null for scripts
+  actorName String // username, or "importer" / a script name
+  action    String // approve, feature, reject, drop, find_reject, unpublish, delete, rule_block
+  kind      String // queue, find, import
+  itemId    String? // QueueItem.id or Find.id; null for an import block (nothing was stored)
+  url       String?
+  title     String?
+  shop      String?
+  ruleId    String?
+  reason    String? // the one-tap reason, or the rule's
+  bulkId    String? // shared by the rows of one bulk action
+
+  @@index([createdAt])
+  @@index([action, createdAt])
+  @@index([ruleId])
+  @@index([itemId])
+}
+
 model FindMove {
   id        String   @id @default(cuid())
   findId    String
