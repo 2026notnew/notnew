@@ -14,7 +14,8 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { sourceLabel } from "@/lib/categories";
 import { childLabel } from "@/lib/children";
-import { setFeatured, unpublishFind, setAvailability } from "@/lib/actions";
+import { setFeatured, setAvailability } from "@/lib/actions";
+import { UnpublishButton } from "@/components/UnpublishButton";
 import { effectiveAvailability, unavailableLine } from "@/lib/availability";
 import { checkFindOnView } from "@/lib/ingest/check";
 import { VoteButtons } from "@/components/VoteButtons";
@@ -144,12 +145,10 @@ export default async function FindDetailPage({
               {find.featured ? "Unfeature" : "Feature"}
             </button>
           </form>
-          <form action={unpublishFind}>
-            <input type="hidden" name="id" value={find.id} />
-            <button className="rounded border border-zinc-300 px-2 py-1 font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
-              Unpublish
-            </button>
-          </form>
+          <UnpublishButton
+            id={find.id}
+            className="rounded border border-zinc-300 px-2 py-1 font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+          />
 
           <span className="mx-1 text-zinc-300 dark:text-zinc-700">|</span>
 

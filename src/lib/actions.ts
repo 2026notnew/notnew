@@ -282,6 +282,31 @@ export async function unpublishFind(formData: FormData): Promise<void> {
   revalidatePath("/admin", "layout");
   revalidatePath("/");
   revalidatePath(`/finds/${id}`);
+
+  // From the find's own page, which would now 404: go back where staff came from.
+  const back = formData.get("back");
+  if (typeof back === "string") redirect(safeBack(back, id));
+}
+
+/** A same-site path to return to, never the unpublished find itself. */
+function safeBack(raw: string, id: string): string {
+  if (!raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) return "/";
+  const path = raw.split(/[?#]/)[0];
+  return path === `/finds/${id}` ? "/" : raw;
+}
+
+/** Reject several pending finds at once (the pending page's Reject all). */
+export async function rejectPendingFinds(formData: FormData): Promise<void> {
+  await requireStaff();
+  const ids = formData.getAll("id").map(String).filter(Boolean);
+  if (ids.length === 0) return;
+
+  // Only finds still pending: anything approved meanwhile is left alone.
+  await prisma.find.updateMany({
+    where: { id: { in: ids }, status: "PENDING" },
+    data: { status: "REJECTED" },
+  });
+  revalidatePath("/admin", "layout");
 }
 
 /** Permanently delete a find. Comments/votes/flags cascade; images are purged. */
