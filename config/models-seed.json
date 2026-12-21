@@ -94,5 +94,14 @@
     { "slug": "acoustics", "label": "Acoustics", "keywords": ["texan", "ft-79", "ft-130", "frontier"] },
     { "slug": "les-paul", "label": "Les Paul", "keywords": ["les paul"] },
     { "slug": "coronet", "label": "Coronet", "keywords": ["coronet"] }
+  ],
+  "CLOTHING_FOOTWEAR_SNEAKERS": [
+    {"slug": "nike-jordan", "label": "Nike & Jordan", "keywords": ["nike", "air jordan", "jordan 1", "jordan retro", "dunk low", "dunk high", "sb dunk", "air max", "air force 1", "cortez", "waffle trainer"]},
+    {"slug": "adidas", "label": "Adidas", "keywords": ["adidas", "stan smith", "superstar", "samba", "gazelle", "yeezy"]},
+    {"slug": "converse", "label": "Converse", "keywords": ["converse", "chuck taylor", "chuck taylors", "all star", "run star"]},
+    {"slug": "reebok", "label": "Reebok", "keywords": ["reebok"]},
+    {"slug": "new-balance", "label": "New Balance", "keywords": ["new balance"]},
+    {"slug": "vans", "label": "Vans", "keywords": ["vans", "old skool", "sk8-hi"]},
+    {"slug": "designer", "label": "Designer", "keywords": ["chanel", "hermes", "hermès", "gucci", "louis vuitton", "balenciaga", "prada", "sergio rossi", "dior", "saint laurent", "yves saint laurent", "valentino", "bottega veneta", "golden goose", "common projects", "maison margiela", "alexander mcqueen", "givenchy", "fendi", "off-white"]}
   ]
 }

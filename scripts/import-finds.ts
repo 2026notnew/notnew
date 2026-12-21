@@ -34,6 +34,7 @@ import { brandAdRoute } from "../src/lib/brand-ads";
 import { matchesAny } from "../src/lib/keywords";
 import { guessCondition } from "../src/lib/condition";
 import { refusedFor } from "../src/lib/sourcing/refuse";
+import { isSneaker, sneakerVerdict } from "../src/lib/sneakers";
 import { inferCountry } from "../src/lib/country";
 import { fillsCanvas, probeImageSize, type Canvas, type ImageSize } from "../src/lib/image-size";
 import { currentThemes, routeToThemed } from "../src/lib/children";
@@ -570,6 +571,14 @@ async function main() {
       if (p.price && isPlaceholderPrice(p.price.amount, toUsd(p.price.amount, p.price.currency), p.category)) {
         console.log(`  placeholder price dropped (${p.price.text}) · ${p.title.slice(0, 70)} · ${p.url}`);
         p.price = null;
+      }
+      if (p.category === "CLOTHING_FOOTWEAR_SNEAKERS" || isSneaker(p.title)) {
+        const v = sneakerVerdict({ title: p.title, sellerText: p.sellerText, url: p.url, condition: guessCondition(p.title, p.sellerText) }, new Date().getFullYear());
+        if (!v.ok) {
+          t.refused++;
+          console.log(`  refused (sneaker: ${v.why}) · ${p.title.slice(0, 70)} · ${p.url}`);
+          continue;
+        }
       }
       const usd = p.price ? toUsd(p.price.amount, p.price.currency) : null;
       const fp = fingerprint(p.title, usd, `${p.source}:${p.externalId}`);

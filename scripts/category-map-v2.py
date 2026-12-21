@@ -209,6 +209,8 @@ TREE = [
     ("CLOTHING_CHILDRENS", "Children’s", "CLOTHING_FASHION"),  # NEW
     ("JEWELRY", "Jewelry", "CLOTHING_FASHION"),
     ("JEWELRY_RINGS", "Rings", "JEWELRY"),
+    ("CLOTHING_FOOTWEAR", "Footwear", "CLOTHING_FASHION"),  # NEW 12/20
+    ("CLOTHING_FOOTWEAR_SNEAKERS", "Sneakers", "CLOTHING_FOOTWEAR"),  # NEW 12/20: secondary market only (src/lib/sneakers.ts)
     ("CLOTHING_BAGS_ACCESSORIES", "Bags & Accessories", "CLOTHING_FASHION"),  # NEW
     # 11. Tools
     ("GARAGE_TOOLS", "Tools", None),
