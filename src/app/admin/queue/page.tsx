@@ -29,6 +29,8 @@ import { QueueBulkList, type QueueRow } from "@/components/QueueBulkList";
 import { hasFilters, parseQueueFilter, queueFilterQuery, queueWhere, type QueueFilter } from "@/lib/queue-filter";
 import { SOURCE_LABELS } from "@/lib/categories";
 import { countryName } from "@/lib/country";
+import { HoldBadge } from "@/components/HoldBadge";
+import { REJECT_REASONS } from "@/lib/moderation-log";
 
 export const metadata: Metadata = { title: "Daily queue — NotNew" };
 
@@ -343,6 +345,19 @@ export default async function QueuePage({
   );
 }
 
+function ReasonSelect() {
+  return (
+    <select name="reason" defaultValue="" className={selectClass} aria-label="Reason (optional)">
+      <option value="">Reason…</option>
+      {REJECT_REASONS.map((r) => (
+        <option key={r} value={r}>
+          {r}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 function OriginLabel({ origin }: { origin: Origin }) {
   return origin === "HUMAN" ? (
     <span className="ml-1 rounded bg-sky-100 px-1.5 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-sky-800 dark:bg-sky-950 dark:text-sky-300">
@@ -410,6 +425,7 @@ function QueueCard({
             {VOICE_BY_ID.get(q.voice ?? "")?.name ?? "Finder"}: {q.description}
           </p>
         )}
+        {q.holdReason && <HoldBadge reason={q.holdReason} block />}
         {q.suggestedFeatured && (
           <p className="mt-2 rounded bg-amber-100 px-2 py-1 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-200">
             <strong className="font-bold uppercase tracking-wide">Suggested feature</strong>
@@ -439,8 +455,9 @@ function QueueCard({
               Feature
             </button>
           </form>
-          <form action={skipQueueItem}>
+          <form action={skipQueueItem} className="flex items-center gap-1">
             <input type="hidden" name="id" value={q.id} />
+            <ReasonSelect />
             <button className="rounded-md border border-zinc-300 px-3 py-1.5 text-xs font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
               Skip
             </button>
@@ -474,7 +491,7 @@ async function QueueListPage({
   today.setHours(0, 0, 0, 0);
   const where = queueWhere(filter, tree);
 
-  const [items, matching, waiting, drafts, approvedToday, skippedToday, bySource, byCountry, byCategory] = await Promise.all([
+  const [items, matching, waiting, drafts, approvedToday, skippedToday, bySource, byCountry, byCategory, byRule] = await Promise.all([
     prisma.queueItem.findMany({
       where,
       // People's submissions first, then newest batch, best first.
@@ -490,7 +507,12 @@ async function QueueListPage({
     prisma.queueItem.groupBy({ by: ["source", "sourceName"], where: { status: "QUEUED" }, _count: true }),
     prisma.queueItem.groupBy({ by: ["country"], where: { status: "QUEUED" }, _count: true }),
     prisma.queueItem.groupBy({ by: ["category"], where: { status: "QUEUED" }, _count: true }),
+    prisma.queueItem.groupBy({ by: ["ruleId", "holdReason"], where: { status: "QUEUED", ruleId: { not: null } }, _count: true }),
   ]);
+  const holds = [...byRule
+    .reduce((m, r) => m.set(r.ruleId!, { label: (r.holdReason ?? r.ruleId!).replace(/ \(".*"\)$/, ""), n: (m.get(r.ruleId!)?.n ?? 0) + r._count }), new Map<string, { label: string; n: number }>())]
+    .sort((a, b) => a[0].localeCompare(b[0], "en", { numeric: true }));
+  const heldTotal = holds.reduce((n, [, h]) => n + h.n, 0);
 
   const sources = bySource
     .map((s) => ({
@@ -531,6 +553,7 @@ async function QueueListPage({
       suggestedFeatured: q.suggestedFeatured,
       featuredReason: q.featuredReason,
       description: q.description ? `${VOICE_BY_ID.get(q.voice ?? "")?.name ?? "Finder"}: ${q.description}` : null,
+      hold: q.holdReason,
     };
   });
 
@@ -623,6 +646,18 @@ async function QueueListPage({
             <option value="">Either</option>
             <option value="yes">Suggested</option>
             <option value="no">Not suggested</option>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1">
+          Rule hold
+          <select name="rule" defaultValue={filter.rule ?? ""} className={`${field} max-w-[14rem]`}>
+            <option value="">Any</option>
+            <option value="held">Held by any rule ({heldTotal})</option>
+            {holds.map(([id, h]) => (
+              <option key={id} value={id}>
+                {h.label} ({h.n})
+              </option>
+            ))}
           </select>
         </label>
         <button className="rounded-md bg-zinc-900 px-3 py-1.5 font-semibold text-white dark:bg-white dark:text-black">Filter</button>

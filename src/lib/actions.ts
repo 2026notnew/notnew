@@ -1,5 +1,6 @@
 "use server";
 
+import { logModeration, newBulkId, rejectReason } from "@/lib/moderation-log";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { describeFeatured, draftDescription } from "@/lib/sourcing/describe";
@@ -202,14 +203,16 @@ export async function approveFind(formData: FormData): Promise<void> {
 }
 
 export async function rejectFind(formData: FormData): Promise<void> {
-  await requireStaff();
+  const staff = await requireStaff();
   const id = String(formData.get("id") ?? "");
   if (!id) return;
 
-  await prisma.find.update({
+  const f = await prisma.find.update({
     where: { id },
     data: { status: "REJECTED" },
+    select: { url: true, title: true, sourceName: true },
   });
+  await logModeration(prisma, staff, [{ action: "find_reject", kind: "find", itemId: id, url: f.url, title: f.title, shop: f.sourceName, reason: rejectReason(formData.get("reason")) }]);
 
   revalidatePath("/admin", "layout");
 }
@@ -271,14 +274,16 @@ export async function setAvailability(formData: FormData): Promise<void> {
 
 /** Pull a published find back off the site (reversible — sets it to PENDING). */
 export async function unpublishFind(formData: FormData): Promise<void> {
-  await requireStaff();
+  const staff = await requireStaff();
   const id = String(formData.get("id") ?? "");
   if (!id) return;
 
-  await prisma.find.update({
+  const f = await prisma.find.update({
     where: { id },
     data: { status: "PENDING", featured: false },
+    select: { url: true, title: true, sourceName: true },
   });
+  await logModeration(prisma, staff, [{ action: "unpublish", kind: "find", itemId: id, url: f.url, title: f.title, shop: f.sourceName, reason: rejectReason(formData.get("reason")) }]);
   revalidatePath("/admin", "layout");
   revalidatePath("/");
   revalidatePath(`/finds/${id}`);
@@ -297,29 +302,40 @@ function safeBack(raw: string, id: string): string {
 
 /** Reject several pending finds at once (the pending page's Reject all). */
 export async function rejectPendingFinds(formData: FormData): Promise<void> {
-  await requireStaff();
+  const staff = await requireStaff();
   const ids = formData.getAll("id").map(String).filter(Boolean);
   if (ids.length === 0) return;
+  const pending = await prisma.find.findMany({
+    where: { id: { in: ids }, status: "PENDING" },
+    select: { id: true, url: true, title: true, sourceName: true },
+  });
 
   // Only finds still pending: anything approved meanwhile is left alone.
   await prisma.find.updateMany({
-    where: { id: { in: ids }, status: "PENDING" },
+    where: { id: { in: pending.map((p) => p.id) }, status: "PENDING" },
     data: { status: "REJECTED" },
   });
+  await logModeration(
+    prisma,
+    staff,
+    pending.map((p) => ({ action: "find_reject" as const, kind: "find" as const, itemId: p.id, url: p.url, title: p.title, shop: p.sourceName, reason: rejectReason(formData.get("reason")) })),
+    pending.length > 1 ? newBulkId() : undefined,
+  );
   revalidatePath("/admin", "layout");
 }
 
 /** Permanently delete a find. Comments/votes/flags cascade; images are purged. */
 export async function deleteFind(formData: FormData): Promise<void> {
-  await requireStaff();
+  const staff = await requireStaff();
   const id = String(formData.get("id") ?? "");
   if (!id) return;
 
   const find = await prisma.find.findUnique({
     where: { id },
-    select: { images: true, revisions: { select: { snapshot: true } } },
+    select: { images: true, url: true, title: true, sourceName: true, revisions: { select: { snapshot: true } } },
   });
   if (!find) return;
+  await logModeration(prisma, staff, [{ action: "delete", kind: "find", itemId: id, url: find.url, title: find.title, shop: find.sourceName, reason: rejectReason(formData.get("reason")) }]);
 
   // Gather every hosted image we ever held for this find — current + history.
   const all = new Set(find.images);

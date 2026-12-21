@@ -13,6 +13,7 @@ import { eraLabel, plainDescription } from "@/lib/sourcing/voices";
 import { getCategories } from "@/lib/categories-db";
 import { findDataFrom } from "@/lib/queue-find";
 import { parseQueueFilter, queueWhere } from "@/lib/queue-filter";
+import { logModeration, newBulkId, rejectReason } from "@/lib/moderation-log";
 
 // Bulk review for the daily queue. Approve and Feature post straight away,
 // skipping the draft step: with thousands to get through, a second click per
@@ -27,8 +28,8 @@ export type BulkResult = { done: number; noPhoto: number; gone: number };
 /** One filtered run touches at most this many; run it again for the rest. */
 const MAX = 5000;
 
-export async function bulkQueue(action: BulkAction, target: BulkTarget): Promise<BulkResult> {
-  await requireAdmin();
+export async function bulkQueue(action: BulkAction, target: BulkTarget, reason?: string): Promise<BulkResult> {
+  const staff = await requireAdmin();
   if (action !== "approve" && action !== "feature" && action !== "reject") throw new Error("Unknown action");
 
   const where =
@@ -39,10 +40,24 @@ export async function bulkQueue(action: BulkAction, target: BulkTarget): Promise
 
   let result: BulkResult;
   if (action === "reject") {
-    const { count } = await prisma.queueItem.updateMany({
-      where: "ids" in target ? where : { id: { in: await idsFor(where) } },
-      data: { status: "SKIPPED", reviewedAt: new Date() },
+    // Read first so the log names what was rejected; then reject only those still waiting.
+    const ids = await idsFor(where);
+    const before = await prisma.queueItem.findMany({
+      where: { id: { in: ids }, status: "QUEUED" },
+      select: { id: true, url: true, title: true, sourceName: true, ruleId: true },
     });
+    const reviewedAt = new Date();
+    const { count } = await prisma.queueItem.updateMany({
+      where: { id: { in: before.map((b) => b.id) }, status: "QUEUED" },
+      data: { status: "SKIPPED", reviewedAt },
+    });
+    const why = rejectReason(reason);
+    await logModeration(
+      prisma,
+      staff,
+      before.map((b) => ({ action: "reject" as const, kind: "queue" as const, itemId: b.id, url: b.url, title: b.title, shop: b.sourceName, ruleId: b.ruleId, reason: why })),
+      before.length > 1 ? newBulkId() : undefined,
+    );
     result = { done: count, noPhoto: 0, gone: asked === null ? 0 : asked - count };
   } else {
     const items = await prisma.queueItem.findMany({
@@ -51,7 +66,7 @@ export async function bulkQueue(action: BulkAction, target: BulkTarget): Promise
       take: MAX,
       include: { categoryRef: { select: { label: true } } },
     });
-    result = await approveAll(items, action === "feature");
+    result = await approveAll(items, action === "feature", staff);
     if (asked !== null) result.gone = asked - items.length;
   }
 
@@ -68,10 +83,12 @@ async function idsFor(where: object): Promise<string[]> {
 async function approveAll(
   items: (QueueItem & { categoryRef: { label: string } })[],
   featured: boolean,
+  staff: { id: string; username: string },
 ): Promise<BulkResult> {
   const botId = await botUserId();
   const now = new Date();
   const posted: { findId: string; imageUrl: string; sourceImages: string[] }[] = [];
+  const approved: QueueItem[] = [];
   let noPhoto = 0;
   let gone = 0;
 
@@ -115,9 +132,17 @@ async function approveAll(
       await tx.queueItem.update({ where: { id: item.id }, data: { findId: find.id } });
       return find.id;
     });
-    if (findId) posted.push({ findId, imageUrl: item.imageUrl, sourceImages: item.sourceImages });
-    else gone++;
+    if (findId) {
+      posted.push({ findId, imageUrl: item.imageUrl, sourceImages: item.sourceImages });
+      approved.push(item);
+    } else gone++;
   }
+  await logModeration(
+    prisma,
+    staff,
+    approved.map((i) => ({ action: featured ? ("feature" as const) : ("approve" as const), kind: "queue" as const, itemId: i.id, url: i.url, title: i.title, shop: i.sourceName, ruleId: i.ruleId })),
+    approved.length > 1 ? newBulkId() : undefined,
+  );
 
   // Photos copy to S3 after the response, a few at a time; until then a find
   // shows the shop's own photo, as with single Approve.

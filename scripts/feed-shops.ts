@@ -32,6 +32,7 @@ import {
   type InboxItem,
   type ShopifyProduct,
 } from "../src/lib/feeds/shopify";
+import { moderate } from "../src/lib/sourcing/moderate";
 dotenv.config({ path: ".env.local" });
 
 type Config = {
@@ -148,6 +149,12 @@ async function readShop(shop: FeedShop, isKnown: (url: string) => boolean): Prom
       const res = productToItem(p, { ...shop, minPriceUsd: shop.minPriceUsd ?? CFG.minPriceUsd }, USD_PER);
       if ("skip" in res) {
         r.skipped[res.skip] = (r.skipped[res.skip] ?? 0) + 1;
+        continue;
+      }
+      // config/moderation-rules.json block rules; the importer checks again, with review rules.
+      const ruled = moderate({ title: res.item.title, note: res.item.note, url: res.item.url, shop: shop.name, imageUrl: res.item.imageUrl });
+      if (ruled?.action === "block") {
+        r.skipped[`rule ${ruled.ruleId}`] = (r.skipped[`rule ${ruled.ruleId}`] ?? 0) + 1;
         continue;
       }
       if (isKnown(res.item.url)) {

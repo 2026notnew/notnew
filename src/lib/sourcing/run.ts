@@ -11,6 +11,7 @@
  * All of it is plain code: no AI, no photo copying. Photos are copied to S3
  * and descriptions written only when you approve a find.
  */
+import type { ModerationVerdict } from "./moderate";
 import type { SourceSite } from "@prisma/client";
 import { conditionFor } from "@/lib/condition";
 import { prisma } from "@/lib/prisma";
@@ -191,7 +192,7 @@ export async function runSourcing(now = new Date()): Promise<SourcingResult> {
       const sourceOf = (c: Candidate): SourceSite => c.source ?? s.source;
       const keyOf = (src: SourceSite, externalId: string) => `${src}|${externalId}`;
 
-      const passing = new Map<string, Candidate & { priceUsd: number; eraYear: number | null }>();
+      const passing = new Map<string, Candidate & { priceUsd: number; eraYear: number | null; hold?: ModerationVerdict }>();
       for (const c of candidates) {
         const priceUsd = c.price ?? toUsd(c.originalPrice ?? null, c.currency);
         const verdict = screen(
@@ -204,6 +205,7 @@ export async function runSourcing(now = new Date()): Promise<SourcingResult> {
             whenMade: c.whenMade,
             yearHint: c.yearHint,
             oldItemsOnly: c.oldItemsOnly,
+            url: c.url,
           },
           { minPrice: s.minPrice, excludeWords: s.excludeWords ?? [], nowYear },
         );
@@ -215,6 +217,7 @@ export async function runSourcing(now = new Date()): Promise<SourcingResult> {
           ...c,
           priceUsd: priceUsd!,
           eraYear: verdict.eraYear,
+          hold: verdict.hold,
         });
       }
       if (!passing.size) continue;
@@ -279,6 +282,8 @@ export async function runSourcing(now = new Date()): Promise<SourcingResult> {
               favorites: c.favorites ?? null,
               fingerprint: fingerprint(c.title, c.priceUsd, `${sourceOf(c)}:${c.externalId}`),
               searchId: s.id,
+              ruleId: c.hold?.ruleId ?? null,
+              holdReason: c.hold?.reason ?? null,
               firstSeenAt: now,
               lastSeenAt: now,
             };
