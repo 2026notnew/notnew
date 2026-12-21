@@ -12,6 +12,12 @@ const RETIRED: Record<string, string> = {
 // Renamed slugs: old -> new.
 const RENAMED: Record<string, string> = { music: "records", instruments: "musical-instruments" };
 
+// A slug that is live today wins over the old-name map: Posters > Music took
+// the slug "music" that Records once had, and must not be sent to Records.
+function liveSlug(bySlug: Map<string, unknown>, slug: string): string {
+  return bySlug.has(slug) ? slug : (RENAMED[slug] ?? slug);
+}
+
 /**
  * The category a /categories/a/b/c path names, by its last slug (slugs are
  * unique). Any other path to it (an old parent, a missing level) redirects to
@@ -21,10 +27,11 @@ export async function resolveCategory(slugs: string[], query = ""): Promise<Cate
   const last = slugs[slugs.length - 1];
   if (RETIRED[last]) permanentRedirect(RETIRED[last]);
   const { bySlug } = await categoryMaps();
-  const node = bySlug.get(RENAMED[last] ?? last);
+  const target = liveSlug(bySlug, last);
+  const node = bySlug.get(target);
   if (!node) {
     // A retired or re-slugged category: its old address goes where its finds went.
-    const to = await redirectFor(RENAMED[last] ?? last);
+    const to = await redirectFor(target);
     if (to) permanentRedirect(categoryPath(await getCategories(), to) + query);
     notFound();
   }
@@ -36,7 +43,7 @@ export async function resolveCategory(slugs: string[], query = ""): Promise<Cate
 export async function categoryMetadata(slugs: string[]): Promise<Metadata> {
   const last = slugs[slugs.length - 1];
   const { bySlug } = await categoryMaps();
-  const node = bySlug.get(RENAMED[last] ?? last);
+  const node = bySlug.get(liveSlug(bySlug, last));
   if (!node) return { title: `Not found — ${SITE_NAME}` };
   const up = ancestorsOf(await getCategories(), node.key).reverse();
   return { title: [node.label, ...up.map((c) => c.label), `${SITE_NAME}`].join(" — "), description: node.blurb || up[0]?.blurb };
