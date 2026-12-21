@@ -1,7 +1,7 @@
 /**
  * Writes a description for every approved find still on the "Spotted on ..."
  * fallback (plainDescription), through describe.ts like the site's Rewrite.
- * Usage: npx tsx scripts/describe-plain.ts [--limit N] [--concurrency N]
+ * Usage: npx tsx scripts/describe-plain.ts [--limit N] [--concurrency 1|2]
  */
 import { isPlainDescription, wordCount } from "../src/lib/sourcing/voices";
 
@@ -11,7 +11,7 @@ async function main() {
     return i >= 0 ? Number(process.argv[i + 1]) : d;
   };
   const limit = arg("--limit", Infinity);
-  const concurrency = arg("--concurrency", 4);
+  const concurrency = Math.min(arg("--concurrency", 1), 2); // the API rate limit, not speed, is the constraint
   const { prisma } = await import("../src/lib/prisma");
   const { redescribe, descriptionsEnabled } = await import("../src/lib/sourcing/describe");
   if (!descriptionsEnabled()) throw new Error("no ANTHROPIC_API_KEY: nothing would be written");

@@ -4,17 +4,19 @@
  * you approve one that has none, or when you ask for a rewrite. Without ANTHROPIC_API_KEY, or if a call fails, the
  * find gets a plain one-line description you can edit before posting.
  */
-import Anthropic, { BadRequestError } from "@anthropic-ai/sdk";
+import Anthropic, { APIError, BadRequestError } from "@anthropic-ai/sdk";
 import type { SourceSite } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sourceLabel } from "@/lib/categories";
 import { snapshotOf } from "@/lib/find-snapshot";
+import { sellerTextFromPage } from "@/lib/ingest/page-images";
 import {
   VOICES,
   VOICE_BY_ID,
   buildPrompt,
   cleanDescription,
   looksLikeMeta,
+  copiesSeller,
   plainDescription,
   isPlainDescription,
   rotateVoice,
@@ -32,10 +34,67 @@ export function descriptionsEnabled(): boolean {
   return !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
 }
 
+// The SDK's own retries fire again within a second or two and multiply every 429;
+// retries are handled in withBackoff below, which waits what the API asks.
 let client: Anthropic | null = null;
 function anthropic(): Anthropic {
-  client ??= new Anthropic({ timeout: 60_000, maxRetries: 2 });
+  client ??= new Anthropic({ timeout: 60_000, maxRetries: 0 });
   return client;
+}
+
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+const MAX_TRIES = 5;
+
+/** Seconds to wait before retrying a 429/5xx: the retry-after header, else 15s doubling to 4 minutes. */
+function waitFor(e: APIError, attempt: number): number {
+  const ra = Number(e.headers?.get?.("retry-after"));
+  const base = Number.isFinite(ra) && ra > 0 ? Math.min(ra, 300) : Math.min(15 * 2 ** attempt, 240);
+  return base + Math.random() * 3;
+}
+
+/** Retries rate limits and overloads, waiting as asked; any other error is thrown straight away. */
+async function withBackoff<T>(fn: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fn();
+    } catch (e) {
+      const retryable = e instanceof APIError && (e.status === 429 || e.status === 529 || (e.status ?? 0) >= 500);
+      if (!retryable || attempt + 1 >= MAX_TRIES) throw e;
+      await sleep(waitFor(e as APIError, attempt) * 1000);
+    }
+  }
+}
+
+// One call in flight at a time per process: a burst of parallel callers is what trips the limit.
+let gate: Promise<unknown> = Promise.resolve();
+function serial<T>(fn: () => Promise<T>): Promise<T> {
+  const run = gate.then(fn, fn);
+  gate = run.catch(() => {});
+  return run;
+}
+
+const SELLER_FETCH_BYTES = 1_500_000;
+
+/** The seller's description from the listing page, or null. Never throws. */
+export async function fetchSellerText(url: string | null | undefined): Promise<string | null> {
+  if (!url || !/^https?:\/\//i.test(url)) return null;
+  try {
+    const res = await fetch(url, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; NotNewBot/1.0)", Accept: "text/html,application/xhtml+xml" },
+      redirect: "follow",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return null;
+    return sellerTextFromPage((await res.text()).slice(0, SELLER_FETCH_BYTES));
+  } catch {
+    return null;
+  }
+}
+
+/** facts with the seller's text filled in from the listing page when none is stored. */
+async function withSellerText(facts: FindFacts): Promise<FindFacts> {
+  if (facts.sellerText || !facts.sellerUrl) return facts;
+  return { ...facts, sellerText: await fetchSellerText(facts.sellerUrl) };
 }
 
 /** The voice for a new find: the one you picked, or the least used so far. */
@@ -73,7 +132,44 @@ export function factsOf(find: {
     price: usd && find.priceText ? `${usd} (listed as ${find.priceText})` : usd,
     location: find.location,
     sellerText: find.sellerText ?? null,
+    sellerUrl: find.url ?? null,
   };
+}
+
+type Picture = { type: "image"; source: { type: "url"; url: string } };
+
+/** System blocks: the fixed rules are cached, the voice (which varies per find) is not. */
+function systemBlocks(p: { fixed: string; voice: string }) {
+  return [
+    { type: "text" as const, text: p.fixed, cache_control: { type: "ephemeral" as const } },
+    { type: "text" as const, text: p.voice },
+  ];
+}
+
+function userContent(text: string, imageUrl: string | null): string | ({ type: "text"; text: string } | Picture)[] {
+  return imageUrl ? [{ type: "image", source: { type: "url", url: imageUrl } }, { type: "text", text }] : text;
+}
+
+/** A model reply as description text, or null when it should be thrown away. */
+function acceptReply(res: { stop_reason: string | null; content: { type: string; text?: string }[] }, facts: FindFacts, max: number): string | null {
+  if (res.stop_reason === "refusal") return null;
+  const out = cleanDescription(
+    res.content
+      .filter((b) => b.type === "text" && typeof b.text === "string")
+      .map((b) => b.text)
+      .join("\n"),
+    max,
+  );
+  if (out.length < 20) return null;
+  if (looksLikeMeta(out)) {
+    console.error(`Description talked about the brief instead: ${out.slice(0, 80)}`);
+    return null;
+  }
+  if (copiesSeller(out, facts.sellerText)) {
+    console.error(`Description copied the seller's text: ${out.slice(0, 80)}`);
+    return null;
+  }
+  return out;
 }
 
 /** One description. `written` is false when it's the plain fallback. */
@@ -83,10 +179,13 @@ export async function writeDescription(
   imageUrl: string | null,
   featured?: { earlier: string | null },
 ): Promise<{ text: string; written: boolean }> {
+  if (!descriptionsEnabled()) return { text: plainDescription(facts), written: false };
+  facts = await withSellerText(facts);
   const fallback = { text: plainDescription(facts), written: false };
-  if (!descriptionsEnabled()) return fallback;
 
-  const { system, text } = buildPrompt(facts, voice, featured);
+  const prompt = buildPrompt(facts, voice, featured);
+  const system = systemBlocks(prompt);
+  const { text } = prompt;
 
   const full = () =>
     anthropic().beta.messages.create({
@@ -96,17 +195,7 @@ export async function writeDescription(
       fallbacks: "default",
       output_config: { effort: "low" },
       system,
-      messages: [
-        {
-          role: "user",
-          content: imageUrl
-            ? [
-                { type: "image", source: { type: "url", url: imageUrl } },
-                { type: "text", text },
-              ]
-            : [{ type: "text", text }],
-        },
-      ],
+      messages: [{ role: "user", content: userContent(text, imageUrl) }],
     });
 
   // If the photo can't be fetched, or the model set in DESCRIPTION_MODEL
@@ -120,27 +209,22 @@ export async function writeDescription(
     });
 
   try {
-    // Two tries: a reply that narrates the brief instead of writing it is
+    // Two tries: a reply that narrates the brief, or copies the seller, is
     // thrown away rather than published.
     for (let attempt = 0; attempt < 2; attempt++) {
-      let res: { stop_reason: string | null; content: { type: string; text?: string }[] };
-      try {
-        res = await full();
-      } catch (e) {
-        if (!(e instanceof BadRequestError)) throw e;
-        res = await plain();
-      }
-      if (res.stop_reason === "refusal") return fallback;
-      const out = cleanDescription(
-        res.content
-          .filter((b) => b.type === "text" && typeof b.text === "string")
-          .map((b) => b.text)
-          .join("\n"),
-        featured ? 2400 : 900,
+      const res = await serial(() =>
+        withBackoff(async () => {
+          try {
+            return await full();
+          } catch (e) {
+            if (!(e instanceof BadRequestError)) throw e;
+            return await plain();
+          }
+        }),
       );
-      if (out.length < 20) return fallback;
-      if (!looksLikeMeta(out)) return { text: out, written: true };
-      console.error(`Description talked about the brief instead (try ${attempt + 1}): ${out.slice(0, 80)}`);
+      const out = acceptReply(res, facts, featured ? 2400 : 900);
+      if (out) return { text: out, written: true };
+      if (res.stop_reason === "refusal") return fallback;
     }
     return fallback;
   } catch (e) {
@@ -243,8 +327,12 @@ export async function redescribe(findId: string): Promise<"written" | "failed"> 
  * (approveQueueItem in queue-actions.ts). Covers every QUEUED item with none
  * yet, so an item whose call failed last run is tried again on the next one;
  * a failed call leaves it empty, and Approve falls back as before.
+ *
+ * One Message Batch per run (a second, text-only one for items whose photo
+ * couldn't be fetched), polled until it ends. Batches don't count against the
+ * per-minute request limit the way hundreds of separate calls do.
  */
-export async function describeQueued(opts: { limit?: number; concurrency?: number; log?: (line: string) => void } = {}): Promise<{ written: number; failed: number }> {
+export async function describeQueued(opts: { limit?: number; log?: (line: string) => void } = {}): Promise<{ written: number; failed: number }> {
   const tally = { written: 0, failed: 0 };
   if (!descriptionsEnabled()) return tally;
   const items = await prisma.queueItem.findMany({
@@ -263,25 +351,98 @@ export async function describeQueued(opts: { limit?: number; concurrency?: numbe
   const usage = new Map<string, number>();
   for (const c of [...finds, ...queued]) usage.set(c.voice ?? "", (usage.get(c.voice ?? "") ?? 0) + c._count._all);
 
-  let next = 0;
-  const worker = async () => {
-    for (let i = next++; i < items.length; i = next++) {
-      const q = items[i];
-      const voice = rotateVoice(usage);
-      usage.set(voice.id, (usage.get(voice.id) ?? 0) + 1);
-      const { text, written } = await writeQueueDescription(q, voice);
-      if (!written) {
-        tally.failed++;
-        opts.log?.(`  description failed, will retry next run: ${q.title.slice(0, 60)}`);
-        continue;
+  const jobs: BatchJob[] = [];
+  let fetched = 0;
+  for (const q of items) {
+    const voice = rotateVoice(usage);
+    usage.set(voice.id, (usage.get(voice.id) ?? 0) + 1);
+    let facts = queueFacts(q);
+    // Older items have no stored seller text: read it off the listing page, one at a time, and keep it.
+    if (!facts.sellerText && facts.sellerUrl && fetched < SELLER_FETCH_PER_RUN) {
+      fetched++;
+      const text = await fetchSellerText(facts.sellerUrl);
+      if (text) {
+        facts = { ...facts, sellerText: text };
+        await prisma.queueItem.updateMany({ where: { id: q.id, sellerText: null }, data: { sellerText: text } });
       }
-      // Only fill a blank: an item approved or written meanwhile is left alone.
-      const r = await prisma.queueItem.updateMany({ where: { id: q.id, status: "QUEUED", description: null }, data: { description: text, voice: voice.id } });
-      if (r.count) tally.written++;
     }
-  };
-  await Promise.all(Array.from({ length: opts.concurrency ?? 4 }, worker));
+    jobs.push({ id: q.id, facts, voice, imageUrl: q.imageUrl || null });
+  }
+
+  const results = new Map<string, string | null>();
+  const retryText: BatchJob[] = [];
+  for (const [id, r] of await runBatch(jobs, false, opts.log)) {
+    if (r === "retry-text") retryText.push(jobs.find((j) => j.id === id)!);
+    else results.set(id, r);
+  }
+  if (retryText.length) {
+    for (const [id, r] of await runBatch(retryText.map((j) => ({ ...j, imageUrl: null })), true, opts.log)) results.set(id, r === "retry-text" ? null : r);
+  }
+
+  for (const j of jobs) {
+    const text = results.get(j.id) ?? null;
+    if (!text) {
+      tally.failed++;
+      opts.log?.(`  description failed, will retry next run: ${j.facts.title.slice(0, 60)}`);
+      continue;
+    }
+    // Only fill a blank: an item approved or written meanwhile is left alone.
+    const r = await prisma.queueItem.updateMany({ where: { id: j.id, status: "QUEUED", description: null }, data: { description: text, voice: j.voice.id } });
+    if (r.count) tally.written++;
+  }
   return tally;
+}
+
+type BatchJob = { id: string; facts: FindFacts; voice: Voice; imageUrl: string | null };
+
+const SELLER_FETCH_PER_RUN = 60;
+const BATCH_POLL_MS = 30_000;
+const BATCH_MAX_WAIT_MS = (Number(process.env.DESCRIBE_BATCH_WAIT_MIN) || 90) * 60_000;
+
+/** Submit one batch and wait for it. Maps each job id to its text, null (failed), or "retry-text" (photo refused). */
+async function runBatch(jobs: BatchJob[], textOnly: boolean, log?: (line: string) => void): Promise<Map<string, string | null | "retry-text">> {
+  const out = new Map<string, string | null | "retry-text">();
+  if (!jobs.length) return out;
+  const byId = new Map(jobs.map((j) => [j.id, j]));
+  try {
+    const batch = await withBackoff(() =>
+      anthropic().messages.batches.create({
+        requests: jobs.map((j) => {
+          const p = buildPrompt(j.facts, j.voice);
+          return {
+            custom_id: j.id,
+            params: {
+              model: MODEL,
+              max_tokens: 4000,
+              system: systemBlocks(p),
+              messages: [{ role: "user" as const, content: userContent(p.text, j.imageUrl) }],
+            },
+          };
+        }),
+      }),
+    );
+    log?.(`  description batch ${batch.id}${textOnly ? " (text only)" : ""}: ${jobs.length} requests`);
+    const deadline = Date.now() + BATCH_MAX_WAIT_MS;
+    let status = batch;
+    while (status.processing_status !== "ended") {
+      if (Date.now() > deadline) {
+        log?.(`  description batch ${batch.id} still running after ${BATCH_MAX_WAIT_MS / 60_000} min; left to finish, items retried next run`);
+        return out;
+      }
+      await sleep(BATCH_POLL_MS);
+      status = await withBackoff(() => anthropic().messages.batches.retrieve(batch.id));
+    }
+    for await (const r of await withBackoff(() => anthropic().messages.batches.results(batch.id))) {
+      const j = byId.get(r.custom_id);
+      if (!j) continue;
+      if (r.result.type === "succeeded") out.set(j.id, acceptReply(r.result.message, j.facts, 900));
+      else if (r.result.type === "errored" && !textOnly && j.imageUrl && r.result.error.error.type === "invalid_request_error") out.set(j.id, "retry-text");
+      else out.set(j.id, null);
+    }
+  } catch (e) {
+    log?.(`  description batch failed: ${e instanceof Error ? e.message : e}`);
+  }
+  return out;
 }
 
 type QueueFacts = {
@@ -289,9 +450,8 @@ type QueueFacts = {
   eraYear: number | null; priceUsd: number | null; location: string | null; priceText: string | null; sellerText: string | null; imageUrl: string;
 };
 
-/** One queued item's description in `voice`; writes nothing. */
-export function writeQueueDescription(q: QueueFacts, voice: Voice) {
-  const facts = factsOf({
+function queueFacts(q: QueueFacts): FindFacts {
+  return factsOf({
     title: q.title,
     category: q.category,
     categoryLabel: q.categoryRef?.label,
@@ -304,7 +464,11 @@ export function writeQueueDescription(q: QueueFacts, voice: Voice) {
     priceText: q.priceText,
     sellerText: q.sellerText,
   });
-  return writeDescription(facts, voice, q.imageUrl || null);
+}
+
+/** One queued item's description in `voice`; writes nothing. */
+export function writeQueueDescription(q: QueueFacts, voice: Voice) {
+  return writeDescription(queueFacts(q), voice, q.imageUrl || null);
 }
 
 /**
