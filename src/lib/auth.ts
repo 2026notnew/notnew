@@ -43,3 +43,21 @@ export async function viewerIsStaff(): Promise<boolean> {
   const user = await getCurrentUser();
   return user?.role === "ADMIN" || user?.role === "MODERATOR";
 }
+
+/**
+ * Clerk keeps the username people sign in with; our row keeps the one comments show.
+ * If they differ (changed in Clerk's profile window), take Clerk's, unless another
+ * account already has it here.
+ */
+export async function syncUsernameFromClerk(user: User): Promise<User> {
+  const clerkUser = await currentUser().catch(() => null);
+  const name = clerkUser?.username;
+  // Clerk stores usernames in lower case; keep the capitals people typed here.
+  if (!name || name.toLowerCase() === user.username.toLowerCase()) return user;
+  const taken = await prisma.user.findFirst({
+    where: { username: { equals: name, mode: "insensitive" }, NOT: { id: user.id } },
+    select: { id: true },
+  });
+  if (taken) return user;
+  return prisma.user.update({ where: { id: user.id }, data: { username: name } });
+}

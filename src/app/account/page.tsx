@@ -4,7 +4,9 @@ import { SignInButton } from "@clerk/nextjs";
 import { prisma } from "@/lib/prisma";
 import { getRates, getViewer } from "@/lib/fx";
 import { getAccount } from "@/lib/prefs";
-import { savePreferences } from "@/lib/pref-actions";
+import { savePreferences, saveUsername } from "@/lib/pref-actions";
+import { USERNAME_MAX, USERNAME_MESSAGES } from "@/lib/username";
+import { syncUsernameFromClerk } from "@/lib/auth";
 import { getCategories } from "@/lib/categories-db";
 import { categoryPath, pathLabel } from "@/lib/categories";
 import { RADII, unitFor } from "@/lib/search";
@@ -21,7 +23,7 @@ const FIRST = ["USD", "EUR", "GBP", "CAD", "AUD", "JPY", "CHF"];
 const field = "rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950";
 const heading = "mb-3 text-sm font-bold uppercase tracking-wider text-zinc-500";
 
-export default async function AccountPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string; place?: string }> }) {
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string; place?: string; nameSaved?: string; nameError?: string; name?: string }> }) {
   const [sp, account] = await Promise.all([searchParams, getAccount()]);
   if (!account) {
     return (
@@ -33,7 +35,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       </main>
     );
   }
-  const { user, pref } = account;
+  const { pref } = account;
+  // Someone may have changed their username in the Clerk profile window; keep comments in step.
+  const user = await syncUsernameFromClerk(account.user);
   const [rates, viewer, all, saved] = await Promise.all([
     getRates(),
     getViewer(),
@@ -52,6 +56,35 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     <main className="mx-auto max-w-6xl px-4 py-8">
       <h1 className="mb-1 text-3xl font-black tracking-tight">Account</h1>
       <p className="mb-8 text-sm text-zinc-500">Signed in as {user.username}. These follow you to any device you sign in on.</p>
+
+      <section id="username" className="mb-12 max-w-2xl scroll-mt-20">
+        <h2 className={heading}>Username</h2>
+        {sp.nameSaved && <p className="mb-3 text-sm text-green-700 dark:text-green-400">Username saved.</p>}
+        {sp.nameError && <p className="mb-3 text-sm text-red-700 dark:text-red-400">{USERNAME_MESSAGES[sp.nameError] ?? USERNAME_MESSAGES.clerk}</p>}
+        <form action={saveUsername} className="flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            Shown on your comments
+            <input
+              name="username"
+              defaultValue={sp.nameError ? (sp.name ?? "") : user.username}
+              required
+              minLength={4}
+              maxLength={USERNAME_MAX}
+              pattern="[A-Za-z0-9][A-Za-z0-9_\-]*"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              className={`${field} w-64`}
+            />
+          </label>
+          <button className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-700 dark:bg-white dark:text-black dark:hover:bg-zinc-200">
+            Save username
+          </button>
+        </form>
+        <p className="mt-2 text-xs text-zinc-500">
+          4 to {USERNAME_MAX} letters, numbers, - or _. You can also sign in with it instead of your email.
+        </p>
+      </section>
 
       <section className="mb-12 max-w-2xl">
         <h2 className={heading}>Preferences</h2>
