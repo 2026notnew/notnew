@@ -186,6 +186,9 @@
         "pocket watch"
       ]
     },
+    { "category": "TOYS_TIN_WINDUP", "overridesCuriosities": true, "keywords": ["tin toy", "tin litho", "tin-litho", "tinplate", "tin wind-up", "tin windup", "wind-up car", "windup car", "wind-up motorcycle", "friction car", "friction drive", "friction toy", "clockwork car", "clockwork toy", "battery operated toy", "marx", "linemar", "schuco", "lehmann", "distler", "yonezawa", "bandai tin", "nomura", "cragstan"] },
+    { "category": "GAMES_TOYS_DIECAST_MODEL_VEHICLES", "overridesCuriosities": true, "keywords": ["die-cast", "diecast", "die cast", "dinky", "corgi", "matchbox", "lesney", "hot wheels", "tootsietoy", "tootsie toy", "hubley", "minichamps", "pressed steel", "buddy l", "tonka", "structo", "nylint", "smith-miller", "ertl", "slot car", "model car kit", "toy car", "toy truck", "toy motorcycle", "toy train", "1:18", "1/18", "1:43", "1/43", "1:24", "1/24", "1:12", "1/12", "1:8", "1/8"] },
+    { "category": "GAMES_TOYS", "overridesCuriosities": true, "keywords": ["pedal car", "elastolin", "lineol", "timpco", "toy soldiers", "playset"] },
     { "category": "MILITARIA_HELMETS", "overridesCuriosities": true, "keywords": ["flight helmet", "flying helmet", "steel helmet", "combat helmet", "stahlhelm", "brodie helmet", "brodie", "adrian helmet", "pickelhaube", "m1 helmet", "m-1 helmet", "m1c helmet", "paratrooper helmet", "tank helmet", "tanker helmet", "pilot helmet", "pilot's helmet", "sun helmet"] },
     { "category": "AUTOMOTIVE_MOTORSPORT", "overridesCuriosities": true, "keywords": ["race-used", "race used", "race-worn", "race worn", "racing helmet", "racing suit", "racing leathers", "racing leather", "racing gloves", "racing jacket", "driver's suit", "driver suit", "grand prix", "indianapolis 500", "indy 500", "indycar", "formula 1", "f1", "nascar", "le mans", "scca", "can-am", "sprint car", "funny car", "drag racing", "midget racing", "race program", "racing program", "speedway program", "motorsport", "motor racing", "bell star"] },
     {
@@ -200,7 +203,15 @@
         "motorbike",
         "scooter",
         "vespa",
-        "lambretta"
+        "lambretta",
+        "moped",
+        "mobylette",
+        "motor scooter",
+        "cushman eagle",
+        "cushman scooter",
+        "super cub",
+        "heinkel tourist",
+        "zundapp bella"
       ]
     },
     {
@@ -265,16 +276,24 @@
         "stanley no"
       ]
     },
+    { "category": "AUTOMOBILIA_PLATES", "keywords": ["license plate", "licence plate", "number plate", "auto tag", "plate topper", "license plate topper", "license plate frame"] },
+    { "category": "AUTOMOBILIA_MODELS", "keywords": ["styling model", "styling concept model", "wind tunnel model", "clay model", "design model", "dealer promo model"] },
+    { "category": "AUTOMOBILIA_MASCOTS", "keywords": ["hood ornament", "bonnet ornament", "car mascot", "radiator mascot", "radiator cap mascot", "bonnet mascot", "motometer"] },
+    { "category": "AUTOMOBILIA_BADGES", "keywords": ["grille badge", "grill badge", "car badge", "car club badge", "bumper badge", "bar badge", "radiator badge", "radiator emblem", "dash plaque", "rally plaque", "rallye plaque", "hood emblem", "trunk emblem"] },
+    { "category": "AUTOMOBILIA_LITERATURE", "keywords": ["sales brochure", "car brochure", "dealer brochure", "factory brochure", "owner's manual", "owners manual", "shop manual", "service manual", "workshop manual", "parts catalog", "parts catalogue", "ferrari yearbook", "dealer album", "data book"] },
+    { "category": "AUTOMOBILIA_DEALER", "keywords": ["car dealer", "dealer sign", "dealership sign", "dealer thermometer", "dealership", "spark plug display", "tire display", "tyre display", "tire stand", "counter display"] },
+    { "category": "MOTORCYCLES_PARTS", "keywords": ["motorcycle part", "motorcycle parts", "motorcycle carburetor", "motorcycle speedometer", "motorcycle headlight", "motorcycle tank", "motorcycle seat", "motorcycle wheel", "motorcycle hubcap", "motorcycle hubcaps", "scooter part", "scooter parts", "harley part", "harley parts", "wheel drum"] },
+    { "category": "CARS_PARTS_WHEELS", "keywords": ["hubcap", "hubcaps", "hub cap", "hub caps", "wheel cover", "wheel covers", "dog dish", "baby moon", "knock-off spinner", "wire wheel", "wire wheels"] },
+    { "category": "CARS_PARTS_LIGHTING", "keywords": ["headlamp", "head lamp", "headlight", "headlights", "side lamp", "tail lamp", "taillight", "cowl lamp", "car lamp", "spotlight", "fog lamp", "driving lamp", "lucas king of the road"] },
+    { "category": "CARS_PARTS_INTERIOR", "keywords": ["dashboard", "dash clock", "speedometer", "tachometer", "steering wheel", "gear knob", "shift knob", "instrument panel", "car radio"] },
+    { "category": "CARS_PARTS_ENGINE", "keywords": ["carburetor", "carburettor", "magneto", "crankcase", "cylinder head", "air cleaner", "engine block", "klaxon"] },
+    { "category": "CARS_PARTS_BODY", "keywords": ["bonnet", "front nose", "fender skirt", "bumper", "grille", "radiator shell", "trunk lid", "boot lid", "running board"] },
     {
       "category": "AUTOMOTIVE",
       "keywords": [
         "hot rod",
         "car",
         "automobile",
-        "hubcap",
-        "carburetor",
-        "dashboard",
-        "license plate",
         "ford model",
         "porsche",
         "speedster",
@@ -682,6 +701,18 @@
     "advertising": "ADVERTISING",
     "breweriana": "ADVERTISING",
     "automobilia": "AUTOMOTIVE_AUTOMOBILIA",
+    "automobilia > license plates": "AUTOMOBILIA_PLATES",
+    "automobilia > mascots": "AUTOMOBILIA_MASCOTS",
+    "automobilia > hood ornaments": "AUTOMOBILIA_MASCOTS",
+    "automobilia > badges": "AUTOMOBILIA_BADGES",
+    "automobilia > literature": "AUTOMOBILIA_LITERATURE",
+    "automobilia > brochures": "AUTOMOBILIA_LITERATURE",
+    "automobilia > parts": "CARS_PARTS",
+    "parts": "CARS_PARTS",
+    "car parts": "CARS_PARTS",
+    "motorcycle parts": "MOTORCYCLES_PARTS",
+    "license plates": "AUTOMOBILIA_PLATES",
+    "toy cars": "GAMES_TOYS_DIECAST_MODEL_VEHICLES",
     "tools": "GARAGE_TOOLS",
     "knives & tools": "GARAGE_TOOLS",
     "industrial": "GARAGE_TOOLS",
