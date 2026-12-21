@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import {
   approveFind,
   rejectFind,
+  rejectPendingFinds,
   resolveFlag,
   setFeatured,
   unpublishFind,
@@ -188,6 +189,95 @@ export async function PendingList({ finds }: { finds: PendingFind[] }) {
         );
       })}
     </ul>
+  );
+}
+
+/** Pending as one dense row per find, for skimming a long queue. */
+export async function PendingRows({ finds }: { finds: PendingFind[] }) {
+  const { byKey } = await categoryMaps();
+  return (
+    <ul className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+      {finds.map((find) => (
+        <li key={find.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
+          <div className="min-w-0 flex-1">
+            <a
+              href={find.url}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              title={find.description ?? undefined}
+              className="block truncate text-sm font-medium hover:underline"
+            >
+              {find.title}
+            </a>
+            <p className="truncate text-xs text-zinc-500">
+              {byKey.get(find.category)?.label} · {sourceLabel(find.sourceSite, find.sourceName)} ·{" "}
+              {find.price ? `$${find.price}` : "no price"} · by {shownName(find.submittedByUser)}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <form action={approveFind}>
+              <input type="hidden" name="id" value={find.id} />
+              <button className="rounded-md bg-green-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-green-500">
+                Approve
+              </button>
+            </form>
+            <form action={rejectFind}>
+              <input type="hidden" name="id" value={find.id} />
+              <button className={`${btn} px-2.5 py-1 text-xs text-zinc-700 dark:text-zinc-300`}>Reject</button>
+            </form>
+            <Link href={`/admin/finds/${find.id}/edit`} className={`${btn} px-2.5 py-1 text-xs`}>
+              Edit
+            </Link>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export type PendingView = "card" | "list";
+
+/** View toggle and Reject all, above the pending finds. */
+export function PendingToolbar({
+  finds,
+  view,
+  href,
+}: {
+  finds: { id: string }[];
+  view: PendingView;
+  href: (v: PendingView) => string;
+}) {
+  const tab = (v: PendingView, label: string) => (
+    <Link
+      href={href(v)}
+      aria-current={view === v ? "page" : undefined}
+      className={`px-3 py-1.5 font-semibold ${
+        view === v ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "hover:bg-zinc-100 dark:hover:bg-zinc-800"
+      }`}
+    >
+      {label}
+    </Link>
+  );
+  return (
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+      <div className="flex overflow-hidden rounded-md border border-zinc-300 dark:border-zinc-700">
+        {tab("card", "Cards")}
+        {tab("list", "List")}
+      </div>
+      {finds.length > 0 && (
+        <form action={rejectPendingFinds}>
+          {finds.map((f) => (
+            <input key={f.id} type="hidden" name="id" value={f.id} />
+          ))}
+          <ConfirmButton
+            message={`Reject all ${finds.length} finds on this page? They leave the queue and are not published.`}
+            className="rounded-md border border-red-300 px-3 py-1.5 font-semibold text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950"
+          >
+            Reject all {finds.length} on this page
+          </ConfirmButton>
+        </form>
+      )}
+    </div>
   );
 }
 
