@@ -25,6 +25,7 @@ import {
 } from "./listing-status";
 import { shopRulesFor, shopifyProductJs } from "./shop-checks";
 import { REFUSED, browserGet } from "./browser-fetch";
+import { unwrapDoubledUrl } from "./find-url";
 
 /**
  * Listing checks: ask the source whether a find's listing is still up, and if
@@ -194,8 +195,10 @@ async function fetchOrBrowser(
 }
 
 async function shopVerdict(find: Find): Promise<Verdict & { viaBrowser?: boolean }> {
-  const rules = shopRulesFor(find.sourceSite, find.url);
-  const js = rules.shopify ? shopifyProductJs(find.url) : null;
+  // Finds imported before the importer repaired doubled URLs still carry them.
+  const url = unwrapDoubledUrl(find.url);
+  const rules = shopRulesFor(find.sourceSite, url);
+  const js = rules.shopify ? shopifyProductJs(url) : null;
   if (js) {
     return fetchOrBrowser(js, { "User-Agent": BROWSER_UA, Accept: "application/json" }, (status, body) =>
       classifyShopifyProduct(status, json(body)),
@@ -203,16 +206,16 @@ async function shopVerdict(find: Find): Promise<Verdict & { viaBrowser?: boolean
   }
   let shopify = false;
   const page = await fetchOrBrowser(
-    find.url,
+    url,
     { "User-Agent": SHOP_UA, Accept: "text/html,application/xhtml+xml", "Accept-Language": "en-US,en;q=0.9" },
     (status, body, finalUrl) => {
       shopify = isShopifyPage(body);
-      return classifyShopPage(status, find.url, finalUrl, body, rules);
+      return classifyShopPage(status, url, finalUrl, body, rules);
     },
   );
   // A Shopify page that loaded but doesn't say: ask its product JSON.
   if (page.state !== "unknown" || page.blocked || !shopify) return page;
-  const secondJs = shopifyProductJs(find.url);
+  const secondJs = shopifyProductJs(url);
   if (!secondJs) return page;
   await sleep(SHOP_GAP_MS);
   // Shops that refused Node's fetch for the page refuse it for the JSON too.
@@ -403,7 +406,7 @@ export type SweepResult = {
   /** Answered only after the Chrome-like retry. */
   viaBrowser: number;
   /** Per shop host: checks that got an answer, and refusals even as Chrome. */
-  byHost: Record<string, { answered: number; refused: number; unclear: number; why?: string }>;
+  byHost: Record<string, { answered: number; refused: number; unclear: number; gone: number; why?: string }>;
   notes: string[];
 };
 
@@ -458,7 +461,8 @@ export async function sweepListings(): Promise<SweepResult> {
     lastAsked[host] = Date.now();
     result.checked++;
     if (r.viaBrowser) result.viaBrowser++;
-    const h = (result.byHost[host] ??= { answered: 0, refused: 0, unclear: 0 });
+    const h = (result.byHost[host] ??= { answered: 0, refused: 0, unclear: 0, gone: 0 });
+    if (r.outcome === "gone") h.gone++;
     if (r.outcome === "unknown" && r.blocked) h.refused++;
     else if (r.outcome === "unknown") {
       h.unclear++;
