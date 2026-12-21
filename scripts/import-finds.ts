@@ -29,7 +29,7 @@ import {
   shopifyJsUrl,
   type NoImageWhy,
 } from "../src/lib/ingest/page-images";
-import { unwrapDoubledUrl } from "../src/lib/ingest/find-url";
+import { externalIdFor, unwrapDoubledUrl } from "../src/lib/ingest/find-url";
 import { withPosterRules, words as guardWords } from "../src/lib/posters";
 import { matchesAny } from "../src/lib/keywords";
 import { guessCondition } from "../src/lib/condition";
@@ -105,12 +105,6 @@ function shopFor(shop: string, url: URL): ShopRule & { sourceName: string | null
   return rule
     ? { ...rule, sourceName: null }
     : { source: "OTHER", match: [], sourceName: shop || url.hostname.replace(/^www\./, "") };
-}
-
-/** Same listing, same key: host + path, no query, no trailing slash, any case. */
-function externalIdFor(url: URL): string {
-  const path = decodeURIComponent(url.pathname).replace(/\/+$/, "") || "/";
-  return `${url.hostname.replace(/^www\./, "").toLowerCase()}${path.toLowerCase()}`;
 }
 
 // Shops park "price on request" items at a dummy (1,000,000 / 9,999,999 / 1,000,000,000), and

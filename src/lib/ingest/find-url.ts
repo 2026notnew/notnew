@@ -1,3 +1,9 @@
+/** Same listing, same key: host + path, no query, no trailing slash, any case. */
+export function externalIdFor(url: URL): string {
+  const path = decodeURIComponent(url.pathname).replace(/\/+$/, "") || "/";
+  return `${url.hostname.replace(/^www\./, "").toLowerCase()}${path.toLowerCase()}`;
+}
+
 /**
  * The real address of a find whose URL has a second, full URL glued inside it.
  *
