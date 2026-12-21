@@ -37,21 +37,24 @@ export const findCardSelect = {
 export const listable = (staff = false) => ({ status: "APPROVED" as const, ...(staff ? {} : { hasPhoto: true }) });
 
 /**
- * Home page: Featured (the newest featured finds still for sale)
- * and Hot Finds (ranked, varied, lightly shuffled: variedHot). Never cached.
+ * Home page: Featured (six random featured finds still for sale) and Hot
+ * Finds (ranked, varied, shuffled: variedHot). Both change on every load.
  */
 /** Hero plus five: fills the three-column grid. */
 const FEATURED_ROW = 6;
 
 /**
- * The hero rotates on every load among the featured finds still for sale, so
- * one pick doesn't sit on top until something newer is featured. The rest of
- * the row keeps newest-featured order.
+ * The Featured row is a fresh random six on every load, drawn from the 50
+ * most recently featured finds still for sale, so the same picks don't sit
+ * there until something newer is featured. The first is the hero.
  */
-function rotateHero<T>(live: T[]): T[] {
-  if (live.length < 2) return live.slice(0, FEATURED_ROW);
-  const i = Math.floor(Math.random() * live.length);
-  return [live[i], ...live.filter((_, j) => j !== i)].slice(0, FEATURED_ROW);
+function rotateFeatured<T>(live: T[], rand: () => number = Math.random): T[] {
+  const out = [...live];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out.slice(0, FEATURED_ROW);
 }
 
 /** `hide` leaves out the viewer's muted categories (muteFilter in src/lib/prefs.ts). */
@@ -75,7 +78,7 @@ export async function getHomeFinds(staff = false, favoriteKeys: readonly string[
   const now = new Date();
   if (!favoriteKeys.length) {
     return {
-      featured: rotateHero(featured.filter(live)),
+      featured: rotateFeatured(featured.filter(live)),
       hot: variedHot(recent, live, now, 24),
     };
   }
@@ -93,7 +96,7 @@ export async function getHomeFinds(staff = false, favoriteKeys: readonly string[
   const seen = new Set<string>();
   const pool = [...recent, ...fav, ...rel].filter((f) => !seen.has(f.id) && seen.add(f.id));
   return {
-    featured: rotateHero(featured.filter(live)),
+    featured: rotateFeatured(featured.filter(live)),
     hot: variedHotFor(pool, live, scope, now, 24),
   };
 }

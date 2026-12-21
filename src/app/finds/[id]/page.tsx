@@ -14,7 +14,8 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { sourceLabel } from "@/lib/categories";
 import { childLabel } from "@/lib/children";
-import { setFeatured, unpublishFind, setAvailability } from "@/lib/actions";
+import { setFeatured, setAvailability } from "@/lib/actions";
+import { UnpublishButton } from "@/components/UnpublishButton";
 import { effectiveAvailability, unavailableLine } from "@/lib/availability";
 import { checkFindOnView } from "@/lib/ingest/check";
 import { VoteButtons } from "@/components/VoteButtons";
@@ -36,7 +37,7 @@ async function getFind(id: string, staff: boolean) {
       comments: {
         where: { approved: true, parentId: null },
         orderBy: { createdAt: "asc" },
-        include: { user: { select: { username: true } } },
+        include: { user: { select: { username: true, clerkId: true } } },
       },
     },
   });
@@ -144,12 +145,10 @@ export default async function FindDetailPage({
               {find.featured ? "Unfeature" : "Feature"}
             </button>
           </form>
-          <form action={unpublishFind}>
-            <input type="hidden" name="id" value={find.id} />
-            <button className="rounded border border-zinc-300 px-2 py-1 font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
-              Unpublish
-            </button>
-          </form>
+          <UnpublishButton
+            id={find.id}
+            className="rounded border border-zinc-300 px-2 py-1 font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+          />
 
           <span className="mx-1 text-zinc-300 dark:text-zinc-700">|</span>
 
@@ -271,7 +270,15 @@ export default async function FindDetailPage({
 
         <div className="mb-6">
           {user ? (
-            <CommentForm findId={find.id} />
+            <>
+              <CommentForm findId={find.id} />
+              <p className="mt-1 text-xs text-zinc-500">
+                Commenting as {user.username} ·{" "}
+                <Link href="/account#username" className="underline">
+                  change
+                </Link>
+              </p>
+            </>
           ) : (
             <SignInButton mode="modal">
               <button className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
@@ -292,7 +299,7 @@ export default async function FindDetailPage({
                 key={c.id}
                 className="rounded-md border border-zinc-200 p-3 dark:border-zinc-800"
               >
-                <p className="text-sm font-semibold">{c.user.username}</p>
+                <p className="text-sm font-semibold">{shownName(c.user)}</p>
                 <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
                   {c.body}
                 </p>

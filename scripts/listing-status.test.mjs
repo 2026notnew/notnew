@@ -1453,3 +1453,68 @@ test("sneakers: secondary market only", async () => {
   assert.equal(ebay("Nike Dunk Low 2026 Panda", "1000"), false);
   assert.equal(ebay("Nike Air Max 1 sneakers", "3000"), true);
 });
+
+import { spellings, brandOf, withBrandKeywords } from "../src/lib/watch-brands.ts";
+import { childSuggestions, latinPart } from "../src/lib/makers.ts";
+
+test("watch brands: one maker however the title spells it", () => {
+  assert.deepEqual(spellings("Jaeger LeCoultre").sort(), ["jaeger lecoultre", "jaeger-lecoultre", "jaegerlecoultre"]);
+  for (const t of ["Jaeger-LeCoultre Memovox", "JAEGER LECOULTRE VOUGEMATIC", "Jaeger Le Coultre Etrier", "LeCoultre bumper automatic", "JaegerLeCoultre Reverso"])
+    assert.equal(brandOf(t)?.label, "Jaeger-LeCoultre", t);
+  assert.equal(brandOf("WWII AAF Type C-11 chronometric aircraft tachometer by Jaeger"), null);
+  assert.equal(brandOf("Audemars-Piaget Royal Oak")?.label, "Audemars Piguet");
+  assert.equal(brandOf("Piaget Polo 18k")?.label, "Piaget");
+  assert.equal(brandOf("1987 TAG-Heuer Formula 1")?.label, "TAG Heuer");
+  assert.equal(brandOf("Heuer Autavia 2446")?.label, "Heuer");
+  assert.equal(brandOf("A.Lange & Söhne 1815")?.label, "A. Lange & Söhne");
+  assert.equal(brandOf("VACHERON & CONSTANTIN Ref.4217")?.label, "Vacheron Constantin");
+  assert.equal(brandOf("Universal Genève Polerouter")?.label, "Universal Genève");
+  assert.equal(brandOf("Zenith Trans-Oceanic radio"), null); // a bare Zenith counts only inside Wristwatches
+  assert.equal(brandOf("Zenith Sporto cal. 126", true)?.label, "Zenith");
+  const [r] = withBrandKeywords([{ theme: "jaeger lecoultre", keywords: ["jaeger lecoultre"] }]);
+  assert.ok(r.keywords.includes("jaeger-lecoultre") && r.keywords.includes("le coultre"));
+});
+
+test("routing: looser spellings count inside the parent only", () => {
+  const rules = withBrandKeywords([
+    { theme: "rolex", keywords: ["rolex"] },
+    { theme: "tudor", keywords: ["tudor submariner"] },
+    { theme: "rolex daytona", keywords: ["rolex daytona"] },
+    { theme: "vacheron constantin", keywords: ["vacheron constantin"] },
+  ]);
+  const themed = [
+    { key: "WATCHES_ROLEX", theme: "rolex", parentKey: "WATCHES" },
+    { key: "WATCHES_TUDOR", theme: "tudor", parentKey: "WATCHES" },
+    { key: "WATCHES_VC", theme: "vacheron constantin", parentKey: "WATCHES" },
+    { key: "ROLEX_DAYTONA", theme: "rolex daytona", parentKey: "WATCHES_ROLEX" },
+  ];
+  assert.equal(routeToThemed("WATCHES", { title: "TUDOR MINI-SUB Ref.73091" }, themed, rules), "WATCHES_TUDOR");
+  assert.equal(routeToThemed("CURIOSITIES", { title: "Tudor oak chest" }, themed, rules), "CURIOSITIES");
+  assert.equal(routeToThemed("WATCHES", { title: "1990 Rolex Zenith Daytona ref. 16523" }, themed, rules), "ROLEX_DAYTONA");
+  assert.equal(routeToThemed("CURIOSITIES", { title: "Daytona 500 program 1967" }, themed, rules), "CURIOSITIES");
+  assert.equal(routeToThemed("WATCHES", { title: "VACHERON & CONSTANTIN Ref.6067" }, themed, rules), "WATCHES_VC");
+});
+
+test("slugs fold accents", () => {
+  assert.equal(slugOf("Universal Genève"), "universal-geneve");
+  assert.equal(keyOf("Omega Genève"), "OMEGA_GENEVE");
+  assert.equal(slugOf("Børge Mogensen"), "borge-mogensen");
+  assert.equal(slugOf("Rock & Roll"), "rock-roll");
+});
+
+test("maker suggestions: official watch names, Latin labels", () => {
+  assert.equal(latinPart("ロント(RONT"), "RONT");
+  assert.equal(latinPart("STURMANSKIE(シュトゥルマンスキー"), "STURMANSKIE");
+  const cats = [
+    { key: "WATCHES_CLOCKS", parentKey: null, label: "Watches & Clocks", theme: null },
+    { key: "WATCHES", parentKey: "WATCHES_CLOCKS", label: "Wristwatches", theme: null },
+    { key: "AUTOMOTIVE_AUTOMOBILIA", parentKey: null, label: "Automobilia", theme: null },
+  ];
+  const cfg = { minItems: 3, minParent: 1, examples: 2, skipCategories: [], stopwords: ["vintage"], givenNames: [] };
+  const items = [
+    ...["A. Lange & Söhne 1815", "A.Lange & Söhne Lange 1", "A. Lange & Söhne Saxonia", "Jaeger-LeCoultre Memovox", "Jaeger LeCoultre Tank", "JAEGER LECOULTRE Vougematic", "Jaeger-LeCoultre Reverso"].map((title) => ({ category: "WATCHES", title })),
+    ...["1981 Patek Philippe Nautilus Advertisement", "1958 Patek Philippe Ref. 2526 Advertisement", "Patek Philippe Aquanaut Advertisement"].map((title) => ({ category: "AUTOMOTIVE_AUTOMOBILIA", title })),
+  ];
+  const got = childSuggestions(items, cats, new Map(), cfg).map((c) => `${c.parentKey}/${c.name}=${c.label}:${c.count}`).sort();
+  assert.deepEqual(got, ["WATCHES/a lange & sohne=A. Lange & Söhne:3", "WATCHES/jaeger lecoultre=Jaeger-LeCoultre:4"]);
+});
