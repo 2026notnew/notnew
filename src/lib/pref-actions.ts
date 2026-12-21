@@ -103,16 +103,21 @@ export async function saveUsername(formData: FormData): Promise<void> {
   });
   if (taken) back("taken");
 
+  // When Username is off in the Clerk dashboard, Clerk refuses every name; it still
+  // saves here as the name on comments, just not as a sign-in name yet.
+  let signIn = true;
   try {
     const client = await clerkClient();
     await client.users.updateUser(user.clerkId, { username: name });
   } catch (e) {
     const code = (e as { errors?: { code?: string }[] }).errors?.[0]?.code ?? "";
     console.error("saveUsername: Clerk refused", code, e);
-    back(code === "form_identifier_exists" ? "taken" : "clerk");
+    if (code === "form_identifier_exists") back("taken");
+    if (code.startsWith("form_username_")) back("chars");
+    signIn = false;
   }
 
   await prisma.user.update({ where: { id: user.id }, data: { username: name } });
   revalidatePath("/", "layout");
-  redirect("/account?nameSaved=1#username");
+  redirect(`/account?nameSaved=${signIn ? 1 : "display"}#username`);
 }
