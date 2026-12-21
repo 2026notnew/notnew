@@ -11,7 +11,7 @@ import {
   USD_PER,
   VINTAGE_WORDS,
 } from "./config";
-import { refusedFor } from "./refuse";
+import { moderate, type ModerationVerdict } from "./moderate";
 import { isSneaker, sneakerVerdict } from "../sneakers";
 
 /** Lowercase, strip accents, turn punctuation into single spaces. */
@@ -149,10 +149,13 @@ export type ScreenInput = {
   yearHint?: string | null;
   /** The site's own rules only allow old things (the HAMB: pre-1965). */
   oldItemsOnly?: boolean;
+  /** For shop-scoped moderation rules. */
+  url?: string | null;
+  shop?: string | null;
 };
 
 export type ScreenResult =
-  | { ok: true; eraYear: number | null }
+  | { ok: true; eraYear: number | null; hold?: ModerationVerdict }
   | { ok: false; reason: ScreenReason };
 
 export type ScreenReason =
@@ -189,7 +192,10 @@ export function screen(
   if (blockedWord(item.title, opts.excludeWords)) {
     return { ok: false, reason: "blocked word" };
   }
-  if (refusedFor(item.title)) return { ok: false, reason: "refused" };
+  // config/moderation-rules.json: block rules refuse, review rules queue with a hold.
+  const ruled = moderate({ title: item.title, url: item.url, shop: item.shop, imageUrl: item.imageUrl });
+  if (ruled?.action === "block") return { ok: false, reason: "refused" };
+  const hold = ruled ? { hold: ruled } : {};
 
   const titleYear = eraYear(item.title, opts.nowYear);
   const cutoff = opts.nowYear - QUEUE.minAgeYears;
@@ -199,32 +205,32 @@ export function screen(
   if (isSneaker(item.title)) {
     const worn = item.source === "EBAY" && !!item.conditionId && !isEbayNew(item.conditionId);
     const v = sneakerVerdict({ title: item.title, condition: worn ? "USED_GOOD" : null }, opts.nowYear);
-    return v.ok ? { ok: true, eraYear: titleYear } : { ok: false, reason: "listed as new" };
+    return v.ok ? { ok: true, eraYear: titleYear, ...hold } : { ok: false, reason: "listed as new" };
   }
 
   if (item.source === "EBAY") {
     if (isEbayNew(item.conditionId) && !hasVintageSign(item.title, opts.nowYear)) {
       return { ok: false, reason: "listed as new" };
     }
-    return { ok: true, eraYear: titleYear };
+    return { ok: true, eraYear: titleYear, ...hold };
   }
 
   if (item.source === "ETSY") {
     const span = etsyYears(item.whenMade);
     if (!span || span.latest > cutoff) return { ok: false, reason: "not old enough" };
     const mid = Math.round((span.earliest + span.latest) / 2);
-    return { ok: true, eraYear: titleYear ?? mid };
+    return { ok: true, eraYear: titleYear ?? mid, ...hold };
   }
 
   if (item.source === "REVERB" && /brand.?new|b.?stock/i.test(item.conditionId ?? "")) {
     return { ok: false, reason: "listed as new" };
   }
 
-  if (item.oldItemsOnly) return { ok: true, eraYear: titleYear };
+  if (item.oldItemsOnly) return { ok: true, eraYear: titleYear, ...hold };
 
   const dated = item.yearHint ? `${item.yearHint} ${item.title}` : item.title;
   if (!hasVintageSign(dated, opts.nowYear)) {
     return { ok: false, reason: "no sign of age" };
   }
-  return { ok: true, eraYear: titleYear ?? eraYear(dated, opts.nowYear) };
+  return { ok: true, eraYear: titleYear ?? eraYear(dated, opts.nowYear), ...hold };
 }

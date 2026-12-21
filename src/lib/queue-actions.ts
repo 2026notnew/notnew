@@ -11,6 +11,7 @@ import { botUserId } from "@/lib/sourcing/run";
 import { chooseVoice, describeFeatured, describeFind } from "@/lib/sourcing/describe";
 import { findDataFrom } from "@/lib/queue-find";
 import { STARTER_SEARCHES } from "@/lib/sourcing/starter-searches";
+import { logModeration, rejectReason } from "@/lib/moderation-log";
 
 // --- The daily finds queue (ADMIN only) ---
 // Approve turns a candidate into a draft find: the photo is copied to S3 and
@@ -22,7 +23,7 @@ function done() {
 }
 
 export async function approveQueueItem(formData: FormData): Promise<void> {
-  await requireAdmin();
+  const staff = await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const picked = String(formData.get("voice") ?? "rotate");
   const featured = formData.get("featured") === "on";
@@ -59,6 +60,9 @@ export async function approveQueueItem(formData: FormData): Promise<void> {
     where: { id },
     data: { status: "APPROVED", reviewedAt: new Date(), findId: find.id, voice: voice.id },
   });
+  await logModeration(prisma, staff, [
+    { action: featured ? "feature" : "approve", kind: "queue", itemId: id, url: item.url, title: item.title, shop: item.sourceName, ruleId: item.ruleId },
+  ]);
 
   after(() =>
     Promise.all([
@@ -77,13 +81,19 @@ export async function approveQueueItem(formData: FormData): Promise<void> {
 }
 
 export async function skipQueueItem(formData: FormData): Promise<void> {
-  await requireAdmin();
+  const staff = await requireAdmin();
   const id = String(formData.get("id") ?? "");
   if (!id) return;
-  await prisma.queueItem.updateMany({
+  const { count } = await prisma.queueItem.updateMany({
     where: { id, status: "QUEUED" },
     data: { status: "SKIPPED", reviewedAt: new Date() },
   });
+  if (count) {
+    const item = await prisma.queueItem.findUnique({ where: { id }, select: { url: true, title: true, sourceName: true, ruleId: true } });
+    await logModeration(prisma, staff, [
+      { action: "reject", kind: "queue", itemId: id, url: item?.url, title: item?.title, shop: item?.sourceName, ruleId: item?.ruleId, reason: rejectReason(formData.get("reason")) },
+    ]);
+  }
   done();
 }
 
@@ -148,15 +158,18 @@ export async function postAllReady(): Promise<void> {
 
 /** Changed your mind after approving: delete the draft and its photo. */
 export async function dropQueueFind(formData: FormData): Promise<void> {
-  await requireAdmin();
+  const staff = await requireAdmin();
   const findId = String(formData.get("findId") ?? "");
   if (!findId) return;
 
   const find = await prisma.find.findUnique({
     where: { id: findId },
-    select: { status: true, images: true, queueItem: { select: { id: true } } },
+    select: { status: true, images: true, title: true, url: true, sourceName: true, queueItem: { select: { id: true, ruleId: true } } },
   });
   if (!find || find.status !== "DRAFT" || !find.queueItem) return;
+  await logModeration(prisma, staff, [
+    { action: "drop", kind: "queue", itemId: find.queueItem.id, url: find.url, title: find.title, shop: find.sourceName, ruleId: find.queueItem.ruleId, reason: rejectReason(formData.get("reason")) },
+  ]);
 
   await prisma.queueItem.update({
     where: { id: find.queueItem.id },

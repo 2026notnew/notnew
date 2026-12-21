@@ -518,3 +518,34 @@ test("refusedFor: look-alikes stay", () => {
   // History told in passing in a shop's text is not a reason to refuse.
   assert.equal(refusedFor("Capri Italia poster", "printed before the Nazi occupation of Italy"), null);
 });
+
+import { moderate } from "../src/lib/sourcing/moderate.ts";
+
+test("moderate: learned rules block what Chris rejected", () => {
+  const block = (item) => assert.equal(moderate(item)?.action, "block", item.title);
+  block({ title: "Continental Kryptotal Front Tire - Tubeless, Folding, Black" });
+  block({ title: "Trek Domane SL 7 Road Bike - 2022, 54cm" });
+  block({ title: "Trek Speed Concept 7.8 Triathlon Bike - 2012, X-Large" });
+  block({ title: "Shimano GRX ST-RX820 Shift/Brake Lever", url: "https://cyclelimited.com/products/x" });
+  block({ title: "Hammer HEED 2.0 - Lemon Lime, 70 Serving", url: "https://cyclelimited.com/products/y" });
+  block({ title: "Gala Bar by Jonathan Adler", url: "https://themodernshop.com/products/gala" });
+  block({ title: "Winchester Model 1873 Third Model .32-20 rifle" });
+  block({ title: "Nichols Stallion Cap Gun" });
+  block({ title: "Sword stick walking cane", shop: "Antiques.co.uk" });
+  block({ title: "1960s Roger McCluskey race suit", shop: "Racing Champs" });
+  block({ title: "1957 Vespa ACMA 125", imageUrl: "https://assets.carandclassic.com/a.jpg?fit=crop&ixlib=php-4.1.0&w=1200&s=12256af5ee" });
+});
+
+test("moderate: review rules hold, look-alikes pass", () => {
+  assert.equal(moderate({ title: "1979 Magni 861", url: "https://raidermoto.com/bikes/x" })?.ruleId, "R9");
+  assert.equal(moderate({ title: "Bamboo and wicker Harley-style motorcycle sculpture", category: "MOTORCYCLES" })?.action, "review");
+  for (const item of [
+    { title: "1982 Gios Super Record, 62cm", url: "https://cyclelimited.com/products/gios" },
+    { title: "Moots Vamoots titanium road bike, 2005" },
+    { title: "Little Atom Holster Display" },
+    { title: "WWI British 1914 Rifle Regiment Officer's Sword" },
+    { title: "Millers Falls No. 214 Pistol Saw Set Original Box" },
+    { title: "Firestone Tires porcelain sign" },
+    { title: "1961 Lambretta LI 125", imageUrl: "https://assets.carandclassic.com/a.jpg?fit=crop&ixlib=php-4.1.0&w=1200&s=c17a8d6371ce5e5202ec53dd15c1ec76" },
+  ]) assert.equal(moderate(item), null, item.title);
+});
