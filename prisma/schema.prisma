@@ -119,6 +119,7 @@ model User {
   savedFinds         SavedFind[]
   preference         UserPreference?
   feedback           Feedback[]
+  alertsSent         AlertSent[]
   @@index([clerkId])
   @@index([username])
 }
@@ -186,6 +187,7 @@ model Find {
   queueItem QueueItem?
   alsoIn    FindCategory[] // secondary categories; `category` stays the one primary
   moves     FindMove[]
+  alertsSent AlertSent[]
 
   categorySuggestions UserCategorySuggestion[]
   @@index([status, category])
@@ -491,7 +493,31 @@ model UserPreference {
   homeLat     Float?
   homeLng     Float?
   radius      Int? // one of RADII in src/lib/search.ts
+  // The new-finds email (src/lib/alerts): how often, the token its unsubscribe link carries, when it last went.
+  alertFrequency  AlertFrequency @default(OFF)
+  alertToken      String?        @unique
+  alertLastSentAt DateTime?
   updatedAt   DateTime @updatedAt
+}
+
+enum AlertFrequency {
+  OFF
+  DAILY
+  WEEKLY
+}
+
+/// What the new-finds email has already told a person about, so no find is sent twice.
+/// kind: NEW (new in a favorite category) — later kinds (SELLING, SEARCH, PRICE) reuse the table.
+model AlertSent {
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  findId String
+  find   Find   @relation(fields: [findId], references: [id], onDelete: Cascade)
+  kind   String
+  sentAt DateTime @default(now())
+
+  @@id([userId, findId, kind])
+  @@index([findId])
 }
 
 /// Categories someone never wants in Hot Finds or other category pages.
