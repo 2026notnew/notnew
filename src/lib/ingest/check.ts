@@ -403,10 +403,15 @@ export type SweepResult = {
   bySource: Partial<Record<SourceSite, Record<CheckOutcome, number>>>;
   /** Sources (or, for OTHER, shop hosts) we stopped asking because they kept blocking us. */
   stopped: string[];
+  /** Due finds not asked about because their shop (keyed as in `stopped`) had been stopped. */
+  leftUnchecked: Record<string, number>;
   /** Answered only after the Chrome-like retry. */
   viaBrowser: number;
-  /** Per shop host: checks that got an answer, and refusals even as Chrome. */
-  byHost: Record<string, { answered: number; refused: number; unclear: number; gone: number; why?: string }>;
+  /** Per shop host: checks that got an answer, and refusals even as Chrome (counted by what the refusal said). */
+  byHost: Record<
+    string,
+    { answered: number; refused: number; refusals: Record<string, number>; unclear: number; gone: number; why?: string }
+  >;
   notes: string[];
 };
 
@@ -436,7 +441,7 @@ export async function sweepListings(): Promise<SweepResult> {
     take: SWEEP_MAX,
   });
 
-  const result: SweepResult = { checked: 0, bySource: {}, stopped: [], viaBrowser: 0, byHost: {}, notes: [] };
+  const result: SweepResult = { checked: 0, bySource: {}, stopped: [], leftUnchecked: {}, viaBrowser: 0, byHost: {}, notes: [] };
   const blockedInARow: Record<string, number> = {};
   const lastAsked: Record<string, number> = {};
 
@@ -451,7 +456,10 @@ export async function sweepListings(): Promise<SweepResult> {
     const host = hostOf(find.url);
     // Many unrelated shops share OTHER, so a block stops that shop, not the source.
     const who = src === "OTHER" ? host : src;
-    if (result.stopped.includes(who)) continue;
+    if (result.stopped.includes(who)) {
+      result.leftUnchecked[who] = (result.leftUnchecked[who] ?? 0) + 1;
+      continue;
+    }
     const wait = (lastAsked[host] ?? 0) + (SWEEP_GAP_MS[src] ?? SHOP_GAP_MS) - Date.now();
     if (wait > 0) await sleep(wait);
     lastAsked[host] = Date.now();
@@ -461,10 +469,13 @@ export async function sweepListings(): Promise<SweepResult> {
     lastAsked[host] = Date.now();
     result.checked++;
     if (r.viaBrowser) result.viaBrowser++;
-    const h = (result.byHost[host] ??= { answered: 0, refused: 0, unclear: 0, gone: 0 });
+    const h = (result.byHost[host] ??= { answered: 0, refused: 0, refusals: {}, unclear: 0, gone: 0 });
     if (r.outcome === "gone") h.gone++;
-    if (r.outcome === "unknown" && r.blocked) h.refused++;
-    else if (r.outcome === "unknown") {
+    if (r.outcome === "unknown" && r.blocked) {
+      h.refused++;
+      const said = r.note ?? "?";
+      h.refusals[said] = (h.refusals[said] ?? 0) + 1;
+    } else if (r.outcome === "unknown") {
       h.unclear++;
       h.why ??= r.note;
     } else if (r.outcome !== "skipped") h.answered++;
