@@ -1543,6 +1543,51 @@ test("sneakers: secondary market only", async () => {
   assert.equal(ebay("Nike Air Max 1 sneakers", "3000"), true);
 });
 
+test("sweep: a blocking shop is asked three times and doesn't use up the cap", async () => {
+  const { runSweep } = await import("../src/lib/ingest/sweep.ts");
+  const at = (host, n) => Array.from({ length: n }, (_, i) => ({ id: `${host}-${i}`, title: "x", url: `https://www.${host}/p/${i}`, sourceSite: "OTHER" }));
+  let clock = 1_000_000;
+  const asked = [];
+  const r = await runSweep([...at("blocks.example", 20), ...at("a.example", 6), ...at("b.example", 6)], {
+    max: 10,
+    gapMs: () => 1500,
+    now: () => clock,
+    sleep: async (ms) => void (clock += ms),
+    check: async (f) => {
+      const host = new URL(f.url).hostname;
+      asked.push([host, clock]);
+      clock += 100;
+      return host.includes("blocks") ? { outcome: "unknown", blocked: true, note: "HTTP 429" } : { outcome: "live" };
+    },
+    reportNotes: [],
+  });
+  assert.equal(r.due, 32);
+  assert.equal(r.checked, 10);
+  assert.deepEqual(r.stopped, ["blocks.example"]);
+  assert.deepEqual(r.leftUnchecked, { "blocks.example": 17 });
+  assert.deepEqual(r.byHost["blocks.example"].refusals, { "HTTP 429": 3 });
+  assert.equal(r.bySource.OTHER.live, 7);
+  const last = {};
+  for (const [host, t] of asked) {
+    if (last[host]) assert.ok(t - last[host] >= 1500, `${host} asked again after ${t - last[host]}ms`);
+    last[host] = t;
+  }
+});
+
+test("sweep: everything due is checked when under the cap, vanished finds don't count", async () => {
+  const { runSweep } = await import("../src/lib/ingest/sweep.ts");
+  const due = ["1", "2", "3"].map((id) => ({ id, title: "t", url: `https://s${id}.example/x`, sourceSite: "OTHER" }));
+  const r = await runSweep(due, {
+    max: 500,
+    gapMs: () => 0,
+    check: async (f) => (f.id === "2" ? null : f.id === "3" ? { outcome: "gone", note: "SOLD_OUT" } : { outcome: "unknown", note: "odd" }),
+    reportNotes: ["odd"],
+  });
+  assert.equal(r.checked, 2);
+  assert.deepEqual(r.notes, ['OTHER 1 "t": odd', 'OTHER 3 "t": SOLD_OUT']);
+  assert.deepEqual(r.stopped, []);
+});
+
 test("doubled find URLs: the inner URL on the same shop is the real one", async () => {
   const { unwrapDoubledUrl } = await import("../src/lib/ingest/find-url.ts");
   assert.equal(

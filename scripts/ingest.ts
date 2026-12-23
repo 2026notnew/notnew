@@ -22,7 +22,7 @@ async function main() {
   // Dynamic imports so env is loaded before the Prisma client initializes.
   const { sweepListings } = await import("../src/lib/ingest/check");
   const c = await sweepListings();
-  console.log(`Listing check: ${c.checked} checked`);
+  console.log(`Listing check: ${c.checked} checked of ${c.due} due`);
   for (const [source, t] of Object.entries(c.bySource)) {
     console.log(
       `  ${source}: ${t.live} live, ${t.gone} gone, ${t.relisted} relisted, ${t.unknown} no answer`,
