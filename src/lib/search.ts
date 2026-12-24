@@ -8,7 +8,7 @@
  * which only finds whose seller's town is known have.
  */
 
-import { conditionScope, type ConditionKey } from "@/lib/condition";
+import { CONDITION_LABELS, CONDITION_SLUGS, conditionScope, type ConditionKey } from "@/lib/condition";
 
 export const REGIONS: Record<string, { label: string; countries: string[] }> = {
   "north-america": { label: "North America", countries: ["US", "CA", "MX"] },
@@ -127,4 +127,37 @@ export function categoryScope(
     for (const c of all) if (c.parentKey && keys.has(c.parentKey) && !keys.has(c.key)) grew = !!keys.add(c.key);
   }
   return { keys: [...keys], slugs: all.filter((c) => keys.has(c.key)).map((c) => c.slug), picked: roots.map((c) => c.slug) };
+}
+
+/**
+ * A followed search's identity: its query string without sort, keys in a
+ * fixed order and lists sorted, so the same search followed twice is one row.
+ */
+export function followKey(f: SearchFilters): string {
+  const p = new URLSearchParams();
+  if (f.q) p.set("q", f.q.toLowerCase());
+  if (f.region) p.set("region", f.region);
+  if (f.min !== null) p.set("min", String(f.min));
+  if (f.max !== null) p.set("max", String(f.max));
+  for (const c of [...f.cats].sort()) p.append("cat", c);
+  for (const c of [...(f.conditions ?? [])].map((k) => CONDITION_SLUGS[k]).sort()) p.append("cond", c);
+  if (f.near) {
+    p.set("near", f.near.toLowerCase());
+    p.set("within", String(f.within));
+  }
+  return p.toString();
+}
+
+/** A followed search in a few words: “gibson les paul” · Guitars · under $500 · within 50 mi of Oakland. */
+export function followLabel(f: SearchFilters, catLabels: string[], currency: string): string {
+  const money = (n: number) => `${n.toLocaleString("en-US")} ${currency}`;
+  const parts = [
+    f.q ? `“${f.q}”` : "",
+    catLabels.slice(0, 3).join(", ") + (catLabels.length > 3 ? ` +${catLabels.length - 3}` : ""),
+    f.min !== null && f.max !== null ? `${money(f.min)}–${money(f.max)}` : f.min !== null ? `over ${money(f.min)}` : f.max !== null ? `under ${money(f.max)}` : "",
+    f.region && REGIONS[f.region] ? REGIONS[f.region].label : f.countries?.length === 1 ? f.countries[0] : "",
+    f.conditions ? f.conditions.map((c) => CONDITION_LABELS[c]).join(", ") : "",
+    f.near ? `within ${f.within} ${f.unit} of ${f.near}` : "",
+  ];
+  return parts.filter(Boolean).join(" · ").slice(0, 200) || "Everything";
 }

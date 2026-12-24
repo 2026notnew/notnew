@@ -62,3 +62,16 @@ test("saved-find notes and subjects", async () => {
   assert.equal(savedSubject("OnlyOld", { kind: "SAVED", title: "", items: [item("A", "Sold or no longer listed"), item("B", "Sold or no longer listed")] }), "2 of your saved finds sold · OnlyOld");
   assert.equal(savedSubject("OnlyOld", { kind: "SAVED", title: "", items: [item("A", "Ends in 3 hours"), item("B", "Sold or no longer listed")] }), "1 saved find ends soon · OnlyOld");
 });
+
+test("followed search: one key per search, readable label", async () => {
+  const { followKey, followLabel, parseSearch } = await import("../src/lib/search.ts");
+  const a = parseSearch({ q: "Gibson Les Paul", cat: ["guitars", "amps"], max: "2000", sort: "price-asc" }, "US");
+  const b = parseSearch({ cat: ["amps", "guitars"], q: "gibson les paul", max: "2000" }, "US");
+  assert.equal(followKey(a), followKey(b));
+  assert.equal(followKey(a), "q=gibson+les+paul&max=2000&cat=amps&cat=guitars");
+  assert.equal(followLabel(a, ["Guitars", "Amps"], "USD"), "“Gibson Les Paul” · Guitars, Amps · under 2,000 USD");
+  const near = parseSearch({ q: "eames", near: "Oakland", within: "25" }, "US");
+  assert.equal(followLabel(near, [], "USD"), "“eames” · within 25 mi of Oakland");
+  assert.ok(followKey(near).includes("within=25"));
+  assert.ok(!followKey(parseSearch({ q: "eames", within: "25" }, "US")).includes("within"));
+});
