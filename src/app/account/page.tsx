@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getRates, getViewer } from "@/lib/fx";
 import { getAccount } from "@/lib/prefs";
 import { savePreferences, saveUsername } from "@/lib/pref-actions";
+import { unfollowSearch } from "@/lib/follow-actions";
 import { USERNAME_MAX, USERNAME_MESSAGES } from "@/lib/username";
 import { syncUsernameFromClerk } from "@/lib/auth";
 import { getCategories } from "@/lib/categories-db";
@@ -51,6 +52,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const currencies = [...FIRST.filter((c) => rates[c]), ...Object.keys(rates).filter((c) => !FIRST.includes(c)).sort()];
   const autoUnit = unitFor(viewer.country);
   const finds = liveFirst(saved.map((s) => s.find));
+  const followed = await prisma.followedSearch.findMany({ where: { userId: account.user.id }, orderBy: { createdAt: "desc" }, select: { id: true, query: true, label: true } });
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
@@ -173,6 +175,27 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               <FindCard key={find.id} find={find} saved />
             ))}
           </div>
+        )}
+      </section>
+
+      <section id="followed" className="mb-10 max-w-2xl scroll-mt-20">
+        <h2 className={heading}>Followed searches</h2>
+        {followed.length === 0 ? (
+          <p className="text-sm text-zinc-500">None. Run a search and press Follow this search; new matches then come in your new-finds email.</p>
+        ) : (
+          <ul className="space-y-2 text-sm">
+            {followed.map((s) => (
+              <li key={s.id} className="flex items-center gap-3">
+                <Link href={`/search?${s.query}&sort=newest`} className="hover:underline">
+                  {s.label}
+                </Link>
+                <form action={unfollowSearch}>
+                  <input type="hidden" name="id" value={s.id} />
+                  <button className="text-xs text-zinc-500 underline underline-offset-2 hover:text-zinc-900 dark:hover:text-white">Unfollow</button>
+                </form>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 

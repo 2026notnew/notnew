@@ -120,6 +120,7 @@ model User {
   preference         UserPreference?
   feedback           Feedback[]
   alertsSent         AlertSent[]
+  followedSearches   FollowedSearch[]
   @@index([clerkId])
   @@index([username])
 }
@@ -694,4 +695,25 @@ model Feedback {
   user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([status, createdAt])
+}
+
+/// A search someone follows on /search: the new-finds email lists new matches
+/// (src/lib/alerts). query is the search's query string without sort, keys in
+/// order (followKey in src/lib/search.ts), so the same search is one row.
+model FollowedSearch {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  query     String
+  label     String
+  // As the person saw the search: "near me" regions and prices in their money.
+  country   String
+  currency  String
+  // "near" looked up once when followed, so the email needs no map lookups.
+  lat       Float?
+  lng       Float?
+  km        Float?
+  createdAt DateTime @default(now())
+
+  @@unique([userId, query])
 }

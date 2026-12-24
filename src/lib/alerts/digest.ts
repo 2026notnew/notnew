@@ -182,6 +182,51 @@ export function savedSubject(siteName: string, s: DigestSection): string {
   return `${ending.length ? `${ending.length} saved ${ending.length === 1 ? "find ends" : "finds end"} soon` : `${s.items.length} of your saved finds sold`} · ${siteName}`;
 }
 
+/** Followed searches that make a section each, at most; the rest wait for a quieter day. */
+const SEARCH_SECTIONS = 4;
+const SEARCH_ITEMS = 6;
+
+/** New matches for each followed search, one section per search with news. */
+async function searchSections(
+  db: PrismaClient, who: Recipient, all: Node[], base: string, viewer: ReturnType<typeof viewerFor>, rates: Rates, since: Date, already: Set<string>,
+): Promise<DigestSection[]> {
+  const followed = await db.followedSearch.findMany({ where: { userId: who.userId }, orderBy: { createdAt: "asc" } });
+  if (!followed.length) return [];
+  // Loaded here, not at the top: queries.ts opens the app's database client, which the pure tests don't want.
+  const { searchFinds } = await import("../queries");
+  const { categoryScope, parseSearch, toUsd } = await import("../search");
+  const out: DigestSection[] = [];
+  for (const s of followed) {
+    if (out.length >= SEARCH_SECTIONS) break;
+    const params = new URLSearchParams(s.query);
+    const p = Object.fromEntries([...new Set(params.keys())].map((k) => [k, params.getAll(k).length > 1 ? params.getAll(k) : params.get(k)!]));
+    const f = parseSearch({ ...p, sort: "newest" }, s.country);
+    // A place that couldn't be found when followed would otherwise widen to everywhere.
+    if (f.near && s.lat == null) continue;
+    const r = await searchFinds(
+      { ...f, sort: "newest" },
+      categoryScope(all, f.cats),
+      s.lat != null && s.lng != null && s.km != null ? { lat: s.lat, lng: s.lng, km: s.km } : null,
+      toUsd(f.min, rates[s.currency]),
+      toUsd(f.max, rates[s.currency]),
+      false,
+      SEARCH_ITEMS + already.size,
+      [
+        { availability: "AVAILABLE", createdAt: { gte: since } },
+        { alertsSent: { none: { userId: who.userId, kind: "SEARCH" } } },
+        { NOT: { submittedBy: who.userId } },
+      ],
+    );
+    const fresh = r.finds.filter((x) => !already.has(x.id)).slice(0, SEARCH_ITEMS);
+    if (!fresh.length) continue;
+    const items = fresh.map((x) => toItem(x, base, viewer, rates));
+    for (const i of items) already.add(i.id);
+    const more = r.total - items.length;
+    out.push({ kind: "SEARCH", title: `New for ${s.label}`, items, more: more > 0 ? { count: more, url: `${base}/search?${s.query}&sort=newest` } : null });
+  }
+  return out;
+}
+
 export type Built = { digest: Digest; sent: { findId: string; kind: string }[] } | null;
 
 /** One person's email, or null when there's nothing new for them. */
@@ -235,17 +280,29 @@ export async function buildDigest(db: PrismaClient, who: Recipient, siteUrl: str
     }
   }
 
+  if (who.due && who.frequency !== "OFF") {
+    const since = new Date(now.getTime() - LOOKBACK_DAYS[who.frequency] * 86_400_000);
+    const already = new Set(sent.map((x) => x.findId));
+    for (const sec of await searchSections(db, who, all, base, viewer, rates, since, already)) {
+      sections.push(sec);
+      sent.push(...sec.items.map((i) => ({ findId: i.id, kind: "SEARCH" })));
+    }
+  }
+
   if (!sections.length) return null;
   const newCount = sections.find((s) => s.kind === "NEW");
+  const searches = sections.filter((s) => s.kind === "SEARCH");
   const labels = who.favorites.filter((k) => all.some((c) => c.key === k)).map((k) => pathLabel(all as CategoryRow[], k).split(" › ").pop()!);
   return {
     digest: {
       siteName,
       siteUrl: base,
-      subject: newCount ? subjectFor(siteName, [newCount], labels) : savedSubject(siteName, saved!),
-      intro: !newCount
+      subject: newCount || searches.length
+        ? subjectFor(siteName, [...(newCount ? [newCount] : []), ...searches], [...(newCount ? labels : []), ...searches.map((x) => x.title.replace(/^New for /, ""))])
+        : savedSubject(siteName, saved!),
+      intro: !newCount && !searches.length
         ? "News on finds you saved."
-        : who.frequency === "WEEKLY" ? "This week's new finds in the categories you starred." : "Today's new finds in the categories you starred.",
+        : `${who.frequency === "WEEKLY" ? "This week's" : "Today's"} new finds ${newCount && searches.length ? "in the categories you starred and the searches you follow" : newCount ? "in the categories you starred" : "for the searches you follow"}.`,
       sections,
       settingsUrl: `${base}/account#email`,
       unsubscribeUrl: `${base}/alerts/off?t=${encodeURIComponent(who.token)}`,
