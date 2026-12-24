@@ -50,3 +50,15 @@ test("digest email: subject, escaping, unsubscribe and more links", () => {
   assert.ok(text.includes("$9,500 · eBay · Leeds, UK"));
   assert.ok(text.includes("Unsubscribe: https://x/alerts/off?t=tok"));
 });
+
+test("saved-find notes and subjects", async () => {
+  const { endsIn, savedSubject } = await import("../src/lib/alerts/digest.ts");
+  const now = new Date("2026-12-23T12:00:00Z");
+  assert.equal(endsIn(new Date("2026-12-23T17:00:00Z"), now), "Ends in 5 hours");
+  assert.equal(endsIn(new Date("2026-12-23T12:20:00Z"), now), "Ends in 1 hour");
+  assert.equal(endsIn(new Date("2026-12-24T18:00:00Z"), now), "Ends tomorrow");
+  const item = (title, note) => ({ id: title, title, url: "u", image: null, price: null, place: null, note });
+  assert.equal(savedSubject("OnlyOld", { kind: "SAVED", title: "", items: [item("Rolex 5513", "Ends in 5 hours")] }), "Ending soon: Rolex 5513 · OnlyOld");
+  assert.equal(savedSubject("OnlyOld", { kind: "SAVED", title: "", items: [item("A", "Sold or no longer listed"), item("B", "Sold or no longer listed")] }), "2 of your saved finds sold · OnlyOld");
+  assert.equal(savedSubject("OnlyOld", { kind: "SAVED", title: "", items: [item("A", "Ends in 3 hours"), item("B", "Sold or no longer listed")] }), "1 saved find ends soon · OnlyOld");
+});

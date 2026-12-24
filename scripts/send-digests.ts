@@ -7,6 +7,9 @@
  *   --preview DIR    write each email to DIR instead of sending (and record nothing)
  *   --user EMAIL     only this person, due or not
  *
+ * Everyone with the email on is checked every evening: a saved find ending
+ * within 48 hours gets a short heads-up even when the regular email isn't due.
+ *
  * Links use SITE_URL, else https://<the IP in caddy/current-ip>, else localhost.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -34,6 +37,7 @@ async function main() {
 
   const now = new Date();
   let list = await recipients(prisma, now);
+  const offDay = list.filter((w) => !w.due).length;
   if (only) {
     // A named person is sent to even when not due; frequency defaults to daily for the lookback.
     const u = await prisma.user.findFirst({
@@ -48,6 +52,7 @@ async function main() {
     }
     list = [{
       userId: u.id,
+      due: true,
       email: u.email,
       frequency: u.preference?.alertFrequency === "WEEKLY" ? "WEEKLY" : "DAILY",
       token: token ?? "preview",
@@ -62,7 +67,7 @@ async function main() {
     const built = await buildDigest(prisma, who, url, SITE_NAME, now);
     if (!built) {
       tally.empty++;
-      console.log(`  nothing new · ${who.email}`);
+      if (who.due) console.log(`  nothing new · ${who.email}`);
       continue;
     }
     const n = built.sent.length;
@@ -80,7 +85,8 @@ async function main() {
       }
       await prisma.$transaction([
         prisma.alertSent.createMany({ data: built.sent.map((s) => ({ userId: who.userId, ...s })), skipDuplicates: true }),
-        prisma.userPreference.update({ where: { userId: who.userId }, data: { alertLastSentAt: now } }),
+        // A heads-up on an off day mustn't push back the regular email.
+        ...(who.due ? [prisma.userPreference.update({ where: { userId: who.userId }, data: { alertLastSentAt: now } })] : []),
       ]);
       tally.sent++;
       console.log(`  sent ${n} · ${who.email} · ${r.messageId}`);
@@ -89,7 +95,7 @@ async function main() {
       console.log(`  FAILED · ${who.email} · ${(e as Error).message}`);
     }
   }
-  console.log(`${now.toISOString()} digests: ${list.length} due · sent ${tally.sent} · previewed ${tally.previewed} · nothing new ${tally.empty} · failed ${tally.failed}`);
+  console.log(`${now.toISOString()} digests: ${list.length - offDay} due, ${offDay} checked for ending saves · sent ${tally.sent} · previewed ${tally.previewed} · nothing new ${tally.empty} · failed ${tally.failed}`);
   await prisma.$disconnect();
   if (tally.failed) process.exitCode = 1;
 }

@@ -145,7 +145,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               <option value="WEEKLY">Weekly, on Sundays</option>
             </select>
             <span className="text-xs font-normal text-zinc-500">
-              New finds in the categories you star, to {user.email}. Nothing is sent on days with nothing new.
+              New finds in the categories you star, plus a heads-up when a find you saved is about to end or has sold. To {user.email}; nothing is sent on days with nothing new.
             </span>
           </label>
           <p className="text-xs text-zinc-500 sm:col-span-2">

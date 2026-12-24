@@ -13,6 +13,7 @@ export type DigestItem = {
   price: string | null; // already formatted for the reader
   place: string | null; // "eBay · Leeds, UK"
   note?: string | null; // a section's own line, e.g. "Was $450"
+  kind?: string; // AlertSent.kind when it differs from the section's
 };
 
 export type DigestSection = {
