@@ -168,6 +168,10 @@ model Find {
   sourceCheckedAt  DateTime?
   sourceGoneAt     DateTime?
   sourceGoneReason String?
+  // The last price drop a shop's feed showed (src/lib/price-history.ts): the dollar price before it, and when.
+  priceWas       Float?
+  priceDroppedAt DateTime?
+  prices         FindPrice[]
   relistedAt       DateTime?
   previousUrls     String[]  @default([])
   // Which author wrote the description (src/lib/sourcing/voices.ts).
@@ -695,6 +699,20 @@ model Feedback {
   user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([status, createdAt])
+}
+
+/// Each asking price a find has had, in the seller's currency, as the nightly
+/// feeds saw it. Written only when the price changes; the first row is the
+/// price it was listed at.
+model FindPrice {
+  id       String   @id @default(cuid())
+  findId   String
+  find     Find     @relation(fields: [findId], references: [id], onDelete: Cascade)
+  amount   Float
+  currency String
+  seenAt   DateTime @default(now())
+
+  @@index([findId, seenAt])
 }
 
 /// A search someone follows on /search: the new-finds email lists new matches
