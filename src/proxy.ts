@@ -18,7 +18,10 @@ export default clerkMiddleware(async (auth, req) => {
   // Outside visitors need the shared password first (src/lib/site-gate.ts); the house doesn't.
   // Visitors can fake the Host header, so the outside proxy's stamp always counts as outside.
   const outside = req.headers.get("x-notnew-outside") === "1" || !isInsideHost(req.headers.get("host"));
-  if (gateEnabled() && outside && req.nextUrl.pathname !== "/enter") {
+  // The email's unsubscribe link must work without the password: mail apps post to it
+  // unattended, and its token alone decides what it does.
+  const open = req.nextUrl.pathname === "/enter" || req.nextUrl.pathname === "/alerts/off";
+  if (gateEnabled() && outside && !open) {
     if (req.cookies.get(GATE_COOKIE)?.value !== (await gateToken())) {
       const to = new URL("/enter", req.url);
       to.searchParams.set("next", req.nextUrl.pathname + req.nextUrl.search);

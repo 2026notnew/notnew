@@ -20,12 +20,17 @@ import { effectiveAvailability, unavailableLine } from "@/lib/availability";
 import { checkFindOnView } from "@/lib/ingest/check";
 import { VoteButtons } from "@/components/VoteButtons";
 import { SaveFindButton } from "@/components/SaveFindButton";
-import { savedIds } from "@/lib/prefs";
+import { muteFilter, savedIds } from "@/lib/prefs";
+import { moreLikeThis } from "@/lib/queries";
+import { FindCard } from "@/components/FindCard";
+import { getCategories } from "@/lib/categories-db";
 import { CommentForm } from "@/components/CommentForm";
 import { FlagButton } from "@/components/FlagButton";
 import { SourceGallery } from "@/components/SourceGallery";
 import { Price } from "@/components/Price";
 import { PriceArrow } from "@/components/PriceArrow";
+import { PriceWas } from "@/components/PriceWas";
+import { formatMoney } from "@/lib/money";
 import { SITE_NAME, shownName } from "@/lib/site";
 
 async function getFind(id: string, staff: boolean) {
@@ -34,6 +39,7 @@ async function getFind(id: string, staff: boolean) {
     include: {
       submittedByUser: { select: { username: true, clerkId: true } },
       categoryRef: { select: { slug: true, label: true } },
+      prices: { orderBy: { seenAt: "asc" }, select: { id: true, amount: true, currency: true, seenAt: true } },
       comments: {
         where: { approved: true, parentId: null },
         orderBy: { createdAt: "asc" },
@@ -71,7 +77,9 @@ export default async function FindDetailPage({
       })
     : null;
 
-  const isSaved = !!(await savedIds())?.has(find.id);
+  const saved = await savedIds();
+  const isSaved = !!saved?.has(find.id);
+  const alike = await moreLikeThis(find, await getCategories(), 6, await muteFilter(find.category));
 
   const category = find.categoryRef;
   const [categoryOpts, favorites] = await Promise.all([categoryOptions(), favoriteCategoryKeys()]);
@@ -211,7 +219,20 @@ export default async function FindDetailPage({
         <div>
           <p className="text-2xl font-bold">
             <Price find={find} empty="Price on listing" askedClassName="text-base font-normal text-zinc-500" />
+            <PriceWas find={find} className="text-base" />
           </p>
+          {find.prices.length > 1 && (
+            <details className="mb-1 text-sm text-zinc-500">
+              <summary className="cursor-pointer select-none">Price history</summary>
+              <ul className="mt-1 space-y-0.5">
+                {find.prices.map((p) => (
+                  <li key={p.id}>
+                    {p.seenAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}: {formatMoney(p.amount, p.currency)}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           <PriceArrow findId={find.id} detail />
           <LocationLine find={find} />
           <p className="mb-2 text-sm text-zinc-500">
@@ -262,6 +283,17 @@ export default async function FindDetailPage({
         <FlagButton findId={find.id} canFlag={!!user} />
         {user && <SuggestCategory findId={find.id} current={find.category} options={categoryOpts} favorites={favorites} />}
       </div>
+
+      {alike.length > 0 && (
+        <section className="mt-12 border-t border-zinc-200 pt-6 dark:border-zinc-800">
+          <h2 className="mb-4 text-lg font-bold">More like this</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {alike.map((f) => (
+              <FindCard key={f.id} find={f} saved={saved?.has(f.id)} />
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="mt-12 border-t border-zinc-200 pt-6 dark:border-zinc-800">
         <h2 className="mb-4 text-lg font-bold">

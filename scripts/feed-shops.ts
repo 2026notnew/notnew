@@ -33,6 +33,8 @@ import {
   type ShopifyProduct,
 } from "../src/lib/feeds/shopify";
 import { moderate } from "../src/lib/sourcing/moderate";
+import { parsePrice } from "../src/lib/money";
+import { recordPrices, type Observed } from "../src/lib/price-history";
 dotenv.config({ path: ".env.local" });
 
 type Config = {
@@ -105,6 +107,8 @@ type ShopResult = {
   known: number;
   skipped: Record<string, number>;
   items: InboxItem[];
+  // Prices of listings already on the site, to catch price changes.
+  knownPrices?: { url: string; price: string | null }[];
 };
 
 async function readShop(shop: FeedShop, isKnown: (url: string) => boolean): Promise<ShopResult> {
@@ -159,6 +163,7 @@ async function readShop(shop: FeedShop, isKnown: (url: string) => boolean): Prom
       }
       if (isKnown(res.item.url)) {
         r.known++;
+        (r.knownPrices ??= []).push({ url: res.item.url, price: typeof res.item.price === "string" ? res.item.price : null });
         continue;
       }
       r.items.push(res.item);
@@ -189,9 +194,16 @@ async function main() {
     }),
     prisma.find.findMany({
       where: { OR: hosts.map((h) => ({ url: { contains: h.replace(/^www\./, "") } })) },
-      select: { url: true },
+      select: { id: true, url: true, price: true, priceAmount: true, priceCurrency: true, createdAt: true },
     }),
   ]);
+  const findByKey = new Map<string, (typeof finds)[number]>();
+  for (const f of finds) {
+    try {
+      findByKey.set(externalIdOf(f.url), f);
+    } catch {}
+  }
+  const prices = { drops: 0, rises: 0 };
   const known = new Set<string>(queued.map((q) => externalIdOf(`https://${q.externalId}`)));
   for (const f of finds) {
     try {
@@ -211,6 +223,21 @@ async function main() {
     const r = await readShop(shop, isKnown);
     blockedInARow = r.outcome === "blocked" ? blockedInARow + 1 : 0;
     results.push(r);
+    if (r.knownPrices?.length && !dryRun) {
+      const seen: Observed[] = [];
+      for (const k of r.knownPrices) {
+        const f = findByKey.get(externalIdOf(k.url));
+        const after = parsePrice(k.price, shop.currency);
+        if (!f || !after) continue;
+        const amount = f.priceAmount ?? f.price;
+        if (amount == null) continue;
+        seen.push({ findId: f.id, createdAt: f.createdAt, before: { amount, currency: f.priceCurrency ?? "USD" }, beforeUsd: f.price, after });
+      }
+      const t = await recordPrices(prisma, seen, USD_PER);
+      prices.drops += t.drops;
+      prices.rises += t.rises;
+      if (t.drops || t.rises) console.log(`    prices: ${t.drops} dropped, ${t.rises} went up`);
+    }
     const skips = Object.entries(r.skipped).map(([k, n]) => `${n} ${k}`).join(", ");
     console.log(
       `    ${r.outcome}${r.detail ? ` (${r.detail})` : ""}: ${r.seen} listed, ${r.recent} in the last ${CFG.maxAgeDays} days, ` +
@@ -224,6 +251,7 @@ async function main() {
       `blocked ${results.filter((r) => r.outcome === "blocked").length}, robots ${results.filter((r) => r.outcome === "robots").length}, ` +
       `errors ${results.filter((r) => r.outcome === "error").length}, not tried ${results.filter((r) => r.outcome === "skipped").length}`,
   );
+  console.log(`  price changes on listed finds: ${prices.drops} dropped, ${prices.rises} went up`);
   if (items.length && !dryRun) {
     mkdirSync(OUT, { recursive: true });
     const file = join(OUT, `finds-feeds-${started.toISOString().slice(0, 16).replace(/[:T]/g, "-")}.json`);

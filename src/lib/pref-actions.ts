@@ -37,7 +37,9 @@ export async function savePreferences(formData: FormData): Promise<void> {
     else problem = hit === undefined ? "lookup" : "place";
   }
 
-  const data = { currency, units, radius, ...(home ?? {}) };
+  const freq = str(formData, "alertFrequency");
+  const alertFrequency = freq === "DAILY" || freq === "WEEKLY" ? freq : "OFF";
+  const data = { currency, units, radius, alertFrequency, ...(home ?? {}) } as const;
   await prisma.userPreference.upsert({ where: { userId: user.id }, create: { userId: user.id, ...data }, update: data });
   revalidatePath("/", "layout");
   redirect(problem ? `/account?error=${problem}&place=${encodeURIComponent(homePlace)}` : "/account?saved=1");

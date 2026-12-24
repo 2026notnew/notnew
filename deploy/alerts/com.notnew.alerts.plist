@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The new-finds email (scripts/send-digests.ts), daily at 19:00: daily
+     subscribers every evening, weekly ones on Sunday evening. Until ALERTS_FROM
+     is set in the env file it only writes previews to logs/digests.
+     Per-user agent (no sudo): install with
+       sed "s#/Users/chrismenke#$HOME#g" com.notnew.alerts.plist > ~/Library/LaunchAgents/com.notnew.alerts.plist
+       launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.notnew.alerts.plist -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.notnew.alerts</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/opt/node@24/bin/node</string>
+    <string>/Users/chrismenke/notnew-server/deploy/with-env.mjs</string>
+    <string>/Users/chrismenke/notnew-server/app</string>
+    <string>/Users/chrismenke/notnew-server/tools/node_modules/.bin/tsx</string>
+    <string>scripts/send-digests.ts</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>19</integer><key>Minute</key><integer>0</integer></dict>
+  <key>RunAtLoad</key><false/>
+  <key>StandardOutPath</key><string>/Users/chrismenke/notnew-server/logs/alerts.log</string>
+  <key>StandardErrorPath</key><string>/Users/chrismenke/notnew-server/logs/alerts.log</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>/opt/homebrew/opt/node@24/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>HOME</key><string>/Users/chrismenke</string>
+  </dict>
+</dict>
+</plist>

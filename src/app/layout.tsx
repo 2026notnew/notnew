@@ -50,6 +50,9 @@ export default function RootLayout({
                 <a href="/about" className="hover:text-zinc-900 dark:hover:text-zinc-200">
                   About
                 </a>
+                <a href="/sold" className="hover:text-zinc-900 dark:hover:text-zinc-200">
+                  Too Late (sold)
+                </a>
                 <a href="/guidelines" className="hover:text-zinc-900 dark:hover:text-zinc-200">
                   Community Guidelines
                 </a>

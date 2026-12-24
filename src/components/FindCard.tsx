@@ -6,6 +6,7 @@ import type { FindCardData } from "@/lib/queries";
 import { CoverImage } from "@/components/CoverImage";
 import { Price } from "@/components/Price";
 import { PriceArrow } from "@/components/PriceArrow";
+import { PriceWas } from "@/components/PriceWas";
 import { LocationBadge } from "@/components/ItemLocation";
 import { childLabel } from "@/lib/children";
 import { SaveFindButton } from "@/components/SaveFindButton";
@@ -116,6 +117,7 @@ export function FindCard({
           <span className="font-semibold text-zinc-900 dark:text-zinc-100">
             <Price find={find} askedClassName="text-xs font-normal text-zinc-500" />
             <PriceArrow findId={find.id} />
+            <PriceWas find={find} />
           </span>
           <span className="text-right text-xs text-zinc-500">
             Seen on {sourceLabel(find.sourceSite, find.sourceName, find.url)} on{" "}
