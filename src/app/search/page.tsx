@@ -12,6 +12,9 @@ import { RADII, REGIONS, SORTS, categoryScope, fromKm, hasFilters, parseSearch, 
 import { getAccount } from "@/lib/prefs";
 import { SITE_NAME } from "@/lib/site";
 import { CONDITIONS, CONDITION_BADGES, CONDITION_LABELS, CONDITION_SLUGS } from "@/lib/condition";
+import { SignInButton } from "@clerk/nextjs";
+import { followKey } from "@/lib/search";
+import { followSearch, unfollowSearch } from "@/lib/follow-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +26,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 const field =
   "rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950";
 
-export default async function SearchPage({ searchParams }: { searchParams: Promise<SearchQuery> }) {
+export default async function SearchPage({ searchParams }: { searchParams: Promise<SearchQuery & { follow?: string }> }) {
   const [p, staff, viewer, rates, account] = await Promise.all([searchParams, viewerIsStaff(), getViewer(), getRates(), getAccount()]);
   const pref = account?.pref;
   const f = parseSearch(p, viewer.country, { unit: pref?.units === "mi" || pref?.units === "km" ? pref.units : null, within: pref?.radius });
@@ -50,6 +53,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     hasFilters(f) && !nearFailed
       ? await searchFinds(f, scope, origin ? { lat: origin.lat, lng: origin.lng, km: toKm(f.within, f.unit) } : null, toUsd(f.min, usdPer), toUsd(f.max, usdPer), staff)
       : null;
+  // This page's own query string, less sort and the follow notice, for the Follow button.
+  const qs = new URLSearchParams(
+    Object.entries(p).flatMap(([k, v]) => (k === "sort" || k === "follow" || v === undefined ? [] : (Array.isArray(v) ? v : [v]).map((x) => [k, x]))),
+  ).toString();
+  const followed = results && account ? await prisma.followedSearch.findUnique({ where: { userId_query: { userId: account.user.id, query: followKey(f) } }, select: { id: true } }) : null;
   const away = (id: string) => {
     const k = results?.km.get(id);
     if (k === undefined) return null;
@@ -173,6 +181,39 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       )}
       {results && (
         <>
+          <div className="mb-2 flex flex-wrap items-center justify-end gap-3 text-sm">
+            {p.follow === "on" && followed && (
+              <span className="text-emerald-700 dark:text-emerald-400">
+                Following. New matches come in your new-finds email
+                {pref?.alertFrequency === "OFF" || !pref ? (
+                  <>
+                    {" "}(turn it on in <a href="/account#email" className="underline">Account</a>)
+                  </>
+                ) : null}
+                .
+              </span>
+            )}
+            {p.follow === "full" && <span className="text-red-600">You follow 25 searches already; unfollow one in Account first.</span>}
+            {!account ? (
+              <SignInButton mode="modal">
+                <button className="text-zinc-500 underline-offset-2 hover:underline">Sign in to follow this search</button>
+              </SignInButton>
+            ) : followed ? (
+              <form action={unfollowSearch} className="flex items-center gap-2">
+                <input type="hidden" name="id" value={followed.id} />
+                <input type="hidden" name="back" value={`/search?${qs}`} />
+                <span className="text-zinc-600 dark:text-zinc-400">Following this search</span>
+                <button className="text-zinc-500 underline underline-offset-2 hover:text-zinc-900 dark:hover:text-white">Unfollow</button>
+              </form>
+            ) : (
+              <form action={followSearch}>
+                <input type="hidden" name="qs" value={qs} />
+                <button className="rounded-md border border-zinc-300 px-3 py-1 font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900" title="Get new matches in your new-finds email">
+                  Follow this search
+                </button>
+              </form>
+            )}
+          </div>
           <p className="mb-4 text-sm text-zinc-500">
             {results.total === 0
               ? "Nothing matches. Try fewer words, a wider region or no price limit."
