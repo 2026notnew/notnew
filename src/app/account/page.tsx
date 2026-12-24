@@ -137,6 +137,17 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               ))}
             </select>
           </label>
+          <label id="email" className="flex scroll-mt-20 flex-col gap-1 text-sm font-medium sm:col-span-2">
+            Email me new finds
+            <select name="alertFrequency" defaultValue={pref?.alertFrequency ?? "OFF"} className={`${field} sm:max-w-xs`}>
+              <option value="OFF">Off</option>
+              <option value="DAILY">Daily, in the evening</option>
+              <option value="WEEKLY">Weekly, on Sundays</option>
+            </select>
+            <span className="text-xs font-normal text-zinc-500">
+              New finds in the categories you star, to {user.email}. Nothing is sent on days with nothing new.
+            </span>
+          </label>
           <p className="text-xs text-zinc-500 sm:col-span-2">
             Home and distance fill in “Within … of …” on{" "}
             <Link href="/search" className="underline">
