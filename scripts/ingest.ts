@@ -28,6 +28,7 @@ async function main() {
       `  ${source}: ${t.live} live, ${t.gone} gone, ${t.relisted} relisted, ${t.unknown} no answer`,
     );
   }
+  for (const [source, n] of Object.entries(c.noKeys)) console.log(`  ${source}: ${n} more due but not checked, API keys not set`);
   console.log(`  answered only as Chrome after a refusal: ${c.viaBrowser}`);
   const refusing = Object.entries(c.byHost).filter(([, h]) => h.refused > 0).sort((a, b) => b[1].refused - a[1].refused);
   // 429 is a rate limit (slow down, or another job was asking at the same time); 403 is a refusal.

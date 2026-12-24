@@ -20,6 +20,8 @@ export type SweepResult = {
   /** Finds due a check when the sweep started. */
   due: number;
   checked: number;
+  /** Due finds left alone because their source's API keys aren't set (not in `due`). */
+  noKeys: Partial<Record<SourceSite, number>>;
   bySource: Partial<Record<SourceSite, Record<CheckOutcome, number>>>;
   /** Sources (or, for OTHER, shop hosts) we stopped asking because they kept blocking us. */
   stopped: string[];
@@ -53,6 +55,8 @@ export async function runSweep<T extends DueFind>(
   opts: {
     /** Most checks to make. Finds at stopped shops don't count: they keep their old check date, so they sort first every run and would use the cap up. */
     max: number;
+    /** Sources that can't answer without API keys we don't have. Asking them would use up checks for nothing (2026-12-24: 1,246 of 5,000 were eBay). */
+    noKeys?: SourceSite[];
     gapMs: (source: SourceSite) => number;
     /** null: the find went away since the list was read. */
     check: (find: T) => Promise<CheckResult | null>;
@@ -64,13 +68,18 @@ export async function runSweep<T extends DueFind>(
 ): Promise<SweepResult> {
   const now = opts.now ?? Date.now;
   const sleep = opts.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
+  const noKeys: SweepResult["noKeys"] = {};
+  let queue = due.filter((f) => {
+    if (!opts.noKeys?.includes(f.sourceSite)) return true;
+    noKeys[f.sourceSite] = (noKeys[f.sourceSite] ?? 0) + 1;
+    return false;
+  });
   const result: SweepResult = {
-    due: due.length, checked: 0, bySource: {}, stopped: [], leftUnchecked: {}, viaBrowser: 0, byHost: {}, notes: [],
+    due: queue.length, checked: 0, noKeys, bySource: {}, stopped: [], leftUnchecked: {}, viaBrowser: 0, byHost: {}, notes: [],
   };
   const blockedInARow: Record<string, number> = {};
   const lastAsked: Record<string, number> = {};
 
-  let queue = [...due];
   while (queue.length && result.checked < opts.max) {
     // Interleave shops so the per-shop gap rarely means waiting.
     const t = now();

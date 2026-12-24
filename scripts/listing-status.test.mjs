@@ -1588,6 +1588,30 @@ test("sweep: everything due is checked when under the cap, vanished finds don't 
   assert.deepEqual(r.stopped, []);
 });
 
+test("sweep: finds whose source has no API keys are counted, not checked", async () => {
+  const { runSweep } = await import("../src/lib/ingest/sweep.ts");
+  const find = (id, sourceSite) => ({ id, title: "t", url: `https://${sourceSite.toLowerCase()}.example/${id}`, sourceSite });
+  const due = [find("1", "EBAY"), find("2", "EBAY"), find("3", "OTHER"), find("4", "ETSY"), find("5", "OTHER")];
+  const run = async (noKeys) => {
+    const asked = [];
+    const r = await runSweep(due, {
+      max: 2,
+      noKeys,
+      gapMs: () => 0,
+      check: async (f) => (asked.push(f.id), { outcome: "live" }),
+      reportNotes: [],
+    });
+    return { r, asked };
+  };
+  const without = await run(["EBAY", "ETSY"]);
+  assert.deepEqual(without.asked, ["3", "5"]);
+  assert.equal(without.r.due, 2);
+  assert.deepEqual(without.r.noKeys, { EBAY: 2, ETSY: 1 });
+  const withKeys = await run([]);
+  assert.deepEqual(withKeys.asked, ["1", "2"]);
+  assert.deepEqual(withKeys.r.noKeys, {});
+});
+
 test("doubled find URLs: the inner URL on the same shop is the real one", async () => {
   const { unwrapDoubledUrl } = await import("../src/lib/ingest/find-url.ts");
   assert.equal(

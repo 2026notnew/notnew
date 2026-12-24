@@ -410,6 +410,10 @@ export async function sweepListings(): Promise<SweepResult> {
     finds.filter(isCheckable), // seed/placeholder links: leave alone
     {
       max: SWEEP_MAX,
+      noKeys: [
+        ...(process.env.EBAY_CLIENT_ID && process.env.EBAY_CLIENT_SECRET ? [] : (["EBAY"] as const)),
+        ...(process.env.ETSY_API_KEY ? [] : (["ETSY"] as const)),
+      ],
       gapMs: (source) => SWEEP_GAP_MS[source] ?? SHOP_GAP_MS,
       check: async ({ id }) => {
         // Read late: the list can be an hour old by the time a find's turn comes.
