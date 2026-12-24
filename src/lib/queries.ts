@@ -171,6 +171,8 @@ export async function searchFinds(
   maxUsd: number | null,
   staff = false,
   limit = 96,
+  // Extra conditions, for the new-finds email: only recent finds it hasn't sent.
+  extra: Prisma.FindWhereInput[] = [],
 ) {
   const price = minUsd !== null || maxUsd !== null ? { price: { ...(minUsd !== null ? { gte: minUsd } : {}), ...(maxUsd !== null ? { lte: maxUsd } : {}) } } : {};
   // Distance first, in SQL: the ids within range and how far each is.
@@ -193,6 +195,7 @@ export async function searchFinds(
     ...(f.conditions ? { condition: { in: f.conditions } } : {}),
     ...price,
     AND: [
+      ...extra,
       ...(cats ? [{ OR: [{ category: { in: cats.keys } }, { alsoIn: { some: { categoryKey: { in: cats.keys } } } }, { subcategories: { hasSome: cats.slugs } }] }] : []),
       ...f.words.map((w) => ({
       OR: [
