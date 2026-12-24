@@ -12,6 +12,7 @@
     "test:feedback": "node --import ./scripts/ts-resolve.mjs --test scripts/feedback.test.mjs",
     "test:condition": "node --import ./scripts/ts-resolve.mjs --test scripts/condition.test.mjs",
     "test:brand-ads": "node --import ./scripts/ts-resolve.mjs --test scripts/brand-ads.test.mjs",
+    "test:similar": "node --import ./scripts/ts-resolve.mjs --test scripts/similar.test.mjs",
     "test:prices": "node --import ./scripts/ts-resolve.mjs --test scripts/price-history.test.mjs",
     "test:alerts": "node --import ./scripts/ts-resolve.mjs --test scripts/alerts.test.mjs"
   },

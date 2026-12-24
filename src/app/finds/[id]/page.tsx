@@ -20,7 +20,10 @@ import { effectiveAvailability, unavailableLine } from "@/lib/availability";
 import { checkFindOnView } from "@/lib/ingest/check";
 import { VoteButtons } from "@/components/VoteButtons";
 import { SaveFindButton } from "@/components/SaveFindButton";
-import { savedIds } from "@/lib/prefs";
+import { muteFilter, savedIds } from "@/lib/prefs";
+import { moreLikeThis } from "@/lib/queries";
+import { FindCard } from "@/components/FindCard";
+import { getCategories } from "@/lib/categories-db";
 import { CommentForm } from "@/components/CommentForm";
 import { FlagButton } from "@/components/FlagButton";
 import { SourceGallery } from "@/components/SourceGallery";
@@ -74,7 +77,9 @@ export default async function FindDetailPage({
       })
     : null;
 
-  const isSaved = !!(await savedIds())?.has(find.id);
+  const saved = await savedIds();
+  const isSaved = !!saved?.has(find.id);
+  const alike = await moreLikeThis(find, await getCategories(), 6, await muteFilter(find.category));
 
   const category = find.categoryRef;
   const [categoryOpts, favorites] = await Promise.all([categoryOptions(), favoriteCategoryKeys()]);
@@ -278,6 +283,17 @@ export default async function FindDetailPage({
         <FlagButton findId={find.id} canFlag={!!user} />
         {user && <SuggestCategory findId={find.id} current={find.category} options={categoryOpts} favorites={favorites} />}
       </div>
+
+      {alike.length > 0 && (
+        <section className="mt-12 border-t border-zinc-200 pt-6 dark:border-zinc-800">
+          <h2 className="mb-4 text-lg font-bold">More like this</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {alike.map((f) => (
+              <FindCard key={f.id} find={f} saved={saved?.has(f.id)} />
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="mt-12 border-t border-zinc-200 pt-6 dark:border-zinc-800">
         <h2 className="mb-4 text-lg font-bold">
