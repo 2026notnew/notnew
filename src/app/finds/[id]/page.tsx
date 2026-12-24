@@ -26,6 +26,8 @@ import { FlagButton } from "@/components/FlagButton";
 import { SourceGallery } from "@/components/SourceGallery";
 import { Price } from "@/components/Price";
 import { PriceArrow } from "@/components/PriceArrow";
+import { PriceWas } from "@/components/PriceWas";
+import { formatMoney } from "@/lib/money";
 import { SITE_NAME, shownName } from "@/lib/site";
 
 async function getFind(id: string, staff: boolean) {
@@ -34,6 +36,7 @@ async function getFind(id: string, staff: boolean) {
     include: {
       submittedByUser: { select: { username: true, clerkId: true } },
       categoryRef: { select: { slug: true, label: true } },
+      prices: { orderBy: { seenAt: "asc" }, select: { id: true, amount: true, currency: true, seenAt: true } },
       comments: {
         where: { approved: true, parentId: null },
         orderBy: { createdAt: "asc" },
@@ -211,7 +214,20 @@ export default async function FindDetailPage({
         <div>
           <p className="text-2xl font-bold">
             <Price find={find} empty="Price on listing" askedClassName="text-base font-normal text-zinc-500" />
+            <PriceWas find={find} className="text-base" />
           </p>
+          {find.prices.length > 1 && (
+            <details className="mb-1 text-sm text-zinc-500">
+              <summary className="cursor-pointer select-none">Price history</summary>
+              <ul className="mt-1 space-y-0.5">
+                {find.prices.map((p) => (
+                  <li key={p.id}>
+                    {p.seenAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}: {formatMoney(p.amount, p.currency)}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           <PriceArrow findId={find.id} detail />
           <LocationLine find={find} />
           <p className="mb-2 text-sm text-zinc-500">
