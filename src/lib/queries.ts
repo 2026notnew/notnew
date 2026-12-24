@@ -4,6 +4,7 @@ import { LIVE_FIRST, effectiveAvailability, liveFirst } from "@/lib/availability
 import { HOT_CANDIDATES, favoriteScope, variedHot, variedHotFor } from "@/lib/hot";
 import type { ConditionKey } from "@/lib/condition";
 import RELATED from "../../config/related-categories.json";
+import { rankAlike } from "@/lib/similar";
 
 
 export const findCardSelect = {
@@ -222,4 +223,38 @@ export async function searchFinds(
     .sort((a, b) => b.k - a.k)
     .map((x) => x.r);
   return { total, km, finds: liveFirst(ranked).slice(0, limit) };
+}
+
+/**
+ * Up to n available finds most like this one (src/lib/similar.ts), from its
+ * own category and second categories, widening to the parent's branch when
+ * that's too few.
+ */
+export async function moreLikeThis(
+  find: { id: string; title: string; category: string; model: string | null; styles: string[]; subcategories: string[]; eraTag: string | null; price: number | null; score: number },
+  all: { key: string; parentKey: string | null }[],
+  n = 6,
+  hide: Prisma.FindWhereInput = {},
+) {
+  const live = { ...listable(false), availability: "AVAILABLE" as const, sourceGoneAt: null, id: { not: find.id }, ...hide };
+  const extra = { model: true, styles: true } as const;
+  const near = await prisma.find.findMany({
+    where: { ...live, OR: [{ category: find.category }, { alsoIn: { some: { categoryKey: find.category } } }] },
+    orderBy: [{ score: "desc" }, { createdAt: "desc" }],
+    take: 120,
+    select: { ...findCardSelect, ...extra },
+  });
+  let pool = near;
+  const parent = all.find((c) => c.key === find.category)?.parentKey;
+  if (near.length < n * 2 && parent) {
+    const branch = [parent, ...all.filter((c) => c.parentKey === parent).map((c) => c.key)];
+    const wider = await prisma.find.findMany({
+      where: { ...live, category: { in: branch.filter((k) => k !== find.category) } },
+      orderBy: [{ score: "desc" }, { createdAt: "desc" }],
+      take: 60,
+      select: { ...findCardSelect, ...extra },
+    });
+    pool = [...near, ...wider];
+  }
+  return rankAlike(find, pool, n);
 }
