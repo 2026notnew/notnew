@@ -39,7 +39,7 @@ import { isSneaker, sneakerVerdict } from "../src/lib/sneakers";
 import { checkRule, imageKey, moderate, verdictFor, type ModerationVerdict } from "../src/lib/sourcing/moderate";
 import { logModeration, type ModerationEntry } from "../src/lib/moderation-log";
 import { inferCountry } from "../src/lib/country";
-import { fillsCanvas, probeImageSize, type Canvas, type ImageSize } from "../src/lib/image-size";
+import { fillsCanvas, probeImageSizeTwice, type Canvas, type ImageSize } from "../src/lib/image-size";
 import { currentThemes, routeToThemed } from "../src/lib/children";
 import { modelOf } from "../src/lib/models";
 import { loadModels } from "../src/lib/models-db";
@@ -375,7 +375,7 @@ async function photoSizes<T extends { imageUrl: string | null }>(items: T[]): Pr
     Array.from({ length: 6 }, async () => {
       while (k < items.length) {
         const it = items[k++];
-        if (it.imageUrl) out.set(it, await probeImageSize(it.imageUrl, { userAgent: UA }));
+        if (it.imageUrl) out.set(it, await probeImageSizeTwice(it.imageUrl, { userAgent: UA }));
       }
     }),
   );

@@ -11,6 +11,7 @@ import {
   openFlags,
   pendingFinds,
 } from "@/components/admin/ModerationLists";
+import { HeldList, HeldSummary, heldCounts, heldItems, heldWhere } from "@/components/admin/HeldList";
 
 export const metadata: Metadata = { title: "Moderation — NotNew" };
 
@@ -29,8 +30,12 @@ function SeeAll({ href, total, shown }: { href: string; total: number; shown: nu
 export default async function AdminPage() {
   const staff = await requireStaff();
 
-  const [pending, pendingCount, flags, flagCount, publishedCount, suggestions, userSuggestions, waitingComments, waitingFeedback] =
+  const isAdmin = staff.role === "ADMIN";
+  const [held, heldCount, heldBy, pending, pendingCount, flags, flagCount, publishedCount, suggestions, userSuggestions, waitingComments, waitingFeedback] =
     await Promise.all([
+      isAdmin ? heldItems(OVERVIEW_LIMIT) : Promise.resolve([]),
+      isAdmin ? prisma.queueItem.count({ where: heldWhere }) : Promise.resolve(0),
+      isAdmin ? heldCounts() : Promise.resolve([]),
       pendingFinds(OVERVIEW_LIMIT),
       prisma.find.count({ where: { status: "PENDING" } }),
       openFlags(OVERVIEW_LIMIT),
@@ -120,6 +125,17 @@ export default async function AdminPage() {
           Published ({publishedCount}) →
         </Link>
       </nav>
+
+      {isAdmin && heldCount > 0 && (
+        <section id="held" className="mb-12">
+          <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-zinc-500">
+            Held for review ({heldCount}){heldCount > held.length && ` · first ${held.length}`}
+          </h2>
+          <HeldSummary counts={heldBy} />
+          <HeldList items={held} />
+          <SeeAll href="/admin/held" total={heldCount} shown={held.length} />
+        </section>
+      )}
 
       <section className="mb-12">
         <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-zinc-500">

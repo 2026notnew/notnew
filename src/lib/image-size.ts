@@ -108,3 +108,20 @@ export async function probeImageSize(
     clearTimeout(timer);
   }
 }
+
+/**
+ * probeImageSize, asked a second time after a short pause when the first
+ * answer is null. A burst of requests to one shop's image server often gets a
+ * few refused or dropped; the same photo reads fine a moment later, so only a
+ * photo that fails twice is flagged "didn't load".
+ */
+export async function probeImageSizeTwice(
+  url: string,
+  opts: { userAgent: string; maxBytes?: number; timeoutMs?: number; pauseMs?: number },
+  probe: typeof probeImageSize = probeImageSize,
+): Promise<ImageSize | null> {
+  const first = await probe(url, opts);
+  if (first) return first;
+  await new Promise((r) => setTimeout(r, opts.pauseMs ?? 2000));
+  return probe(url, opts);
+}
