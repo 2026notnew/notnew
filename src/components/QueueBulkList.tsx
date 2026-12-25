@@ -34,7 +34,7 @@ const VERB: Record<BulkAction, string> = { approve: "Approved", feature: "Featur
 
 // One template for the header and every row, so the columns line up.
 const COLS =
-  "xl:grid xl:grid-cols-[1.25rem_2.25rem_minmax(0,1fr)_4.5rem_6rem_8rem_13rem_3.5rem_5.5rem_6.5rem] xl:gap-x-3";
+  "xl:grid xl:grid-cols-[1.25rem_4.5rem_minmax(0,1fr)_4.5rem_6rem_8rem_13rem_3.5rem_5.5rem_6.5rem] xl:gap-x-3";
 
 const HEAD: { key: QueueSortKey | null; label: string; className?: string }[] = [
   { key: null, label: "" },
@@ -277,7 +277,7 @@ export function QueueBulkList({
               key={r.id}
               data-row={i}
               onClick={() => setCursor(i)}
-              className={`flex items-center gap-3 px-2 py-0.5 text-sm ${COLS} xl:items-center ${
+              className={`flex items-center gap-3 px-2 py-1 text-sm ${COLS} xl:items-center ${
                 i === at ? "bg-sky-50 ring-1 ring-inset ring-sky-300 dark:bg-sky-950/40 dark:ring-sky-800" : ""
               } ${selected.has(r.id) ? "bg-green-50 dark:bg-green-950/30" : ""}`}
             >
@@ -293,7 +293,7 @@ export function QueueBulkList({
               />
               <a href={r.url} target="_blank" rel="noopener noreferrer nofollow" className="shrink-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={r.imageUrl} alt="" loading="lazy" className="h-9 w-9 rounded object-cover" />
+                <img src={r.imageUrl} alt="" width={72} height={72} loading="lazy" decoding="async" className="h-[4.5rem] w-[4.5rem] rounded bg-zinc-100 object-cover dark:bg-zinc-900" />
               </a>
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline gap-2">
