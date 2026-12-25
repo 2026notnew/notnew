@@ -16,7 +16,8 @@
     "test:prices": "node --import ./scripts/ts-resolve.mjs --test scripts/price-history.test.mjs",
     "test:alerts": "node --import ./scripts/ts-resolve.mjs --test scripts/alerts.test.mjs",
     "test:chips": "node --import ./scripts/ts-resolve.mjs --test scripts/chips.test.mjs",
-    "test:fold": "node --import ./scripts/ts-resolve.mjs --test scripts/fold-children.test.mjs"
+    "test:fold": "node --import ./scripts/ts-resolve.mjs --test scripts/fold-children.test.mjs",
+    "test:follow-filter": "node --import ./scripts/ts-resolve.mjs --test scripts/follow-filter.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
