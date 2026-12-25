@@ -15,7 +15,10 @@
     "test:similar": "node --import ./scripts/ts-resolve.mjs --test scripts/similar.test.mjs",
     "test:prices": "node --import ./scripts/ts-resolve.mjs --test scripts/price-history.test.mjs",
     "test:alerts": "node --import ./scripts/ts-resolve.mjs --test scripts/alerts.test.mjs",
-    "test:chips": "node --import ./scripts/ts-resolve.mjs --test scripts/chips.test.mjs"
+    "test:chips": "node --import ./scripts/ts-resolve.mjs --test scripts/chips.test.mjs",
+    "test:data-rules": "node --import ./scripts/ts-resolve.mjs --test tests/data/rules.test.mjs",
+    "test": "node --import ./scripts/ts-resolve.mjs --test scripts/*.test.mjs tests/data/*.test.mjs",
+    "test:data": "node --import ./scripts/ts-resolve.mjs tests/data/run.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
