@@ -240,12 +240,13 @@ test("duplicates and things already shown stay out", () => {
 
 // ---------------------------------------------------------------- voices
 
-test("nine authors with stable ids and a prompt each", () => {
-  assert.equal(VOICES.length, 9);
+test("six authors with stable ids and a prompt each, none of them a storyteller", () => {
+  assert.equal(VOICES.length, 6);
   assert.deepEqual(
     VOICES.map((v) => v.id),
-    ["snarky", "anorak", "humorous", "out_there", "auctioneer", "time_traveler", "skeptic", "uncle", "investor"],
+    ["dealer", "anorak", "humorous", "snarky", "historian", "skeptic"],
   );
+  assert.ok(!VOICES.some((v) => /uncle|nostalg|fond story/i.test(v.prompt)));
   for (const v of VOICES) assert.ok(v.name && v.prompt.length > 40, v.id);
 });
 
@@ -253,7 +254,7 @@ test("rotation picks the least used author", () => {
   const usage = new Map(VOICES.map((v) => [v.id, 3]));
   usage.set("skeptic", 1);
   assert.equal(rotateVoice(usage).id, "skeptic");
-  assert.equal(rotateVoice(new Map()).id, "snarky");
+  assert.equal(rotateVoice(new Map()).id, "dealer");
 });
 
 const facts = {
@@ -569,4 +570,46 @@ test("moderate: review rules hold, look-alikes pass", () => {
     { title: "Firestone Tires porcelain sign" },
     { title: "1961 Lambretta LI 125", imageUrl: "https://assets.carandclassic.com/a.jpg?fit=crop&ixlib=php-4.1.0&w=1200&s=c17a8d6371ce5e5202ec53dd15c1ec76" },
   ]) assert.equal(moderate(item), null, item.title);
+});
+
+// ---------------------------------------------------------------- truthful descriptions
+
+test("stories about people are caught, jokes about the object are not", async () => {
+  const { looksLikeStory } = await import("../src/lib/sourcing/voices.ts");
+  for (const t of [
+    "Years back, a neighbor let me borrow his camera for an afternoon.",
+    "My uncle kept one of these in his garage all summer.",
+    "It reminds me of a summer long ago.",
+    "I remember the smell of the darkroom.",
+    "Back in the 1970s we all wanted one.",
+    "Her grandfather's watch ticks on.",
+  ]) assert.ok(looksLikeStory(t), t);
+  for (const t of [
+    "This lens folds itself up like a telescope so it can nap in your bag.",
+    "Leica M3 body in black paint, with a few brassed edges.",
+    "A Series I lens with a mother-of-pearl dial, made for the Dutch market.",
+    "Founded by his father, the firm made cameras until 1972.",
+  ]) assert.ok(!looksLikeStory(t), t);
+});
+
+test("only the invented-character sentences are picked out of a published story", async () => {
+  const { characterSentences } = await import("../src/lib/sourcing/voices.ts");
+  const text = "Years back, a neighbor let me borrow his camera for an afternoon. I spent most of it twisting the zoom ring. The Vario-Elmar covers 35 to 70mm at f/4.";
+  assert.deepEqual(characterSentences(text), ["Years back, a neighbor let me borrow his camera for an afternoon.", "I spent most of it twisting the zoom ring."]);
+  assert.deepEqual(characterSentences("A fine lens, boxed."), []);
+});
+
+test("numbers the listing never gave are flagged, the ones it gave are not", async () => {
+  const { unsupportedNumbers } = await import("../src/lib/sourcing/voices.ts");
+  const f = { title: "Leica Vario-Elmar-R 35-70mm f/4", category: "Lenses", era: "1980s", price: "$499", location: null, sellerText: "Close focus 1:2.8, aperture 4-22. 11277 serial range." };
+  assert.deepEqual(unsupportedNumbers("A 35-70mm zoom, f/4, listed at $499, from the 1980s.", f), []);
+  assert.deepEqual(unsupportedNumbers("Apertures run 4-22 with close focus of 1:2.8, serial 11277.", f), []);
+  assert.deepEqual(unsupportedNumbers("Made in 1968, one of only 500.", f), ["1968", "500"]);
+  assert.deepEqual(unsupportedNumbers("Two elements, one dial, 3 rings.", f), []); // single digits are not claims worth a retry
+});
+
+test("the house rules ask for truth and ban narrators", () => {
+  const { system } = buildPrompt(facts, VOICES[0]);
+  assert.match(system, /Be true/);
+  assert.match(system, /no narrator/);
 });

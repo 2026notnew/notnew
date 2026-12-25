@@ -114,9 +114,10 @@ export function QueueBulkList({
           setNote(
             `${VERB[action]} ${r.done}.` +
               (r.noPhoto ? ` ${r.noPhoto} left in the queue: no photo.` : "") +
+              (r.noDescription ? ` ${r.noDescription} left in the queue: description not written yet.` : "") +
               (r.gone ? ` ${r.gone} were already reviewed.` : ""),
           );
-          if (ids && r.noPhoto) setHidden((h) => new Set([...h].filter((id) => !ids.includes(id))));
+          if (ids && (r.noPhoto || r.noDescription)) setHidden((h) => new Set([...h].filter((id) => !ids.includes(id))));
         } catch {
           setNote("That didn't go through. Nothing was lost: try again.");
           if (ids) setHidden((h) => new Set([...h].filter((id) => !ids.includes(id))));
