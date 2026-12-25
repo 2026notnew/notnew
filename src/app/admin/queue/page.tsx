@@ -99,19 +99,19 @@ export default async function QueuePage({
     show === "automated"
       ? Promise.resolve([])
       : prisma.queueItem.findMany({
-          where: { status: "QUEUED", origin: "HUMAN" },
+          where: { status: "QUEUED", ruleId: null, origin: "HUMAN" },
           orderBy: [{ queuedAt: "desc" }, { score: "desc" }],
         }),
     show === "human"
       ? Promise.resolve([])
       : prisma.queueItem.findMany({
-          where: { status: "QUEUED", origin: "AUTOMATED" },
+          where: { status: "QUEUED", ruleId: null, origin: "AUTOMATED" },
           orderBy: [{ queuedAt: "desc" }, { score: "desc" }],
           skip: (page - 1) * PAGE_SIZE,
           take: PAGE_SIZE,
         }),
-    prisma.queueItem.count({ where: { status: "QUEUED", origin: "HUMAN" } }),
-    prisma.queueItem.count({ where: { status: "QUEUED", origin: "AUTOMATED" } }),
+    prisma.queueItem.count({ where: { status: "QUEUED", ruleId: null, origin: "HUMAN" } }),
+    prisma.queueItem.count({ where: { status: "QUEUED", ruleId: null, origin: "AUTOMATED" } }),
     prisma.queueItem.count({ where: { status: "APPROVED", reviewedAt: { gte: today } } }),
     prisma.queueItem.count({ where: { status: "SKIPPED", reviewedAt: { gte: today } } }),
     prisma.savedSearch.count({ where: { active: true } }),
@@ -545,19 +545,16 @@ async function QueueListPage({
       take: LIST_SIZE,
     }),
     prisma.queueItem.count({ where }),
-    prisma.queueItem.count({ where: { status: "QUEUED" } }),
+    prisma.queueItem.count({ where: { status: "QUEUED", ruleId: null } }),
     prisma.find.count({ where: { status: "DRAFT", queueItem: { isNot: null } } }),
     prisma.queueItem.count({ where: { status: "APPROVED", reviewedAt: { gte: today } } }),
     prisma.queueItem.count({ where: { status: "SKIPPED", reviewedAt: { gte: today } } }),
-    prisma.queueItem.groupBy({ by: ["source", "sourceName"], where: { status: "QUEUED" }, _count: true }),
-    prisma.queueItem.groupBy({ by: ["country"], where: { status: "QUEUED" }, _count: true }),
-    prisma.queueItem.groupBy({ by: ["category"], where: { status: "QUEUED" }, _count: true }),
+    prisma.queueItem.groupBy({ by: ["source", "sourceName"], where: { status: "QUEUED", ruleId: null }, _count: true }),
+    prisma.queueItem.groupBy({ by: ["country"], where: { status: "QUEUED", ruleId: null }, _count: true }),
+    prisma.queueItem.groupBy({ by: ["category"], where: { status: "QUEUED", ruleId: null }, _count: true }),
     prisma.queueItem.groupBy({ by: ["ruleId", "holdReason"], where: { status: "QUEUED", ruleId: { not: null } }, _count: true }),
   ]);
-  const holds = [...byRule
-    .reduce((m, r) => m.set(r.ruleId!, { label: (r.holdReason ?? r.ruleId!).replace(/ \(".*"\)$/, ""), n: (m.get(r.ruleId!)?.n ?? 0) + r._count }), new Map<string, { label: string; n: number }>())]
-    .sort((a, b) => a[0].localeCompare(b[0], "en", { numeric: true }));
-  const heldTotal = holds.reduce((n, [, h]) => n + h.n, 0);
+  const heldTotal = byRule.reduce((n, r) => n + r._count, 0);
 
   const sources = bySource
     .map((s) => ({
@@ -621,6 +618,14 @@ async function QueueListPage({
           <h1 className="mt-1 text-2xl font-black tracking-tight">Daily queue</h1>
           <p className="mt-1 text-sm text-zinc-500">
             {`${waiting.toLocaleString("en-US")} to review · ${approvedToday} approved and ${skippedToday} rejected today. `}
+            {heldTotal > 0 && (
+              <>
+                <Link href="/admin#held" className="font-semibold underline">
+                  {heldTotal} held for review
+                </Link>{" "}
+                are not listed here.{" "}
+              </>
+            )}
             Approve and Feature post right away, with the finder&apos;s write-up or a plain line you can edit on the find&apos;s page.
           </p>
         </div>
@@ -697,18 +702,6 @@ async function QueueListPage({
             <option value="">Either</option>
             <option value="yes">Suggested</option>
             <option value="no">Not suggested</option>
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
-          Rule hold
-          <select name="rule" defaultValue={filter.rule ?? ""} className={`${field} max-w-[14rem]`}>
-            <option value="">Any</option>
-            <option value="held">Held by any rule ({heldTotal})</option>
-            {holds.map(([id, h]) => (
-              <option key={id} value={id}>
-                {h.label} ({h.n})
-              </option>
-            ))}
           </select>
         </label>
         {sort && (

@@ -7,7 +7,7 @@ import { CategoryPicker } from "@/components/CategoryPicker";
 import { bulkQueue, type BulkAction, type BulkResult } from "@/lib/queue-bulk-actions";
 import Link from "next/link";
 import { QUEUE_SORTS, type QueueFilter, type QueueSort, type QueueSortKey } from "@/lib/queue-filter";
-import { HoldBadge } from "@/components/HoldBadge";
+import { HoldBadge, NoDescriptionBadge } from "@/components/HoldBadge";
 import { REJECT_REASONS } from "@/lib/moderation-log";
 
 export type QueueRow = {
@@ -304,6 +304,7 @@ export function QueueBulkList({
                     <span className="shrink-0 rounded bg-sky-100 px-1 text-[10px] font-bold uppercase text-sky-800 dark:bg-sky-950 dark:text-sky-300">Human</span>
                   )}
                   {r.hold && <HoldBadge reason={r.hold} />}
+                  {!r.description && <NoDescriptionBadge />}
                   {r.suggestedFeatured && (
                     <span className="shrink-0 rounded bg-amber-100 xl:hidden px-1 text-[10px] font-bold uppercase text-amber-900 dark:bg-amber-950 dark:text-amber-200" title={r.featuredReason ?? ""}>
                       Suggested feature

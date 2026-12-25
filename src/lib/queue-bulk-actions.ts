@@ -34,7 +34,7 @@ export async function bulkQueue(action: BulkAction, target: BulkTarget, reason?:
 
   const where =
     "ids" in target
-      ? { id: { in: target.ids.map(String).slice(0, MAX) }, status: "QUEUED" as const }
+      ? { id: { in: target.ids.map(String).slice(0, MAX) }, status: "QUEUED" as const, ruleId: null }
       : queueWhere(parseQueueFilter(target.filter ?? {}), await getCategories());
   const asked = "ids" in target ? Math.min(target.ids.length, MAX) : null;
 
