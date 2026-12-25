@@ -110,7 +110,7 @@ export async function runSweep<T extends DueFind>(
     const tally = (result.bySource[src] ??= { live: 0, gone: 0, relisted: 0, unknown: 0, skipped: 0 });
     tally[r.outcome]++;
     if (r.outcome === "gone" || r.outcome === "relisted" || (r.note && opts.reportNotes.includes(r.note))) {
-      result.notes.push(`${src} ${find.id} "${find.title.slice(0, 60)}": ${r.note ?? r.outcome}`);
+      result.notes.push(`${src} ${find.id} "${find.title.slice(0, 60)}": ${r.note ?? r.outcome} ${find.url}`);
     }
 
     // Three blocks in a row from one shop (or API source): stop asking it until the next run.

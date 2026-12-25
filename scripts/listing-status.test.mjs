@@ -1588,7 +1588,7 @@ test("sweep: everything due is checked when under the cap, vanished finds don't 
     reportNotes: ["odd"],
   });
   assert.equal(r.checked, 2);
-  assert.deepEqual(r.notes, ['OTHER 1 "t": odd', 'OTHER 3 "t": SOLD_OUT']);
+  assert.deepEqual(r.notes, ['OTHER 1 "t": odd https://s1.example/x', 'OTHER 3 "t": SOLD_OUT https://s3.example/x']);
   assert.deepEqual(r.stopped, []);
 });
 
