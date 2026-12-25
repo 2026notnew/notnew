@@ -6,11 +6,11 @@ import { viewerIsStaff } from "@/lib/auth";
 import { getRates, getViewer } from "@/lib/fx";
 import { countryName, flagEmoji, shortCountryName } from "@/lib/country";
 import { prisma } from "@/lib/prisma";
-import { listable, searchFinds } from "@/lib/queries";
+import { listable, searchCategoryCounts, searchFinds } from "@/lib/queries";
 import { getCategories } from "@/lib/categories-db";
 import { orderTree } from "@/lib/categories";
 import { geocodeSearch } from "@/lib/geocode";
-import { RADII, REGIONS, SORTS, categoryScope, fromKm, hasFilters, parseSearch, toKm, toUsd, type SearchQuery } from "@/lib/search";
+import { RADII, REGIONS, SORTS, categoryScope, fromKm, hasFilters, parseSearch, splitPicker, toKm, toUsd, type SearchQuery } from "@/lib/search";
 import { getAccount } from "@/lib/prefs";
 import { SITE_NAME } from "@/lib/site";
 import { CONDITIONS, CONDITION_BADGES, CONDITION_LABELS, CONDITION_SLUGS } from "@/lib/condition";
@@ -55,6 +55,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     hasFilters(f) && !nearFailed
       ? await searchFinds(f, scope, origin ? { lat: origin.lat, lng: origin.lng, km: toKm(f.within, f.unit) } : null, toUsd(f.min, usdPer), toUsd(f.max, usdPer), staff)
       : null;
+  // Categories with results for these words come first; with none picked they start ticked, so unticking one drops it.
+  const origin2 = origin ? { lat: origin.lat, lng: origin.lng, km: toKm(f.within, f.unit) } : null;
+  const counts = results && !nearFailed ? await searchCategoryCounts(f, origin2, toUsd(f.min, usdPer), toUsd(f.max, usdPer), staff) : null;
+  const picker = counts && counts.size ? splitPicker(tree, counts) : null;
+  const rows = picker ? picker.rest : tree.map((c) => ({ ...c, depth: depth(c.key) }));
   // This page's own query string, less sort and the follow notice, for the Follow button.
   const qs = new URLSearchParams(
     Object.entries(p).flatMap(([k, v]) => (k === "sort" || k === "follow" || v === undefined ? [] : (Array.isArray(v) ? v : [v]).map((x) => [k, x]))),
@@ -132,21 +137,32 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             className={`${field} min-w-56 flex-1`}
           />
         </div>
-        <details className="relative sm:col-span-5" open={picked.size > 0 && !results}>
+        <details className="relative sm:col-span-5" open={!!picker || (picked.size > 0 && !results)}>
           <summary className="cursor-pointer select-none text-sm font-medium text-zinc-600 dark:text-zinc-400">
-            Categories{picked.size ? `: ${all.filter((c) => picked.has(c.slug)).map((c) => c.label).join(", ")}` : " (all)"}
+            Categories{picked.size ? `: ${all.filter((c) => picked.has(c.slug)).map((c) => c.label).join(", ")}` : " (all)"}{picker && !picked.size ? ` · results in ${picker.withResults.filter((c) => c.depth === 0).length}` : ""}
           </summary>
           <fieldset className="mt-2 grid max-h-80 grid-cols-1 gap-x-6 gap-y-1 overflow-y-auto rounded-md border border-zinc-200 p-3 text-sm sm:grid-cols-3 dark:border-zinc-800">
             <legend className="sr-only">Categories</legend>
-            {tree.map((c) => {
-              const d = depth(c.key);
-              return (
-                <label key={c.key} className={`flex items-center gap-2 ${d === 0 ? "font-semibold" : "text-zinc-600 dark:text-zinc-400"}`} style={{ paddingLeft: `${d * 1}rem` }}>
-                  <input type="checkbox" name="cat" value={c.slug} defaultChecked={picked.has(c.slug)} />
-                  {c.label}
-                </label>
-              );
-            })}
+            {picker && (
+              <div className="col-span-full mb-2 border-b border-zinc-200 pb-2 dark:border-zinc-800">
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-zinc-500">With results for this search</p>
+                <div className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-3">
+                  {picker.withResults.map((c) => (
+                    <label key={c.key} className={`flex items-center gap-2 ${c.depth === 0 ? "font-semibold" : "text-zinc-600 dark:text-zinc-400"}`} style={{ paddingLeft: `${c.depth}rem` }}>
+                      <input type="checkbox" name="cat" value={c.slug} defaultChecked={picked.size ? picked.has(c.slug) : c.depth === 0} />
+                      {c.label} <span className="text-xs font-normal text-zinc-500">{c.count}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+            {picker && picker.rest.length > 0 && <p className="col-span-full text-xs font-semibold uppercase tracking-wide text-zinc-500">All other categories</p>}
+            {rows.map((c) => (
+              <label key={c.key} className={`flex items-center gap-2 ${c.depth === 0 ? "font-semibold" : "text-zinc-600 dark:text-zinc-400"}`} style={{ paddingLeft: `${c.depth}rem` }}>
+                <input type="checkbox" name="cat" value={c.slug} defaultChecked={picked.has(c.slug)} />
+                {c.label}
+              </label>
+            ))}
           </fieldset>
           <p className="mt-1 text-xs text-zinc-500">Pick as many as you like. A top category includes everything under it.</p>
         </details>
