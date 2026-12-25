@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { FindCard } from "@/components/FindCard";
+import { FindResults } from "@/components/FindResults";
+import { ViewToggle } from "@/components/ViewToggle";
+import { CATEGORY_PAGE_SIZE, CATEGORY_SORTS, findView, pageNumber, parseCategorySort, type CategorySort } from "@/lib/browse";
 import { FavoriteStar } from "@/components/FavoriteStar";
 import { MuteButton } from "@/components/MuteButton";
 import { getAccount, muteFilter } from "@/lib/prefs";
@@ -11,8 +13,20 @@ import { ancestorsOf, categoryPath, descendantKeys, type CategoryRow } from "@/l
 import { favoriteState, getCategories } from "@/lib/categories-db";
 
 /** One category page: the node, its children as filters, and everything under it. */
-export async function CategoryView({ node, model: wanted, style: wantedStyle }: { node: CategoryRow; model?: string | null; style?: string | null }) {
-  const [all, fav, staff, account, hide] = await Promise.all([getCategories(), favoriteState(), viewerIsStaff(), getAccount(), muteFilter(node.key)]);
+export async function CategoryView({
+  node,
+  model: wanted,
+  style: wantedStyle,
+  sort: wantedSort,
+  page: wantedPage,
+}: {
+  node: CategoryRow;
+  model?: string | null;
+  style?: string | null;
+  sort?: string | null;
+  page?: string | null;
+}) {
+  const [all, fav, staff, account, hide, view] = await Promise.all([getCategories(), favoriteState(), viewerIsStaff(), getAccount(), muteFilter(node.key), findView()]);
   const muted = !!account?.muted.includes(node.key);
   const parent = node.parentKey ? all.find((c) => c.key === node.parentKey) : undefined;
   const trail = ancestorsOf(all, node.key);
@@ -33,8 +47,13 @@ export async function CategoryView({ node, model: wanted, style: wantedStyle }: 
   const model = knownChips(wantedModels, models.map((m) => m.slug));
   // Styles (Mid-Century, Art Deco, French Provincial) cut across the design families (config/styles.json).
   const styles = styled ? await styleChips(keys, staff, 2, model) : [];
-  const finds = await getFindsInCategory(keys, slugs, 48, staff, model, style, hide);
+  const sort = parseCategorySort(wantedSort);
+  const page = pageNumber(wantedPage);
+  const { finds, total } = await getFindsInCategory(keys, slugs, CATEGORY_PAGE_SIZE, staff, model, style, hide, sort, (page - 1) * CATEGORY_PAGE_SIZE);
+  const pages = Math.max(1, Math.ceil(total / CATEGORY_PAGE_SIZE));
   const here = categoryPath(all, node.key);
+  // Chips keep the sort and start again at page 1; the sort and pager keep the chips.
+  const href = (o: { sort?: CategorySort; page?: number }) => chipHref(here, { model, style, sort: o.sort ?? sort, page: o.page });
   // "Aviation Posters" under Posters, "1980s Rock & Pop" for a decade under a genre; elsewhere the label.
   const label = /^\d{4}s$/.test(node.label) && parent
     ? `${node.label} ${parent.label}`
@@ -94,7 +113,7 @@ export async function CategoryView({ node, model: wanted, style: wantedStyle }: 
               return (
                 <Link
                   key={st.slug || "all"}
-                  href={chipHref(here, { model, style: st.slug ? toggleChip(style, st.slug) : [] })}
+                  href={chipHref(here, { model, style: st.slug ? toggleChip(style, st.slug) : [], sort })}
                   scroll={false}
                   className={`rounded-full border px-2.5 py-0.5 ${
                     active
@@ -116,7 +135,7 @@ export async function CategoryView({ node, model: wanted, style: wantedStyle }: 
               return (
                 <Link
                   key={m.slug || "all"}
-                  href={chipHref(here, { model: m.slug ? toggleChip(model, m.slug) : [], style })}
+                  href={chipHref(here, { model: m.slug ? toggleChip(model, m.slug) : [], style, sort })}
                   scroll={false}
                   className={`rounded-full border px-2.5 py-0.5 ${
                     active
@@ -133,16 +152,58 @@ export async function CategoryView({ node, model: wanted, style: wantedStyle }: 
         )}
       </header>
 
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+        <p className="text-zinc-500">
+          {total.toLocaleString()} {total === 1 ? "find" : "finds"}
+          {pages > 1 && ` · page ${page} of ${pages}`}
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <nav aria-label="Sort" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+            <span className="text-zinc-500">Sort:</span>
+            {(Object.keys(CATEGORY_SORTS) as CategorySort[]).map((k) => (
+              <Link
+                key={k}
+                href={href({ sort: k, page: 1 })}
+                scroll={false}
+                aria-current={k === sort ? "true" : undefined}
+                className={k === sort ? "font-semibold text-zinc-900 dark:text-white" : "text-zinc-500 hover:text-zinc-900 hover:underline dark:hover:text-white"}
+              >
+                {CATEGORY_SORTS[k]}
+              </Link>
+            ))}
+          </nav>
+          <ViewToggle view={view} />
+        </div>
+      </div>
+
       {finds.length === 0 ? (
         <div className="rounded-lg border border-dashed border-zinc-300 py-20 text-center text-zinc-500 dark:border-zinc-700">
-          No finds in {label} yet.
+          {page > 1 ? <Link href={href({ page: 1 })} className="underline">Back to page 1</Link> : <>No finds in {label} yet.</>}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {finds.map((find) => (
-            <FindCard key={find.id} find={find} saved={account?.saved.has(find.id)} />
-          ))}
-        </div>
+        <FindResults finds={finds} view={view} gridClassName="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" saved={account?.saved} />
+      )}
+
+      {pages > 1 && finds.length > 0 && (
+        <nav aria-label="Pages" className="mt-8 flex items-center justify-center gap-4 text-sm">
+          {page > 1 ? (
+            <Link href={href({ page: page - 1 })} className="rounded-md border border-zinc-300 px-3 py-1 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+              ← Previous
+            </Link>
+          ) : (
+            <span className="px-3 py-1 text-zinc-400">← Previous</span>
+          )}
+          <span className="text-zinc-500">
+            Page {page} of {pages}
+          </span>
+          {page < pages ? (
+            <Link href={href({ page: page + 1 })} className="rounded-md border border-zinc-300 px-3 py-1 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+              Next →
+            </Link>
+          ) : (
+            <span className="px-3 py-1 text-zinc-400">Next →</span>
+          )}
+        </nav>
       )}
     </main>
   );

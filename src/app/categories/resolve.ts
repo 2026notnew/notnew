@@ -49,12 +49,14 @@ export async function categoryMetadata(slugs: string[]): Promise<Metadata> {
   return { title: [node.label, ...up.map((c) => c.label), `${SITE_NAME}`].join(" — "), description: node.blurb || up[0]?.blurb };
 }
 
-export type ChipQuery = Promise<{ model?: string; style?: string }>;
+export type ChipQuery = Promise<{ model?: string; style?: string; sort?: string; page?: string }>;
 
-export function queryString(q: { model?: string; style?: string }): string {
+export function queryString(q: { model?: string; style?: string; sort?: string; page?: string }): string {
   const p = new URLSearchParams();
   if (q.model) p.set("model", q.model);
   if (q.style) p.set("style", q.style);
+  if (q.sort) p.set("sort", q.sort);
+  if (q.page) p.set("page", q.page);
   const s = p.toString();
   return s ? `?${s}` : "";
 }

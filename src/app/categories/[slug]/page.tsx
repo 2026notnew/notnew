@@ -11,5 +11,5 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function CategoryPage({ params, searchParams }: { params: Params; searchParams: ChipQuery }) {
   const q = await searchParams;
   const node = await resolveCategory([(await params).slug], queryString(q));
-  return <CategoryView node={node} model={q.model ?? null} style={q.style ?? null} />;
+  return <CategoryView node={node} model={q.model ?? null} style={q.style ?? null} sort={q.sort ?? null} page={q.page ?? null} />;
 }

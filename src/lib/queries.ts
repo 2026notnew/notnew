@@ -120,20 +120,36 @@ export async function getHotFinds(limit = 24, staff = false) {
 }
 
 /** Finds in a category or anything nested under it (keys), as primary or second category, or tagged with one of those children (slugs). */
-export async function getFindsInCategory(keys: string[], slugs: string[], limit = 48, staff = false, model: string[] = [], style: string[] = [], hide: Prisma.FindWhereInput = {}) {
-  const finds = await prisma.find.findMany({
-    where: {
-      ...listable(staff),
-      ...hide,
-      OR: [{ category: { in: keys } }, { alsoIn: { some: { categoryKey: { in: keys } } } }, ...(slugs.length ? [{ subcategories: { hasSome: slugs } }] : [])],
-      ...(model.length ? { model: { in: model } } : {}),
-      ...(style.length ? { styles: { hasSome: style } } : {}),
-    },
-    orderBy: [LIVE_FIRST, { score: "desc" }, { createdAt: "desc" }],
-    take: limit,
-    select: findCardSelect,
-  });
-  return liveFirst(finds);
+export async function getFindsInCategory(
+  keys: string[],
+  slugs: string[],
+  limit = 48,
+  staff = false,
+  model: string[] = [],
+  style: string[] = [],
+  hide: Prisma.FindWhereInput = {},
+  sort: "best" | "newest" | "price-asc" | "price-desc" = "best",
+  skip = 0,
+) {
+  const where: Prisma.FindWhereInput = {
+    ...listable(staff),
+    ...hide,
+    OR: [{ category: { in: keys } }, { alsoIn: { some: { categoryKey: { in: keys } } } }, ...(slugs.length ? [{ subcategories: { hasSome: slugs } }] : [])],
+    ...(model.length ? { model: { in: model } } : {}),
+    ...(style.length ? { styles: { hasSome: style } } : {}),
+  };
+  // Live finds lead whatever the sort; gone ones trail.
+  const order: Record<typeof sort, Prisma.FindOrderByWithRelationInput[]> = {
+    best: [LIVE_FIRST, { score: "desc" }, { createdAt: "desc" }],
+    newest: [LIVE_FIRST, { createdAt: "desc" }],
+    "price-asc": [LIVE_FIRST, { price: { sort: "asc", nulls: "last" } }, { createdAt: "desc" }],
+    "price-desc": [LIVE_FIRST, { price: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
+  };
+  const [finds, total] = await Promise.all([
+    prisma.find.findMany({ where, orderBy: [...order[sort], { id: "asc" }], take: limit, skip, select: findCardSelect }),
+    prisma.find.count({ where }),
+  ]);
+  return { finds: liveFirst(finds), total };
 }
 
 export type FindCardData = Awaited<ReturnType<typeof getHotFinds>>[number];
