@@ -18,7 +18,7 @@
  * Usage (app folder): node ../deploy/with-env.mjs . npx tsx scripts/fold-children.ts --parent WATCHES_ROLEX [--map K=slug] [--apply | --undo]
  * Reuse for Omega, Marvel, Lionel...: change --parent. Back up the database first.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 type Move = { kind: "find" | "queue"; id: string; title: string; from: string; model: string | null };
 
@@ -47,7 +47,9 @@ async function main() {
   const themeWords = new Map(themes.map((t) => [t.theme, t.keywords]));
   const models = await prisma.categoryModel.findMany({ where: { categoryKey: parentKey }, orderBy: { position: "asc" } });
   const into = new Map(process.argv.flatMap((a, n) => (process.argv[n - 1] === "--map" && a.includes("=") ? [a.split("=") as [string, string]] : [])));
-  const steps = planFold(parent, folded, models, themeWords, into);
+  // Loose words that only mean something inside the parent ("postwar" inside Lionel) become chip keywords too.
+  const childWords = new Map(Object.entries((JSON.parse(readFileSync("config/child-keywords.json", "utf8")) as { children: Record<string, string[]> }).children));
+  const steps = planFold(parent, folded, models, themeWords, into, childWords);
   const rules = [...models.filter((m) => !steps.some((s) => s.model.slug === m.slug)), ...steps.map((s) => s.model)].map((m) => ({ categoryKey: parentKey, slug: m.slug, label: m.label, keywords: m.keywords }));
 
   const keys = folded.map((c) => c.key);

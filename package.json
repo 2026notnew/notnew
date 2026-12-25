@@ -20,6 +20,7 @@
     "test": "node --import ./scripts/ts-resolve.mjs --test scripts/*.test.mjs tests/data/*.test.mjs",
     "test:data": "node --import ./scripts/ts-resolve.mjs tests/data/run.mjs",
     "test:fold": "node --import ./scripts/ts-resolve.mjs --test scripts/fold-children.test.mjs",
+    "test:search-picker": "node --import ./scripts/ts-resolve.mjs --test scripts/search-picker.test.mjs",
     "test:category-buttons": "node --import ./scripts/ts-resolve.mjs --test scripts/category-buttons.test.mjs",
     "test:follow-filter": "node --import ./scripts/ts-resolve.mjs --test scripts/follow-filter.test.mjs"
   },

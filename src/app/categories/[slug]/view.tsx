@@ -159,36 +159,36 @@ export async function CategoryView({
             })}
           </nav>
         )}
-        {filtered && (
-          <div className="mt-3 text-sm">
-            {!account ? (
-              <SignInButton mode="modal">
-                <button className="text-zinc-500 underline-offset-2 hover:underline">Sign in to follow this filter</button>
-              </SignInButton>
-            ) : followed ? (
-              <form action={unfollowSearch} className="flex items-center gap-2">
-                <input type="hidden" name="id" value={followed.id} />
-                <input type="hidden" name="back" value={chipHref(here, { model, style, sort })} />
-                <span className="text-zinc-600 dark:text-zinc-400">Following this filter: new matches come in your new-finds email.</span>
-                <button className="text-zinc-500 underline underline-offset-2 hover:text-zinc-900 dark:hover:text-white">Unfollow</button>
-              </form>
-            ) : (
-              <form action={followFilter}>
-                <input type="hidden" name="cat" value={node.slug} />
-                <input type="hidden" name="model" value={model.join(",")} />
-                <input type="hidden" name="style" value={style.join(",")} />
-                <button
-                  className="rounded-md border border-zinc-300 px-3 py-1 font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
-                  title="Get new matches in your new-finds email"
-                >
-                  Follow this filter
-                </button>
-              </form>
-            )}
-          </div>
-        )}
       </header>
 
+      {filtered && (
+        <div className="mb-2 flex flex-wrap items-center justify-end gap-3 text-sm">
+          {!account ? (
+            <SignInButton mode="modal">
+              <button className="text-zinc-500 underline-offset-2 hover:underline">Sign in to follow this filter</button>
+            </SignInButton>
+          ) : followed ? (
+            <form action={unfollowSearch} className="flex items-center gap-2">
+              <input type="hidden" name="id" value={followed.id} />
+              <input type="hidden" name="back" value={chipHref(here, { model, style, sort })} />
+              <span className="text-zinc-600 dark:text-zinc-400">Following this filter</span>
+              <button className="text-zinc-500 underline underline-offset-2 hover:text-zinc-900 dark:hover:text-white">Unfollow</button>
+            </form>
+          ) : (
+            <form action={followFilter}>
+              <input type="hidden" name="cat" value={node.slug} />
+              <input type="hidden" name="model" value={model.join(",")} />
+              <input type="hidden" name="style" value={style.join(",")} />
+              <button
+                className="rounded-md border border-zinc-300 px-3 py-1 font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
+                title="Get new matches in your new-finds email"
+              >
+                Follow this filter
+              </button>
+            </form>
+          )}
+        </div>
+      )}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-sm">
         <p className="text-zinc-500">
           {total.toLocaleString()} {total === 1 ? "find" : "finds"}

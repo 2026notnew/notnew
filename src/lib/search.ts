@@ -168,3 +168,38 @@ export function followLabel(f: SearchFilters, catLabels: string[], currency: str
   ];
   return parts.filter(Boolean).join(" · ").slice(0, 200) || "Everything";
 }
+
+export type PickerRow<T> = T & { depth: number; count?: number };
+
+/**
+ * The category picker's two parts: the categories this search has results in,
+ * as a tree with each count including everything under it (ancestors come
+ * along so the tree reads), then the rest of the tree. `order` is the whole tree
+ * in display order. A category appears once, in the first part when it has results.
+ */
+export function splitPicker<T extends { key: string; parentKey: string | null }>(
+  order: T[],
+  counts: Map<string, number>,
+): { withResults: PickerRow<T>[]; rest: PickerRow<T>[] } {
+  const byKey = new Map(order.map((c) => [c.key, c]));
+  const total = new Map<string, number>();
+  for (const [key, n] of counts) {
+    for (let k: string | null = key, hops = 0; k && byKey.has(k) && hops < 8; hops++) {
+      total.set(k, (total.get(k) ?? 0) + n);
+      k = byKey.get(k)!.parentKey;
+    }
+  }
+  const depth = (key: string): number => {
+    let d = 0;
+    for (let k = byKey.get(key)?.parentKey ?? null; k && byKey.has(k) && d < 8; d++) k = byKey.get(k)!.parentKey;
+    return d;
+  };
+  const withResults: PickerRow<T>[] = [];
+  const rest: PickerRow<T>[] = [];
+  for (const c of order) {
+    const n = total.get(c.key);
+    if (n) withResults.push({ ...c, depth: depth(c.key), count: n });
+    else rest.push({ ...c, depth: depth(c.key) });
+  }
+  return { withResults, rest };
+}
