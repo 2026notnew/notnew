@@ -1,5 +1,5 @@
 {
-  "_why": "Looser words that count only when choosing among a parent's children (src/lib/children.ts routeToThemed), never as a global theme match: a bare 'door' is Architectural Salvage > Doors & Hardware only once an item is already in Architectural Salvage. Keys are Theme names. Added 2026-12-24 with scripts/salvage-nautical-trains-tree.ts and 2026-12-25 with scripts/photo-clothing-tree.ts.",
+  "_why": "Looser words that count only when choosing among a parent's children (src/lib/children.ts routeToThemed), never as a global theme match: a bare 'door' is Architectural Salvage > Doors & Hardware only once an item is already in Architectural Salvage. Keys are Theme names. Added 2026-12-24 with scripts/salvage-nautical-trains-tree.ts and 2026-12-25 with scripts/photo-clothing-tree.ts. 2026-12-25: bare anchor, boat, yacht, sailing and motor dropped (they caught Anchor Hocking glass, yacht-club ephemera, a trawler's bell).",
   "children": {
     "salvage doors hardware": ["door", "doors", "doorknob", "doorknobs", "door knob", "door knobs", "knocker", "escutcheon", "escutcheons", "hinge", "hinges", "backplate", "backplates", "door pull", "door plate", "lock"],
     "mantels fireplaces": ["mantel", "mantels", "mantle", "fireplace", "fireplaces", "surround", "hearth", "fire screen", "firedogs"],
@@ -16,9 +16,9 @@
     "yachting trophies": ["trophy", "trophies", "yacht club", "cup"],
     "ship models": ["model", "models", "diorama", "half model"],
     "ocean liners": ["liner", "liners", "steamship", "white star", "titanic"],
-    "outboard motors": ["johnson", "mercury", "motor", "motors"],
-    "ship fittings lights": ["anchor", "cleat", "capstan", "bollard", "davit", "bell", "telegraph", "lantern", "light", "lamp", "fitting", "fittings"],
-    "boats": ["boat", "boats", "launch", "dinghy", "yacht", "cruiser", "sailing"],
+    "outboard motors": ["johnson", "mercury", "outboard engine", "boat motor"],
+    "ship fittings lights": ["ship's anchor", "ships anchor", "ship anchor", "boat anchor", "kedge anchor", "stockless anchor", "admiralty anchor", "navy anchor", "minesweeper anchor", "cleat", "capstan", "bollard", "davit", "bell", "telegraph", "lantern", "light", "lamp", "fitting", "fittings"],
+    "boats": ["dinghy", "sloop", "yawl", "ketch", "speedboat", "motorboat", "motor yacht", "sailing yacht", "cabin cruiser", "sedan cruiser", "sea skiff", "utility boat", "racing boat", "race boat"],
 
     "lionel": ["lionel"],
     "american flyer": ["flyer", "a.c. gilbert", "gilbert"],
