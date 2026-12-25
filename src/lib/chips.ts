@@ -27,3 +27,11 @@ export function chipHref(base: string, q: { model: string[]; style: string[] }):
   if (q.style.length) p.push(`style=${q.style.map(encodeURIComponent).join(",")}`);
   return p.length ? `${base}?${p.join("&")}` : base;
 }
+
+/** A query string with a model chip added (an old model category's address lands on its chip); chips already chosen stay. */
+export function withModel(query: string, model: string | null): string {
+  if (!model) return query;
+  const p = new URLSearchParams(query);
+  if (!p.get("model")) p.set("model", model);
+  return `?${p.toString().replace(/%2C/gi, ",")}`;
+}
