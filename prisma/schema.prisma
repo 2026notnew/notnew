@@ -156,6 +156,7 @@ model Find {
   expiresAt    DateTime?
   featured     Boolean      @default(false)
   featuredReason String? // one line on why, from the finder's suggestion or staff
+  holdReason   String? // why a submitted find was flagged for a closer look: a spam rule (config/spam-rules.json)
   featuredAt   DateTime? // when it was last featured; the home row is newest first
   autoIngested Boolean      @default(false)
   origin       Origin       @default(HUMAN)
