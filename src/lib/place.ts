@@ -160,6 +160,12 @@ const US_ADDR = /\b([A-Z][A-Za-z.' -]{1,30}),? (AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA
 const AU_ADDR = /\b([A-Z][A-Za-z' -]{1,30}),? (NSW|VIC|QLD|SA|WA|TAS|ACT|NT|Victoria|New South Wales|Queensland) (\d{4})\b/g;
 // Continental "1234 AB Town" (NL), "12345 Town" (DE/FR/IT/ES/FI), "1234 Town" (BE/CH/AT/DK/NO).
 const EU_ADDR = /\b(\d{4} ?[A-Z]{2}|\d{4,5}) ([A-ZÀ-Ý][a-zà-ÿß'-]+(?: [A-ZÀ-Ý][a-zà-ÿß'-]+)?)\b/g;
+// Each country's own shape, so a year isn't read as a post code (2026-12-25: "2021 December" for a Dutch shop, "2026 The Casa" for an Italian one).
+const EU_PC: Record<string, RegExp> = {
+  NL: /^\d{4} ?[A-Z]{2}$/,
+  ...Object.fromEntries(["DE", "FR", "IT", "ES", "FI", "SE"].map((c) => [c, /^\d{5}$/])),
+  ...Object.fromEntries(["BE", "CH", "AT", "DK", "NO"].map((c) => [c, /^\d{4}$/])),
+};
 
 /** The value seen most often; ties go to the first seen. Footers repeat the shop's own address. */
 function mostCommon<T>(xs: T[], key: (x: T) => string): T | null {
@@ -197,10 +203,11 @@ export function placeFromShopPage(html: string, country: string | null): Place |
     const a = mostCommon([...text.matchAll(AU_ADDR)], (m) => m[3]);
     return a ? place({ location: `${a[1].trim()}, ${a[2]}`, postcode: a[3], country }) : null;
   }
-  if (country && ["NL", "DE", "FR", "BE", "CH", "AT", "DK", "NO", "SE", "FI", "IT", "ES"].includes(country)) {
+  const shape = country ? EU_PC[country] : undefined;
+  if (shape) {
     // Only after a house number ("Grotestraat 1, 5142 GB Waalwijk"), so years and prices aren't read as post codes.
     const street = (m: RegExpMatchArray) => /[A-Za-zÀ-ÿ.]\s+\d{1,4}[a-zA-Z]?\s*,?\s*$/.test(text.slice(Math.max(0, m.index! - 40), m.index));
-    const a = mostCommon([...text.matchAll(EU_ADDR)].filter(street), (m) => m[1]);
+    const a = mostCommon([...text.matchAll(EU_ADDR)].filter((m) => shape.test(m[1]) && street(m)),(m) => m[1]);
     return a ? place({ location: a[2], postcode: a[1], country }) : null;
   }
   return null;

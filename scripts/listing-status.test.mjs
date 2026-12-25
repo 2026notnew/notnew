@@ -1307,6 +1307,10 @@ test("place: geocode keys and distance", () => {
 test("place: years and prices aren't post codes", () => {
   assert.equal(placeFromShopPage("<p>Antique Swiss 1890 clock, Vissen Tekeningen 1880</p>", "NL"), null);
   assert.equal(placeFromShopPage("<p>Bredgade 12, 1260 København</p>", "DK").postcode, "1260");
+  assert.equal(placeFromShopPage("<p>Nieuws 14, 2021 December</p>", "NL"), null);
+  assert.equal(placeFromShopPage("<p>Orologi 3 2026 The Casa</p>", "IT"), null);
+  assert.equal(placeFromShopPage("<p>Nieuws 14 2021 December</p><p>Schiedamseweg 5, 3026AB Rotterdam</p>", "NL").postcode, "3026AB");
+  assert.equal(placeFromShopPage("<p>Via Roma 3, 20121 Milano</p>", "IT").postcode, "20121");
 });
 
 import { postcodeOf } from "../src/lib/place.ts";
