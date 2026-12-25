@@ -125,6 +125,15 @@ function toUsd(amount: number, currency: string): number | null {
 }
 
 const CATEGORY_LABELS: Record<string, string> = {};
+// The site's own label paths ("clothing & jewelry > women's > dresses & suits") -> key.
+const TREE_PATHS: Record<string, string> = {};
+
+/** A label path compared loosely: case, accents, curly apostrophes and commas don't count. */
+function pathKey(parts: string[]): string {
+  return parts
+    .map((p) => p.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[\u2018\u2019]/g, "'").replace(/,/g, "").replace(/\s+/g, " ").trim().toLowerCase())
+    .join(" > ");
+}
 
 function chosenCategory(given: string, valid: Set<string>): string | null {
   // Finders send shop breadcrumbs ("Automobilia > Motorsport > Helmets"); the longest listed prefix wins.
@@ -133,6 +142,12 @@ function chosenCategory(given: string, valid: Set<string>): string | null {
   for (let n = parts.length; n >= Math.min(2, parts.length); n--) {
     const label = RULES.labels?.[parts.slice(0, n).join(" > ")];
     if (label && valid.has(label)) return label;
+  }
+  // Then the site's own tree: "Toys & Games > Trains > Lionel" is that category even when
+  // the finder's spelling differs a little; a deeper breadcrumb lands on its nearest node.
+  for (let n = parts.length; n >= Math.min(2, parts.length); n--) {
+    const key = TREE_PATHS[pathKey(parts.slice(0, n))];
+    if (key && valid.has(key)) return key;
   }
   const key = given.toUpperCase().replace(/[^A-Z]+/g, "_").replace(/^_|_$/g, "");
   if (valid.has(key)) return key;
@@ -375,12 +390,16 @@ async function main() {
   const themed = await prisma.category.findMany({ where: { theme: { not: null } }, select: { key: true, theme: true, parentKey: true } });
   const { fingerprint } = await import("../src/lib/sourcing/filters");
   const { SourceSite } = await import("@prisma/client");
-  const categories = await prisma.category.findMany({ select: { key: true, slug: true, label: true } });
+  const categories = await prisma.category.findMany({ select: { key: true, slug: true, label: true, parentKey: true } });
   const validCategories = new Set<string>(categories.map((c) => c.key));
   const validSources = new Set<string>(Object.values(SourceSite));
+  const byKey = new Map(categories.map((c) => [c.key, c]));
   for (const c of categories) {
     CATEGORY_LABELS[c.label.toLowerCase()] = c.key;
     CATEGORY_LABELS[c.slug] = c.key;
+    const labels: string[] = [];
+    for (let at: typeof c | undefined = c; at; at = at.parentKey ? byKey.get(at.parentKey) : undefined) labels.unshift(at.label);
+    TREE_PATHS[pathKey(labels)] = c.key;
   }
 
   if (!existsSync(INBOX)) {

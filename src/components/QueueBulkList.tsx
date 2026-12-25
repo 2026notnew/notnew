@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import type { CategoryOption } from "@/lib/categories";
 import { CategoryPicker } from "@/components/CategoryPicker";
 import { bulkQueue, type BulkAction, type BulkResult } from "@/lib/queue-bulk-actions";
-import type { QueueFilter } from "@/lib/queue-filter";
+import Link from "next/link";
+import { QUEUE_SORTS, type QueueFilter, type QueueSort, type QueueSortKey } from "@/lib/queue-filter";
 import { HoldBadge } from "@/components/HoldBadge";
 import { REJECT_REASONS } from "@/lib/moderation-log";
 
@@ -21,6 +22,8 @@ export type QueueRow = {
   categoryLabel: string;
   country: string | null;
   meta: string; // era, listed ago, photos
+  extra: string; // meta less what has its own column on wide screens (era and listed date stay here)
+  added: string | null; // when it entered the queue
   suggestedFeatured: boolean;
   featuredReason: string | null;
   description: string | null; // the finder's, with its author
@@ -28,6 +31,38 @@ export type QueueRow = {
 };
 
 const VERB: Record<BulkAction, string> = { approve: "Approved", feature: "Featured", reject: "Rejected" };
+
+// One template for the header and every row, so the columns line up.
+const COLS =
+  "xl:grid xl:grid-cols-[1.25rem_2.25rem_minmax(0,1fr)_4.5rem_6rem_8rem_13rem_3.5rem_5.5rem_6.5rem] xl:gap-x-3";
+
+const HEAD: { key: QueueSortKey | null; label: string; className?: string }[] = [
+  { key: null, label: "" },
+  { key: null, label: "" },
+  { key: "title", label: "Title" },
+  { key: "feat", label: "Suggested" },
+  { key: "price", label: "Price" },
+  { key: "source", label: "Source" },
+  { key: "category", label: "Category" },
+  { key: "country", label: "Ctry" },
+  { key: "added", label: "Added" },
+  { key: null, label: "" },
+];
+
+function SortLink({ k, label, sort, href }: { k: QueueSortKey; label: string; sort: QueueSort | null; href: string }) {
+  const on = sort?.by === k;
+  return (
+    <Link
+      href={href}
+      scroll={false}
+      aria-sort={on ? (sort.dir === "asc" ? "ascending" : "descending") : undefined}
+      className={`whitespace-nowrap hover:text-zinc-900 hover:underline dark:hover:text-zinc-100 ${on ? "text-zinc-900 dark:text-zinc-100" : ""}`}
+    >
+      {label}
+      {on ? (sort.dir === "asc" ? " ▲" : " ▼") : ""}
+    </Link>
+  );
+}
 
 /**
  * The queue as a dense list for bulk review. Tick finds (shift-click for a
@@ -40,12 +75,18 @@ export function QueueBulkList({
   matching,
   options,
   favorites,
+  sort,
+  sortHrefs,
+  resetHref,
 }: {
   rows: QueueRow[];
   filter: QueueFilter;
   matching: number; // every waiting find the filter matches, all pages
   options: CategoryOption[];
   favorites: string[];
+  sort: QueueSort | null;
+  sortHrefs: Record<QueueSortKey, string>;
+  resetHref: string; // the same filters in the default order
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -196,6 +237,33 @@ export function QueueBulkList({
         <span className="ml-auto text-xs text-zinc-500">
           {pending ? "Working…" : note ?? "J/K move · X tick · A approve · R reject · F feature · shift-click a range"}
         </span>
+        {/* Narrow screens have no columns: the same sorts as a row of links. */}
+        <div className="flex w-full flex-wrap gap-x-3 gap-y-1 text-xs text-zinc-500 xl:hidden">
+          Sort:
+          {(Object.keys(QUEUE_SORTS) as QueueSortKey[]).map((k) => (
+            <SortLink key={k} k={k} label={QUEUE_SORTS[k].label} sort={sort} href={sortHrefs[k]} />
+          ))}
+          {sort && (
+            <Link href={resetHref} scroll={false} className="hover:underline">
+              Default order
+            </Link>
+          )}
+        </div>
+        <div role="row" className={`hidden w-full items-center px-2 pt-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-500 ${COLS}`}>
+          {HEAD.map((h, i) =>
+            h.key ? (
+              <span key={i} role="columnheader">
+                <SortLink k={h.key} label={h.label} sort={sort} href={sortHrefs[h.key]} />
+              </span>
+            ) : i === HEAD.length - 1 && sort ? (
+              <Link key={i} href={resetHref} scroll={false} className="normal-case tracking-normal hover:underline" title="People's submissions first, then newest, best first">
+                Default order
+              </Link>
+            ) : (
+              <span key={i} />
+            ),
+          )}
+        </div>
       </div>
 
       {visible.length === 0 ? (
@@ -209,7 +277,7 @@ export function QueueBulkList({
               key={r.id}
               data-row={i}
               onClick={() => setCursor(i)}
-              className={`flex items-center gap-3 px-2 py-0.5 text-sm ${
+              className={`flex items-center gap-3 px-2 py-0.5 text-sm ${COLS} xl:items-center ${
                 i === at ? "bg-sky-50 ring-1 ring-inset ring-sky-300 dark:bg-sky-950/40 dark:ring-sky-800" : ""
               } ${selected.has(r.id) ? "bg-green-50 dark:bg-green-950/30" : ""}`}
             >
@@ -237,19 +305,37 @@ export function QueueBulkList({
                   )}
                   {r.hold && <HoldBadge reason={r.hold} />}
                   {r.suggestedFeatured && (
-                    <span className="shrink-0 rounded bg-amber-100 px-1 text-[10px] font-bold uppercase text-amber-900 dark:bg-amber-950 dark:text-amber-200" title={r.featuredReason ?? ""}>
+                    <span className="shrink-0 rounded bg-amber-100 xl:hidden px-1 text-[10px] font-bold uppercase text-amber-900 dark:bg-amber-950 dark:text-amber-200" title={r.featuredReason ?? ""}>
                       Suggested feature
                     </span>
                   )}
                 </div>
-                <p className="truncate text-xs text-zinc-500" title={r.description ?? ""}>
+                <p className="truncate text-xs text-zinc-500 xl:hidden" title={r.description ?? ""}>
                   <strong className="text-zinc-700 dark:text-zinc-300">{r.price ?? "no price"}</strong> · {r.source} · {r.categoryLabel}
                   {r.country && ` · ${r.country}`}
                   {r.meta && ` · ${r.meta}`}
                   {r.description && <span className="italic"> · {r.description}</span>}
                 </p>
+                {(r.extra || r.description) && (
+                  <p className="hidden truncate text-xs text-zinc-500 xl:block" title={r.description ?? ""}>
+                    {r.extra}
+                    {r.extra && r.description && " · "}
+                    {r.description && <span className="italic">{r.description}</span>}
+                  </p>
+                )}
               </div>
-              <CategoryPicker item={`q:${r.id}`} current={r.category} options={options} favorites={favorites} className="hidden shrink-0 lg:flex" />
+              <span className="hidden xl:block">
+                {r.suggestedFeatured && (
+                  <span className="rounded bg-amber-100 px-1 text-[10px] font-bold uppercase text-amber-900 dark:bg-amber-950 dark:text-amber-200" title={r.featuredReason ?? "Suggested feature"}>
+                    ★ Yes
+                  </span>
+                )}
+              </span>
+              <strong className="hidden truncate text-xs text-zinc-700 xl:block dark:text-zinc-300" title={r.price ?? ""}>{r.price ?? "—"}</strong>
+              <span className="hidden truncate text-xs text-zinc-500 xl:block" title={r.source}>{r.source}</span>
+              <CategoryPicker item={`q:${r.id}`} current={r.category} options={options} favorites={favorites} className="hidden shrink-0 lg:flex xl:min-w-0" />
+              <span className="hidden text-xs text-zinc-500 xl:block">{r.country ?? "—"}</span>
+              <span className="hidden truncate text-xs text-zinc-500 xl:block" title="When it entered the queue">{r.added ?? "—"}</span>
               <div className="flex shrink-0 gap-1">
                 <button disabled={pending} onClick={() => run("approve", { ids: [r.id] })} title="Approve (A)" className={`${button} bg-green-600 text-white hover:bg-green-500`}>
                   A

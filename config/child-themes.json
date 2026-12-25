@@ -1,0 +1,594 @@
+{
+  "_about": "Themes for subcategories that had none (category audit 2026-12-17, pruned 2026-12-24). Loaded by scripts/theme-children.ts. Themes are appended after the existing ones, so older themes keep first claim. Inside a parent only the children's own themes compete; from Curiosities every theme does, which is why bare genre and furniture words are left out.",
+  "MUSIC_RECORDS_ELECTRONIC_DANCE": {
+    "theme": "electronic records",
+    "keywords": [
+      "techno",
+      "acid house",
+      "house music",
+      "trance",
+      "drum and bass",
+      "drum n bass",
+      "synth-pop",
+      "synthpop",
+      "italo disco",
+      "disco",
+      "kraftwerk",
+      "warp records",
+      "electronic music"
+    ]
+  },
+  "MUSIC_RECORDS_REGGAE_SKA": {
+    "theme": "reggae records",
+    "keywords": [
+      "reggae",
+      "rocksteady",
+      "dancehall",
+      "studio one",
+      "trojan records",
+      "treasure isle",
+      "lee perry",
+      "bob marley",
+      "king tubby",
+      "ska lp",
+      "ska single",
+      "afrobeat",
+      "fela kuti",
+      "highlife",
+      "bossa nova",
+      "calypso"
+    ]
+  },
+  "MUSIC_RECORDS_ROCK_POP": {
+    "theme": "rock records",
+    "keywords": [
+      "rock lp",
+      "rock album",
+      "rock and roll lp",
+      "punk lp",
+      "punk single",
+      "new wave lp",
+      "prog rock",
+      "psychedelic rock",
+      "beatles lp",
+      "beatles album",
+      "rolling stones lp",
+      "led zeppelin lp",
+      "pink floyd lp",
+      "bowie lp",
+      "hendrix lp",
+      "dylan lp"
+    ]
+  },
+  "MUSIC_RECORDS_JAZZ": {
+    "theme": "jazz records",
+    "keywords": [
+      "jazz lp",
+      "jazz album",
+      "blue note",
+      "prestige records",
+      "riverside records",
+      "impulse records",
+      "verve records",
+      "bebop",
+      "hard bop",
+      "coltrane",
+      "miles davis",
+      "thelonious monk",
+      "mingus",
+      "contemporary records",
+      "savoy records",
+      "bethlehem records",
+      "pacific jazz"
+    ]
+  },
+  "MUSIC_RECORDS_SOUL_FUNK_R_B": {
+    "theme": "soul records",
+    "keywords": [
+      "soul lp",
+      "soul 45",
+      "funk lp",
+      "funk 45",
+      "rhythm and blues",
+      "r&b lp",
+      "motown",
+      "stax",
+      "northern soul",
+      "atlantic records",
+      "chess records",
+      "philly soul",
+      "doo-wop",
+      "doo wop"
+    ]
+  },
+  "BOOKS_PAPER_EPHEMERA": {
+    "theme": "paper ephemera",
+    "keywords": [
+      "trade card",
+      "matchbook",
+      "broadside",
+      "trolley card",
+      "stereoview",
+      "cabinet card",
+      "scrapbook",
+      "ephemera",
+      "autograph",
+      "autographed letter",
+      "signed letter",
+      "manuscript letter"
+    ]
+  },
+  "CARS": {
+    "theme": "classic cars",
+    "keywords": [
+      "roadster",
+      "sedan",
+      "station wagon",
+      "woody wagon",
+      "barn find",
+      "restomod",
+      "land cruiser",
+      "porsche 911",
+      "porsche 356",
+      "model a ford",
+      "ford model a",
+      "model t ford",
+      "ford model t",
+      "land rover series",
+      "jeep cj",
+      "sedan delivery"
+    ]
+  },
+  "PETROLIANA": {
+    "theme": "petroliana",
+    "keywords": [
+      "gas pump",
+      "petrol pump",
+      "oil can",
+      "motor oil",
+      "gasoline",
+      "filling station",
+      "service station",
+      "texaco",
+      "mobiloil",
+      "mobilgas",
+      "gulf oil",
+      "standard oil",
+      "phillips 66",
+      "conoco",
+      "sunoco",
+      "castrol",
+      "shell oil",
+      "shell petrol",
+      "pump globe",
+      "gas globe",
+      "oil rack",
+      "grease can",
+      "petroliana"
+    ]
+  },
+  "PETROLIANA_PUMPS_GLOBES": {
+    "theme": "gas pumps and globes",
+    "keywords": [
+      "gas pump",
+      "petrol pump",
+      "visible pump",
+      "curb pump",
+      "pump globe",
+      "gas globe",
+      "petrol globe",
+      "tokheim",
+      "gilbarco",
+      "bowser pump",
+      "clock face pump",
+      "computer pump"
+    ]
+  },
+  "AUTOMOTIVE_MOTORSPORT": {
+    "theme": "motorsport",
+    "keywords": [
+      "grand prix",
+      "formula one",
+      "formula 1",
+      "race used",
+      "race-used",
+      "race worn",
+      "race-worn",
+      "racing helmet",
+      "le mans",
+      "indy 500",
+      "indianapolis 500",
+      "nascar",
+      "mille miglia",
+      "targa florio",
+      "pit board",
+      "race suit",
+      "racing suit",
+      "sebring",
+      "nurburgring",
+      "can-am"
+    ]
+  },
+  "FURNITURE_DESKS_BUREAUS": {
+    "theme": "desks",
+    "keywords": [
+      "writing desk",
+      "partners desk",
+      "partner's desk",
+      "roll top desk",
+      "rolltop desk",
+      "secretary desk",
+      "secretaire",
+      "davenport desk",
+      "escritoire",
+      "writing table",
+      "school desk",
+      "drafting table",
+      "slant front desk",
+      "bureau desk"
+    ]
+  },
+  "FURNITURE_SEATING_LOUNGE_CHAIRS": {
+    "theme": "lounge chairs",
+    "keywords": [
+      "lounge chair",
+      "easy chair",
+      "club chair",
+      "wingback",
+      "wing chair",
+      "egg chair",
+      "swan chair",
+      "womb chair",
+      "papa bear chair",
+      "bergere",
+      "fauteuil",
+      "slipper chair"
+    ]
+  },
+  "FURNITURE_SEATING_SOFAS_DAYBEDS": {
+    "theme": "sofas and daybeds",
+    "keywords": [
+      "sofa",
+      "settee",
+      "loveseat",
+      "love seat",
+      "daybed",
+      "day bed",
+      "chaise longue",
+      "chesterfield sofa",
+      "divan"
+    ]
+  },
+  "FURNITURE_SEATING": {
+    "theme": "seating",
+    "keywords": [
+      "armchair",
+      "dining chairs",
+      "rocking chair",
+      "side chair",
+      "desk chair",
+      "stool",
+      "bar stools",
+      "ottoman",
+      "footstool"
+    ]
+  },
+  "FURNITURE_TABLES_SIDE_TABLES": {
+    "theme": "side tables",
+    "keywords": [
+      "side table",
+      "end table",
+      "lamp table",
+      "occasional table",
+      "nightstand",
+      "bedside table",
+      "night stand",
+      "wine table",
+      "tripod table",
+      "telephone table"
+    ]
+  },
+  "FURNITURE_TABLES": {
+    "theme": "tables",
+    "keywords": [
+      "dining table",
+      "console table",
+      "coffee table",
+      "gateleg table",
+      "drop leaf table",
+      "card table",
+      "games table",
+      "tilt-top table",
+      "nesting tables"
+    ]
+  },
+  "FURNITURE_STORAGE_SHELVING_WALL_UNITS": {
+    "theme": "shelving",
+    "keywords": [
+      "shelving",
+      "wall unit",
+      "bookshelf",
+      "etagere",
+      "string shelf",
+      "royal system",
+      "wall system",
+      "room divider",
+      "modular shelving"
+    ]
+  },
+  "FURNITURE_STORAGE": {
+    "theme": "storage furniture",
+    "keywords": [
+      "chest of drawers",
+      "dresser",
+      "wardrobe",
+      "armoire",
+      "sideboard",
+      "credenza",
+      "bookcase",
+      "highboy",
+      "lowboy",
+      "tallboy",
+      "chiffonier",
+      "apothecary cabinet",
+      "filing cabinet"
+    ]
+  },
+  "LIGHTING_CEILING_CHANDELIERS": {
+    "theme": "ceiling lights",
+    "keywords": [
+      "chandelier",
+      "pendant light",
+      "ceiling light",
+      "ceiling lamp",
+      "flush mount",
+      "semi flush",
+      "hanging lamp",
+      "hanging light",
+      "plafonnier",
+      "pendant lamp"
+    ]
+  },
+  "LIGHTING_TABLE_DESK_LAMPS": {
+    "theme": "table lamps",
+    "keywords": [
+      "table lamp",
+      "desk lamp",
+      "task lamp",
+      "banker's lamp",
+      "bankers lamp",
+      "boudoir lamp",
+      "tv lamp",
+      "student lamp",
+      "anglepoise",
+      "architect lamp",
+      "bedside lamp",
+      "piano lamp"
+    ]
+  },
+  "ART_PRINTS_JAPANESE_WOODBLOCK": {
+    "theme": "japanese woodblock",
+    "keywords": [
+      "woodblock print",
+      "ukiyo-e",
+      "hiroshige",
+      "hokusai",
+      "kuniyoshi",
+      "kunisada",
+      "yoshitoshi",
+      "utamaro",
+      "kawase hasui",
+      "shin hanga",
+      "shin-hanga",
+      "sosaku hanga",
+      "surimono",
+      "toyokuni"
+    ]
+  },
+  "POSTERS_ADVERTISING_TRAVEL_PLACES": {
+    "theme": "travel posters",
+    "keywords": [
+      "travel poster",
+      "railway poster",
+      "airline poster",
+      "tourism poster",
+      "tourist poster",
+      "resort poster",
+      "winter sports poster",
+      "cruise poster",
+      "see britain by train"
+    ]
+  },
+  "POSTERS_FILM": {
+    "theme": "film posters",
+    "keywords": [
+      "movie poster",
+      "film poster",
+      "one sheet",
+      "one-sheet",
+      "half sheet",
+      "lobby card",
+      "quad poster",
+      "daybill",
+      "locandina",
+      "fotobusta",
+      "affiche cinema",
+      "kinoplakat",
+      "re-release poster",
+      "teaser poster",
+      "movie window card",
+      "film window card"
+    ]
+  },
+  "POSTERS_ROCK": {
+    "theme": "music posters",
+    "keywords": [
+      "concert poster",
+      "gig poster",
+      "tour poster",
+      "fillmore",
+      "avalon ballroom",
+      "family dog",
+      "bill graham",
+      "psychedelic poster",
+      "jazz festival poster",
+      "rock festival poster"
+    ]
+  },
+  "POSTERS_PROPAGANDA_POLITICAL": {
+    "theme": "political posters",
+    "keywords": [
+      "propaganda poster",
+      "war bonds",
+      "war loan",
+      "recruiting poster",
+      "recruitment poster",
+      "campaign poster",
+      "election poster",
+      "soviet poster",
+      "home front poster",
+      "anti-war poster",
+      "political poster",
+      "kriegsanleihe"
+    ]
+  },
+  "POSTERS_ARTS_EXHIBITIONS": {
+    "theme": "exhibition posters",
+    "keywords": [
+      "exhibition poster",
+      "ausstellung",
+      "exposition poster",
+      "museum poster",
+      "gallery poster",
+      "kunsthalle",
+      "biennale",
+      "theatre poster",
+      "theater poster",
+      "opera poster",
+      "ballet poster",
+      "circus poster"
+    ]
+  },
+  "POSTERS_SPORTS": {
+    "theme": "sports posters",
+    "keywords": [
+      "olympic poster",
+      "olympics poster",
+      "world cup poster",
+      "grand prix poster",
+      "tour de france poster",
+      "ski poster",
+      "tennis poster",
+      "golf poster",
+      "boxing poster",
+      "horse racing poster",
+      "regatta poster",
+      "football poster"
+    ]
+  },
+  "MAPS_GLOBES_ANTIQUE_MAPS": {
+    "theme": "engraved maps",
+    "keywords": [
+      "antique map",
+      "engraved map",
+      "county map",
+      "sea chart",
+      "nautical chart",
+      "plan of the city",
+      "bird's eye view",
+      "birds eye view",
+      "blaeu",
+      "ortelius",
+      "mercator",
+      "hondius",
+      "jansson",
+      "colton map",
+      "tallis map",
+      "mitchell map",
+      "carte de",
+      "karte von"
+    ]
+  },
+  "MAPS_GLOBES_GLOBES": {
+    "theme": "globes",
+    "keywords": [
+      "terrestrial globe",
+      "celestial globe",
+      "pocket globe",
+      "table globe",
+      "floor globe",
+      "library globe",
+      "replogle",
+      "cram globe",
+      "armillary",
+      "orrery",
+      "tellurion"
+    ]
+  },
+  "COMICS_DC": {
+    "theme": "dc comics",
+    "keywords": [
+      "dc comics",
+      "detective comics",
+      "action comics",
+      "superman",
+      "batman",
+      "wonder woman",
+      "green lantern",
+      "justice league",
+      "swamp thing",
+      "teen titans",
+      "green arrow",
+      "aquaman",
+      "house of mystery",
+      "house of secrets",
+      "sgt. rock",
+      "jonah hex"
+    ]
+  },
+  "COMICS_GOLDEN_AGE_OTHER_PUBLISHERS": {
+    "theme": "golden age comics",
+    "keywords": [
+      "fawcett comics",
+      "timely comics",
+      "quality comics",
+      "fiction house",
+      "ec comics",
+      "dell comics",
+      "gold key",
+      "harvey comics",
+      "archie comics",
+      "charlton comics",
+      "atlas comics",
+      "golden age comic",
+      "tales from the crypt",
+      "vault of horror",
+      "classics illustrated"
+    ]
+  },
+  "COMICS_MARVEL_FANTASTIC_FOUR": {
+    "theme": "fantastic four",
+    "keywords": [
+      "fantastic four",
+      "doctor doom",
+      "silver surfer",
+      "galactus"
+    ]
+  },
+  "ADVERTISING_TINS_PACKAGING": {
+    "theme": "advertising tins",
+    "keywords": [
+      "tin litho",
+      "advertising tin",
+      "tobacco tin",
+      "coffee tin",
+      "biscuit tin",
+      "tea tin",
+      "spice tin",
+      "store display",
+      "countertop display",
+      "counter display",
+      "display box"
+    ]
+  }
+}

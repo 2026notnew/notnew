@@ -1,0 +1,610 @@
+33 of 33 subcategories get a theme
+
+CARS: 128
+    F [AUTOMOTIVE] 1989 Porsche 911 Turbo "long day at the office... scream." Advertisement in Black Wood Fra
+    F [AUTOMOTIVE] 1988 Porsche 911 Turbo Slant Nose "for every 20 million people..." Advertisement
+    F [AUTOMOTIVE] Porsche 356 C Driver's Manual & Pouch ~ English
+    F [AUTOMOTIVE] 1914 Ford Model T
+    F [AUTOMOTIVE] Porsche 356 C Owners Manual ~ English
+    F [AUTOMOTIVE] 1976 MG MGB Mk IV Roadster
+    F [AUTOMOTIVE] 1954 Porsche 356 1500 Speedster
+    F [AUTOMOTIVE] 1930’s Ford Model A grill light
+    F [AUTOMOTIVE] 1957 Mercedes 300SL Roadster blueprint
+    F [AUTOMOTIVE] 1937 Morgan Three-Wheeler Roadster
+    F [AUTOMOTIVE] 1924 Ford Parts Catalog Ford Model T Calendar Thomaston Connecticut
+    F [AUTOMOTIVE] Antique Ford Model T Wooden Ignition Buzz Coil, c.1908-1927
+    Q [AUTOMOTIVE] 1958 Porsche 356 A 1600 Convertible
+    Q [AUTOMOTIVE] 1963 Porsche 356 SC
+    Q [AUTOMOTIVE] 1965 Porsche 356 Coupe
+    Q [AUTOMOTIVE] 1958 Porsche 356 Coupe
+    Q [AUTOMOTIVE] 1958 Porsche 356 A 1600 Coupe
+    Q [AUTOMOTIVE] 1960 Porsche 356 B T5 Roadster
+    Q [AUTOMOTIVE] 1961 Porsche 356 B Roadster Drauz Super 90
+    Q [AUTOMOTIVE] 1962 Porsche 356 B Super 90 T6 Cabriolet
+    Q [AUTOMOTIVE] 1962 Porsche 356 B 1600 coupe
+    Q [AUTOMOTIVE] 1964 Porsche 356 C 1600 cabriolet with hardtop
+    Q [AUTOMOTIVE] 1959 Porsche 356 A 1600 cabriolet by Reutter
+    Q [AUTOMOTIVE] 1963 Porsche 356 B 1600 Super cabriolet
+    Q [AUTOMOTIVE] 1952 Porsche 356 Pre-A 'Knickscheibe'
+    Q [AUTOMOTIVE] 1957 Porsche 356 A
+    Q [AUTOMOTIVE] 1961 Porsche 356 B T5
+    Q [AUTOMOTIVE] 1960 Porsche 356 B 1600 Super Roadster
+    Q [AUTOMOTIVE] 1961 Porsche 356 B 1600 Roadster
+    Q [AUTOMOTIVE] 1961 Porsche 356 B 1600 Super Roadster
+    Q [AUTOMOTIVE] 1962 Porsche 356 B 1600 Super 90 Coupé
+    Q [AUTOMOTIVE] 1963 Porsche 356 B T6 1600 S
+    Q [AUTOMOTIVE] 1964 Porsche 356 C 1600 S Cabriolet
+    Q [AUTOMOTIVE] 1955 Porsche 356 1500 Speedster
+    Q [AUTOMOTIVE] 1963 Porsche 356 B Super 90 Coupe
+    Q [AUTOMOTIVE] 1954 Porsche 356 1300
+    Q [AUTOMOTIVE] 1961 Porsche 356 B Karmann Hardtop notchback
+    Q [AUTOMOTIVE] 1961 Porsche 356 B
+    Q [AUTOMOTIVE] 1955 Porsche 356 1500 Continental
+    Q [AUTOMOTIVE] 1962 Porsche 356 B 1600 Super 90
+    Q [AUTOMOTIVE] 1955 Porsche 356 1500 Speedster
+    Q [AUTOMOTIVE] 1954 Porsche 356 pre-A 1500
+    Q [AUTOMOTIVE] 1962 Porsche 356 B 1600 Super 90 'Ruby Red'
+    Q [AUTOMOTIVE] 1962 Porsche 356 Super 90
+    Q [AUTOMOTIVE] 1962 Porsche 356 B 1600 T6
+    Q [AUTOMOTIVE] 1957 Porsche 356 A 1600
+    Q [AUTOMOTIVE] 1958 Porsche 356
+    Q [AUTOMOTIVE] 1956 Porsche 356 Super 75
+    Q [AUTOMOTIVE] 1960 Porsche 356 B T5 Cabrio
+    Q [AUTOMOTIVE] 1962 Porsche 356 B T6 Cabriolet by Reutter
+    Q [AUTOMOTIVE] 1962 Porsche 356 B
+    Q [AUTOMOTIVE] 1963 Porsche 356 SC Cabriolet
+    Q [AUTOMOTIVE] 1963 Porsche 356 B 1600 Super Coupe
+    Q [AUTOMOTIVE] 1965 Porsche 356 C
+    Q [AUTOMOTIVE] 1965 Porsche 356 C Sunroof Coupe
+    Q [AUTOMOTIVE] 1953 Porsche 356 Pre-A Split Window Coupe
+    Q [AUTOMOTIVE] 1957 Porsche 356 A Coupe
+    Q [AUTOMOTIVE] 1963 Porsche 356 B Cabriolet
+    Q [AUTOMOTIVE] 1963 Porsche 356 B T6 Coupe
+    Q [AUTOMOTIVE] 1963 Porsche 356 B T6 Coupe by Karmann
+    Q [AUTOMOTIVE] 1964 Porsche 356
+    Q [AUTOMOTIVE] 1964 Porsche 356
+    Q [AUTOMOTIVE] 1955 Porsche 356 Pre-A 1500 coupe
+    Q [AUTOMOTIVE] 1958 Porsche 356 A 1600
+    Q [AUTOMOTIVE] 1963 Porsche 356 B Super 90
+    Q [AUTOMOTIVE] 1963 Porsche 356 B Carrera 2 2000 GS
+    Q [AUTOMOTIVE] 1965 Porsche 356 C 1600 coupe rally car
+    Q [AUTOMOTIVE] 1955 Porsche 356 Pre-A 1500 Speedster
+    Q [AUTOMOTIVE] 1953 Porsche 356 1500 Super
+    Q [AUTOMOTIVE] 1964 Porsche 356 C with electric sunroof
+    Q [AUTOMOTIVE] 1964 Porsche 356 C 1600 Reutter coupe
+    Q [AUTOMOTIVE] 1955 Porsche 356 Pre-A Speedster
+    Q [AUTOMOTIVE] 1959 Porsche 356 A 1600 Super
+    Q [AUTOMOTIVE] 1954 Porsche 356 Pre-A 1500 Super
+    Q [AUTOMOTIVE] 1961 Porsche 356 B Roadster Super 90
+    Q [AUTOMOTIVE] 1957 Porsche 356 Speedster 1600
+    Q [AUTOMOTIVE] 1964 Porsche 356 SC cabriolet
+    Q [AUTOMOTIVE] 1964 Porsche 356 C outlaw
+    Q [AUTOMOTIVE] 1960 Porsche 356 B Roadster
+    Q [AUTOMOTIVE] 1958 Porsche 356 A 1600 T2 Reutter coupe
+    Q [AUTOMOTIVE] 1952 Porsche 356 1500
+    Q [AUTOMOTIVE] 1963 Porsche 356 C sunroof coupe barn find
+    Q [AUTOMOTIVE] 1964 Porsche 356 C 1600
+    Q [AUTOMOTIVE] 1964 Porsche 356 C 1600 SC
+    Q [AUTOMOTIVE] 1963 Porsche 356 Super 75
+    Q [AUTOMOTIVE] 1963 Porsche 356 B T6 1600 S coupe
+    Q [AUTOMOTIVE] 1959 Porsche 356 A 1600 T2
+    Q [AUTOMOTIVE] 1952 Porsche 356
+    Q [AUTOMOTIVE] 1957 Porsche 356 A Carrera GS Speedster
+    Q [AUTOMOTIVE] 1955 Porsche 356 1600 Speedster
+    Q [AUTOMOTIVE] 1956 Porsche 356 A 1600 Reutter coupe
+    Q [AUTOMOTIVE] 1953 Porsche 356 1500 pre-A
+    Q [AUTOMOTIVE] 1964 Porsche 356 C 1600 SC coupe
+    Q [AUTOMOTIVE] 1964 Porsche 356 C 'Mirror 356' by Gustav Troger
+    Q [AUTOMOTIVE] 1963 Porsche 356 B 1600 cabriolet by Reutter
+    Q [AUTOMOTIVE] 1963 Porsche 356 B Carrera 2 2000 GS
+    Q [AUTOMOTIVE] 1961 Porsche 356 B 1600 Roadster
+    Q [AUTOMOTIVE] 1962 Porsche 356 B 1600 Super cabriolet
+    Q [AUTOMOTIVE] 1956 Porsche 356 A Carrera 1500 GS
+    Q [AUTOMOTIVE] 1965 Porsche 356 SC 1600 coupe
+    Q [AUTOMOTIVE] 1962 Porsche 356 B Carrera 2 2000 GS
+    Q [AUTOMOTIVE] 1957 Porsche 356 A 1600
+    Q [AUTOMOTIVE] 1963 Porsche 356 B T6 coupe
+    Q [AUTOMOTIVE] 1956 Porsche 356 A 1600
+    Q [AUTOMOTIVE] 1953 Porsche 356 bent-window coupe
+    Q [AUTOMOTIVE] 1957 Porsche 356 A 1600 Super coupe
+    Q [AUTOMOTIVE] 1950 Porsche 356 1100 split-window coupe
+    Q [AUTOMOTIVE] 1964 Porsche 356 C coupe
+    Q [AUTOMOTIVE] 1959 Porsche 356
+    Q [AUTOMOTIVE] 1955 Porsche 356 pre-A Speedster (Emory Outlaw)
+    Q [AUTOMOTIVE] 1963 Porsche 356 B T6 1600 Super
+    Q [AUTOMOTIVE] 1952 Porsche 356 1500 Super
+    Q [AUTOMOTIVE] 1959 Porsche 356 A Convertible D racer
+    Q [AUTOMOTIVE] 1958 Porsche 356 A 1600 Speedster
+    Q [AUTOMOTIVE] 1958 Porsche 356 A 1600
+    Q [AUTOMOTIVE] 1965 Porsche 356 C Karmann coupe
+    Q [AUTOMOTIVE] 1962 Porsche 356 B Super 90 coupe
+    Q [AUTOMOTIVE] 1964 Porsche 356 C 1600 SC
+    Q [AUTOMOTIVE] 1965 Porsche 356 SC
+    Q [AUTOMOTIVE] 1962 Porsche 356 B 1600 Super 90
+    Q [AUTOMOTIVE] 1953 Porsche 356 Pre-A 1500 S 'Knickscheibe'
+    Q [AUTOMOTIVE] 1960 Porsche 356 B Super 90 coupe
+    Q [AUTOMOTIVE] 1960 Porsche 356
+    Q [AUTOMOTIVE] 1960 Porsche 356 Super 90
+    Q [AUTOMOTIVE] 1962 Porsche 356 Super 75
+    Q [AUTOMOTIVE] 1957 Porsche 356 Coupe
+    Q [AUTOMOTIVE] 1964 Porsche 356 Super 75
+    Q [AUTOMOTIVE] 1960 Porsche 356 Super 90
+
+LIGHTING_TABLE_DESK_LAMPS: 123
+    F [LIGHTING] Patinated brass table lamp by Notini
+    F [LIGHTING] Bing & Grondahl Copenhagen Danish Table Lamp Porcelain Vintage Scandinavian Lighting
+    F [LIGHTING] Vintage Italian Atomic Space Age Chrome Table Lamp
+    F [LIGHTING] Giovanni Gorgoni 'Buonanotte' Table Lamp for Stilnovo
+    F [LIGHTING] Gerald Thurston for Lightolier Brass Star Table Lamp, c. 1950s
+    F [LIGHTING] 1950s TV Lamp
+    F [LIGHTING] Mid-Century Pink Glass Table Lamp
+    F [LIGHTING] Large Marcello Fantoni for Raymor Ceramic Table Lamp, Orange and Gray, 1960s
+    F [LIGHTING] Vintage Chinese Boat TV Lamp
+    F [LIGHTING] Mid-Century Atomic Table Lamp with Red Spaghetti Fiberglass Shade
+    F [LIGHTING] Aldo Londi Bitossi Ceramic Table Lamp, Patchwork Glaze, 1960s
+    F [LIGHTING] Gerald Thurston for Lightolier Desk or Table Lamp, Complete and Original
+    F [LIGHTING] Vintage Harvey Guzzini Chrome and Travertine Arc Table Lamp
+    F [LIGHTING] 1960s Solid Teak Table Lamp | 2 Available | Turned MCM Large Lamps, Toronto
+    F [LIGHTING] Danish Orange Hooped Glass Table Lamp Atomic Era 1960s 1970s Retro Vintage
+    F [LIGHTING] Mid Century Modern Modeline Walnut Blue Stained Glass Table Lamp
+    F [LIGHTING] Soholm Danish Ceramic Current Blue Table Lamp Scandi EM
+    F [LIGHTING] Vintage driftwood table lamp, late 20th century
+    F [LIGHTING] Archaistic bronze bell table lamp
+    F [LIGHTING] Modeline Attributed Vintage Mid Century Modern Walnut and Brass Table Lamp c. 1960s
+    F [LIGHTING] Tikal Table Lamp by Pier Giuseppe Ramella for Arteluce, Italy, 1980's
+    F [LIGHTING] Mid Century Orange Hooped Wood Table Lamp with Original Vintage Danish Lampshade 1970s
+    F [LIGHTING] Giovanni Battista e Giampiero Bassi for Studio Luce ‘Cactus’ Table Lamp
+    F [LIGHTING] Robert Sonneman Modernist Frosted Glass Desk Lamp for George Kovacs
+    F [LIGHTING] Mid-Century Yellow Cylinder Desk Lamp with Twin Sockets
+    F [LIGHTING] MCM Z-Form Fiberglass Table Lamp by Majestic
+    F [LIGHTING] 1910's Curtiss JN-4 Jenny WWI OX-5 Engine Piston Aviator Desk Lamp
+    F [LIGHTING] 1950s Pink Glass Table Lamp
+    F [LIGHTING] Mid Century Empoli Italian Teal Blue Turquoise Hooped Glass Table Lamp
+    F [LIGHTING] 1950s Boudoir Lamp
+    F [LIGHTING] Rembrandt Teal and Gold Hourglass Shaped Mid-Century Table Lamp
+    F [LIGHTING] Sculptural Spaghetti Lucite Table Lamp with Super Goop Globes and Starburst Spotlights
+    F [LIGHTING] 1950s Table Lamp
+    F [LIGHTING] Large Turquoise Mid Century Chinese Cloisonne Copper Table Lamp
+    F [LIGHTING] Soholm Danish Teal Olive Green Table Lamp Turquoise Ceramic Bedside Light 1960s 1203
+    F [LIGHTING] Mid Century Sejer Pottery Danish Blue Ceramic Table Lamp
+    F [LIGHTING] 1950s English hardwood table lamp base
+    F [LIGHTING] Bitossi Rimini Blue Pottery Table Lamp Ceramic 1960s 1970s Turquoise
+    F [LIGHTING] Rosenthal Studio-Line Vintage Table Lamp with Original Autumn Leaf Shade
+    F [LIGHTING] Large Mid-Century Modern Teak And Ceramic Table Lamp
+    F [LIGHTING] Danish Modern Solid Teak Table Lamp with Steel Band and Original Shade
+    F [LIGHTING] Soholm Pottery Blue Amber Danish Table Lamp Vintage 1960s Retro 940
+    F [LIGHTING] Raymor Table Lamp, Unglazed Terracotta Honeycomb Texture, Italy 1960s
+    F [LIGHTING] Patinated brass table lamp, Uppsala
+    F [LIGHTING] 1950s Atomic Table Lamp with Fiberglass Shade & Tripod Base
+    F [LIGHTING] Swedish Metallic Green Ball Table Lamp 1970s Retro Light Atomic Era Frandsen
+    F [LIGHTING] Hans-Agne Jakobsson B140 table lamp
+    F [LIGHTING] Vintage MCM Marbro Grey & Silver Glass Table Lamp
+    F [LIGHTING] 1950s Loholt Table Lamp
+    F [LIGHTING] Mid Century Italian Alabaster 'La Flamma' Table Lamp Base by Maurizio Tempestini
+    F [LIGHTING] LARGE Orrefors Ruby Red Swedish Crystal Glass 1960s Lyfa Table Lamp Carl Fagerlund Design
+    F [LIGHTING] Raymor Italian Orange Ceramic Table Lamp with Sgraffito
+    F [LIGHTING] Mid Century Soholm Pottery Blue Green Danish Table Lamp 1960s Retro Scandinavian 1036
+    F [LIGHTING] Mid Century Kabaka Pottery Striped Green Ceramic Table Lamp Retro
+    Q [LIGHTING] Danish ceramic table lamp
+    Q [LIGHTING] Luxo mid-century desk lamp
+    Q [LIGHTING] 1950s Heifetz hairpin table lamp
+    Q [LIGHTING] 1970s pottery and bamboo table lamp with original shade
+    Q [LIGHTING] Einar Johansen for Søholm stoneware table lamp
+    Q [LIGHTING] Knabstrup Danish ceramic table lamp
+    Q [LIGHTING] Alvar Aalto 'A704' table lamp in leather
+    Q [LIGHTING] Mid-century Murano glass table lamp
+    Q [LIGHTING] Mid-Century Dutch Desk Lamp
+    Q [LIGHTING] Michael Bang for Holmegaard 'Roma' table lamp
+    Q [LIGHTING] Mid-Century ceramic table lamp
+    Q [LIGHTING] Herda Space Age Mushroom Table Lamp
+    Q [LIGHTING] Space age yellow table lamp, France 1960s
+    Q [LIGHTING] Space Age Table Lamp by Space Age Products, ABS & Chrome, Italy, 1970s
+    Q [LIGHTING] Space Age Table Lamp, Glass & Steel, Italy, 1970s
+    Q [LIGHTING] Design Line 'Stemlite' tulip table lamp
+    Q [LIGHTING] 1950s Loroman wire mesh desk lamp
+    Q [LIGHTING] Holmegaard glass table lamp, Denmark
+    Q [LIGHTING] 1970s Italian Balanced-Arm Table Lamp
+    Q [LIGHTING] Gerald Thurston "Fin" Porcelain Table Lamp by Lightolier
+    Q [LIGHTING] Gerald Thurston Walnut and Brass Tripod Table Lamp for Lightolier, USA, 1950s
+    Q [LIGHTING] Space Age Table Lamp by Motoko Ishii
+    Q [LIGHTING] Lightolier atomic flying saucer table lamp
+    Q [LIGHTING] Richard Essig, Germany 1970s Blown Glass & Chrome Table Lamp
+    Q [LIGHTING] 1960s Italian Ceramic Table Lamp
+    Q [LIGHTING] 1970s Stacked Lucite Skyscraper Table Lamp
+    Q [LIGHTING] Claudio Salocchi 'Tulpa' table lamp for Lumenform
+    Q [LIGHTING] Michael Bang Backgammon table lamp for Holmegaard
+    Q [LIGHTING] 1970s Danish Glazed Ceramic Table Lamp
+    Q [LIGHTING] 1950s Swedish atomic table lamp
+    Q [LIGHTING] Marcello Fantoni 1950s Table Lamp, hand-painted figural dancers, signed
+    Q [LIGHTING] Gerald Thurston for Nessen walnut and steel desk lamp
+    Q [LIGHTING] Laurel brass task lamp
+    Q [LIGHTING] 1960s Fog & Mørup space age UFO table lamp
+    Q [LIGHTING] Early Isamu Noguchi Akari 3X table lamp
+    Q [LIGHTING] Mid-century blackwood tall table lamp
+    Q [LIGHTING] J.T. Kalmar chrome three-column table lamp
+    Q [LIGHTING] Holmegaard white glass table lamp
+    Q [LIGHTING] Vintage cube cork and glass table lamp
+    Q [LIGHTING] Mid-century brown lava glaze ceramic table lamp
+    Q [LIGHTING] Monti 'Luna' fiberglass table lamp for Candle
+    Q [LIGHTING] Mid-century chrome mushroom table lamp
+    Q [LIGHTING] Sculptural Blooming Flower Walnut and Brass Table Lamp, c. 1960s
+    Q [LIGHTING] Jet Age Walnut and Brass 3 Glass Shade Table Lamp, c. 1960s
+    Q [LIGHTING] Jo Hammerborg Lento Table Lamp in Solid Brass, Fog & Morup, 1960s
+    Q [LIGHTING] 1970s Italian space-age table lamp
+    Q [LIGHTING] 1970s Harvey Guzzini Baobab Table Lamp
+    Q [LIGHTING] 1950s Carl Auböck table lamp
+    Q [LIGHTING] 1960s Ceramic Table Lamp with Teak Base
+    Q [LIGHTING] 1960s–70s Italian Space-Age Table Lamp
+    Q [LIGHTING] 1970s Space-Age Mushroom Table Lamp
+    Q [LIGHTING] 1970s Nanbu NA-718 Pill Desk Lamp
+    Q [LIGHTING] 1970s Italian Opaline Glass and Chrome Table Lamp
+    Q [LIGHTING] 1970s French Twisted Bamboo and Rattan Table Lamp
+    Q [LIGHTING] 1970s Italian Opaline Globe Table Lamp
+    Q [LIGHTING] 1970s Italian Wood and Brass Table Lamp
+    Q [LIGHTING] Aldo Londi for Bitossi Ceramic Table Lamp
+    Q [LIGHTING] 1980s Marbled Column Table Lamp
+    Q [LIGHTING] Mid-Century Tropical Table Lamp
+    Q [LIGHTING] Mid-Century Ceramic Horse Head TV Lamp
+    Q [LIGHTING] Italian desk lamp attributed to Pierre Chareau
+    Q [LIGHTING] Smoky Amethyst Murano Glass Table Lamp, 1970s
+    Q [LIGHTING] Mid Century Modern Abstract Glazed Ceramic Table Lamp with Brass Base, c.1950s
+    Q [LIGHTING] Mid-Century Blue Glass Demijohn Table Lamp
+    Q [LIGHTING] Mid-century French Murano tented table lamp
+    Q [LIGHTING] Vintage Italian space-age chrome table lamp
+    Q [LIGHTING] Paul Mayen Attributed 1970s Marble Base Mushroom Table Lamp
+    Q [LIGHTING] Poul Henningsen PH 80 table lamp, Louis Poulsen
+    Q [LIGHTING] 1960s Fog & Mørup UFO Table Lamp
+
+LIGHTING_CEILING_CHANDELIERS: 65
+    F [LIGHTING] Original C. 1890's Historically Important Museum Quality Adler & Sullivan Chicago Stock Ex
+    F [LIGHTING] 1950s Large Black Eastern Bloc Enamel Pendant Lamp
+    F [LIGHTING] Mid-Century Brass Sputnik-Style Chandelier with Fluted Arms c 1960
+    F [LIGHTING] 1950s Hungarian Vitreous Enamel Industrial Pendant Light
+    F [LIGHTING] Edward Hald for Orrefors 1930s Chandelier in Satin Glass
+    F [LIGHTING] Somplex 1970's Vintage Lucite Pendant Light
+    F [LIGHTING] Vega Hourglass Pendant Light, Jo Hammerborg for Fog & Morup, 1960s
+    F [LIGHTING] 1950s Industrial Cage Pendant Light – Killark U.S. Navy
+    F [LIGHTING] Mid Century Mazzega Murano Glass Chandelier
+    F [LIGHTING] Mid-century tiered glass chandelier, 114 cm
+    F [LIGHTING] Large 1960s Sergio Mazza 'Sigma' Wall or Ceiling Light for Artemide
+    F [LIGHTING] Space Age Atomium Chandelier by Cosack, 1970s Germany
+    F [LIGHTING] Flemish Silver-Plated Bronze Six-Light Chandelier, Early 20th Century
+    F [LIGHTING] 1950s Grey Enamel Thorlux Industrial Pendant Light
+    F [LIGHTING] Gaetano Sciolari for Lightolier Mid Century Chandelier
+    F [LIGHTING] Mid Century Modern Danish Modern Bright Blue Lightolier Hanging Ceiling Light Fixture Pend
+    F [LIGHTING] Small Mid Century Black Enamel Industrial Hanging Lamp by Benjamin Electric
+    F [LIGHTING] 1970s Mid Century Modern Danish Pendant Lamp Lars Schioler Butterfly for Hoyrup Denmark
+    F [LIGHTING] Antique Neo-Gothic Church Chandelier, featuring elaborate Gothic Revival ornamentation. (V
+    F [LIGHTING] Danish Solid Copper Industrial 1960s Pendant Lamp Ceiling Light Scandinavian Retro
+    F [LIGHTING] Vintage German Space Age 8-Light Chrome & Brass Chandelier – 1970s
+    F [LIGHTING] Vintage Opaline Pendant Light – 1950s Elektrosvit Czech Lighting
+    F [LIGHTING] Large 1950s Opaline Glass Pendant Light
+    F [LIGHTING] Extra Large Antique Moonstone Glass Doriclite Pendant Light, Attributed to GEC
+    F [LIGHTING] 1950s Chrome UFO Pendant Light by Josef Hůrka for Napako
+    F [LIGHTING] 1950s Walsall Flameproof Industrial Hanging Lamp
+    F [LIGHTING] Antique Jefferson Moonstone Glass Plafonnier with Fleur-de-Lis Ring
+    F [LIGHTING] Antique Moonstone Glass Semi-Flush Ceiling Light with Bronze Strapwork, attributed to GEC
+    F [LIGHTING] 1950s Enamel Green Pendant Light by Heyes
+    F [LIGHTING] Vintage MESKO Industrial Dome Pendant Light Poland c 1950
+    F [LIGHTING] Pair of Fantastic mid century modern chrome and oak hanging swag orb pendant chandelier
+    F [LIGHTING] 1950s Mid Century Semi Flush Mount Light
+    F [LIGHTING] Brass and Glass Bubble Bohemian Chandelier
+    F [LIGHTING] Mid Century Danish Swedish Amber Glass Teak Pendant Ceiling Lamp Scandinavian Light
+    F [LIGHTING] Late 19th-Century French Gilt Tole Six-Light Chandelier, Circa 1870
+    F [LIGHTING] Gothic Revival Polychrome Wrought Iron Theater Ring Chandelier
+    F [LIGHTING] Mid-Century Icon: Vintage "Rhythmik" Pendant Lamp
+    F [LIGHTING] Large Antique Satin "Acorn" Flush Mount with Spiral Optic & Decorative Brass
+    F [LIGHTING] Vintage Orange Danish Atomic Era Ball Pendant Lamp 1960s 1970s Retro Ceiling Light
+    F [LIGHTING] Monumental Antique Prismatic Glass Plafonnier in Silvered Rose Garland Ring, Attributed to
+    Q [LIGHTING] 1950s Eastern Bloc black enamel pendant light
+    Q [LIGHTING] Elektrosvit black enamel factory ceiling light
+    Q [LIGHTING] J.T. Kalmar 'Granada' ice glass cascade chandelier
+    Q [LIGHTING] 1960s four-arm chrome chandelier
+    Q [LIGHTING] Barovier & Toso Murano glass chandelier
+    Q [LIGHTING] Vintage chrome Sputnik chandelier, 24 lights
+    Q [LIGHTING] 1960s RAAK 'Maxi-Light Bulb' ceiling light
+    Q [LIGHTING] Danish Space Age Ball Pendant Light, Glossy Red, 1960s
+    Q [LIGHTING] c.1971 Motoko Ishii 'Sputnik' chandelier for Staff
+    Q [LIGHTING] 1960s-70s yellow birdcage chandelier
+    Q [LIGHTING] 1962 Studio BBPR '2045/p' ceiling light for Arteluce
+    Q [LIGHTING] Brutalist six-arm brass and smoked glass chandelier
+    Q [LIGHTING] Jo Hammerborg Ultra Copper Pendant Light, Fog & Morup
+    Q [LIGHTING] 1970s Italian Space-Age Opaline Ceiling Light
+    Q [LIGHTING] Mid-Century Three-Arm Brass Chandelier
+    Q [LIGHTING] 1970s Danish Enamel Pendant Lamp
+    Q [LIGHTING] Barovier & Toso Crystal Glass Flush Mount
+    Q [LIGHTING] Gaetano Sciolari chandelier for Lightolier
+    Q [LIGHTING] Mid-century brutalist chandelier
+    Q [LIGHTING] Mazzega Murano glass chandelier
+    Q [LIGHTING] Vistosi-style smoked glass disc chandelier by Troy
+    Q [LIGHTING] Gaetano Sciolari nine-light ice cube chandelier
+    Q [LIGHTING] Mariyo Yagi 'Garbo' nylon chandelier for Sirrah
+    Q [LIGHTING] 1960s Hans-Agne Jakobsson brass and glass chandelier
+    Q [LIGHTING] 1960s Rattan Orb Hanging Lamp
+
+MAPS_GLOBES_ANTIQUE_MAPS: 56
+    F [CURIOSITIES] Mercator, America sive India Nova, Amsterdam 1613
+    F [MAPS_GLOBES] Plan of the City of New York—McComb map w/ Franks directory booklet 1789 (1851)
+    F [MAPS_GLOBES] A Plan of the City of Glocester—Gloucester—early canals—Hall & Pinnell 1796 map
+    F [MAPS_GLOBES] Zwolle – Joan Blaeu, 1649-1652
+    F [MAPS_GLOBES] Azië – Jodocus Hondius, 1630-1631
+    F [MAPS_GLOBES] Neue und richtige Karte von dem Stillen Meere oder Mar Del Sur (
+    F [MAPS_GLOBES] Surria Vernacule Surrey. Decorative county map by Blaeu after John Speed 1647
+    F [MAPS_GLOBES] (Ireland) Karte Von Ireland Nach Jefferys..
+    F [BOOKS_PAPER -> MAPS_GLOBES] Holland – Willem Jansz. Blaeu, 1604-1607
+    Q [MAPS_GLOBES] Doboy Sound & Sapelo Island lighthouse, Georgia—Blunt nautical chart 1850 map
+    Q [MAPS_GLOBES] Antique Chester County Map, English, Cheshire, Framed Cartography, Georgian
+    Q [MAPS_GLOBES] Gamble, W.H. "County Map of Minnesota"
+    Q [MAPS_GLOBES] Carte Marine de la Mer Caspiene, antique sea chart of the Caspian Sea
+    Q [MAPS_GLOBES] Blaeu, Willem  “Lotharingia Ducatus; vulgo Lorraine.”  [Lorraine, France]
+    Q [MAPS_GLOBES] Leicestrensis Comitatus… Leicestershire/Rutland county map—Jansson—Latin c1650
+    Q [MAPS_GLOBES] Hartforde Shire—Hertfordshire miniature county map—Pieter van den Keere c1650
+    Q [MAPS_GLOBES] Otley, J. W.  “A New County Map of the State of Pennsylvania..."
+    Q [MAPS_GLOBES] Bellin, Jacques Nicholas "Carte de la Virginie et du Maryland, ou De Chesapeack et Pays Vo
+    Q [MAPS_GLOBES] Mitchell, S. Augustus  “County Map of the States of Georgia and Alabama” 1880
+    Q [MAPS_GLOBES] Hertford Shire—Hertfordshire county map with Salisbury arms. Simpson c1746
+    Q [MAPS_GLOBES] Newburyport Harbour, Merrimack River & Plum Island MA—Blunt sea chart 1850 map
+    Q [MAPS_GLOBES] Hartfordia Comitatus—Hertfordshire miniature county map—P. van den Keere 1617
+    Q [MAPS_GLOBES] Antique County Map of Somerset, English, Framed Cartography, Regency, Circa 1830
+    Q [MAPS_GLOBES] Tybee Bay & Savannah River, Georgia. Fort Pulaski—Blunt nautical chart 1850 map
+    Q [MAPS_GLOBES] Leicestershire county map by Richard Blome, with its hundreds 1673
+    Q [MAPS_GLOBES] Suffolk antique hand-coloured county map by Thomas Moule c1842–57
+    Q [MAPS_GLOBES] A Mapp of Rutland with its Hundreds—Rutland county map by Richard Blome c1716
+    Q [MAPS_GLOBES] Henry Hondius, Indiae quae Orientalis dicitur et Insulae adjacentes, Map of the East Indie
+    Q [MAPS_GLOBES] Carte de l'Oceanie ou Cinquieme Partie du Monde (Maire, 1835)
+    Q [MAPS_GLOBES] "Rutland Shire" by Hermann Moll — antique uncoloured county map—Roman coins 1724
+    Q [MAPS_GLOBES] “Hereford Shire” by Hermann Moll—Herefordshire county map—Roman coins c1728
+    Q [MAPS_GLOBES] Antique Map of Ireland, French, Framed Cartography, Eire, Georgian, Circa 1780
+    Q [MAPS_GLOBES] Antique Wiltshire County Map, Dutch, Framed Cartography, Latin, Blaeu, C.1650
+    Q [MAPS_GLOBES] Antique County Map, Surrey, English, Framed Lithograph, Cartography, Victorian
+    Q [MAPS_GLOBES] Antique County Map of Lancashire, English, Framed Cartography, Moule, Victorian
+    Q [MAPS_GLOBES] Antique County Map, Cheshire, English, Framed Cartography, Robert Morden, 18th.C
+    Q [MAPS_GLOBES] Shropshire antique county map by Thomas Moule 1837 old plan chart
+    Q [MAPS_GLOBES] Vintage County Map of Cheshire, English, After John Cary, Cartography Interest
+    Q [MAPS_GLOBES] Suffolk, Drawn from late Surveys—Suffolk county map by Emanuel Bowen 1759
+    Q [MAPS_GLOBES] A Mapp of Leicester Shire—Leicestershire county map by Richard Blome c1730
+    Q [MAPS_GLOBES] Huntingdonshire pictorial county map—Reuben Ramble—Godmanchester—St. Ives c1844
+    Q [MAPS_GLOBES] Rutlandshire pictorial county map—Reuben Ramble—pastoral scenes c1844
+    Q [MAPS_GLOBES] NOTTINGHAMSHIRE county map by ROBERT MORDEN from Camden's Britannia 1753
+    Q [MAPS_GLOBES] Suffolk county map by Richard Blome, with the arms of Lord Cornwallis c1730
+    Q [MAPS_GLOBES] Delaware Bay, Cape May NJ & Cape Henlopen DE—Blunt nautical sea chart 1850 map
+    Q [MAPS_GLOBES] Rutlande Shire—Rutlandshire miniature county map—Pieter van den Keere c1650
+    Q [MAPS_GLOBES] Antique County Map, Cambridgeshire, English, Framed Cartography, Robert Morden
+    Q [MAPS_GLOBES] Warwick Shire Divided into its Hundreds—Warwickshire county map by Bowen 1760
+    Q [MAPS_GLOBES] Bedford Shire—Bedfordshire miniature county map—Pieter van den Keere c1650
+    Q [MAPS_GLOBES] Antique Map of Asia, French, Framed, Atlas, Continental Cartography, Georgian
+    Q [MAPS_GLOBES] Antique Map of Breconshire, English, Framed, John Speed, Dual Sided, Circa 1627
+    Q [MAPS_GLOBES] Surrey—Pigot's county map with a vignette of St Saviour's, Southwark 1839
+    Q [MAPS_GLOBES] Hartforde Shire—Hertfordshire miniature county map—Pieter van den Keere 1632
+    Q [MAPS_GLOBES] Isles of Shoals—NH/Maine—Smuttynose–Star–White Islands—Blunt sea chart 1850 map
+    Q [MAPS_GLOBES] Antique County Map, Rutlandshire, Framed Atlas Cartography, John Cary, Georgian
+    Q [MAPS_GLOBES] Vintage County Map, Middlesex, English, Framed 16th Century Print, John Norden
+
+POSTERS_PROPAGANDA_POLITICAL: 31
+    F [POSTERS] Gee!! I Wish I Were a Man, I'd Join the Navy (original WWI Navy recruiting poster)
+    F [POSTERS] Kennedy Johnson, Leadership for the 60's campaign poster
+    F [POSTERS] 1918 Original Canadian WWI Propaganda Poster - Help Canada Secure Business in Foreign Mark
+    F [POSTERS] Riches of the Earth for the Benefit of the People, Soviet propaganda poster
+    Q [POSTERS] 1943 Carry On! Buy War Bonds by Joseph Raskin Abbott Laboratories WWII
+    Q [POSTERS] 1944 For Liberty and Peace on Earth Give War Bonds WWII Christmas Lyman Simpson Largest
+    Q [POSTERS] 1943 If You Can’t Go Across Come Across Buy War Bonds Ernest Fiene Abbott Labs
+    Q [POSTERS] Be A US Marine, WWI Recruiting Poster by James Montgomery Flagg (1917-1918)
+    Q [POSTERS] 1944 We Bought Extra War Bonds 4th War Loan An Official War Message
+    Q [POSTERS] 1943 Doing All You Can Brother? Buy War Bonds Robert Sloan WWII
+    Q [POSTERS] 1943 And WE Talk About Sacrifice Buy War Bonds Poster R. Couillard WWII Large
+    Q [POSTERS] 1945 85 Million Americans Hold War Bonds US Treasury WWII
+    Q [POSTERS] 1943 Fresh Food Vital For Victory War Bonds Market Garden Farmers WWII
+    Q [POSTERS] 1944 Stick With Me To The Finish Keep Buying War Bonds 6th War Loan Roy Martin WWI
+    Q [POSTERS] 1944 Fire Away! In Memory of USS Dorado 5th War Loan Georges Schreiber WWII
+    Q [POSTERS] 1945 Dig Down Deep! Buy twice as many Bonds Mighty 7th War Loan Kanelous WWII
+    Q [POSTERS] 1943 Speed The Day With War Bonds by Joseph Hirsch Abbott Laboratories WWII
+    Q [POSTERS] 1942 Don’t Let That Shadow Touch Them War Bonds Full Size Beall Smith WW2
+    Q [POSTERS] 1942 She's Ready, Too Buy War Bonds WWII Homefront
+    Q [POSTERS] 1918 Original French WWI War Bonds Poster, 4e Emprunt de la Defense Nationale (Drummer Boy
+    Q [POSTERS] ATTACK ATTACK ATTACK - BUY WAR BONDS
+    Q [POSTERS] French Air Force Bombers propaganda poster by Albert Brenet, France
+    Q [POSTERS] TILL WE MEET AGAIN - BUY WAR BONDS
+    Q [POSTERS] 1953 Italian Political Poster "Per la salvezza della patria... Vota Liberale" (For the sal
+    Q [POSTERS] 1916 French World War One Propaganda Poster, Pour Le Dernier Quart d'Heure.., Banque Natio
+    Q [POSTERS] Let's All Fight - Buy War Bonds - Medium
+    Q [POSTERS] Next! Japan 6th War Loan - Medium
+    Q [POSTERS] Buy Now for the Bigger 7th. War Loan - Small
+    Q [POSTERS] 1942 Think of Tomorrow Buy War Bonds Today by Ardis Hughes WWII
+    Q [POSTERS] FOR VICTORY...PUT AT LEAST 10% OF EVERY PAY INTO WAR BONDS!
+    Q [POSTERS] 1942 Let's Fly This Flag Everybody At Least 10% In War Bonds Minuteman
+
+POSTERS_ARTS_EXHIBITIONS: 30
+    F [POSTERS] 1914 Original Italian Opera Poster - La Strage degli Innocenti (1900) - Franz Laskoff - fr
+    F [POSTERS] 1914 Original Italian Opera Poster - Compagnia d'Opere Comiche e d'Operette Diretta Dal Ca
+    F [POSTERS] JIM DINE - HANDS - STÄDTISCHE KUNSTHALLE DÜSSELDORF - Hand Signed By The Artist
+    F [POSTERS] 1914 Original Italian Opera Poster - Giovanni Gallurese, Musica di Italo Montemezzi (1905)
+    Q [POSTERS] 1988 Polish Theater poster, The Idiot and Others, Andrzej Pagowski
+    Q [POSTERS] la Biennale
+    Q [POSTERS] 1986 Polish Theater poster, Dwa Teatry (Two Theatres) - Pluta Władysław
+    Q [POSTERS] 1988 Original Canadian Theatre Poster, La Maison Québécoise du Théâtre pour l'Enfance et l
+    Q [POSTERS] 1980 Original Polish Theater Poster, Haydn Aptekarz (The Apothecary)
+    Q [POSTERS] 1881 J. Weiner German Circus Poster (Light pink) - 'Circus O. Carré,' 'Kaiser Titus' (pair
+    Q [POSTERS] 1992 Original French Theatre Poster, Un Grand Meaulnes
+    Q [POSTERS] 1985 Polish Theatre Poster - Swietoszek (Tartuffe by Molière), Jerry Kostka
+    Q [POSTERS] 1970 Polish Theater poster - Maz I Zona at Teatr Maly (Husband and Wife by Aleksander Fred
+    Q [POSTERS] 1910 French Opera Poster - "La Glu", Théâtre de l'Opéra de Nice
+    Q [POSTERS] 1972 Polish Theater Poster, Witkacy - Tomaszewski
+    Q [POSTERS] 1978 Polish Theatre poster - Krawiec (The Tailor by Skawomir Mrozek) - Przybyszewski & Mal
+    Q [POSTERS] 1985 Polish Theater poster, Hamlet, Andrzej Pagowski
+    Q [POSTERS] 1988 Polish Theater poster, Kabaret Kici Koci
+    Q [POSTERS] 1990 Original Polish Theatre Poster, Pieszo (On Foot) - Mieczysław Górowski
+    Q [POSTERS] JIM DINE - THE RED BANDANA - STAATL. KUNSTHALLE BADEN-BADEN - Hand Signed By The Artist
+    Q [POSTERS] 1986 Polish Theater Poster, Edward II by Christopher Marlowe at Teatr Nowy - Henryk Tomasz
+    Q [POSTERS] 1975 Polish Circus poster, CYRK (Trapeze Acrobat) - Janowski
+    Q [POSTERS] 1881 Gerrit Jan Thieme German Circus Poster (Green) - 'Circus O. Carré' (pair)
+    Q [POSTERS] 1991 Polish Theatre Poster - The Wizard of Oz (Gorowski)
+    Q [POSTERS] 1980 Original Vintage Polish Cyrk (Circus) Poster, Clown (Chimp) - Swierzy
+    Q [POSTERS] AUSSTELLUNG IM KUNSTGEWERBEMUSEUM ZURICH - DER VORKURS HEUTE
+    Q [POSTERS] 1968 Polish Opera Poster, Othello by Verdi - Lenica
+    Q [POSTERS] 1994 Original French Theatre Poster, Les Bas-Fonds (The 100 Best Posters Collection)
+    Q [POSTERS] 1970 Polish Circus Poster, Cyrk (Horse Ringmaster with Tophat)  Świerzy
+    Q [POSTERS] 1988 Polish Theater poster, Kret (La Taupe), Andrzej Pagowski
+
+FURNITURE_STORAGE: 22
+    F [FURNITURE] 1870's Rosewood Handcarved Credenza or Buffet
+    F [FURNITURE] Antique Five Section Oak Barrister Bookcase with Beveled Glass
+    F [FURNITURE] Incredible George I Burl Walnut Bureau Bookcase with Satinwood Feather Banding, Circa 1720
+    F [FURNITURE] Rare Richard Round Space Age Credenza In Teak + Chrome
+    F [FURNITURE] George II Walnut Chest of Drawers, English, circa 1720
+    F [FURNITURE] Antique Gentleman’s Tallboy, Chest of Drawers, Country House, Georgian, C.1790
+    F [FURNITURE] GIII Mahogany Glazed Bookcase
+    F [FURNITURE] 1890-1900 Oak Dresser w/ Serpentine Front
+    F [FURNITURE] French Walnut Bureau Bookcase with Ebonized Trim and Original Glazing, Circa 1860
+    F [FURNITURE] Antique English Tallboy, Chest of Drawers, Victorian Walnut, Flame, Circa 1850
+    F [FURNITURE] French Empire Mahogany Tantalus; Concealed As Miniature Chest Of Drawers; French, circa 18
+    F [FURNITURE] Arts & Crafts Nine Drawer Quarter Sawn Oak Dresser
+    F [FURNITURE] George II Burl Elm Chest of Drawers, English, Circa 1750
+    F [FURNITURE] Antique Tallboy, English Oak, Master Bedroom Chest Of Drawers, Victorian, C.1860
+    F [FURNITURE] Teak atomic credenza
+    Q [FURNITURE] Vintage glass display/bookcase
+    Q [FURNITURE] Danish Mid-Century Tallboy
+    Q [FURNITURE] Six-Drawer Danish Tallboy in Teak
+    Q [FURNITURE] TEAK bookcase WITH STORAGE, 1950s/60s.
+    Q [FURNITURE] Danish Bookcase in Rosewood
+    Q [FURNITURE] exceptional early 20th century antique american quartered oak wood macey sectional bookcas
+    Q [FURNITURE] Oriental Large White Armoire
+
+PETROLIANA_PUMPS_GLOBES: 16
+    F [PETROLIANA] Vintage Gas Pump Nozzle Advertising Clipboard by OPW
+    F [PETROLIANA] Lighthouse Petrol Pump Used in Disney's Dumbo
+    F [PETROLIANA] Bennett Clock Face Model 150 Gas Pump 1929-1935 Gulf Colors
+    F [PETROLIANA] Satam Bijaugeur Gas Pump, 1930
+    F [PETROLIANA] 1927 Gilbert & Barker 176 Visible Gas Pump Shell Colors
+    F [PETROLIANA] Tydol Flying A Round Porcelain Gas Pump Plate Rare Clean
+    F [PETROLIANA] Mobilgas Special Porcelain Gas Pump Plate Sign 12 Inch 1949
+    F [PETROLIANA] Tokheim T39 gasoline pump, 1949, Pennsylvania, restored
+    F [PETROLIANA] Gilbert & Barker 1907 T88 Pre Visible Gas Curb Pump T-88
+    F [PETROLIANA] Socony Motor Oil Curved Porcelain Gas Pump Sign 15 Inches
+    F [PETROLIANA] Fry 17 Visible 5 Gallon Gas Pump Mae West Guaranteed Liquid
+    F [PETROLIANA] Royal 76 Gasoline Porcelain Face Gas Pump Plate 11.5 Inches
+    F [PETROLIANA] EP petrol globe (european petrol) 1960’s
+    F [PETROLIANA] Erie 70 Electric Tumbler Petrol Pump circa 1937 to 1945
+    Q [PETROLIANA] Vintage Gas Pump Novelty Phone
+    Q [PETROLIANA] Gilbert & Barker Skeleton Petrol Pump
+
+POSTERS_FILM: 11
+    Q [POSTERS] 1928 Black Gold, Norman Studios silent race film poster
+    Q [POSTERS] Ten Days' Wonder (1971) original film poster
+    Q [POSTERS] Bananas (1971) original French film poster
+    Q [POSTERS] Blade Runner (1982) Original French Movie Poster
+    Q [POSTERS] 1958 She Demons Movie Half Sheet Astor Pictures Science Fiction Horror
+    Q [POSTERS] Slap Shot, Australian Daybill
+    Q [POSTERS] Joy House, Australian Daybill
+    Q [POSTERS] MOONRAKER | 1979, ORIGINAL USA HALF SHEET POSTER, FRAMED.
+    Q [POSTERS] Willow (1988) original Polish film poster
+    Q [POSTERS] The Twelve Chairs (1970) original Danish film poster
+    Q [POSTERS] The Las Vegas Story, Australian Daybill
+
+FURNITURE_SEATING: 10
+    F [CURIOSITIES] Leather rhinoceros footstool, manner of Dimitri Omersa
+    F [FURNITURE] Joaquim Tenreiro Brazilian modern armchair, olive mohair, 1950s
+    F [FURNITURE] MCM Eames DKX-1 Vinyl and Wire Mesh Side Chair in Orange by Herman Miller
+    F [FURNITURE] Early Victorian Rosewood and Leather Upholstered Ottoman, Circa 1840
+    F [FURNITURE] French carved walnut curule-form stool, c.1830
+    F [FURNITURE] Conwed Space Age Smoked Lucite Chair on Casters with Foot Stool
+    F [FURNITURE] Antique Piano Riser Stool, English, Walnut, Music Recital, Early Victorian, 1840
+    F [FURNITURE] Rare Mogens Kold "Boomerang" Rocking Chair In Teak #2
+    F [FURNITURE] Jacques-Emile Ruhlmann Rosewood Alligator Leather Stool
+    Q [FURNITURE] Leather Ottoman
+
+FURNITURE_STORAGE_SHELVING_WALL_UNITS: 9
+    Q [FURNITURE] Mid-Century Freestanding Wall Unit By George Nelson "Omni"
+    Q [FURNITURE] 80’s Vintage Mauve Grasscloth Shelving
+    Q [FURNITURE] Kai Kristiansen Rosewood Wall Unit
+    Q [FURNITURE] 3 sectional wall unit and a Record/TV stand
+    Q [FURNITURE] Danish furniture manufacturer. Shelving system, rosewood
+    Q [FURNITURE] Vintage Rattan Etagere
+    Q [FURNITURE] Oriental Red Bookshelf
+    Q [FURNITURE] Pair of Olaf von Bohr Modular Shelving Units – Michaelis Bayley, Australia, 1970s
+    Q [FURNITURE] solid cherry wall unit/shelving by Dyrlund.
+
+FURNITURE_TABLES: 7
+    F [FURNITURE] Vintage travertine octagonal dining table
+    F [FURNITURE] English Quartetto Stackable Nesting Tables, circa 1810
+    F [FURNITURE] Riley 1920’s Snooker/Dining Table
+    F [FURNITURE] Frits Henningsen 1940s Hand-Crafted Low Console Table
+    F [FURNITURE] Antique Four Seater Dining Table, English Walnut, Kitchen Diner, Edwardian, 1910
+    F [FURNITURE] Victorian Dark Toned Wood Dining Table with Extensions
+    F [FURNITURE] Elaborately Inlaid French Games Table, French circa 1875
+
+FURNITURE_DESKS_BUREAUS: 7
+    F [FURNITURE] Spanish Baroque Walnut Trestle Writing Table, Spain circa 1650
+    F [FURNITURE] Italian Walnut Baroque Period Writing Table With Two Moulded Drawers, Italy Circa 1650
+    F [FURNITURE] Atomic Bullet Writing Desk In Teak
+    F [FURNITURE] Rare Georgian Mahogany Writing Table Desk
+    F [FURNITURE] Antique Gents Correspondence Desk, English, Writing Table, Victorian, Circa 1900
+    F [FURNITURE] Italian Neoclassical Five Drawer Fruitwood Writing Desk, Circa 1790
+    F [FURNITURE] Rare Antique Barrister's Bureau, English Secretary, Escritoire, Georgian, C.1760
+
+MAPS_GLOBES_GLOBES: 5
+    F [CURIOSITIES] Copernican Armillary Sphere, Late 17th Century
+    F [MAPS_GLOBES] Celestial Globe by Charles Dien, Dedicated to Alexis Bouvard, c. 1840
+    F [MAPS_GLOBES] Late 18th c. English 2.75-Inch Pocket Globe in Fish Skin Case
+    F [MAPS_GLOBES] 1789 Fortin Paris Terrestrial Globe
+    Q [MAPS_GLOBES] Brass Replogle Globe
+
+FURNITURE_SEATING_SOFAS_DAYBEDS: 5
+    F [FURNITURE] Mario Bellini Camaleonda sofa, mustard velvet, C&B Italia, 1969, 4 sections
+    F [FURNITURE] Restored Russell Woodard Spun Fiberglass Vintage Outdoor Sofa
+    F [FURNITURE] 1870's Victorian Rosewood Triple Back Sofa
+    F [FURNITURE] Art Deco Tulip Sofa Set – 2 Club Chairs & Two-Seater – Hotel Le Malandre
+    Q [FURNITURE] Tucroma Loveseat by Guido Faleschini for i4 Mariani, 1975
+
+POSTERS_ROCK: 5
+    Q [POSTERS] The Family Dog Presents
+    Q [POSTERS] Original Art - Journey/ELO - Cheap Trick/AC/DC - Randy Tuten Signed - 1978 - Bill Graham P
+    Q [POSTERS] FD-45 - Grateful Dead - Mouse & Kelley - 1967 Postcard - Avalon Ballroom - Mint
+    Q [POSTERS] Family Dog Revival
+    Q [POSTERS] FD-89 - Quicksilver Messenger - Rick Griffin - 1967 Postcard - Avalon Ballroom - Mint
+
+FURNITURE_TABLES_SIDE_TABLES: 4
+    F [FURNITURE] Vintage Charles Eames for Herman Miller Rectangular White and Black Side Table
+    F [FURNITURE] Round Rosewood Side Table, Turned Support, English, circa 1880
+    F [FURNITURE] Karl Springer hexagonal side table, embossed shagreen
+    F [FURNITURE] Round Inlaid Side Table, Parquetry Top, French, circa 1890
+
+FURNITURE_SEATING_LOUNGE_CHAIRS: 4
+    F [FURNITURE] Carl Henrik Spak "Klacken" Space Age Lounge Chair
+    F [FURNITURE] Kurt østervig Atomic Wingback Lounge Chair In Afromosia
+    F [FURNITURE] Arne Jacobsen AJ 3316 The Egg lounge chair in original leather, with foot stool
+    F [FURNITURE] MCM Upholstered Lounge Chair in Light Gray by Royal Metal
+
+POSTERS_SPORTS: 4
+    F [POSTERS] Antique Golf Poster, Coq sur Mer, De Haan
+    F [POSTERS] 1940's Gus Lesnevich & Freddie Mills Vintage Boxing Poster Print
+    F [POSTERS] 1948 French horse racing poster, Courses de Lacapelle
+    Q [POSTERS] 1920's French Art Deco Golf Poster (On the Fairway) Horizontal
+
+COMICS_GOLDEN_AGE_OTHER_PUBLISHERS: 3
+    F [COMICS] Beep Beep the Road Runner #1 (Gold Key)
+    F [COMICS] Vault of Horror #40 (EC)
+    Q [COMICS] Walt Disney Presents 101 Dalmatians (Gold Key, 1970) CGC 9.0
+
+COMICS_MARVEL_FANTASTIC_FOUR: 3
+    F [COMICS_MARVEL] Silver Surfer #14, 7.0
+    F [COMICS_MARVEL] Silver Surfer #7 (1969)
+    F [COMICS_MARVEL] Silver Surfer #3, 8.0
+
+ADVERTISING_TINS_PACKAGING: 2
+    F [ADVERTISING] Packard Battery Cable Countertop Display
+    F [ADVERTISING] Antique "Schrader" Tire Gauge Tin Litho Countertop Point-of-Sale Display
+
+POSTERS_ADVERTISING_TRAVEL_PLACES: 2
+    F [POSTERS] Arosa Switzerland Winter Sports poster
+    Q [POSTERS] 1931 Victoria Falls Great African Cruise poster by W.G. Bevington
+
+ART_PRINTS_JAPANESE_WOODBLOCK: 1
+    Q [ART_PRINTS] Framed Antique Japanese Snow Scene Woodblock Print
+
+BOOKS_PAPER_EPHEMERA: 1
+    Q [CURIOSITIES] Prince Charles & Princess Diana Wedding Ephemera Collection
+
+COMICS_DC: 1
+    Q [COMICS] Green Lantern (1960 2nd Series DC) # 85 CGC Signature Series
+
+555 items would move that don't today (dry run)

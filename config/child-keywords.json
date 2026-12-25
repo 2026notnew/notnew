@@ -1,0 +1,40 @@
+{
+  "_why": "Looser words that count only when choosing among a parent's children (src/lib/children.ts routeToThemed), never as a global theme match: a bare 'door' is Architectural Salvage > Doors & Hardware only once an item is already in Architectural Salvage. Keys are Theme names. Added 2026-12-24 with scripts/salvage-nautical-trains-tree.ts.",
+  "children": {
+    "salvage doors hardware": ["door", "doors", "doorknob", "doorknobs", "door knob", "door knobs", "knocker", "escutcheon", "escutcheons", "hinge", "hinges", "backplate", "backplates", "door pull", "door plate", "lock"],
+    "mantels fireplaces": ["mantel", "mantels", "mantle", "fireplace", "fireplaces", "surround", "hearth", "fire screen", "firedogs"],
+    "stained glass windows": ["stained glass", "leaded glass", "leaded", "window", "windows", "transom", "sidelight", "sidelights", "beveled glass", "casement"],
+    "ironwork gates": ["gate", "gates", "ironwork", "wrought iron", "fence", "railing", "railings", "balcony", "grille", "grilles", "grate"],
+    "salvage lighting": ["chandelier", "chandeliers", "sconce", "sconces", "pendant", "lantern", "lanterns", "light fixture", "lamp", "lamps"],
+    "back bars": ["back bar", "bar", "bars", "saloon", "speakeasy"],
+    "church ecclesiastical": ["church", "pew", "pews", "lectern", "reliquary", "chapel", "cathedral", "gothic"],
+    "terra cotta stone": ["terra cotta", "terracotta", "stone", "marble", "granite", "cornice", "plinth"],
+    "weathervanes": ["vane", "rooftop", "cupola", "roof finial"],
+    "garden pieces": ["garden", "fountain", "urn", "urns", "planter", "planters", "statuary", "bench"],
+
+    "diving": ["diving", "diver", "divers", "dive"],
+    "yachting trophies": ["trophy", "trophies", "yacht club", "cup"],
+    "ship models": ["model", "models", "diorama", "half model"],
+    "ocean liners": ["liner", "liners", "steamship", "white star", "titanic"],
+    "outboard motors": ["johnson", "mercury", "motor", "motors"],
+    "ship fittings lights": ["anchor", "cleat", "capstan", "bollard", "davit", "bell", "telegraph", "lantern", "light", "lamp", "fitting", "fittings"],
+    "boats": ["boat", "boats", "launch", "dinghy", "yacht", "cruiser", "sailing"],
+
+    "lionel": ["lionel"],
+    "american flyer": ["flyer", "a.c. gilbert", "gilbert"],
+    "ives trains": ["ives"],
+    "marklin": ["märklin", "marklin"],
+    "bing trains": ["bing"],
+    "hornby": ["meccano"],
+    "jep trains": ["jep", "j.e.p."],
+    "marx trains": ["marx"],
+    "train accessories": ["station", "stations", "accessory", "accessories", "transformer", "signal", "crossing", "bridge", "tunnel", "water tower", "track", "switch", "switches", "building"],
+    "train catalogs": ["catalog", "catalogs", "catalogue", "catalogues", "consumer catalog"],
+    "lionel prewar standard": ["standard gauge", "std gauge", "std. gauge", "wide gauge"],
+    "lionel prewar o": ["prewar", "pre-war", "pre war"],
+    "lionel postwar o": ["postwar", "post-war", "post war", "o27", "o-27"],
+    "american flyer prewar standard": ["wide gauge", "standard gauge"],
+    "american flyer prewar o": ["prewar", "pre-war", "pre war", "o gauge"],
+    "american flyer s gauge": ["s gauge", "s-gauge", "postwar", "post-war", "post war"]
+  }
+}

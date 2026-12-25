@@ -6,7 +6,14 @@ import importRules from "../../config/import-finds.json" with { type: "json" };
 import suggestConfig from "../../config/category-suggestions.json" with { type: "json" };
 import { words } from "./posters.ts";
 import { matchesAny } from "./keywords.ts";
-import { CHILD_KEYWORDS } from "./watch-brands.ts";
+import { CHILD_KEYWORDS as BRAND_CHILD_KEYWORDS } from "./watch-brands.ts";
+import childKeywords from "../../config/child-keywords.json" with { type: "json" };
+
+/** Words that count only among a parent's children: the watch spellings plus config/child-keywords.json. */
+const CHILD_KEYWORDS: Map<string, string[]> = new Map(BRAND_CHILD_KEYWORDS);
+for (const [theme, kws] of Object.entries((childKeywords as { children: Record<string, string[]> }).children)) {
+  CHILD_KEYWORDS.set(theme, [...(CHILD_KEYWORDS.get(theme) ?? []), ...kws]);
+}
 
 export const SUGGEST = suggestConfig as {
   threshold: number;
