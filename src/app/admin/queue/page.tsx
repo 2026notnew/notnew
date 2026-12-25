@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Origin, QueueItem } from "@prisma/client";
+import type { Origin, Prisma, QueueItem } from "@prisma/client";
 import { CategoryPicker } from "@/components/CategoryPicker";
 import { CategorySelect } from "@/components/CategorySelect";
 import { categoryOptions, favoriteCategoryKeys } from "@/lib/categories-db";
@@ -26,7 +26,19 @@ import { VOICES, VOICE_BY_ID, eraLabel } from "@/lib/sourcing/voices";
 import { listedAgo, priceLine } from "@/lib/sourcing/format";
 import { descriptionsEnabled } from "@/lib/sourcing/describe";
 import { QueueBulkList, type QueueRow } from "@/components/QueueBulkList";
-import { hasFilters, parseQueueFilter, queueFilterQuery, queueWhere, type QueueFilter } from "@/lib/queue-filter";
+import {
+  QUEUE_SORTS,
+  hasFilters,
+  parseQueueFilter,
+  parseQueueSort,
+  queueFilterQuery,
+  queueOrderBy,
+  queueSortHref,
+  queueWhere,
+  type QueueFilter,
+  type QueueSort,
+  type QueueSortKey,
+} from "@/lib/queue-filter";
 import { SOURCE_LABELS } from "@/lib/categories";
 import { countryName } from "@/lib/country";
 import { HoldBadge } from "@/components/HoldBadge";
@@ -71,7 +83,7 @@ export default async function QueuePage({
     originRaw === "human" || originRaw === "automated" ? originRaw : "all";
   const cards = params.view === "cards";
   const filter = parseQueueFilter(params);
-  if (!cards) return <QueueListPage filter={filter} page={page} nophoto={nophoto} tree={tree} labels={labels} options={options} favorites={favorites} />;
+  if (!cards) return <QueueListPage filter={filter} sort={parseQueueSort(params)} page={page} nophoto={nophoto} tree={tree} labels={labels} options={options} favorites={favorites} />;
 
   const now = new Date();
   const today = new Date(now);
@@ -469,8 +481,41 @@ function QueueCard({
 }
 
 /** The default view: filters, then one dense list for bulk review (QueueBulkList). */
+/**
+ * Category order by the names people see (Motoring › Cars), which keys don't
+ * follow. Reads the matching ids, sorts them here, then loads one page.
+ */
+async function pageByCategoryName(
+  where: Prisma.QueueItemWhereInput,
+  dir: "asc" | "desc",
+  page: number,
+  labels: Map<string, string>,
+  tree: { key: string; parentKey: string | null }[],
+) {
+  const parent = new Map(tree.map((c) => [c.key, c.parentKey]));
+  const path = (k: string) => {
+    const out: string[] = [];
+    for (let at: string | null | undefined = k; at && out.length < 8; at = parent.get(at)) out.unshift(labels.get(at) ?? at);
+    return out.join(" › ");
+  };
+  const all = await prisma.queueItem.findMany({ where, select: { id: true, category: true, queuedAt: true, score: true } });
+  const names = new Map<string, string>();
+  const name = (k: string) => names.get(k) ?? names.set(k, path(k)).get(k)!;
+  all.sort(
+    (a, b) =>
+      (dir === "asc" ? 1 : -1) * name(a.category).localeCompare(name(b.category), "en") ||
+      (b.queuedAt?.getTime() ?? 0) - (a.queuedAt?.getTime() ?? 0) ||
+      b.score - a.score,
+  );
+  const ids = all.slice((page - 1) * LIST_SIZE, page * LIST_SIZE).map((x) => x.id);
+  const rows = await prisma.queueItem.findMany({ where: { id: { in: ids } } });
+  const at = new Map(ids.map((id, i) => [id, i]));
+  return rows.sort((a, b) => at.get(a.id)! - at.get(b.id)!);
+}
+
 async function QueueListPage({
   filter,
+  sort,
   page,
   nophoto,
   tree,
@@ -479,6 +524,7 @@ async function QueueListPage({
   favorites,
 }: {
   filter: QueueFilter;
+  sort: QueueSort | null;
   page: number;
   nophoto?: string;
   tree: { key: string; parentKey: string | null }[];
@@ -492,10 +538,9 @@ async function QueueListPage({
   const where = queueWhere(filter, tree);
 
   const [items, matching, waiting, drafts, approvedToday, skippedToday, bySource, byCountry, byCategory, byRule] = await Promise.all([
-    prisma.queueItem.findMany({
+    sort?.by === "category" ? pageByCategoryName(where, sort.dir, page, labels, tree) : prisma.queueItem.findMany({
       where,
-      // People's submissions first, then newest batch, best first.
-      orderBy: [{ origin: "asc" }, { queuedAt: "desc" }, { score: "desc" }],
+      orderBy: queueOrderBy(sort),
       skip: (page - 1) * LIST_SIZE,
       take: LIST_SIZE,
     }),
@@ -550,6 +595,8 @@ async function QueueListPage({
       meta: [era, ago && `listed ${ago}`, q.sourceImages.length > 0 && `${q.sourceImages.length + 1} photos`, q.theme]
         .filter(Boolean)
         .join(" · "),
+      extra: [era, ago && `listed ${ago}`, q.sourceImages.length > 0 && `${q.sourceImages.length + 1} photos`, q.theme].filter(Boolean).join(" · "),
+      added: q.queuedAt ? listedAgo(q.queuedAt, now) : null,
       suggestedFeatured: q.suggestedFeatured,
       featuredReason: q.featuredReason,
       description: q.description ? `${VOICE_BY_ID.get(q.voice ?? "")?.name ?? "Finder"}: ${q.description}` : null,
@@ -558,10 +605,14 @@ async function QueueListPage({
   });
 
   const pages = Math.ceil(matching / LIST_SIZE);
+  const sortQs: Record<string, string> = sort ? { sort: sort.by, dir: sort.dir } : {};
+  const sortHrefs = Object.fromEntries(
+    (Object.keys(QUEUE_SORTS) as QueueSortKey[]).map((k) => [k, queueSortHref(filter, sort, k)]),
+  ) as Record<QueueSortKey, string>;
   const field = "rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-900";
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-6">
+    <main className="mx-auto max-w-screen-2xl px-4 py-6">
       <header className="mb-4 flex flex-wrap items-start justify-between gap-4">
         <div>
           <Link href="/admin" className="text-sm text-zinc-500 hover:underline">
@@ -660,6 +711,12 @@ async function QueueListPage({
             ))}
           </select>
         </label>
+        {sort && (
+          <>
+            <input type="hidden" name="sort" value={sort.by} />
+            <input type="hidden" name="dir" value={sort.dir} />
+          </>
+        )}
         <button className="rounded-md bg-zinc-900 px-3 py-1.5 font-semibold text-white dark:bg-white dark:text-black">Filter</button>
         {(hasFilters(filter) || filter.origin) && (
           <Link href="/admin/queue" className="px-2 py-1.5 text-zinc-500 hover:underline">
@@ -669,13 +726,22 @@ async function QueueListPage({
         <span className="ml-auto self-center text-zinc-500">{matching.toLocaleString("en-US")} match</span>
       </form>
 
-      <QueueBulkList rows={rows} filter={filter} matching={matching} options={options} favorites={favorites} />
+      <QueueBulkList
+        rows={rows}
+        filter={filter}
+        matching={matching}
+        options={options}
+        favorites={favorites}
+        sort={sort}
+        sortHrefs={sortHrefs}
+        resetHref={queueFilterQuery(filter)}
+      />
 
       {pages > 1 && (
         <nav className="mt-4 flex items-center justify-between text-sm">
           {page > 1 ? (
-            <Link href={queueFilterQuery(filter, { page: page - 1 })} className="hover:underline">
-              ← Newer
+            <Link href={queueFilterQuery(filter, { ...sortQs, page: page - 1 })} className="hover:underline">
+              {sort ? "← Previous" : "← Newer"}
             </Link>
           ) : (
             <span />
@@ -684,8 +750,8 @@ async function QueueListPage({
             Page {page} of {pages}
           </span>
           {page < pages ? (
-            <Link href={queueFilterQuery(filter, { page: page + 1 })} className="hover:underline">
-              Older →
+            <Link href={queueFilterQuery(filter, { ...sortQs, page: page + 1 })} className="hover:underline">
+              {sort ? "Next →" : "Older →"}
             </Link>
           ) : (
             <span />
