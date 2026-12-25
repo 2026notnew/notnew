@@ -83,8 +83,8 @@ export async function CategoryView({ node, model: wanted, style: wantedStyle }: 
           </nav>
         )}
         {styles.length > 0 && (
-          <nav aria-label="Styles" className="mt-3 flex flex-wrap gap-2 text-xs">
-            {[{ slug: "", label: "All styles", count: 0 }, ...styles].map((st) => {
+          <nav aria-label="Collections" className="mt-3 flex flex-wrap gap-2 text-xs">
+            {[{ slug: "", label: "All collections", count: 0 }, ...styles].map((st) => {
               const active = (st.slug || null) === style;
               return (
                 <Link
