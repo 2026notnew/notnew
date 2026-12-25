@@ -13,5 +13,5 @@ export default async function LeafCategoryPage({ params, searchParams }: { param
   const { slug, sub, leaf } = await params;
   const q = await searchParams;
   const node = await resolveCategory([slug, sub, leaf], queryString(q));
-  return <CategoryView node={node} model={q.model ?? null} style={q.style ?? null} />;
+  return <CategoryView node={node} model={q.model ?? null} style={q.style ?? null} sort={q.sort ?? null} page={q.page ?? null} />;
 }
