@@ -42,7 +42,9 @@ export type SearchFilters = {
   cats: string[];
   /** Conditions to show; null = all, Unknown included. */
   conditions: ConditionKey[] | null;
+  /** The place to measure from; empty unless a distance is chosen. */
   near: string;
+  /** Radius in `unit`; 0 = any distance (no limit). */
   within: number;
   unit: "mi" | "km";
   /** Model and style chips from a category page (either model, and any chosen style); empty = no filter. */
@@ -98,9 +100,15 @@ export function parseSearch(p: SearchQuery, viewerCountry: string, defaults: Sea
   const region = (p.region ?? "").trim();
   const countries = regionCountries(region, viewerCountry);
   const cats = [...new Set((Array.isArray(p.cat) ? p.cat : p.cat ? [p.cat] : []).map((c) => c.trim().toLowerCase()).filter(Boolean))].slice(0, 40);
-  const near = (p.near ?? "").trim().slice(0, 100);
+  const typedNear = (p.near ?? "").trim().slice(0, 100);
+  // "Any distance" (within=any, empty, or a search that names no distance and no place) means no distance limit at all:
+  // a place in the box, such as the saved home place the form starts with, never narrows the search by itself.
+  // Old links with a place and no distance keep the default radius.
+  // "Nearest first" with a place asks for distance, so it gets the default radius.
+  const anyDistance = (p.within === "any" || p.within === "" || (p.within === undefined && !typedNear)) && !(p.sort === "nearest" && typedNear);
+  const near = anyDistance ? "" : typedNear;
   const w = Number(p.within);
-  const within = RADII.includes(w) ? w : RADII.includes(defaults.within ?? 0) ? defaults.within! : 50;
+  const within = anyDistance ? 0 : RADII.includes(w) ? w : RADII.includes(defaults.within ?? 0) ? defaults.within! : 50;
   const finalSort = sort === "nearest" && !near ? "relevant" : sort;
   return { q, words: searchWords(q), region: countries ? region : "", countries, min, max, sort: finalSort, cats, conditions: conditionScope(p.cond), near, within, unit: defaults.unit ?? unitFor(viewerCountry), models: parseChips(p.model).slice(0, 20), styles: parseChips(p.style).slice(0, 20) };
 }

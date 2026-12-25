@@ -33,7 +33,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const pref = account?.pref;
   const f = parseSearch(p, viewer.country, { unit: pref?.units === "mi" || pref?.units === "km" ? pref.units : null, within: pref?.radius });
   // A saved home place fills in "near" until the form is sent; it never filters on its own.
-  const nearStart = p.near === undefined ? (pref?.homePlace ?? "") : f.near;
+  const nearStart = p.near === undefined ? (pref?.homePlace ?? "") : p.near.trim().slice(0, 100);
   const usdPer = rates[viewer.currency];
   const countries = await prisma.find.groupBy({
     by: ["country"],
@@ -120,8 +120,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           ))}
         </select>
         <div className="flex flex-wrap items-center gap-2 sm:col-span-5">
-          <span className="text-sm text-zinc-600 dark:text-zinc-400">Within</span>
-          <select name="within" defaultValue={String(f.within)} aria-label="Distance" className={field}>
+          <span className="text-sm text-zinc-600 dark:text-zinc-400">Distance</span>
+          <select name="within" defaultValue={f.within ? String(f.within) : "any"} aria-label="Distance" className={field}>
+            <option value="any">Any distance</option>
             {RADII.map((r) => (
               <option key={r} value={r}>
                 {r} {f.unit}

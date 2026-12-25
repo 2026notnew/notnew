@@ -42,3 +42,31 @@ export function priceGlitch(f: { price: number | null; priceAmount: number | nul
   if (f.price !== null && f.priceWas !== null && f.priceWas < f.price) return "price drop is lower than the current price";
   return null;
 }
+
+/** The listing sweep's daily cap (src/lib/ingest/check.ts LISTING_SWEEP_MAX). */
+export const DEFAULT_SWEEP_CAP = 500;
+
+/** A live find is stale once its source hasn't been asked for this many days (or never). */
+export const STALE_DAYS = 3;
+
+/** The sweep is lagging when clearing what's due at the daily cap would take longer than this. */
+export const MAX_BACKLOG_DAYS = 7;
+
+/** How long the whole sweep may go without checking anything before it counts as stopped. */
+export const SWEEP_SILENT_HOURS = 36;
+
+/** Days of sweeping at `cap` a day that `due` finds represent. */
+export function backlogDays(due: number, cap: number = DEFAULT_SWEEP_CAP): number {
+  return cap > 0 ? due / cap : Infinity;
+}
+
+/** Why the sweep looks unhealthy, or null. `lastCheckedAt` is the newest sourceCheckedAt of any find. */
+export function sweepProblem(s: { due: number; cap?: number; lastCheckedAt: Date | null; now?: Date }): string | null {
+  const now = s.now ?? new Date();
+  if (!s.lastCheckedAt) return "no find has ever been checked";
+  const hours = (now.getTime() - s.lastCheckedAt.getTime()) / 3_600_000;
+  if (hours > SWEEP_SILENT_HOURS) return `nothing checked for ${Math.round(hours)} hours; the sweep has stopped`;
+  const days = backlogDays(s.due, s.cap);
+  if (days > MAX_BACKLOG_DAYS) return `${s.due} finds due, ${Math.round(days)} days of sweeping at ${s.cap ?? DEFAULT_SWEEP_CAP} a day`;
+  return null;
+}
