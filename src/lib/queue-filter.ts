@@ -65,3 +65,50 @@ export function queueWhere(
   if (f.rule) where.ruleId = f.rule === "held" ? { not: null } : f.rule;
   return where;
 }
+
+/**
+ * List-view column sorts, as `sort` and `dir` in the URL. Kept apart from the
+ * filter: bulk actions act on what matches, whatever the order.
+ */
+export const QUEUE_SORTS = {
+  feat: { label: "Suggested", dir: "desc" },
+  title: { label: "Title", dir: "asc" },
+  price: { label: "Price", dir: "asc" },
+  source: { label: "Source", dir: "asc" },
+  category: { label: "Category", dir: "asc" },
+  country: { label: "Country", dir: "asc" },
+  added: { label: "Added", dir: "desc" },
+} as const satisfies Record<string, { label: string; dir: "asc" | "desc" }>;
+export type QueueSortKey = keyof typeof QUEUE_SORTS;
+export type QueueSort = { by: QueueSortKey; dir: "asc" | "desc" };
+
+/** Null means the default order: people's submissions, then newest batch, best first. */
+export function parseQueueSort(raw: Record<string, unknown>): QueueSort | null {
+  const by = typeof raw.sort === "string" && raw.sort in QUEUE_SORTS ? (raw.sort as QueueSortKey) : null;
+  if (!by) return null;
+  return { by, dir: raw.dir === "asc" || raw.dir === "desc" ? raw.dir : QUEUE_SORTS[by].dir };
+}
+
+export function queueOrderBy(s: QueueSort | null): Prisma.QueueItemOrderByWithRelationInput[] {
+  const tail: Prisma.QueueItemOrderByWithRelationInput[] = [{ queuedAt: "desc" }, { score: "desc" }, { id: "asc" }];
+  if (!s) return [{ origin: "asc" }, ...tail];
+  const nl = { sort: s.dir, nulls: "last" } as const;
+  const head: Record<QueueSortKey, Prisma.QueueItemOrderByWithRelationInput[]> = {
+    // Within the suggested ones, newest batch first.
+    feat: [{ suggestedFeatured: s.dir }],
+    title: [{ title: s.dir }],
+    price: [{ priceUsd: nl }],
+    source: [{ source: s.dir }, { sourceName: nl }],
+    // The page sorts categories by their names itself (queueIdsByCategory); this is the fallback.
+    category: [{ category: s.dir }],
+    country: [{ country: nl }],
+    added: [{ queuedAt: nl }],
+  };
+  return [...head[s.by], ...tail];
+}
+
+/** The URL a column header links to: same column flips direction, a new one starts at its usual direction. */
+export function queueSortHref(f: QueueFilter, current: QueueSort | null, by: QueueSortKey): string {
+  const dir = current?.by === by ? (current.dir === "asc" ? "desc" : "asc") : QUEUE_SORTS[by].dir;
+  return queueFilterQuery(f, { sort: by, dir });
+}
