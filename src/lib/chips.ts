@@ -20,10 +20,20 @@ export function toggleChip(selected: string[], slug: string): string[] {
   return selected.includes(slug) ? selected.filter((s) => s !== slug) : [...selected, slug];
 }
 
-/** A category address with the chosen models and styles; an empty filter leaves its parameter out. */
-export function chipHref(base: string, q: { model: string[]; style: string[] }): string {
+/** A category address with the chosen models and styles, sort and page; an empty or default one leaves its parameter out. */
+export function chipHref(base: string, q: { model: string[]; style: string[]; sort?: string; page?: number }): string {
   const p: string[] = [];
   if (q.model.length) p.push(`model=${q.model.map(encodeURIComponent).join(",")}`);
   if (q.style.length) p.push(`style=${q.style.map(encodeURIComponent).join(",")}`);
+  if (q.sort && q.sort !== "best") p.push(`sort=${encodeURIComponent(q.sort)}`);
+  if (q.page && q.page > 1) p.push(`page=${q.page}`);
   return p.length ? `${base}?${p.join("&")}` : base;
+}
+
+/** A query string with a model chip added (an old model category's address lands on its chip); chips already chosen stay. */
+export function withModel(query: string, model: string | null): string {
+  if (!model) return query;
+  const p = new URLSearchParams(query);
+  if (!p.get("model")) p.set("model", model);
+  return `?${p.toString().replace(/%2C/gi, ",")}`;
 }

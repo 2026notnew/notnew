@@ -630,6 +630,7 @@ model CategoryRedirect {
   fromKey   String
   toKey     String
   to        Category @relation(fields: [toKey], references: [key], onDelete: Cascade, onUpdate: Cascade)
+  model     String? // when the old category became a model chip: the chip's slug, so the old address lands on ?model=<slug>
   batch     String
   createdAt DateTime @default(now())
 

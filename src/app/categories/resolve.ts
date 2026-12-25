@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { categoryMaps, getCategories, redirectFor } from "@/lib/categories-db";
 import { ancestorsOf, categoryPath, type CategoryRow } from "@/lib/categories";
 import { SITE_NAME } from "@/lib/site";
+import { withModel } from "@/lib/chips";
 
 // Old addresses from before CategoryRedirect; every later move is a row there.
 const RETIRED: Record<string, string> = {
@@ -32,7 +33,7 @@ export async function resolveCategory(slugs: string[], query = ""): Promise<Cate
   if (!node) {
     // A retired or re-slugged category: its old address goes where its finds went.
     const to = await redirectFor(target);
-    if (to) permanentRedirect(categoryPath(await getCategories(), to) + query);
+    if (to) permanentRedirect(categoryPath(await getCategories(), to.toKey) + withModel(query, to.model));
     notFound();
   }
   const canonical = categoryPath(await getCategories(), node.key);
@@ -49,12 +50,14 @@ export async function categoryMetadata(slugs: string[]): Promise<Metadata> {
   return { title: [node.label, ...up.map((c) => c.label), `${SITE_NAME}`].join(" — "), description: node.blurb || up[0]?.blurb };
 }
 
-export type ChipQuery = Promise<{ model?: string; style?: string }>;
+export type ChipQuery = Promise<{ model?: string; style?: string; sort?: string; page?: string }>;
 
-export function queryString(q: { model?: string; style?: string }): string {
+export function queryString(q: { model?: string; style?: string; sort?: string; page?: string }): string {
   const p = new URLSearchParams();
   if (q.model) p.set("model", q.model);
   if (q.style) p.set("style", q.style);
+  if (q.sort) p.set("sort", q.sort);
+  if (q.page) p.set("page", q.page);
   const s = p.toString();
   return s ? `?${s}` : "";
 }
