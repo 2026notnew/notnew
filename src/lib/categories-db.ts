@@ -27,10 +27,10 @@ export async function categoryMaps() {
   };
 }
 
-/** Where an old category slug points now (CategoryRedirect), or null. */
-export const redirectFor = cache(async (slug: string): Promise<string | null> => {
-  const row = await prisma.categoryRedirect.findUnique({ where: { fromSlug: slug }, select: { toKey: true } });
-  return row?.toKey ?? null;
+/** Where an old category slug points now (CategoryRedirect): the category, and the model chip when it became one; or null. */
+export const redirectFor = cache(async (slug: string): Promise<{ toKey: string; model: string | null } | null> => {
+  const row = await prisma.categoryRedirect.findUnique({ where: { fromSlug: slug }, select: { toKey: true, model: true } });
+  return row ? { toKey: row.toKey, model: row.model } : null;
 });
 
 /** Who's looking, for stars: signed in or not, and their favorite category keys. Once per request. */

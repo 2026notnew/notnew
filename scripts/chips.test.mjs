@@ -2,7 +2,7 @@
 //   npm run test:chips
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chipHref, knownChips, parseChips, toggleChip } from "../src/lib/chips.ts";
+import { chipHref, knownChips, parseChips, toggleChip, withModel } from "../src/lib/chips.ts";
 
 test("a comma list reads as several slugs, ignoring blanks and repeats", () => {
   assert.deepEqual(parseChips("submariner,gmt-master"), ["submariner", "gmt-master"]);
@@ -31,4 +31,11 @@ test("links keep the other filter and drop empty ones", () => {
   assert.equal(chipHref(base, { model: ["submariner", "gmt-master"], style: [] }), `${base}?model=submariner,gmt-master`);
   assert.equal(chipHref(base, { model: ["submariner"], style: ["art-deco"] }), `${base}?model=submariner&style=art-deco`);
   assert.equal(chipHref(base, { model: [], style: [] }), base);
+});
+
+test("an old model address lands on its chip and keeps other choices", () => {
+  assert.equal(withModel("", "submariner"), "?model=submariner");
+  assert.equal(withModel("?style=art-deco", "submariner"), "?style=art-deco&model=submariner");
+  assert.equal(withModel("?model=daytona", "submariner"), "?model=daytona");
+  assert.equal(withModel("?style=x", null), "?style=x");
 });
