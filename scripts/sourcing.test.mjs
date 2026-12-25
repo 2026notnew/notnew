@@ -240,11 +240,11 @@ test("duplicates and things already shown stay out", () => {
 
 // ---------------------------------------------------------------- voices
 
-test("six authors with stable ids and a prompt each, none of them a storyteller", () => {
-  assert.equal(VOICES.length, 6);
+test("ten authors with stable ids and a prompt each, none of them a storyteller", () => {
+  assert.equal(VOICES.length, 10);
   assert.deepEqual(
     VOICES.map((v) => v.id),
-    ["dealer", "anorak", "humorous", "snarky", "historian", "skeptic"],
+    ["dealer", "anorak", "humorous", "snarky", "historian", "curator", "workshop", "field_guide", "lyrical", "skeptic"],
   );
   assert.ok(!VOICES.some((v) => /uncle|nostalg|fond story/i.test(v.prompt)));
   for (const v of VOICES) assert.ok(v.name && v.prompt.length > 40, v.id);
@@ -612,4 +612,23 @@ test("the house rules ask for truth and ban narrators", () => {
   const { system } = buildPrompt(facts, VOICES[0]);
   assert.match(system, /Be true/);
   assert.match(system, /no narrator/);
+});
+
+test("quotations must be the seller's own words, copied exactly", async () => {
+  const { invalidQuotes, quotesIn, copiesSeller } = await import("../src/lib/sourcing/voices.ts");
+  const src = { title: "Leica Vario-Elmar-R 35-70mm f/4", sellerText: "Clean glass, \"smooth focus throughout\", light cosmetic wear. Comes with caps." };
+  assert.deepEqual(quotesIn('The seller calls the focus "smooth focus throughout", and notes “light cosmetic wear”.'), ["smooth focus throughout", "light cosmetic wear"]);
+  assert.deepEqual(invalidQuotes('The seller calls the focus "smooth focus throughout", and notes “light cosmetic wear”.', src), []);
+  assert.deepEqual(invalidQuotes('They promise "mint condition" and "Clean  glass".', src), ["mint condition"]);
+  assert.deepEqual(invalidQuotes("No quotation marks at all.", src), []);
+  // a quotation is not counted as copying the seller; the same words unquoted still are
+  const seller = "Genuine 1950s Mobil Pegasus porcelain sign, two sided, with minor chips along the edges, from a Tulsa station.";
+  assert.ok(!copiesSeller('The seller writes "two sided, with minor chips along the edges, from a Tulsa station".', seller));
+  assert.ok(copiesSeller("Two sided, with minor chips along the edges, from a Tulsa station, says the listing.", seller));
+});
+
+test("the house rules tell writers to use and quote the seller's text", () => {
+  const { system } = buildPrompt(facts, VOICES[0]);
+  assert.match(system, /quote that phrase exactly/);
+  assert.match(system, /copied word for word/);
 });

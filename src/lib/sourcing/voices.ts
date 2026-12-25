@@ -39,6 +39,30 @@ export const VOICES: Voice[] = [
       "The historian. Calm and well read. Put the item in its field: what kind of thing it is, what makers of this sort made in this period, and why collectors look for it. Stay general unless the facts name a date, a maker or an event, and then use only those.",
   },
   {
+    id: "curator",
+    name: "The curator",
+    prompt:
+      "The curator. A museum wall label that has had a good coffee: measured, observant, a little wry. Say what the object is, what it is made of and how it was made, and what makes it worth a second look, in clean sentences. No narrator and no anecdotes.",
+  },
+  {
+    id: "workshop",
+    name: "The workshop",
+    prompt:
+      "The workshop. Practical and hands-on, like someone who services these things: how it works, what wears, what to test, what is easy or costly to fix. Only cite what the facts, the seller's text or the photo support, and turn anything else into something to check.",
+  },
+  {
+    id: "field_guide",
+    name: "The field guide",
+    prompt:
+      "The field guide. Describe the item the way a naturalist describes a species: where it is found, how to recognise it, how it differs from the look-alikes, what the markings mean. Observation and classification only, never a story about a person.",
+  },
+  {
+    id: "lyrical",
+    name: "The lyrical one",
+    prompt:
+      "Lyrical. Sensory and image-rich about the object itself: its materials, surfaces, light and weight. Short, vivid sentences, no narrator, no people, and no invented history. The beauty comes from looking closely, not from inventing.",
+  },
+  {
     id: "skeptic",
     name: "The skeptic",
     prompt:
@@ -63,6 +87,8 @@ export const HOUSE_RULES = `You write the short description for one listing on N
 Write 40 to 90 words of plain text in one or two short paragraphs. No headings, lists, hashtags, emoji or markdown.
 
 Be true. Every statement of fact (maker, model, size, material, date, condition, history, who owned it) must come from the facts below, the seller's text or what the photo clearly shows. Don't invent provenance, history, specifications, measurements, condition, values or sale prices, and don't vouch for authenticity. If something isn't settled by the facts, make it a question or an obvious guess. Don't quote any number that isn't in the facts or the seller's text.
+
+When the seller's own text is given, use it: work in two or three specific facts from it and, where it has a telling phrase, quote that phrase exactly in double quotation marks and say it is the seller's wording ("the seller calls it ..."). A quotation must be copied word for word from the seller's text or the title. Never put words in quotation marks that the seller did not write.
 
 Humor and imagery about the object are welcome. Stories about people are not: no narrator, no "I", "my" or "we", no uncle, grandfather, neighbour, friend or other character, and no remembered scene such as "years back" or "reminds me of a summer". Never present a made-up scene as something that happened to this item.
 
@@ -110,7 +136,7 @@ export function copiesSeller(reply: string, seller: string | null | undefined): 
   if (src.length < 8) return false;
   const grams = new Set<string>();
   for (let i = 0; i + 8 <= src.length; i++) grams.add(src.slice(i, i + 8).join(" "));
-  const out = words(reply);
+  const out = words(reply.replace(/["“][^"”]*["”]/g, " "));
   for (let i = 0; i + 8 <= out.length; i++) if (grams.has(out.slice(i, i + 8).join(" "))) return true;
   return false;
 }
@@ -220,4 +246,20 @@ export function unsupportedNumbers(text: string, facts: { title: string; categor
   const corpus = [facts.title, facts.category, facts.era, facts.price, facts.location, facts.sellerText].filter(Boolean).join(" ").replace(/(?<=\d),(?=\d)/g, "");
   const found = (text.replace(/(?<=\d),(?=\d)/g, "").match(/\d[\d.]*\d|\d/g) ?? []).map((n) => n.replace(/\.+$/, ""));
   return [...new Set(found.filter((n) => n.length >= 2 && !corpus.includes(n)))];
+}
+
+const plainQuote = (x: string) => x.toLowerCase().replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, "-").replace(/\s+/g, " ").trim();
+
+/** Text in double quotation marks in a description. */
+export function quotesIn(text: string): string[] {
+  return [...text.matchAll(/["“]([^"”]{3,300})["”]/g)].map((m) => m[1].trim());
+}
+
+/**
+ * Quoted phrases that the seller's text (or the title) never contains. A quotation is only
+ * allowed when it is the seller's own wording, copied exactly (ends of the phrase may drop punctuation).
+ */
+export function invalidQuotes(text: string, source: { title: string; sellerText?: string | null }): string[] {
+  const hay = plainQuote(`${source.title} ${source.sellerText ?? ""}`);
+  return quotesIn(text).filter((q) => !hay.includes(plainQuote(q).replace(/^[\s.,;:!?-]+|[\s.,;:!?-]+$/g, "")));
 }
