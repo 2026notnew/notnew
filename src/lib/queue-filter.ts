@@ -10,7 +10,6 @@ export type QueueFilter = {
   min?: number; // USD
   max?: number;
   feat?: "yes" | "no"; // the finder suggested featuring it
-  rule?: string; // "held" for any review hold, else a rule id from config/moderation-rules.json
 };
 
 const num = (v: unknown) => {
@@ -27,7 +26,6 @@ export function parseQueueFilter(raw: Record<string, unknown>): QueueFilter {
   f.source = str(raw.source);
   f.category = str(raw.category);
   f.country = str(raw.country);
-  f.rule = str(raw.rule);
   f.min = num(raw.min);
   f.max = num(raw.max);
   for (const k of Object.keys(f) as (keyof QueueFilter)[]) if (f[k] === undefined) delete f[k];
@@ -50,7 +48,8 @@ export function queueWhere(
   f: QueueFilter,
   categories: { key: string; parentKey: string | null }[],
 ): Prisma.QueueItemWhereInput {
-  const where: Prisma.QueueItemWhereInput = { status: "QUEUED" };
+  // Items a moderation rule holds (ruleId set) are not for approval here: they wait on the moderation homepage.
+  const where: Prisma.QueueItemWhereInput = { status: "QUEUED", ruleId: null };
   if (f.origin) where.origin = f.origin === "human" ? "HUMAN" : "AUTOMATED";
   if (f.source) {
     const [site, ...name] = f.source.split(":");
@@ -62,7 +61,6 @@ export function queueWhere(
   if (f.country) where.country = f.country === "none" ? null : f.country;
   if (f.min !== undefined || f.max !== undefined) where.priceUsd = { gte: f.min, lte: f.max };
   if (f.feat) where.suggestedFeatured = f.feat === "yes";
-  if (f.rule) where.ruleId = f.rule === "held" ? { not: null } : f.rule;
   return where;
 }
 
