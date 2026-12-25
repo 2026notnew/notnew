@@ -38,3 +38,17 @@ test("a child with no chip makes one named from its label", () => {
   assert.equal(s.existing, false);
   assert.deepEqual(s.model, { slug: "oyster", label: "Oyster", keywords: ["oyster"] });
 });
+
+test("--map joins a child to a differently named chip and adds its words", () => {
+  const [s] = planFold(
+    rolex,
+    [{ key: "OYS", slug: "rolex-oyster", label: "Rolex Oyster", theme: null }],
+    [{ slug: "oyster-perpetual", label: "Oyster Perpetual", keywords: ["oyster perpetual"] }],
+    new Map(),
+    new Map([["OYS", "oyster-perpetual"]]),
+  );
+  assert.equal(s.model.slug, "oyster-perpetual");
+  assert.equal(s.existing, true);
+  assert.deepEqual(s.model.keywords, ["oyster perpetual", "oyster"]);
+  assert.throws(() => planFold(rolex, [{ key: "X", slug: "x", label: "Rolex X", theme: null }], [], new Map(), new Map([["X", "nope"]])), /doesn't exist/);
+});

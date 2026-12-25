@@ -37,17 +37,19 @@ export function slugify(label: string): string {
  * that chip; otherwise it makes one. Keywords are the chip's own, the child's
  * theme words and its label, so a title that was routed to the child still finds the chip.
  */
-export function planFold(parent: FoldParent, children: FoldChild[], models: FoldModel[], themeWords: Map<string, string[]>): FoldStep[] {
+export function planFold(parent: FoldParent, children: FoldChild[], models: FoldModel[], themeWords: Map<string, string[]>, into: Map<string, string> = new Map()): FoldStep[] {
   const bySlug = new Map(models.map((m) => [m.slug, m]));
   const steps: FoldStep[] = [];
   for (const child of children) {
     const label = modelLabel(parent.label, child.label);
-    const slug = slugify(label);
+    // `into` joins a child to a chip it doesn't share a name with (Rolex Oyster -> oyster-perpetual).
+    const slug = into.get(child.key) ?? slugify(label);
     if (!slug) throw new Error(`${child.key}: no usable model slug from "${child.label}"`);
     const have = bySlug.get(slug);
     const words = [...(have?.keywords ?? []), ...((child.theme && themeWords.get(child.theme)) || []), label]
       .map((k) => k.trim().toLowerCase())
       .filter(Boolean);
+    if (into.has(child.key) && !have) throw new Error(`${child.key}: --map names the chip "${slug}", which doesn't exist`);
     const model: FoldModel = { slug, label: have?.label ?? label, keywords: [...new Set(words)] };
     bySlug.set(slug, model);
     steps.push({ child, model, existing: !!have });

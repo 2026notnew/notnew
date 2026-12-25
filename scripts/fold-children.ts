@@ -12,7 +12,10 @@
  * Dry run by default (writes docs/fold-children-<parent>/). --apply: one transaction, finds logged as FindMove
  * batch fold-<parent>-2026-12-25. --undo: puts the categories back (needs the APPLY log; see README written by the dry run).
  *
- * Usage (app folder): node ../deploy/with-env.mjs . npx tsx scripts/fold-children.ts --parent WATCHES_ROLEX [--apply | --undo]
+ * --map CHILD_KEY=chip-slug (repeatable) joins a child to an existing chip of another name, e.g.
+ *   --map WATCHES_ROLEX_ROLEX_OYSTER=oyster-perpetual
+ *
+ * Usage (app folder): node ../deploy/with-env.mjs . npx tsx scripts/fold-children.ts --parent WATCHES_ROLEX [--map K=slug] [--apply | --undo]
  * Reuse for Omega, Marvel, Lionel...: change --parent. Back up the database first.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -43,7 +46,8 @@ async function main() {
   const themes = await prisma.theme.findMany({ select: { theme: true, keywords: true } });
   const themeWords = new Map(themes.map((t) => [t.theme, t.keywords]));
   const models = await prisma.categoryModel.findMany({ where: { categoryKey: parentKey }, orderBy: { position: "asc" } });
-  const steps = planFold(parent, folded, models, themeWords);
+  const into = new Map(process.argv.flatMap((a, n) => (process.argv[n - 1] === "--map" && a.includes("=") ? [a.split("=") as [string, string]] : [])));
+  const steps = planFold(parent, folded, models, themeWords, into);
   const rules = [...models.filter((m) => !steps.some((s) => s.model.slug === m.slug)), ...steps.map((s) => s.model)].map((m) => ({ categoryKey: parentKey, slug: m.slug, label: m.label, keywords: m.keywords }));
 
   const keys = folded.map((c) => c.key);
