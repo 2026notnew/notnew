@@ -16,6 +16,9 @@ import {
   buildPrompt,
   cleanDescription,
   looksLikeMeta,
+  looksLikeStory,
+  invalidQuotes,
+  unsupportedNumbers,
   copiesSeller,
   plainDescription,
   isPlainDescription,
@@ -163,6 +166,20 @@ function acceptReply(res: { stop_reason: string | null; content: { type: string;
   if (out.length < 20) return null;
   if (looksLikeMeta(out)) {
     console.error(`Description talked about the brief instead: ${out.slice(0, 80)}`);
+    return null;
+  }
+  if (looksLikeStory(out)) {
+    console.error(`Description told a story about a person: ${out.slice(0, 80)}`);
+    return null;
+  }
+  const odd = unsupportedNumbers(out, facts);
+  if (odd.length) {
+    console.error(`Description used numbers the listing never gave (${odd.join(", ")}): ${out.slice(0, 60)}`);
+    return null;
+  }
+  const fake = invalidQuotes(out, facts);
+  if (fake.length) {
+    console.error(`Description quoted words the seller never wrote (${fake[0].slice(0, 40)}): ${out.slice(0, 60)}`);
     return null;
   }
   if (copiesSeller(out, facts.sellerText)) {

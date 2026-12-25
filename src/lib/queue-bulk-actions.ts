@@ -8,8 +8,7 @@ import { requireAdmin } from "@/lib/admin";
 import { hasPhoto } from "@/lib/photos";
 import { cacheExternalImage } from "@/lib/s3";
 import { botUserId } from "@/lib/sourcing/run";
-import { factsOf } from "@/lib/sourcing/describe";
-import { eraLabel, plainDescription } from "@/lib/sourcing/voices";
+import { isPlainDescription } from "@/lib/sourcing/voices";
 import { getCategories } from "@/lib/categories-db";
 import { findDataFrom } from "@/lib/queue-find";
 import { parseQueueFilter, queueWhere } from "@/lib/queue-filter";
@@ -23,7 +22,7 @@ import { logModeration, newBulkId, rejectReason } from "@/lib/moderation-log";
 
 export type BulkAction = "approve" | "feature" | "reject";
 export type BulkTarget = { ids: string[] } | { filter: Record<string, unknown> };
-export type BulkResult = { done: number; noPhoto: number; gone: number };
+export type BulkResult = { done: number; noPhoto: number; gone: number; noDescription?: number };
 
 /** One filtered run touches at most this many; run it again for the rest. */
 const MAX = 5000;
@@ -90,6 +89,7 @@ async function approveAll(
   const posted: { findId: string; imageUrl: string; sourceImages: string[] }[] = [];
   const approved: QueueItem[] = [];
   let noPhoto = 0;
+  let noDescription = 0;
   let gone = 0;
 
   for (const item of items) {
@@ -97,18 +97,14 @@ async function approveAll(
       noPhoto++;
       continue;
     }
-    const written = item.description && item.voice ? item.description : null;
-    const description =
-      written ??
-      plainDescription(
-        factsOf({
-          ...item,
-          sourceSite: item.source,
-          categoryLabel: item.categoryRef.label,
-          eraTag: eraLabel(item.eraYear),
-          price: item.priceUsd,
-        }),
-      );
+    // Never publish a stand-in like "Spotted on <shop>": an item still waiting for its
+    // written description stays in the queue until the describe step has done it.
+    const written = item.description && item.voice && !isPlainDescription(item.description) ? item.description : null;
+    if (!written) {
+      noDescription++;
+      continue;
+    }
+    const description = written;
 
     // Claimed first, so a find approved meanwhile in another tab isn't posted twice.
     const findId = await prisma.$transaction(async (tx) => {
@@ -124,7 +120,7 @@ async function approveAll(
           featured,
           featuredReason: featured ? item.featuredReason : null,
           featuredAt: featured ? now : null,
-          voice: written ? item.voice : null,
+          voice: item.voice,
           submittedBy: botId,
         }),
         select: { id: true },
@@ -147,7 +143,7 @@ async function approveAll(
   // Photos copy to S3 after the response, a few at a time; until then a find
   // shows the shop's own photo, as with single Approve.
   if (posted.length) after(() => copyPhotos(posted));
-  return { done: posted.length, noPhoto, gone };
+  return { done: posted.length, noPhoto, gone, noDescription };
 }
 
 async function copyPhotos(list: { findId: string; imageUrl: string; sourceImages: string[] }[]) {
