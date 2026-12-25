@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { FindCard } from "@/components/FindCard";
+import { FindResults } from "@/components/FindResults";
+import { ViewToggle } from "@/components/ViewToggle";
+import { findView } from "@/lib/browse";
 import { viewerIsStaff } from "@/lib/auth";
 import { getRates, getViewer } from "@/lib/fx";
 import { countryName, flagEmoji, shortCountryName } from "@/lib/country";
@@ -214,17 +216,16 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               </form>
             )}
           </div>
-          <p className="mb-4 text-sm text-zinc-500">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+          <p className="text-sm text-zinc-500">
             {results.total === 0
               ? "Nothing matches. Try fewer words, a wider region or no price limit."
               : `${results.total.toLocaleString()} ${results.total === 1 ? "find" : "finds"}${results.total > results.finds.length ? `, showing the first ${results.finds.length}` : ""}.`}
             {(f.min !== null || f.max !== null) && ` Prices compared in ${viewer.currency} at today's rates.`}
           </p>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {results.finds.map((find) => (
-              <FindCard key={find.id} find={find} away={away(find.id)} saved={account?.saved.has(find.id)} />
-            ))}
+            <ViewToggle view={await findView()} />
           </div>
+          <FindResults finds={results.finds} view={await findView()} gridClassName="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" saved={account?.saved} away={away} />
         </>
       )}
     </main>

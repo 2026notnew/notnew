@@ -13,5 +13,5 @@ export default async function SubcategoryPage({ params, searchParams }: { params
   const { slug, sub } = await params;
   const q = await searchParams;
   const node = await resolveCategory([slug, sub], queryString(q));
-  return <CategoryView node={node} model={q.model ?? null} style={q.style ?? null} />;
+  return <CategoryView node={node} model={q.model ?? null} style={q.style ?? null} sort={q.sort ?? null} page={q.page ?? null} />;
 }

@@ -42,3 +42,16 @@ export async function LocationLine({ find }: { find: { country: string | null; l
     </p>
   );
 }
+
+/** List rows: the flag and short place, inline. */
+export async function ItemPlace({ find }: { find: { country: string | null; location: string | null } }) {
+  const viewer = await getViewer();
+  const p = itemPlace(find, viewer.country);
+  if (!p) return null;
+  return (
+    <span title={`Located in ${p.full}`} className={p.abroad ? "font-semibold text-zinc-700 dark:text-zinc-300" : ""}>
+      {p.flag && <span aria-hidden>{p.flag} </span>}
+      {p.short}
+    </span>
+  );
+}
