@@ -6,6 +6,7 @@ import { getAccount, muteFilter } from "@/lib/prefs";
 import { viewerIsStaff } from "@/lib/auth";
 import { getFindsInCategory, modelChips, styleChips } from "@/lib/queries";
 import { STYLE_CONFIG, inStyleScope } from "@/lib/styles";
+import { chipHref, knownChips, parseChips, toggleChip } from "@/lib/chips";
 import { ancestorsOf, categoryPath, descendantKeys, type CategoryRow } from "@/lib/categories";
 import { favoriteState, getCategories } from "@/lib/categories-db";
 
@@ -22,12 +23,16 @@ export async function CategoryView({ node, model: wanted, style: wantedStyle }: 
   const keys = descendantKeys(all, node.key);
   const slugs = all.filter((c) => keys.includes(c.key)).map((c) => c.slug);
   // Models (Rolex: Submariner, GMT-Master) filter a maker's page; an unknown one is ignored.
-  const models = await modelChips(node.key, staff);
-  const model = wanted && models.some((m) => m.slug === wanted) ? wanted : null;
-  // Styles (Mid-Century, Art Deco, French Provincial) cut across the design families (config/styles.json).
+  // Several can be on at once (?model=submariner,gmt-master): either model, and every other filter too.
+  const wantedModels = parseChips(wanted);
+  const wantedStyles = parseChips(wantedStyle);
   const styled = inStyleScope(node.key, (k) => all.find((c) => c.key === k)?.parentKey ?? null);
-  const styles = styled ? await styleChips(keys, staff) : [];
-  const style = wantedStyle && STYLE_CONFIG.styles.some((s) => s.slug === wantedStyle) ? wantedStyle : null;
+  const knownStyles = new Set(STYLE_CONFIG.styles.map((s) => s.slug));
+  const style = wantedStyles.filter((s) => knownStyles.has(s));
+  const models = await modelChips(node.key, staff, 2, style);
+  const model = knownChips(wantedModels, models.map((m) => m.slug));
+  // Styles (Mid-Century, Art Deco, French Provincial) cut across the design families (config/styles.json).
+  const styles = styled ? await styleChips(keys, staff, 2, model) : [];
   const finds = await getFindsInCategory(keys, slugs, 48, staff, model, style, hide);
   const here = categoryPath(all, node.key);
   // "Aviation Posters" under Posters, "1980s Rock & Pop" for a decade under a genre; elsewhere the label.
@@ -85,11 +90,11 @@ export async function CategoryView({ node, model: wanted, style: wantedStyle }: 
         {styles.length > 0 && (
           <nav aria-label="Collections" className="mt-3 flex flex-wrap gap-2 text-xs">
             {[{ slug: "", label: "All collections", count: 0 }, ...styles].map((st) => {
-              const active = (st.slug || null) === style;
+              const active = st.slug ? style.includes(st.slug) : style.length === 0;
               return (
                 <Link
                   key={st.slug || "all"}
-                  href={st.slug ? `${here}?style=${st.slug}` : here}
+                  href={chipHref(here, { model, style: st.slug ? toggleChip(style, st.slug) : [] })}
                   scroll={false}
                   className={`rounded-full border px-2.5 py-0.5 ${
                     active
@@ -107,11 +112,11 @@ export async function CategoryView({ node, model: wanted, style: wantedStyle }: 
         {models.length > 0 && (
           <nav aria-label="Models" className="mt-3 flex flex-wrap gap-2 text-xs">
             {[{ slug: "", label: `All ${node.label}`, count: 0 }, ...models].map((m) => {
-              const active = (m.slug || null) === model;
+              const active = m.slug ? model.includes(m.slug) : model.length === 0;
               return (
                 <Link
                   key={m.slug || "all"}
-                  href={m.slug ? `${here}?model=${m.slug}` : here}
+                  href={chipHref(here, { model: m.slug ? toggleChip(model, m.slug) : [], style })}
                   scroll={false}
                   className={`rounded-full border px-2.5 py-0.5 ${
                     active

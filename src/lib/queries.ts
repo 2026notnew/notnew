@@ -120,14 +120,14 @@ export async function getHotFinds(limit = 24, staff = false) {
 }
 
 /** Finds in a category or anything nested under it (keys), as primary or second category, or tagged with one of those children (slugs). */
-export async function getFindsInCategory(keys: string[], slugs: string[], limit = 48, staff = false, model: string | null = null, style: string | null = null, hide: Prisma.FindWhereInput = {}) {
+export async function getFindsInCategory(keys: string[], slugs: string[], limit = 48, staff = false, model: string[] = [], style: string[] = [], hide: Prisma.FindWhereInput = {}) {
   const finds = await prisma.find.findMany({
     where: {
       ...listable(staff),
       ...hide,
       OR: [{ category: { in: keys } }, { alsoIn: { some: { categoryKey: { in: keys } } } }, ...(slugs.length ? [{ subcategories: { hasSome: slugs } }] : [])],
-      ...(model ? { model } : {}),
-      ...(style ? { styles: { has: style } } : {}),
+      ...(model.length ? { model: { in: model } } : {}),
+      ...(style.length ? { styles: { hasSome: style } } : {}),
     },
     orderBy: [LIVE_FIRST, { score: "desc" }, { createdAt: "desc" }],
     take: limit,
@@ -138,23 +138,40 @@ export async function getFindsInCategory(keys: string[], slugs: string[], limit 
 
 export type FindCardData = Awaited<ReturnType<typeof getHotFinds>>[number];
 
-/** Model chips for a maker category: its models with at least `min` listable finds, in list order. */
-export async function modelChips(categoryKey: string, staff = false, min = 2) {
-  const [models, counts] = await Promise.all([
+/**
+ * Model chips for a maker category: its models with at least `min` listable finds, in list order.
+ * The chips shown don't change as others are picked; their counts follow the chosen styles.
+ */
+export async function modelChips(categoryKey: string, staff = false, min = 2, style: string[] = []) {
+  const where = { ...listable(staff), category: categoryKey, model: { not: null } };
+  const [models, all, shown] = await Promise.all([
     prisma.categoryModel.findMany({ where: { categoryKey }, orderBy: { position: "asc" }, select: { slug: true, label: true } }),
-    prisma.find.groupBy({ by: ["model"], where: { ...listable(staff), category: categoryKey, model: { not: null } }, _count: true }),
+    prisma.find.groupBy({ by: ["model"], where, _count: true }),
+    style.length ? prisma.find.groupBy({ by: ["model"], where: { ...where, styles: { hasSome: style } }, _count: true }) : null,
   ]);
-  const n = new Map(counts.map((c) => [c.model, c._count]));
-  return models.map((m) => ({ ...m, count: n.get(m.slug) ?? 0 })).filter((m) => m.count >= min);
+  const total = new Map(all.map((c) => [c.model, c._count]));
+  const n = shown ? new Map(shown.map((c) => [c.model, c._count])) : total;
+  return models.filter((m) => (total.get(m.slug) ?? 0) >= min).map((m) => ({ ...m, count: n.get(m.slug) ?? 0 }));
 }
 
-/** Style chips for a Design page: styles with at least `min` listable finds under these categories. */
-export async function styleChips(keys: string[], staff = false, min = 2) {
+/**
+ * Style chips for a Design page: styles with at least `min` listable finds under these categories.
+ * Counts follow the chosen models.
+ */
+export async function styleChips(keys: string[], staff = false, min = 2, model: string[] = []) {
   const { STYLE_CONFIG } = await import("./styles");
-  const rows = await prisma.find.findMany({ where: { ...listable(staff), category: { in: keys }, NOT: { styles: { isEmpty: true } } }, select: { styles: true } });
+  const where = { ...listable(staff), category: { in: keys }, NOT: { styles: { isEmpty: true } } };
+  const rows = await prisma.find.findMany({ where, select: { styles: true, model: true } });
+  const total = new Map<string, number>();
   const n = new Map<string, number>();
-  for (const r of rows) for (const s of r.styles) n.set(s, (n.get(s) ?? 0) + 1);
-  return STYLE_CONFIG.styles.map((s) => ({ slug: s.slug, label: s.label, count: n.get(s.slug) ?? 0 })).filter((s) => s.count >= min);
+  for (const r of rows) {
+    const counted = !model.length || (r.model !== null && model.includes(r.model));
+    for (const s of r.styles) {
+      total.set(s, (total.get(s) ?? 0) + 1);
+      if (counted) n.set(s, (n.get(s) ?? 0) + 1);
+    }
+  }
+  return STYLE_CONFIG.styles.filter((s) => (total.get(s.slug) ?? 0) >= min).map((s) => ({ slug: s.slug, label: s.label, count: n.get(s.slug) ?? 0 }));
 }
 
 const SEARCH_POOL = 600;
