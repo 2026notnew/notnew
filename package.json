@@ -15,7 +15,8 @@
     "test:similar": "node --import ./scripts/ts-resolve.mjs --test scripts/similar.test.mjs",
     "test:prices": "node --import ./scripts/ts-resolve.mjs --test scripts/price-history.test.mjs",
     "test:alerts": "node --import ./scripts/ts-resolve.mjs --test scripts/alerts.test.mjs",
-    "test:chips": "node --import ./scripts/ts-resolve.mjs --test scripts/chips.test.mjs"
+    "test:chips": "node --import ./scripts/ts-resolve.mjs --test scripts/chips.test.mjs",
+    "test:fold": "node --import ./scripts/ts-resolve.mjs --test scripts/fold-children.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
