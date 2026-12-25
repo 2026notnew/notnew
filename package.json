@@ -24,7 +24,8 @@
     "test:search-picker": "node --import ./scripts/ts-resolve.mjs --test scripts/search-picker.test.mjs",
     "test:category-buttons": "node --import ./scripts/ts-resolve.mjs --test scripts/category-buttons.test.mjs",
     "test:follow-filter": "node --import ./scripts/ts-resolve.mjs --test scripts/follow-filter.test.mjs",
-    "test:spam": "node --import ./scripts/ts-resolve.mjs --test scripts/spam.test.mjs"
+    "test:spam": "node --import ./scripts/ts-resolve.mjs --test scripts/spam.test.mjs",
+    "test:discussion": "node --import ./scripts/ts-resolve.mjs --test scripts/discussion-layout.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
