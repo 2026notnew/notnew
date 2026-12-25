@@ -52,3 +52,37 @@ test("--map joins a child to a differently named chip and adds its words", () =>
   assert.deepEqual(s.model.keywords, ["oyster perpetual", "oyster"]);
   assert.throws(() => planFold(rolex, [{ key: "X", slug: "x", label: "Rolex X", theme: null }], [], new Map(), new Map([["X", "nope"]])), /doesn't exist/);
 });
+
+test("child-only words become chip keywords, so \"Standard Gauge Prewar\" still finds its era", () => {
+  const steps = planFold(
+    { key: "TRAINS_LIONEL", label: "Lionel" },
+    [{ key: "LSTD", slug: "lionel-prewar-standard", label: "Prewar Standard Gauge", theme: "lionel prewar standard" }],
+    [],
+    new Map([["lionel prewar standard", ["lionel standard gauge"]]]),
+    new Map(),
+    new Map([["lionel prewar standard", ["Standard Gauge", "wide gauge"]]]),
+  );
+  assert.deepEqual(steps[0].model.keywords, ["lionel standard gauge", "standard gauge", "wide gauge", "prewar standard gauge"]);
+});
+
+test("Lionel era chips file the titles the dry run left without a chip", async () => {
+  const { modelOf } = await import("../src/lib/models.ts");
+  const kids = [
+    ["LSTD", "Prewar Standard Gauge", "lionel prewar standard", ["lionel standard gauge"], ["standard gauge", "std gauge", "wide gauge"]],
+    ["LPRE", "Prewar O Gauge", "lionel prewar o", ["lionel prewar", "prewar lionel"], ["prewar", "pre-war", "pre war"]],
+    ["LPOST", "Postwar O Gauge", "lionel postwar o", ["lionel postwar", "postwar lionel"], ["postwar", "post-war", "o27", "o-27"]],
+  ];
+  const steps = planFold(
+    { key: "TRAINS_LIONEL", label: "Lionel" },
+    kids.map(([key, label, theme]) => ({ key, slug: key.toLowerCase(), label, theme })),
+    [],
+    new Map(kids.map(([, , theme, global]) => [theme, global])),
+    new Map(),
+    new Map(kids.map(([, , theme, , child]) => [theme, child])),
+  );
+  const rules = steps.map((s) => ({ categoryKey: "TRAINS_LIONEL", ...s.model }));
+  const chip = (t) => modelOf("TRAINS_LIONEL", t, rules);
+  assert.equal(chip("Lionel 408E Locomotive Standard Gauge Prewar"), "prewar-standard-gauge");
+  assert.equal(chip("Lionel 1654 O Gauge Prewar Steam Engine"), "prewar-o-gauge");
+  assert.equal(chip("Lionel 2333 Santa Fe F3 O Gauge Postwar"), "postwar-o-gauge");
+});

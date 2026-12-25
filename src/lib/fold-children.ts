@@ -35,9 +35,17 @@ export function slugify(label: string): string {
 /**
  * One step per child. A child whose model slug the parent already has joins
  * that chip; otherwise it makes one. Keywords are the chip's own, the child's
- * theme words and its label, so a title that was routed to the child still finds the chip.
+ * theme words, its child-only words (config/child-keywords.json: loose words such as
+ * "postwar" that mean something once you are inside the parent) and its label, so a title that was routed to the child still finds the chip.
  */
-export function planFold(parent: FoldParent, children: FoldChild[], models: FoldModel[], themeWords: Map<string, string[]>, into: Map<string, string> = new Map()): FoldStep[] {
+export function planFold(
+  parent: FoldParent,
+  children: FoldChild[],
+  models: FoldModel[],
+  themeWords: Map<string, string[]>,
+  into: Map<string, string> = new Map(),
+  childWords: Map<string, string[]> = new Map(),
+): FoldStep[] {
   const bySlug = new Map(models.map((m) => [m.slug, m]));
   const steps: FoldStep[] = [];
   for (const child of children) {
@@ -46,7 +54,7 @@ export function planFold(parent: FoldParent, children: FoldChild[], models: Fold
     const slug = into.get(child.key) ?? slugify(label);
     if (!slug) throw new Error(`${child.key}: no usable model slug from "${child.label}"`);
     const have = bySlug.get(slug);
-    const words = [...(have?.keywords ?? []), ...((child.theme && themeWords.get(child.theme)) || []), label]
+    const words = [...(have?.keywords ?? []), ...((child.theme && themeWords.get(child.theme)) || []), ...((child.theme && childWords.get(child.theme)) || []), label]
       .map((k) => k.trim().toLowerCase())
       .filter(Boolean);
     if (into.has(child.key) && !have) throw new Error(`${child.key}: --map names the chip "${slug}", which doesn't exist`);
