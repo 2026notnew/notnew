@@ -1,0 +1,16 @@
+{
+  "_why": "Thresholds for the keyword-spam check (src/lib/spam.ts). A find that trips a rule is still saved as Pending, but it carries the rule as its hold reason on /admin/pending and in the moderation log; nothing is dropped silently. The importer runs only the rules listed in `importer`, on titles and finder notes, and holds a hit for review in the daily queue. Raise a number to loosen a rule, lower it to tighten.",
+  "importer": ["S1", "S2", "S3", "S5", "S6", "S8"],
+  "S1": { "name": "repeated keyword", "titleRepeat": 3, "descRepeat": 8, "minTokens": 40, "maxUniqueRatio": 0.35, "minWordLen": 3 },
+  "S2": { "name": "separator stuffing", "titleSeparators": 5 },
+  "S3": { "name": "brand-name stuffing", "titleBrands": 4, "descBrands": 8 },
+  "S4": { "name": "all caps", "titleMinLetters": 15, "titleCapsRatio": 0.85, "descMinLetters": 60, "descCapsRatio": 0.6 },
+  "S5": { "name": "symbol or emoji spam", "symbolRatio": 0.25, "minLength": 12, "punctuationRun": 5, "emoji": 5 },
+  "S6": { "name": "contact bait", "minPhoneDigits": 10 },
+  "S7": { "name": "too many links or redirect bait", "descLinks": 2, "shorteners": ["bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "is.gd", "cutt.ly", "rb.gy", "shorturl.at", "t.ly", "tiny.cc"], "redirectParams": ["url", "u", "redirect", "redirect_uri", "redirect_url", "goto", "go", "out", "dest", "destination", "next", "target", "link", "r"] },
+  "S8": { "name": "spam or counterfeit phrase", "phrases": ["super ?clone", "replica (?:watch|rolex|omega)", "fake (?:rolex|omega|cartier|patek)", "aaa+ grade", "mirror quality", "1:1 (?:copy|quality|clone)", "knock-?offs?", "counterfeit", "click (?:here|the link|my profile)", "act now", "limited time offer", "100% (?:guaranteed|legit|authentic)", "wire transfer", "western union", "crypto(?:currency)? only", "work from home", "make money", "free gift", "no questions asked"] },
+  "S9": { "name": "repeat of your own find", "days": 30 },
+  "S10": { "name": "same text already submitted", "days": 7 },
+  "rateLimit": { "perHour": 5, "perDay": 20 },
+  "brands": ["rolex", "omega", "patek", "cartier", "seiko", "tudor", "breitling", "hamilton", "bulova", "heuer", "longines", "lionel", "american flyer", "marx", "ives", "hot wheels", "matchbox", "corgi", "dinky", "tonka", "nike", "adidas", "jordan", "puma", "converse", "gucci", "louis vuitton", "chanel", "hermes", "prada", "coach", "tiffany", "gibson", "fender", "martin", "gretsch", "rickenbacker", "marshall", "harley", "indian", "triumph", "ducati", "vespa", "ford", "chevrolet", "porsche", "ferrari", "mercedes", "coca-cola", "pepsi", "marvel", "dc comics", "disney", "star wars", "pokemon", "barbie", "nintendo", "sega", "atari", "sony", "leica", "nikon", "canon", "hasselblad", "zippo", "montblanc", "parker", "waterman", "lalique", "tiffany", "steiff", "pyrex", "fiestaware"]
+}

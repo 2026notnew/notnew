@@ -92,6 +92,19 @@ type PublishedFind = Awaited<ReturnType<typeof publishedFinds>>[number];
 
 // ---------- UI ----------
 
+/** A submitted find the spam check flagged, with the rules it tripped. */
+function SpamBadge({ reason, block = false }: { reason: string; block?: boolean }) {
+  return block ? (
+    <p className="mt-1 rounded bg-amber-100 px-2 py-1 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-200" title="Flagged by the spam check">
+      <strong className="font-bold uppercase tracking-wide">Possible spam</strong> · {reason}
+    </p>
+  ) : (
+    <span className="mt-0.5 inline-block rounded bg-amber-100 px-1 text-[10px] font-bold uppercase text-amber-900 dark:bg-amber-950 dark:text-amber-200" title={reason}>
+      Spam? {reason.split(":")[0]}
+    </span>
+  );
+}
+
 export function SubPageHeader({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <header className="mb-6">
@@ -144,6 +157,7 @@ export async function PendingList({ finds }: { finds: PendingFind[] }) {
           <li key={find.id} className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
             <div className="min-w-0">
               <h3 className="font-semibold">{find.title}</h3>
+              {find.holdReason && <SpamBadge reason={find.holdReason} block />}
               <p className="mt-0.5 text-xs text-zinc-500">
                 {category?.label} · {sourceLabel(find.sourceSite, find.sourceName)} ·{" "}
                 {find.price ? `$${find.price}` : "no price"} · by {shownName(find.submittedByUser)}
@@ -209,6 +223,7 @@ export async function PendingRows({ finds }: { finds: PendingFind[] }) {
             >
               {find.title}
             </a>
+            {find.holdReason && <SpamBadge reason={find.holdReason} />}
             <p className="truncate text-xs text-zinc-500">
               {byKey.get(find.category)?.label} · {sourceLabel(find.sourceSite, find.sourceName)} ·{" "}
               {find.price ? `$${find.price}` : "no price"} · by {shownName(find.submittedByUser)}

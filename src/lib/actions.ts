@@ -29,6 +29,7 @@ import { parseWords } from "@/lib/sourcing/format";
 import { ABROAD_SOURCES } from "@/lib/sourcing/config";
 import { SITE_NAME } from "@/lib/site";
 import { isCondition, parseCondition } from "@/lib/condition";
+import { checkSpam, holdReason, rateLimited, repeatOfOwn, sameTextHit, SPAM_WINDOWS } from "@/lib/spam";
 
 // Shown to paused/banned users when they attempt to contribute.
 const BLOCKED_MSG =
@@ -148,14 +149,36 @@ export async function submitFind(
   const dupe = await prisma.find.findFirst({ where: { url } });
   if (dupe) return { error: "That link has already been submitted." };
 
+  // Spam check (config/spam-rules.json). Staff are exempt from the limit; nothing is refused for
+  // content: a hit is saved as Pending with the reason, so a moderator sees why it was flagged.
+  const staff = user.role === "ADMIN" || user.role === "MODERATOR";
+  const now = Date.now();
+  const since = (days: number) => new Date(now - days * 86_400_000);
+  const [hour, day, own, same] = await Promise.all([
+    prisma.find.count({ where: { submittedBy: user.id, createdAt: { gte: new Date(now - 3_600_000) } } }),
+    prisma.find.count({ where: { submittedBy: user.id, createdAt: { gte: since(1) } } }),
+    prisma.find.findMany({ where: { submittedBy: user.id, createdAt: { gte: since(SPAM_WINDOWS.ownDays) } }, select: { title: true }, take: 500 }),
+    prisma.find.findFirst({ where: { description, submittedBy: { not: user.id }, createdAt: { gte: since(SPAM_WINDOWS.sameTextDays) } }, select: { id: true } }),
+  ]);
+  if (!staff) {
+    const limited = rateLimited(hour, day);
+    if (limited) return { error: limited };
+  }
+  const spam = [...checkSpam({ title, description, url })];
+  const again = repeatOfOwn(title, own.map((f) => f.title));
+  if (again) spam.push(again);
+  if (same) spam.push(sameTextHit());
+  const hold = holdReason(spam);
+
   // Fall back to scraping the listing for a location when none was entered.
   if (!location) location = await extractLocation(url);
 
-  await prisma.find.create({
+  const created = await prisma.find.create({
     data: {
       url,
       title,
       description,
+      holdReason: hold,
       category: category,
       subcategories: await subcategoriesFor(category, { title, url }),
       sourceSite: sourceSite as SourceSite,
@@ -173,7 +196,14 @@ export async function submitFind(
       origin: "HUMAN",
       submittedBy: user.id,
     },
+    select: { id: true },
   });
+  if (spam.length)
+    await logModeration(
+      prisma,
+      { id: user.id, username: user.username ?? "user" },
+      spam.map((h) => ({ action: "spam_hold" as const, kind: "find" as const, itemId: created.id, url, title, ruleId: h.ruleId, reason: h.reason })),
+    );
 
   revalidatePath("/");
   redirect("/submit?submitted=1");

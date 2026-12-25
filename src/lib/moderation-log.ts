@@ -9,7 +9,7 @@ export function rejectReason(raw: unknown): RejectReason | null {
 }
 
 export type ModerationEntry = {
-  action: "approve" | "feature" | "reject" | "drop" | "find_approve" | "find_reject" | "unpublish" | "delete" | "rule_block";
+  action: "approve" | "feature" | "reject" | "drop" | "find_approve" | "find_reject" | "unpublish" | "delete" | "rule_block" | "spam_hold";
   kind: "queue" | "find" | "import";
   itemId?: string | null;
   url?: string | null;
