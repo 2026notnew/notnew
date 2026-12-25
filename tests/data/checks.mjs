@@ -4,7 +4,7 @@
 //   severity "red"   = fails the run when an offender is not in the baseline
 //   severity "info"  = reported, never fails
 import { moderate, imageKey } from "../../src/lib/sourcing/moderate.ts";
-import { bareIndianInMotorcycles, priceGlitch, toyInMotoring } from "./rules.ts";
+import { bareIndianInMotorcycles, DEFAULT_SWEEP_CAP, priceGlitch, STALE_DAYS, sweepProblem, toyInMotoring } from "./rules.ts";
 
 const SITE = process.env.SITE_URL ?? "http://10.0.10.110:3000";
 const findHref = (id) => `${SITE}/finds/${id}`;
@@ -131,6 +131,62 @@ export const CHECKS = [
         const why = priceGlitch(f);
         return why ? [{ id: f.id, label: f.title, detail: why, href: findHref(f.id) }] : [];
       });
+    },
+  },
+  {
+    id: "stale-listings",
+    severity: "red",
+    title: `Live finds whose listing hasn't been re-checked in ${STALE_DAYS}+ days (or never), by source`,
+    async run(db) {
+      // Facebook finds can't be checked (needs a login), so they are not counted here.
+      const { rows } = await db.query(
+        `SELECT "sourceSite" AS src,
+                count(*) FILTER (WHERE "sourceCheckedAt" IS NULL) AS never,
+                count(*) FILTER (WHERE "sourceCheckedAt" < now() - make_interval(days => $1)) AS old,
+                count(*) AS live
+         FROM "Find" WHERE status = 'APPROVED' AND availability = 'AVAILABLE' AND "sourceSite" <> 'FACEBOOK'
+         GROUP BY 1`,
+        [STALE_DAYS],
+      );
+      return rows
+        .filter((r) => Number(r.never) + Number(r.old) > 0)
+        .map((r) => ({
+          id: `stale:${r.src}`,
+          label: r.src,
+          detail: `${r.never} never checked, ${r.old} not checked in ${STALE_DAYS}+ days, of ${r.live} live`,
+          href: `${SITE}/admin/sources`,
+        }));
+    },
+  },
+  {
+    id: "sweep-health",
+    severity: "red",
+    title: "The daily listing sweep has stopped, or its backlog can't clear at the daily cap",
+    async run(db) {
+      const cap = Number(process.env.LISTING_SWEEP_MAX ?? DEFAULT_SWEEP_CAP);
+      const { rows } = await db.query(
+        `SELECT max("sourceCheckedAt") AS last,
+                count(*) FILTER (WHERE "sourceCheckedAt" IS NULL OR "sourceCheckedAt" < now() - interval '20 hours') AS due
+         FROM "Find" WHERE status IN ('APPROVED','PENDING') AND availability = 'AVAILABLE' AND "sourceSite" <> 'FACEBOOK'`,
+      );
+      const why = sweepProblem({ due: Number(rows[0].due), cap, lastCheckedAt: rows[0].last });
+      return why ? [{ id: "sweep", label: "Listing sweep", detail: why, href: `${SITE}/admin/sources` }] : [];
+    },
+  },
+  {
+    id: "source-blocked",
+    severity: "red",
+    title: "A source has blocked the server for more than a day, so its finds can't be verified",
+    async run(db) {
+      const { rows } = await db.query(
+        `SELECT source, since, note FROM "SourceHealth" WHERE blocked AND since < now() - interval '1 day'`,
+      );
+      return rows.map((r) => ({
+        id: `blocked:${r.source}`,
+        label: r.source,
+        detail: `blocked since ${new Date(r.since).toISOString().slice(0, 10)}${r.note ? `: ${r.note}` : ""}`,
+        href: `${SITE}/admin/sources`,
+      }));
     },
   },
 ];
