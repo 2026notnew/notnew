@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Nightly data-quality checks (tests/data), 03:30, after the nightly importers.
+     Per-user agent: sed "s#/Users/chrismenke#$HOME#g" com.notnew.data-checks.plist > ~/Library/LaunchAgents/com.notnew.data-checks.plist
+     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.notnew.data-checks.plist -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.notnew.data-checks</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/sh</string><string>/Users/chrismenke/notnew-server/app/deploy/data-checks/data-checks.sh</string></array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>30</integer></dict>
+  <key>RunAtLoad</key><false/>
+  <key>StandardOutPath</key><string>/Users/chrismenke/notnew-server/logs/data-checks.log</string>
+  <key>StandardErrorPath</key><string>/Users/chrismenke/notnew-server/logs/data-checks.log</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>/opt/homebrew/opt/node@24/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>HOME</key><string>/Users/chrismenke</string>
+  </dict>
+</dict>
+</plist>

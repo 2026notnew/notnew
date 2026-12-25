@@ -9,8 +9,13 @@ import { viewerIsStaff } from "@/lib/auth";
 import { getFindsInCategory, modelChips, styleChips } from "@/lib/queries";
 import { STYLE_CONFIG, inStyleScope } from "@/lib/styles";
 import { chipHref, knownChips, parseChips, toggleChip } from "@/lib/chips";
-import { ancestorsOf, categoryPath, descendantKeys, type CategoryRow } from "@/lib/categories";
+import { ancestorsOf, categoryButtons, categoryPath, descendantKeys, type CategoryRow } from "@/lib/categories";
 import { favoriteState, getCategories } from "@/lib/categories-db";
+import { followKey, parseSearch } from "@/lib/search";
+import { followFilter, unfollowSearch } from "@/lib/follow-actions";
+import { getViewer } from "@/lib/fx";
+import { prisma } from "@/lib/prisma";
+import { SignInButton } from "@clerk/nextjs";
 
 /** One category page: the node, its children as filters, and everything under it. */
 export async function CategoryView({
@@ -30,10 +35,8 @@ export async function CategoryView({
   const muted = !!account?.muted.includes(node.key);
   const parent = node.parentKey ? all.find((c) => c.key === node.parentKey) : undefined;
   const trail = ancestorsOf(all, node.key);
-  // Filters are the node's own children; on a page with none, its siblings.
-  const hasKids = all.some((c) => c.parentKey === node.key);
-  const base = hasKids ? node : (parent ?? node);
-  const kids = all.filter((c) => c.parentKey === base.key);
+  // Buttons are the node's own children; a leaf shows none and the breadcrumbs lead back up.
+  const kids = categoryButtons(all, node.key);
   const keys = descendantKeys(all, node.key);
   const slugs = all.filter((c) => keys.includes(c.key)).map((c) => c.slug);
   // Models (Rolex: Submariner, GMT-Master) filter a maker's page; an unknown one is ignored.
@@ -52,6 +55,15 @@ export async function CategoryView({
   const { finds, total } = await getFindsInCategory(keys, slugs, CATEGORY_PAGE_SIZE, staff, model, style, hide, sort, (page - 1) * CATEGORY_PAGE_SIZE);
   const pages = Math.max(1, Math.ceil(total / CATEGORY_PAGE_SIZE));
   const here = categoryPath(all, node.key);
+  // "Follow this filter": a chosen model or style on this page, saved as a followed search for the new-finds email.
+  const filtered = model.length > 0 || style.length > 0;
+  const followed =
+    filtered && account
+      ? await prisma.followedSearch.findUnique({
+          where: { userId_query: { userId: account.user.id, query: followKey(parseSearch({ cat: node.slug, model: model.join(","), style: style.join(",") }, (await getViewer()).country)) } },
+          select: { id: true },
+        })
+      : null;
   // Chips keep the sort and start again at page 1; the sort and pager keep the chips.
   const href = (o: { sort?: CategorySort; page?: number }) => chipHref(here, { model, style, sort: o.sort ?? sort, page: o.page });
   // "Aviation Posters" under Posters, "1980s Rock & Pop" for a decade under a genre; elsewhere the label.
@@ -62,19 +74,16 @@ export async function CategoryView({
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
       <header className="mb-8">
-        {trail.length > 0 && (
-          <nav aria-label="Breadcrumb" className="text-sm text-zinc-500">
-            {trail.map((c, i) => (
-              <span key={c.key}>
-                {i > 0 && " › "}
-                <Link href={categoryPath(all, c.key)} className="hover:underline">
-                  {i === 0 && trail.length === 1 ? "← " : ""}
-                  {c.label}
-                </Link>
-              </span>
-            ))}
-          </nav>
-        )}
+        <nav aria-label="Breadcrumb" className="mb-1 flex flex-wrap items-center gap-x-1.5 text-sm text-zinc-500">
+          {[{ key: "", label: "All categories", href: "/categories" }, ...trail.map((c) => ({ key: c.key, label: c.label, href: categoryPath(all, c.key) }))].map((c, i) => (
+            <span key={c.key || "all"} className="flex items-center gap-1.5">
+              {i > 0 && <span aria-hidden="true">›</span>}
+              <Link href={c.href} className="rounded px-1 py-0.5 text-zinc-700 underline decoration-zinc-300 underline-offset-4 hover:bg-zinc-100 hover:text-zinc-950 hover:decoration-zinc-500 dark:text-zinc-300 dark:decoration-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-white">
+                {c.label}
+              </Link>
+            </span>
+          ))}
+        </nav>
         <h1 className="flex items-center gap-2 text-3xl font-black tracking-tight">
           {label}
           <FavoriteStar categoryKey={node.key} label={label} isFavorite={fav.keys.includes(node.key)} signedIn={fav.signedIn} />
@@ -88,12 +97,12 @@ export async function CategoryView({
         <p className="mt-1 text-zinc-600 dark:text-zinc-400">{node.blurb || parent?.blurb}</p>
         {kids.length > 0 && (
           <nav className="mt-4 flex flex-wrap gap-2 text-sm">
-            {[{ key: base.key, slug: "", label: `All ${base.label.toLowerCase()}` }, ...kids].map((c) => {
+            {[{ key: node.key, slug: "", label: `All ${node.label.toLowerCase()}` }, ...kids].map((c) => {
               const active = c.key === node.key;
               return (
                 <Link
                   key={c.key}
-                  href={categoryPath(all, c.slug ? c.key : base.key)}
+                  href={categoryPath(all, c.key)}
                   className={`rounded-full border px-3 py-1 ${
                     active
                       ? "border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-black"
@@ -149,6 +158,34 @@ export async function CategoryView({
               );
             })}
           </nav>
+        )}
+        {filtered && (
+          <div className="mt-3 text-sm">
+            {!account ? (
+              <SignInButton mode="modal">
+                <button className="text-zinc-500 underline-offset-2 hover:underline">Sign in to follow this filter</button>
+              </SignInButton>
+            ) : followed ? (
+              <form action={unfollowSearch} className="flex items-center gap-2">
+                <input type="hidden" name="id" value={followed.id} />
+                <input type="hidden" name="back" value={chipHref(here, { model, style, sort })} />
+                <span className="text-zinc-600 dark:text-zinc-400">Following this filter: new matches come in your new-finds email.</span>
+                <button className="text-zinc-500 underline underline-offset-2 hover:text-zinc-900 dark:hover:text-white">Unfollow</button>
+              </form>
+            ) : (
+              <form action={followFilter}>
+                <input type="hidden" name="cat" value={node.slug} />
+                <input type="hidden" name="model" value={model.join(",")} />
+                <input type="hidden" name="style" value={style.join(",")} />
+                <button
+                  className="rounded-md border border-zinc-300 px-3 py-1 font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
+                  title="Get new matches in your new-finds email"
+                >
+                  Follow this filter
+                </button>
+              </form>
+            )}
+          </div>
         )}
       </header>
 

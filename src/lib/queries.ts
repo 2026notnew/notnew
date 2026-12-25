@@ -198,7 +198,7 @@ const SEARCH_POOL = 600;
  * unknown. minUsd/maxUsd are already in dollars (Find.price).
  */
 export async function searchFinds(
-  f: { words: string[]; countries: string[] | null; conditions?: ConditionKey[] | null; sort: "relevant" | "nearest" | "newest" | "price-asc" | "price-desc" },
+  f: { words: string[]; countries: string[] | null; conditions?: ConditionKey[] | null; models?: string[]; styles?: string[]; sort: "relevant" | "nearest" | "newest" | "price-asc" | "price-desc" },
   cats: { keys: string[]; slugs: string[] } | null,
   origin: { lat: number; lng: number; km: number } | null,
   minUsd: number | null,
@@ -227,6 +227,8 @@ export async function searchFinds(
     ...(origin ? { id: { in: [...km.keys()] } } : {}),
     ...(f.countries ? { country: { in: f.countries } } : {}),
     ...(f.conditions ? { condition: { in: f.conditions } } : {}),
+    ...(f.models?.length ? { model: { in: f.models } } : {}),
+    ...(f.styles?.length ? { styles: { hasSome: f.styles } } : {}),
     ...price,
     AND: [
       ...extra,

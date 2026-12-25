@@ -8,6 +8,7 @@
  * which only finds whose seller's town is known have.
  */
 
+import { parseChips } from "@/lib/chips";
 import { CONDITION_LABELS, CONDITION_SLUGS, conditionScope, type ConditionKey } from "@/lib/condition";
 
 export const REGIONS: Record<string, { label: string; countries: string[] }> = {
@@ -28,7 +29,7 @@ export const REGIONS: Record<string, { label: string; countries: string[] }> = {
 export const SORTS = { relevant: "Best", nearest: "Nearest first", newest: "Newest", "price-asc": "Price: low to high", "price-desc": "Price: high to low" } as const;
 export type Sort = keyof typeof SORTS;
 
-export type SearchQuery = { q?: string; region?: string; min?: string; max?: string; sort?: string; cat?: string | string[]; near?: string; within?: string; cond?: string | string[] };
+export type SearchQuery = { q?: string; region?: string; min?: string; max?: string; sort?: string; cat?: string | string[]; near?: string; within?: string; cond?: string | string[]; model?: string | string[]; style?: string | string[] };
 
 export type SearchFilters = {
   q: string;
@@ -44,6 +45,9 @@ export type SearchFilters = {
   near: string;
   within: number;
   unit: "mi" | "km";
+  /** Model and style chips from a category page (either model, and any chosen style); empty = no filter. */
+  models: string[];
+  styles: string[];
 };
 
 export const RADII = [10, 25, 50, 100, 250, 500];
@@ -98,7 +102,7 @@ export function parseSearch(p: SearchQuery, viewerCountry: string, defaults: Sea
   const w = Number(p.within);
   const within = RADII.includes(w) ? w : RADII.includes(defaults.within ?? 0) ? defaults.within! : 50;
   const finalSort = sort === "nearest" && !near ? "relevant" : sort;
-  return { q, words: searchWords(q), region: countries ? region : "", countries, min, max, sort: finalSort, cats, conditions: conditionScope(p.cond), near, within, unit: defaults.unit ?? unitFor(viewerCountry) };
+  return { q, words: searchWords(q), region: countries ? region : "", countries, min, max, sort: finalSort, cats, conditions: conditionScope(p.cond), near, within, unit: defaults.unit ?? unitFor(viewerCountry), models: parseChips(p.model).slice(0, 20), styles: parseChips(p.style).slice(0, 20) };
 }
 
 /** A bound in the viewer's currency as US dollars, the unit Find.price is stored in. */
@@ -141,6 +145,8 @@ export function followKey(f: SearchFilters): string {
   if (f.max !== null) p.set("max", String(f.max));
   for (const c of [...f.cats].sort()) p.append("cat", c);
   for (const c of [...(f.conditions ?? [])].map((k) => CONDITION_SLUGS[k]).sort()) p.append("cond", c);
+  if (f.models.length) p.set("model", [...f.models].sort().join(","));
+  if (f.styles.length) p.set("style", [...f.styles].sort().join(","));
   if (f.near) {
     p.set("near", f.near.toLowerCase());
     p.set("within", String(f.within));
@@ -149,11 +155,12 @@ export function followKey(f: SearchFilters): string {
 }
 
 /** A followed search in a few words: “gibson les paul” · Guitars · under $500 · within 50 mi of Oakland. */
-export function followLabel(f: SearchFilters, catLabels: string[], currency: string): string {
+export function followLabel(f: SearchFilters, catLabels: string[], currency: string, chipLabels: string[] = []): string {
   const money = (n: number) => `${n.toLocaleString("en-US")} ${currency}`;
   const parts = [
     f.q ? `“${f.q}”` : "",
     catLabels.slice(0, 3).join(", ") + (catLabels.length > 3 ? ` +${catLabels.length - 3}` : ""),
+    chipLabels.slice(0, 4).join(", ") + (chipLabels.length > 4 ? ` +${chipLabels.length - 4}` : ""),
     f.min !== null && f.max !== null ? `${money(f.min)}–${money(f.max)}` : f.min !== null ? `over ${money(f.min)}` : f.max !== null ? `under ${money(f.max)}` : "",
     f.region && REGIONS[f.region] ? REGIONS[f.region].label : f.countries?.length === 1 ? f.countries[0] : "",
     f.conditions ? f.conditions.map((c) => CONDITION_LABELS[c]).join(", ") : "",

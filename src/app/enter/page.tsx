@@ -22,7 +22,7 @@ export default async function EnterPage({ searchParams }: { searchParams: Promis
           aria-label="Password"
           className="rounded-md border border-zinc-300 bg-white px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900"
         />
-        {wrong && <p className="text-sm text-red-600">That isn't it. Try again.</p>}
+        {wrong && <p className="text-sm text-red-600">That isn&apos;t it. Try again.</p>}
         <button type="submit" className="rounded-md bg-zinc-900 px-3 py-2 font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900">
           Come in
         </button>

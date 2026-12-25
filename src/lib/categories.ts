@@ -135,3 +135,12 @@ export function fitsUnder(all: { key: string; parentKey: string | null }[], key:
   const height = (k: string | null): number => (k ? 1 + Math.max(0, ...all.filter((c) => c.parentKey === k).map((c) => height(c.key))) : 1);
   return parentLevel + height(key) <= MAX_DEPTH;
 }
+
+/**
+ * The category buttons under a page's title. A category with children of its own
+ * shows "All <this>" and its children. A leaf (only filters left) shows none: the
+ * breadcrumbs above the title are the way back up.
+ */
+export function categoryButtons<T extends { key: string; parentKey: string | null }>(all: T[], key: string): T[] {
+  return all.filter((c) => c.parentKey === key);
+}
