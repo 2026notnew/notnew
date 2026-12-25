@@ -193,18 +193,28 @@ export async function styleChips(keys: string[], staff = false, min = 2, model: 
 const SEARCH_POOL = 600;
 
 /**
- * Finds for /search. Every word must appear in the title, description or
- * shop name. Region and price filters drop finds whose country or price is
- * unknown. minUsd/maxUsd are already in dollars (Find.price).
+ * How many results the search has in each category, ignoring the category choice,
+ * by each find's own (primary) category. Words, region, condition, price and place all count.
  */
-export async function searchFinds(
+export async function searchCategoryCounts(
+  f: Parameters<typeof searchFinds>[0],
+  origin: { lat: number; lng: number; km: number } | null,
+  minUsd: number | null,
+  maxUsd: number | null,
+  staff = false,
+): Promise<Map<string, number>> {
+  const { where } = await searchWhere(f, null, origin, minUsd, maxUsd, staff, []);
+  const rows = await prisma.find.groupBy({ by: ["category"], where, _count: { _all: true } });
+  return new Map(rows.map((r) => [r.category, r._count._all]));
+}
+
+async function searchWhere(
   f: { words: string[]; countries: string[] | null; conditions?: ConditionKey[] | null; models?: string[]; styles?: string[]; sort: "relevant" | "nearest" | "newest" | "price-asc" | "price-desc" },
   cats: { keys: string[]; slugs: string[] } | null,
   origin: { lat: number; lng: number; km: number } | null,
   minUsd: number | null,
   maxUsd: number | null,
   staff = false,
-  limit = 96,
   // Extra conditions, for the new-finds email: only recent finds it hasn't sent.
   extra: Prisma.FindWhereInput[] = [],
 ) {
@@ -242,6 +252,26 @@ export async function searchFinds(
     })),
     ],
   };
+  return { where, km };
+}
+
+/**
+ * Finds for /search. Every word must appear in the title, description or
+ * shop name. Region and price filters drop finds whose country or price is
+ * unknown. minUsd/maxUsd are already in dollars (Find.price).
+ */
+export async function searchFinds(
+  f: { words: string[]; countries: string[] | null; conditions?: ConditionKey[] | null; models?: string[]; styles?: string[]; sort: "relevant" | "nearest" | "newest" | "price-asc" | "price-desc" },
+  cats: { keys: string[]; slugs: string[] } | null,
+  origin: { lat: number; lng: number; km: number } | null,
+  minUsd: number | null,
+  maxUsd: number | null,
+  staff = false,
+  limit = 96,
+  // Extra conditions, for the new-finds email: only recent finds it hasn't sent.
+  extra: Prisma.FindWhereInput[] = [],
+) {
+  const { where, km } = await searchWhere(f, cats, origin, minUsd, maxUsd, staff, extra);
   const orderBy =
     f.sort === "price-asc" ? [LIVE_FIRST, { price: { sort: "asc" as const, nulls: "last" as const } }, { createdAt: "desc" as const }]
     : f.sort === "price-desc" ? [LIVE_FIRST, { price: { sort: "desc" as const, nulls: "last" as const } }, { createdAt: "desc" as const }]
