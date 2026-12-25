@@ -1268,7 +1268,7 @@ test("search: picked categories take in their children", () => {
   assert.deepEqual(parseSearch({ cat: ["Watches", "watches", "posters"] }, "US").cats, ["watches", "posters"]);
 });
 
-import { placeFromListing, placeFromShopPage, geoKey, distanceKm } from "../src/lib/place.ts";
+import { placeFromListing, placeFromShopPage, placeFromUrl, geoKey, distanceKm } from "../src/lib/place.ts";
 import { parseSearch as parseSearch2 } from "../src/lib/search.ts";
 
 test("place: marketplace item pages", () => {
@@ -1291,6 +1291,20 @@ test("place: dealer pages by the shop's country", () => {
   assert.deepEqual(placeFromShopPage(us, "US").postcode, "32828");
   const nl = "<p>Grotestraat 1, 5142 GB Waalwijk</p><p>© 2024 Morentz</p>";
   assert.equal(placeFromShopPage(nl, "NL").postcode, "5142 GB");
+});
+
+test("place: a link that says where the item is", () => {
+  const at = (slug, h = "classiccars.com") => {
+    const p = placeFromUrl(`https://${h}/listings/view/2131679/${slug}`);
+    return p && [p.location, p.postcode, p.country];
+  };
+  assert.deepEqual(at("1967-chevrolet-camaro-for-sale-in-concord-north-carolina-28027"), ["Concord, NC", "28027", "US"]);
+  assert.deepEqual(at("1953-mg-td-roadster-for-sale-in-poulsbo-wa-98370"), ["Poulsbo, WA", "98370", "US"]);
+  assert.deepEqual(at("1967-chevrolet-camaro-for-sale-in-st-charles-missouri-63301", "www.classiccars.com"), ["St Charles, MO", "63301", "US"]);
+  assert.deepEqual(at("x-for-sale-in-wheeling-west-virginia-26003"), ["Wheeling, WV", "26003", "US"]);
+  assert.deepEqual(at("x-for-sale-in-new-york-new-york-10001"), ["New York, NY", "10001", "US"]);
+  assert.equal(at("1967-chevrolet-camaro"), null);
+  assert.equal(at("x-for-sale-in-concord-north-carolina-28027", "shop.example"), null);
 });
 
 test("place: geocode keys and distance", () => {

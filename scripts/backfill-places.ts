@@ -15,7 +15,7 @@
  *   tsx scripts/backfill-places.ts [--max-listings N] [--shops-only] [--dry-run]
  */
 import { prisma } from "@/lib/prisma";
-import { placeFromListing, placeFromShopPage, type Place } from "@/lib/place";
+import { placeFromListing, placeFromShopPage, placeFromUrl, type Place } from "@/lib/place";
 import { geocodePlace } from "@/lib/geocode";
 import { REFUSED, browserGet } from "@/lib/ingest/browser-fetch";
 import CONFIG from "../config/places.json";
@@ -66,7 +66,7 @@ async function rows(where: object): Promise<Row[]> {
   return [...f.map((r) => ({ ...r, kind: "find" as const })), ...q.map((r) => ({ ...r, kind: "queue" as const }))];
 }
 
-async function save(r: Row, data: { location?: string | null; postcode?: string | null; lat?: number | null; lng?: number | null; placeFrom: string }) {
+async function save(r: Row, data: { location?: string | null; postcode?: string | null; lat?: number | null; lng?: number | null; placeFrom: string | null }) {
   if (DRY) return;
   if (r.kind === "find") await prisma.find.update({ where: { id: r.id }, data });
   else await prisma.queueItem.update({ where: { id: r.id }, data });
@@ -88,6 +88,18 @@ async function perHost<T extends { url: string }>(items: T[], each: (x: T) => Pr
   await Promise.all(Array.from({ length: PARALLEL_HOSTS }, worker));
 }
 
+/**
+ * A site moved to listingHosts or marketplaces in the config was read as one
+ * shop before, and all its finds got that address (2026-12-25: every
+ * classiccars.com car in Ranger, GA). Take those back; only places this
+ * script gave (placeFrom "shop") are touched.
+ */
+async function dropMarketplaceShops() {
+  const wrong = (await rows({ placeFrom: "shop" })).filter((r) => listingHost(hostOf(r.url)) || marketplace(hostOf(r.url)));
+  for (const r of wrong) await save(r, { location: null, postcode: null, lat: null, lng: null, placeFrom: null });
+  if (wrong.length) console.log(`Shop addresses taken back from marketplace finds: ${wrong.length}`);
+}
+
 async function listings() {
   const todo = (await rows({ placeFrom: null, location: null })).filter((r) => listingHost(hostOf(r.url))).slice(0, MAX_LISTINGS);
   const byHost: Record<string, { tried: number; found: number }> = {};
@@ -95,9 +107,12 @@ async function listings() {
     const h = hostOf(r.url);
     const s = (byHost[h] ??= { tried: 0, found: 0 });
     s.tried++;
-    const html = await getPage(r.url);
-    if (html === null) return; // unreachable: try again another night
-    const p = placeFromListing(html, r.url);
+    let p = placeFromUrl(r.url);
+    if (!p) {
+      const html = await getPage(r.url);
+      if (html === null) return; // unreachable: try again another night
+      p = placeFromListing(html, r.url);
+    }
     if (p) s.found++;
     await save(r, p ? { location: p.location, postcode: p.postcode, lat: p.lat, lng: p.lng, placeFrom: "listing" } : { placeFrom: "none" });
   });
@@ -158,8 +173,9 @@ async function geocode() {
   const shopsByHost = new Map((await prisma.shopPlace.findMany({ where: { lat: { not: null } } })).map((s) => [s.host, s]));
   let fromShop = 0;
   for (const r of await rows({ OR: [{ placeFrom: null, location: null }, { placeFrom: "shop" }] })) {
-    const s = shopsByHost.get(hostOf(r.url));
-    if (!s) continue;
+    const h = hostOf(r.url);
+    const s = shopsByHost.get(h);
+    if (!s || listingHost(h) || marketplace(h)) continue;
     fromShop++;
     await save(r, { location: s.location, postcode: s.postcode, lat: s.lat, lng: s.lng, placeFrom: "shop" });
   }
@@ -187,6 +203,7 @@ async function geocode() {
 
 async function main() {
   const t = Date.now();
+  await dropMarketplaceShops();
   if (!flag("--shops-only")) await listings();
   await shops();
   await geocode();

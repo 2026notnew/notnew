@@ -139,6 +139,26 @@ function fromMeta(html: string): Place | null {
   return place({ location: loc[1].split(" - ")[0], postcode: pc?.[1] ?? null });
 }
 
+const US_STATES: Record<string, string> = {
+  alabama: "AL", alaska: "AK", arizona: "AZ", arkansas: "AR", california: "CA", colorado: "CO", connecticut: "CT", delaware: "DE",
+  "district-of-columbia": "DC", florida: "FL", georgia: "GA", hawaii: "HI", idaho: "ID", illinois: "IL", indiana: "IN", iowa: "IA",
+  kansas: "KS", kentucky: "KY", louisiana: "LA", maine: "ME", maryland: "MD", massachusetts: "MA", michigan: "MI", minnesota: "MN",
+  mississippi: "MS", missouri: "MO", montana: "MT", nebraska: "NE", nevada: "NV", "new-hampshire": "NH", "new-jersey": "NJ",
+  "new-mexico": "NM", "new-york": "NY", "north-carolina": "NC", "north-dakota": "ND", ohio: "OH", oklahoma: "OK", oregon: "OR",
+  pennsylvania: "PA", "rhode-island": "RI", "south-carolina": "SC", "south-dakota": "SD", tennessee: "TN", texas: "TX", utah: "UT",
+  vermont: "VT", virginia: "VA", washington: "WA", "west-virginia": "WV", wisconsin: "WI", wyoming: "WY",
+};
+const FOR_SALE_IN = new RegExp(`-for-sale-in-(.+?)-(${[...Object.keys(US_STATES), ...Object.values(US_STATES)].join("|")})-(\\d{5})/?$`, "i");
+
+/** A listing whose link already says where the item is, so its page needn't be read. */
+export function placeFromUrl(url: string): Place | null {
+  if (host(url) !== "classiccars.com") return null;
+  const m = new URL(url).pathname.match(FOR_SALE_IN);
+  if (!m) return null;
+  const town = m[1].split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+  return place({ location: `${town}, ${US_STATES[m[2].toLowerCase()] ?? m[2].toUpperCase()}`, postcode: m[3], country: "US" });
+}
+
 export function placeFromListing(html: string, url: string): Place | null {
   const site = SITES[host(url)];
   if (site) return site(html);
