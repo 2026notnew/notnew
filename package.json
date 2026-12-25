@@ -25,6 +25,7 @@
     "test:category-buttons": "node --import ./scripts/ts-resolve.mjs --test scripts/category-buttons.test.mjs",
     "test:follow-filter": "node --import ./scripts/ts-resolve.mjs --test scripts/follow-filter.test.mjs",
     "test:spam": "node --import ./scripts/ts-resolve.mjs --test scripts/spam.test.mjs",
+    "test:queue-thumbs": "node --test scripts/queue-thumbs.test.mjs",
     "test:discussion": "node --import ./scripts/ts-resolve.mjs --test scripts/discussion-layout.test.mjs"
   },
   "dependencies": {
