@@ -13,6 +13,7 @@
  * After importing, writes descriptions for queued items that have none (describeQueued;
  * DESCRIBE_PER_RUN caps a run, default 500).
  */
+import { importerSpam } from "../src/lib/spam";
 import { currencyForCountry, parsePrice } from "../src/lib/money";
 import dotenv from "dotenv";
 import { readFileSync, readdirSync, mkdirSync, renameSync, existsSync } from "node:fs";
@@ -537,7 +538,7 @@ async function main() {
       if (v?.action === "block") {
         block(prepared[i], v);
         prepared.splice(i, 1);
-      } else prepared[i].hold = v;
+      } else prepared[i].hold = v ?? importerSpam(prepared[i]);
     }
 
     // Skip ones already known before spending a page fetch on their image.
