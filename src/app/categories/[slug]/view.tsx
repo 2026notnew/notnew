@@ -11,6 +11,11 @@ import { STYLE_CONFIG, inStyleScope } from "@/lib/styles";
 import { chipHref, knownChips, parseChips, toggleChip } from "@/lib/chips";
 import { ancestorsOf, categoryPath, descendantKeys, type CategoryRow } from "@/lib/categories";
 import { favoriteState, getCategories } from "@/lib/categories-db";
+import { followKey, parseSearch } from "@/lib/search";
+import { followFilter, unfollowSearch } from "@/lib/follow-actions";
+import { getViewer } from "@/lib/fx";
+import { prisma } from "@/lib/prisma";
+import { SignInButton } from "@clerk/nextjs";
 
 /** One category page: the node, its children as filters, and everything under it. */
 export async function CategoryView({
@@ -52,6 +57,15 @@ export async function CategoryView({
   const { finds, total } = await getFindsInCategory(keys, slugs, CATEGORY_PAGE_SIZE, staff, model, style, hide, sort, (page - 1) * CATEGORY_PAGE_SIZE);
   const pages = Math.max(1, Math.ceil(total / CATEGORY_PAGE_SIZE));
   const here = categoryPath(all, node.key);
+  // "Follow this filter": a chosen model or style on this page, saved as a followed search for the new-finds email.
+  const filtered = model.length > 0 || style.length > 0;
+  const followed =
+    filtered && account
+      ? await prisma.followedSearch.findUnique({
+          where: { userId_query: { userId: account.user.id, query: followKey(parseSearch({ cat: node.slug, model: model.join(","), style: style.join(",") }, (await getViewer()).country)) } },
+          select: { id: true },
+        })
+      : null;
   // Chips keep the sort and start again at page 1; the sort and pager keep the chips.
   const href = (o: { sort?: CategorySort; page?: number }) => chipHref(here, { model, style, sort: o.sort ?? sort, page: o.page });
   // "Aviation Posters" under Posters, "1980s Rock & Pop" for a decade under a genre; elsewhere the label.
@@ -149,6 +163,34 @@ export async function CategoryView({
               );
             })}
           </nav>
+        )}
+        {filtered && (
+          <div className="mt-3 text-sm">
+            {!account ? (
+              <SignInButton mode="modal">
+                <button className="text-zinc-500 underline-offset-2 hover:underline">Sign in to follow this filter</button>
+              </SignInButton>
+            ) : followed ? (
+              <form action={unfollowSearch} className="flex items-center gap-2">
+                <input type="hidden" name="id" value={followed.id} />
+                <input type="hidden" name="back" value={chipHref(here, { model, style, sort })} />
+                <span className="text-zinc-600 dark:text-zinc-400">Following this filter: new matches come in your new-finds email.</span>
+                <button className="text-zinc-500 underline underline-offset-2 hover:text-zinc-900 dark:hover:text-white">Unfollow</button>
+              </form>
+            ) : (
+              <form action={followFilter}>
+                <input type="hidden" name="cat" value={node.slug} />
+                <input type="hidden" name="model" value={model.join(",")} />
+                <input type="hidden" name="style" value={style.join(",")} />
+                <button
+                  className="rounded-md border border-zinc-300 px-3 py-1 font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
+                  title="Get new matches in your new-finds email"
+                >
+                  Follow this filter
+                </button>
+              </form>
+            )}
+          </div>
         )}
       </header>
 
