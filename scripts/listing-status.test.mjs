@@ -1341,9 +1341,11 @@ test("saved units and distance fill in search's starting values", () => {
   assert.equal(parseSearch({}, "US").unit, "mi");
   assert.equal(parseSearch({}, "US", { unit: "km" }).unit, "km");
   assert.equal(parseSearch({}, "DE", { unit: null }).unit, "km");
-  assert.equal(parseSearch({}, "US", { within: 250 }).within, 250);
-  assert.equal(parseSearch({ within: "10" }, "US", { within: 250 }).within, 10);
-  assert.equal(parseSearch({}, "US", { within: 7 }).within, 50);
+  // The saved distance is the radius for a place that names none; a search with no place has no distance limit.
+  assert.equal(parseSearch({}, "US", { within: 250 }).within, 0);
+  assert.equal(parseSearch({ near: "oakland" }, "US", { within: 250 }).within, 250);
+  assert.equal(parseSearch({ within: "10", near: "oakland" }, "US", { within: 250 }).within, 10);
+  assert.equal(parseSearch({ near: "oakland" }, "US", { within: 7 }).within, 50);
 });
 
 import { priceBands } from "../src/lib/price-band.ts";
