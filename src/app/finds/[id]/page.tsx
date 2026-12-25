@@ -22,6 +22,7 @@ import { VoteButtons } from "@/components/VoteButtons";
 import { SaveFindButton } from "@/components/SaveFindButton";
 import { muteFilter, savedIds } from "@/lib/prefs";
 import { moreLikeThis } from "@/lib/queries";
+import { layoutDiscussion, wantedFinds } from "@/lib/discussion-layout";
 import { FindCard } from "@/components/FindCard";
 import { getCategories } from "@/lib/categories-db";
 import { CommentForm } from "@/components/CommentForm";
@@ -79,7 +80,7 @@ export default async function FindDetailPage({
 
   const saved = await savedIds();
   const isSaved = !!saved?.has(find.id);
-  const alike = await moreLikeThis(find, await getCategories(), 6, await muteFilter(find.category));
+  const alike = await moreLikeThis(find, await getCategories(), wantedFinds(find.comments.length), await muteFilter(find.category));
 
   const category = find.categoryRef;
   const [categoryOpts, favorites] = await Promise.all([categoryOptions(), favoriteCategoryKeys()]);
@@ -284,17 +285,6 @@ export default async function FindDetailPage({
         {user && <SuggestCategory findId={find.id} current={find.category} options={categoryOpts} favorites={favorites} />}
       </div>
 
-      {alike.length > 0 && (
-        <section className="mt-12 border-t border-zinc-200 pt-6 dark:border-zinc-800">
-          <h2 className="mb-4 text-lg font-bold">More like this</h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {alike.map((f) => (
-              <FindCard key={f.id} find={f} saved={saved?.has(f.id)} />
-            ))}
-          </div>
-        </section>
-      )}
-
       <section className="mt-12 border-t border-zinc-200 pt-6 dark:border-zinc-800">
         <h2 className="mb-4 text-lg font-bold">
           Discussion ({find.comments.length})
@@ -320,13 +310,17 @@ export default async function FindDetailPage({
           )}
         </div>
 
-        {find.comments.length === 0 ? (
+        {find.comments.length === 0 && (
           <p className="text-sm text-zinc-500">
             No comments yet. Be the first.
           </p>
-        ) : (
-          <ul className="flex flex-col gap-4">
-            {find.comments.map((c) => (
+        )}
+      </section>
+
+      {layoutDiscussion(find.comments, alike).map((block, i) =>
+        block.kind === "comments" ? (
+          <ul key={i} className="mt-4 flex flex-col gap-4">
+            {block.items.map((c) => (
               <li
                 key={c.id}
                 className="rounded-md border border-zinc-200 p-3 dark:border-zinc-800"
@@ -338,8 +332,27 @@ export default async function FindDetailPage({
               </li>
             ))}
           </ul>
-        )}
-      </section>
+        ) : block.kind === "strip" ? (
+          // Between comments: a tinted band, so it reads as separate from the discussion.
+          <aside key={i} className="mt-4 rounded-lg bg-zinc-100 p-3 dark:bg-zinc-900">
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-zinc-500">More like this</h2>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {block.items.map((f) => (
+                <FindCard key={f.id} find={f} saved={saved?.has(f.id)} />
+              ))}
+            </div>
+          </aside>
+        ) : (
+          <section key={i} className="mt-12 border-t border-zinc-200 pt-6 dark:border-zinc-800">
+            <h2 className="mb-4 text-lg font-bold">More like this</h2>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {block.items.map((f) => (
+                <FindCard key={f.id} find={f} saved={saved?.has(f.id)} />
+              ))}
+            </div>
+          </section>
+        ),
+      )}
     </main>
   );
 }
