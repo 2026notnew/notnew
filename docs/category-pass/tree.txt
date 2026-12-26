@@ -1,0 +1,302 @@
+#Art & Posters|eBay Art + Posters & Prints; auction-house Prints & Multiples. Departure: Posters is its own sub (83% of the branch), genres under it.
+1|=|Art & Posters|6,595|axis: medium
+2|=|Paintings|201|
+3|N|Portraits|~18|portrait 18
+3|N|Landscapes & Seascapes|~13|landscape 13
+3|N|Abstract|~17|abstract 17
+2|=|Sculpture|238|
+3|N|Bronze|~59|bronze 59
+3|N|Wood Carvings|~44|carved 44
+3|N|Busts & Figures|~15|bust 7, statue 9, figure 15
+2|=|Works on Paper & Prints|419|
+3|=|Japanese Woodblock|53|
+3|N|Lithographs|~66|lithograph 66 (+litografi 33)
+3|N|Engravings & Etchings|~40|engraving 23, radering 17
+3|N|Botanical & Natural History Prints|~16|M: Warwick Goble egg prints now in Books
+3|N|Crate Labels|~14|caddy crate label 14
+2|=|Folk & Outsider Art|89|
+3|N|Masks & Carvings|~29|mask 12, carved 6, carving 5
+3|N|Native American Art|~100|M: baskets, Navajo, turquoise, totems now misfiled in Sports
+2|=|Photographs|17|
+2|=|Posters|5,347|1,786 sit directly in Posters, unsorted
+3|=|Air Travel|823|
+3|=|Film|633|
+3|=|Rail Travel|427|
+3|=|Advertising|412|4th level folds to chips
+3|=|Automobilia|412|
+3|=|Music|277|
+3|=|Travel|179|
+3|=|Exhibitions|169|Les Maîtres de l'Affiche plates ~18 belong here
+3|R|Political -> War & Political|133|rename; takes WWII/WWI/Navy posters (wwii 62, war 34, wwi 20, navy 24)
+3|N|Circus & Theatre|~23|circus 23
+#Books, Maps & Comics|eBay Books / Comics & Graphic Novels / Maps; antiquarian-trade departments (ABAA) for Rare Books. Publisher > title for comics.
+1|=|Books, Maps & Comics|2,950|axis: type
+2|=|Comics|274|
+3|=|Marvel|156|
+4|=|Amazing Spider-Man, Fantastic Four, Strange Tales, X-Men|73|kept as categories (no roll-up)
+3|=|DC|50|
+4|=|Batman|8|kept
+3|=|Golden Age & Other Publishers|31|
+2|=|Ephemera & Autographs|522|
+3|N|Autographs & Signed Photos|~186|signed 166, signed photograph 20
+3|N|Advertisements & Cards|~64|advertisement 35, card 29
+3|N|Letters & Documents|~16|letter 16
+2|=|Maps & Globes|1,039|597 sit directly in Maps & Globes
+3|=|Antique Maps|415|region and publisher become chips
+3|=|Globes|27|
+3|N|City Plans & Street Maps|~60|Goad London 52
+3|N|Views & Plates|~60|David Roberts Holy Land, Egypt, Nubia, Syria
+2|=|Rare Books|696|
+3|N|First Editions|~81|first edition 81
+3|N|Signed & Inscribed|~40|signed 26, inscribed 14
+#Clothing & Jewelry|eBay Clothing, Shoes & Accessories + Jewelry & Watches. Departure: garment type first, gender is a chip (vintage Unisex as a category is unnatural).
+1|=|Clothing & Jewelry|1,398|axis: type
+2|=|Women's, Men's, Unisex|390|all kept; garment-type subs are added alongside (decision 3), gender stays
+3|N|Jackets & Coats|~135|jacket 110, coat 25; includes Japanese sukajan souvenir jackets 33
+3|=|Dresses & Suits|162|moves up from Women's
+3|=|Tops|20|moves up from Unisex
+3|=|Workwear|18|moves up from Unisex
+3|=|Outerwear (28)|28|merge into Jackets & Coats
+3|N|Kimono & Obi|~25|M: kimono 17, obi 8 now filed in Art
+2|=|Bags & Accessories|151|
+3|N|Louis Vuitton|~42|maker, like Watches > Rolex
+3|N|Chanel|~25|
+3|N|Hermès|~25|herm 17 + kelly 8
+2|=|Footwear|217|
+3|=|Sneakers|123|Jordan 43, Dunk 35, Off-White 21, Travis Scott 15 become Model/Maker chips
+2|=|Jewelry|288|
+3|=|Rings|118|
+3|N|Brooches|~40|brooch 40
+3|N|Earrings|~38|earrings 38
+3|N|Necklaces & Pendants|~37|necklace 22, locket 15
+2|=|Children's|3|below threshold, watch list
+#Collectibles|eBay Collectibles. Departure: Curiosities is emptied into real homes; nothing is ever nested under it.
+1|=|Collectibles|2,960|axis: type
+2|=|Curiosities (1,333)|1,333|category stays; items with a clear home are re-filed out (listed below)
+3|M|Telephones (Western Electric ~60) -> Electronics|60|
+3|M|Duck decoys and calls (~50) -> Sports > Fishing & Hunting|50|
+3|M|Tiki mugs, Hawaiian shirts -> Tiki / Clothing|40|
+3|M|Nike shoes and shirts -> Sneakers / Clothing|45|
+3|M|Doors, lamps -> Salvage / Lighting|40|
+2|=|Advertising & Signs|683|
+3|=|Signs|383|
+3|=|Tins & Packaging|179|
+3|=|Watch Advertising|42|Rolex, Omega, TAG Heuer (3 at 4th level) fold to a Maker chip; 66 "advertisement" finds now in Wristwatches move here
+3|=|Camera Advertising|3|
+2|=|Coins & Currency|178|
+3|=|Coins / Tokens & Medals|157|
+2|R|Film & TV -> Entertainment Memorabilia|42|eBay name; Music Memorabilia (17) joins from Records
+3|N|Storyboards & Production Art|~25|storyboard 15, concept art
+2|=|Knives|72|eBay Collectibles > Knives
+2|=|Natural History|143|
+3|=|Taxidermy|36|
+3|N|Fossils & Meteorites|~55|fossil 19, meteorite 11, tooth 11, mammoth 9
+2|=|Pens & Writing|397|
+3|=|Pens|169|Parker (56) folds to a Maker chip
+3|=|Typewriters|184|
+2|=|Shaving & Barbering|89|
+3|N|Safety Razors|~51|safety razor 51
+3|N|Straight Razors|~22|straight razor 22
+2|=|Tiki & Hawaiiana|22|a style chip candidate
+#Electronics|eBay Consumer Electronics. Makers (Sony, Pioneer, Marantz, McIntosh) become chips under a type.
+1|=|Electronics|781|axis: type
+2|=|Hi-Fi & Audio|706|
+3|N|Amplifiers & Receivers|~210|amplifier 122, receiver 88
+3|N|Turntables|~57|turntable 57
+3|N|Tuners|~54|tuner 54
+3|N|Cassette & Reel-to-Reel Decks|~140|cassette 60, deck 44, plus Tape & Reel (39) folds in
+3|N|Speakers|~46|speakers 46
+2|=|Tape & Reel|39|kept
+2|=|Radios|22|
+2|=|TV & Video|9|
+2|N|Telephones|~60|M: Western Electric phones from Curiosities
+#Home & Design|eBay Home & Garden + Pottery & Glass + Furniture; Chairish and 1stDibs departments. 8,375 finds, 20% of the site.
+1|=|Home & Design|8,375|axis: type. See decision D1: Furniture and Lighting may deserve parent status
+2|=|Architectural Salvage|255|10 subs, unchanged
+2|=|Barware|225|
+3|N|Cocktail Shakers|~56|cocktail shaker 56
+3|N|Decanters|~31|decanter 31
+3|N|Ice Buckets|~24|ice bucket 24
+3|N|Barware Glasses|~48|glasses 48
+2|=|Ceramics & Pottery|836|767 direct, 3 maker subs today
+3|=|Arabia, Arne Bang, Royal Doulton|69|
+3|N|Stent|~113|maker, 113 finds
+3|N|Vases|~191|vase 191
+3|N|Bowls & Tea Bowls|~127|bowl 96, tea bowl 31 (matcha, chawan)
+3|N|Stoneware|~45|stoneware 45
+3|N|Plates & Tableware|~29|plate 29
+2|=|Decor & Objects|635|
+3|N|Mirrors|~111|mirror 87, wall mirror 24
+3|N|Planters|~24|planter 24
+3|N|Baskets|~22|basket 22
+3|N|Trays|~16|tray 16
+2|=|Furniture: 12 subs|3,005|all 12 kept; no merging
+3|=|Dining, Lounge, Seating Chairs|1,107|kept as three
+3|=|Sofas & Daybeds|370|
+3|=|Tables, Coffee, Side Tables|609|kept as three
+3|=|Desks & Bureaus|114|
+3|=|Storage, Cabinets, Sideboards, Shelving|537|kept as four
+2|=|Glass|604|
+3|N|Drinking Glasses|~244|Culver 71, Georges Briard 45 become chips
+3|N|Vases|~64|vase 64
+3|N|Bowls & Dishes|~31|bowl 31
+2|=|Kitchenalia|241|
+3|N|Cast Iron Cookware|~150|skillet 115, Griswold 89, Wagner 35
+2|=|Lighting|2,018|519 sit directly in Lighting
+3|=|Ceiling & Chandeliers|686|
+3|=|Table & Desk Lamps|622|
+3|=|Floor Lamps|191|
+3|N|Wall Lights & Sconces|~230|wall light 60, wall lamp 55, sconce 47, wall lights 38
+3|N|Lanterns|~66|lantern 66
+2|=|Silver & Metalware|525|no new subs: Material (Sterling 77, Brass 111, Copper 39) becomes a chip, per the category rules
+2|=|Textiles & Rugs|31|
+#Militaria|eBay Militaria. Japanese sword items stay here (Edo-period arms), alternative would be eBay Collectibles > Knives, Swords & Blades.
+1|=|Militaria|603|axis: conflict. 403 sit directly in Militaria
+2|N|Japanese Swords|~270|sword 269, samurai sword 68
+2|N|Tsuba & Sword Fittings|~140|tsuba 139, kozuka 37
+2|=|Medals & Insignia|61|
+2|=|Field Gear|56|
+2|=|Uniforms & Flight Jackets|39|
+2|=|Helmets|37|
+2|=|Documents|7|
+#Motoring|eBay Collectibles > Transportation (Automobilia, Aviation, Boats & Ships, Railroadiana, Motorcycles) + eBay Motors. Decision D2: rename to Transportation.
+1|R|Motoring -> Transportation|3,664|axis: type
+2|=|Automobilia|1,384|8 type subs, unchanged
+2|=|Aviation|252|
+3|N|Badges & Wings|~53|badge 35, wing 18
+3|N|Propellers|~25|propeller 25
+3|N|Manuals & Literature|~18|manual 18
+2|=|Boats & Nautical|468|
+3|=|Boats / Ship Models / Ship Fittings / Yachting Trophies|201|
+3|=|Diving (10), Ocean Liners (6)|16|
+3|=|Outboard Motors (0)|0|kept (empty)
+3|N|Flags & Signals|~34|flag 20, international code 14
+3|N|Navigation Instruments|~22|binnacle 10, telegraph 12
+2|=|Cars|343|
+3|=|Car Parts|92|5 parts types at 4th level fold to a Type chip
+3|N|Porsche|~128|maker
+3|N|Ford|~23|
+3|N|Chevrolet|~16|
+2|=|Motorcycles, Mopeds & Scooters|529|
+3|N|Vespa|~102|
+3|N|Lambretta|~48|
+3|N|Triumph|~37|
+3|N|BSA|~34|
+3|N|Harley-Davidson|~29|
+3|N|Honda|~28|
+3|N|Norton|~24|
+3|N|Helmets & Gear|~33|helmet 33
+2|=|Petroliana|379|
+3|=|Pumps & Globes|63|
+3|N|Oil Cans|~61|oil can 61
+3|N|Signs|~76|sign 76
+3|N|Badges|~25|badge 25
+2|=|Rail|214|
+3|N|Railway Badges|~51|badge 51
+3|N|Lanterns|~17|lantern 17
+3|N|Signs|~16|sign 16
+#Musical Instruments|eBay Musical Instruments. Maker nests under type (Guitars > Fender).
+1|=|Musical Instruments|1,547|axis: type
+2|=|Guitars|1,123|
+3|=|Fender 262, Gibson 333, Martin 77, Epiphone 45, Rickenbacker 21|738|
+3|N|Gretsch|~32|
+3|N|Danelectro|~16|
+3|N|Wandré|~16|
+2|=|Amplifiers & Effects|279|
+2|=|Keyboards|55|
+2|=|Basses|20|
+2|=|Banjos, Mandolins & Ukuleles|22|
+2|=|Orchestral Strings, Brass & Woodwind, Drums|44|all kept; misfiled drum kits and snares re-filed to Drums
+#Photography|eBay Cameras & Photo. Maker nests under type, like watches.
+1|=|Photography|1,946|axis: type
+2|=|Cameras|1,287|
+3|=|Leica 573, Nikon 208, Canon 83, Minolta 26, Polaroid 36|926|
+3|N|Hasselblad|~36|
+3|N|Olympus|~26|
+3|N|Mamiya|~22|
+3|N|Rollei|~21|maker; Rolleiflex is a Model chip (Chris)
+3|N|Contax|~20|
+3|N|Pentax|~17|
+2|=|Lenses|653|none of its 653 are sorted yet
+3|N|Leica|~429|M-mount Summicron, Summilux, Elmarit
+3|N|Nikon|~99|
+3|N|Canon|~41|
+2|=|Film (1), Movie Cameras (5)|6|kept
+#Records & Media|eBay Music + Movies; format first, genre under Vinyl.
+1|=|Records & Media|601|axis: format
+2|=|Vinyl|549|
+3|=|Rock 303, Jazz 44, World 33, Electronic 32, Soul & Funk 26|438|
+3|=|Blues, Classical, Country, Soundtracks|19|all kept
+2|=|Music Memorabilia|17|moves to Entertainment Memorabilia
+2|=|CDs|2|
+#Science & Technology|Auction-house science and technology departments (Bonhams, Christie's).
+1|=|Science & Technology|363|axis: field
+2|=|Scientific Instruments|167|
+3|N|Microscopes|~35|microscope 24, brass microscope 11
+3|N|Telescopes|~16|telescope 16
+3|N|Scales & Balances|~16|scale 9, balance 7
+2|=|Navigation|54|
+2|=|Space & NASA|69|
+3|N|Signed & Flown Items|~55|signed 55, flown 12
+2|=|Medical|31|
+2|=|Calculators & Computing|24|
+#Sports|eBay Sporting Goods + Sports Memorabilia. Native American items leave Sports.
+1|=|Sports|1,260|axis: sport. About 100 of its 288 direct finds are misfiled Native American items
+2|=|Fishing & Hunting|222|
+3|N|Fishing Lures|~86|lure 63, lures 23
+3|N|Decoys & Game Calls|~105|decoy 55 + ~50 from Curiosities
+3|N|Reels|~49|reel 32, fly reel 17
+2|=|Cycling|249|
+3|=|Bicycles|169|
+3|N|Components & Parts|~80|brake 20, tire 19, lever 19, Shimano 15
+2|=|Motorsport Memorabilia|501|
+3|N|Signed Items|~127|signed 127 (Senna 97, Schumacher 31 become Subject chips)
+3|N|Helmets & Race-Worn|~100|helmet 66, gloves 32, suit 20
+#Tools & Garage|Field convention: by trade (woodworking, machinist, blacksmith).
+1|=|Tools & Garage|4,219|axis: trade
+2|=|Woodworking|2,985|
+3|=|Planes 1,474, Chisels & Edge Tools 480, Saws 283, Braces & Drills 221|2,458|
+3|N|Scrapers & Spokeshaves|~54|scraper 31, shave 23
+3|N|Moulding Planes & Cutters|~39|moulder 17, cutter 22
+3|N|Hammers|~21|hammer 21
+2|=|Measuring & Layout|465|
+3|N|Levels|~130|level 130
+3|N|Rules|~91|rule 91
+3|N|Squares & Bevels|~127|square 85, bevel 42
+3|N|Gauges|~64|gauge 64
+2|=|Tool Storage|395|
+3|N|Machinist Chests|~213|Kennedy 81, Gerstner 73, Snap-on 62, Craftsman 54 become Maker chips
+2|=|Metalworking & Machinist|60|
+2|=|Blacksmith & Farrier|10|fills up with ~89 anvil and blacksmith finds from the Tools & Garage parent
+2|N|Hand Tools|~66+|Chris: hand-tool sub of Tools & Garage
+3|N|Wrenches|~75|wrench ~75; Sockets (15), Ratchets (7), Pliers (7) held until they grow
+2|=|Automotive & Garage 16, Catalogs 18, Hardware & Locks 8|42|
+#Toys & Games|eBay Toys & Hobbies. Departure: 749 model-train finds sit in Die-cast & Models and belong in Trains.
+1|=|Toys & Games|2,161|axis: type
+2|R|Trains|112 now, ~860 after move|749 finds in Die-cast & Models are Lionel, Marx and other trains: move them
+3|=|Lionel, Marx, Märklin, Hornby, Ives, American Flyer, Bing, JEP, Bassett-Lowke|112|makers stay at level 3
+4|=|Lionel and American Flyer gauge/era|6|kept
+2|=|Die-cast & Models|~0 after move|real die-cast cars stay
+2|=|Tin & Wind-up|147|
+3|N|Robots & Space Toys|~53|robot 27, space 26 (eBay has this category)
+3|N|Battery-Operated|~51|battery operated 51
+3|N|Friction & Clockwork|~28|friction 13, clockwork 15
+2|=|Pinball & Arcade|108|
+3|N|Pinball Machines|~63|pinball 37, machine 26
+3|N|Arcade Machines|~35|arcade 24, arcade machine 11
+2|=|Video Games|~132|not in the tree dump but live
+3|N|Nintendo|~83|NES 32, SNES 7, GameCube 13, Nintendo 38
+3|N|PlayStation|~34|
+2|=|Action Figures|66|
+2|=|Board Games|45|
+2|=|Dolls & Bears|32|
+2|=|Banks|6|Mechanical Banks (24 more) are filed in Tin & Wind-up
+#Watches & Clocks|eBay Jewelry & Watches > Watches + auction-house clock departments. Maker at level 3, model at the 4th becomes a chip.
+1|=|Watches & Clocks|1,696|axis: type
+2|=|Wristwatches|1,490|
+3|=|28 maker categories (Omega 283, Rolex 243, Seiko 156, Patek 71, Longines 67 ...)|1,178|Rolex and Omega models and King Seiko already folded to chips
+3|=|312 sit directly in Wristwatches|312|Chronograph (36), Military (30), Diver (10) become Type chips; 66 advertisements move out
+2|=|Clocks|189|
+3|=|Mantel 43, Wall 33, Tall Case 15|91|
+3|=|Mystery & Automaton Clocks|2|kept
+2|=|Pocket Watches|17|
