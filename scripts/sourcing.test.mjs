@@ -632,3 +632,20 @@ test("the house rules tell writers to use and quote the seller's text", () => {
   assert.match(system, /quote that phrase exactly/);
   assert.match(system, /copied word for word/);
 });
+
+test("stripping a character story takes the lines that lean on it too", async () => {
+  const { stripCharacters } = await import("../src/lib/sourcing/voices.ts");
+  const text = "My uncle kept a rack of old edge tools in his barn. He never let anyone touch them without a lecture. I still hear his voice every time I see a wooden body like this one. This drawknife has a 10 inch blade and boxwood handles. The Sorby mark is clear on the tang.";
+  const r = stripCharacters(text);
+  assert.equal(r.after, "This drawknife has a 10 inch blade and boxwood handles. The Sorby mark is clear on the tang.");
+  assert.equal(r.cut.length, 3);
+  const plain = "A fine lens, boxed. He founded the firm in 1920.";
+  assert.deepEqual(stripCharacters(plain), { after: plain, cut: [] });
+});
+
+test("film and lens formats are not counted as made-up numbers, years still are", async () => {
+  const { unsupportedNumbers } = await import("../src/lib/sourcing/voices.ts");
+  const f = { title: "Nikon F2 Titan", category: "Cameras", era: null, price: null, location: null, sellerText: "Body only, working meter." };
+  assert.deepEqual(unsupportedNumbers("A 35mm SLR that takes 120 film backs.", f), []);
+  assert.deepEqual(unsupportedNumbers("Built from 1971 to 1980.", f), ["1971", "1980"]);
+});

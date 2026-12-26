@@ -8,7 +8,7 @@
  * they need a rewrite (scripts/describe-plain.ts style) instead.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { characterSentences, sentences, wordCount } from "../src/lib/sourcing/voices";
+import { stripCharacters, wordCount } from "../src/lib/sourcing/voices";
 import { snapshotOf } from "../src/lib/find-snapshot";
 
 const arg = (f: string) => process.argv.indexOf(f);
@@ -31,9 +31,8 @@ async function main() {
   const change: { id: string; title: string; voice: string | null; before: string; after: string; cut: string[] }[] = [];
   const rewrite: { id: string; title: string; voice: string | null }[] = [];
   for (const f of finds) {
-    const cut = characterSentences(f.description);
+    const { after, cut } = stripCharacters(f.description);
     if (!cut.length) continue;
-    const after = sentences(f.description).filter((s) => !cut.includes(s)).join(" ");
     if (after.length < 20 || wordCount(after) < 15) rewrite.push({ id: f.id, title: f.title, voice: f.voice });
     else change.push({ id: f.id, title: f.title, voice: f.voice, before: f.description, after, cut });
   }

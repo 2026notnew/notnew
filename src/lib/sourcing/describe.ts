@@ -153,9 +153,11 @@ function userContent(text: string, imageUrl: string | null): string | ({ type: "
   return imageUrl ? [{ type: "image", source: { type: "url", url: imageUrl } }, { type: "text", text }] : text;
 }
 
-/** A model reply as description text, or null when it should be thrown away. */
-function acceptReply(res: { stop_reason: string | null; content: { type: string; text?: string }[] }, facts: FindFacts, max: number): string | null {
-  if (res.stop_reason === "refusal") return null;
+type Reply = { stop_reason: string | null; content: { type: string; text?: string }[] };
+
+/** A model reply as description text, or why it should be thrown away (said back to the writer on the retry). */
+function checkReply(res: Reply, facts: FindFacts, max: number): { text: string } | { why: string } {
+  if (res.stop_reason === "refusal") return { why: "refused" };
   const out = cleanDescription(
     res.content
       .filter((b) => b.type === "text" && typeof b.text === "string")
@@ -163,30 +165,36 @@ function acceptReply(res: { stop_reason: string | null; content: { type: string;
       .join("\n"),
     max,
   );
-  if (out.length < 20) return null;
+  if (out.length < 20) return { why: "too short" };
   if (looksLikeMeta(out)) {
     console.error(`Description talked about the brief instead: ${out.slice(0, 80)}`);
-    return null;
+    return { why: "it talked about these instructions instead of describing the item" };
   }
   if (looksLikeStory(out)) {
     console.error(`Description told a story about a person: ${out.slice(0, 80)}`);
-    return null;
+    return { why: "it told a story about a person (a narrator, a relative, a remembered scene)" };
   }
   const odd = unsupportedNumbers(out, facts);
   if (odd.length) {
     console.error(`Description used numbers the listing never gave (${odd.join(", ")}): ${out.slice(0, 60)}`);
-    return null;
+    return { why: `it used numbers or dates that are not in the listing (${odd.join(", ")}); leave out production years and any figure the listing or seller's text does not state` };
   }
   const fake = invalidQuotes(out, facts);
   if (fake.length) {
     console.error(`Description quoted words the seller never wrote (${fake[0].slice(0, 40)}): ${out.slice(0, 60)}`);
-    return null;
+    return { why: `it put words in quotation marks that the seller did not write ("${fake[0].slice(0, 60)}"); only quote the seller's exact words` };
   }
   if (copiesSeller(out, facts.sellerText)) {
     console.error(`Description copied the seller's text: ${out.slice(0, 80)}`);
-    return null;
+    return { why: "it copied the seller's sentences; rewrite in your own words, and quote only a short phrase" };
   }
-  return out;
+  return { text: out };
+}
+
+/** The reply as text, or null when it should be thrown away. */
+function acceptReply(res: Reply, facts: FindFacts, max: number): string | null {
+  const r = checkReply(res, facts, max);
+  return "text" in r ? r.text : null;
 }
 
 /** One description. `written` is false when it's the plain fallback. */
@@ -203,6 +211,7 @@ export async function writeDescription(
   const prompt = buildPrompt(facts, voice, featured);
   const system = systemBlocks(prompt);
   const { text } = prompt;
+  let note = ""; // what was wrong with the first reply, told to the writer on the second try
 
   const full = () =>
     anthropic().beta.messages.create({
@@ -212,7 +221,7 @@ export async function writeDescription(
       fallbacks: "default",
       output_config: { effort: "low" },
       system,
-      messages: [{ role: "user", content: userContent(text, imageUrl) }],
+      messages: [{ role: "user", content: userContent(text + note, imageUrl) }],
     });
 
   // If the photo can't be fetched, or the model set in DESCRIPTION_MODEL
@@ -222,7 +231,7 @@ export async function writeDescription(
       model: MODEL,
       max_tokens: 4000,
       system,
-      messages: [{ role: "user", content: text }],
+      messages: [{ role: "user", content: text + note }],
     });
 
   try {
@@ -239,9 +248,10 @@ export async function writeDescription(
           }
         }),
       );
-      const out = acceptReply(res, facts, featured ? 2400 : 900);
-      if (out) return { text: out, written: true };
+      const r = checkReply(res, facts, featured ? 2400 : 900);
+      if ("text" in r) return { text: r.text, written: true };
       if (res.stop_reason === "refusal") return fallback;
+      note = `\n\nYour previous reply was rejected because ${r.why}. Write the description again and fix that.`;
     }
     return fallback;
   } catch (e) {

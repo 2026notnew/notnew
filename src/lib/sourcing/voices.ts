@@ -86,7 +86,7 @@ export const HOUSE_RULES = `You write the short description for one listing on N
 
 Write 40 to 90 words of plain text in one or two short paragraphs. No headings, lists, hashtags, emoji or markdown.
 
-Be true. Every statement of fact (maker, model, size, material, date, condition, history, who owned it) must come from the facts below, the seller's text or what the photo clearly shows. Don't invent provenance, history, specifications, measurements, condition, values or sale prices, and don't vouch for authenticity. If something isn't settled by the facts, make it a question or an obvious guess. Don't quote any number that isn't in the facts or the seller's text.
+Be true. Every statement of fact (maker, model, size, material, date, condition, history, who owned it) must come from the facts below, the seller's text or what the photo clearly shows. Don't invent provenance, history, specifications, measurements, condition, values or sale prices, and don't vouch for authenticity. If something isn't settled by the facts, make it a question or an obvious guess. Don't quote any number that isn't in the facts or the seller's text: no production years, dates, quantities or sizes you know from elsewhere.
 
 When the seller's own text is given, use it: work in two or three specific facts from it and, where it has a telling phrase, quote that phrase exactly in double quotation marks and say it is the seller's wording ("the seller calls it ..."). A quotation must be copied word for word from the seller's text or the title. Never put words in quotation marks that the seller did not write.
 
@@ -244,7 +244,9 @@ export function characterSentences(text: string): string[] {
 /** Numbers of two or more digits in a description that the facts and the seller's text never mention. */
 export function unsupportedNumbers(text: string, facts: { title: string; category?: string; era?: string | null; price?: string | null; location?: string | null; sellerText?: string | null }): string[] {
   const corpus = [facts.title, facts.category, facts.era, facts.price, facts.location, facts.sellerText].filter(Boolean).join(" ").replace(/(?<=\d),(?=\d)/g, "");
-  const found = (text.replace(/(?<=\d),(?=\d)/g, "").match(/\d[\d.]*\d|\d/g) ?? []).map((n) => n.replace(/\.+$/, ""));
+  // Film and lens formats (35mm, 120 film) are the kind of thing the item is, not a claim about this one.
+  const generic = /\b(?:8|9\.5|16|35|110|120|126|127|135|220)\s?mm\b|\b(?:110|120|126|127|135|220)\s(?:film|format)\b/gi;
+  const found = (text.replace(generic, " ").replace(/(?<=\d),(?=\d)/g, "").match(/\d[\d.]*\d|\d/g) ?? []).map((n) => n.replace(/\.+$/, ""));
   return [...new Set(found.filter((n) => n.length >= 2 && !corpus.includes(n)))];
 }
 
@@ -262,4 +264,23 @@ export function quotesIn(text: string): string[] {
 export function invalidQuotes(text: string, source: { title: string; sellerText?: string | null }): string[] {
   const hay = plainQuote(`${source.title} ${source.sellerText ?? ""}`);
   return quotesIn(text).filter((q) => !hay.includes(plainQuote(q).replace(/^[\s.,;:!?-]+|[\s.,;:!?-]+$/g, "")));
+}
+
+/**
+ * A published story with its invented characters removed. Sentences that name a relative or
+ * neighbour go, and in a text that had one, so do the sentences that lean on it: first-person
+ * lines, orphaned "He..." / "She..." lines and echoes of the cut scene ("that trip", "the same way").
+ * Texts with no character sentence come back unchanged.
+ */
+export function stripCharacters(text: string): { after: string; cut: string[] } {
+  const all = sentences(text);
+  const chars = new Set(characterSentences(text));
+  if (!chars.size) return { after: text, cut: [] };
+  const leans = (s: string) =>
+    chars.has(s) ||
+    looksLikeStory(s) ||
+    /^(?:he|she|his|her|him|hers|himself|herself)\b/i.test(s) ||
+    /\b(?:that|those) (?:trip|summer|day|days|afternoon|garage|barn|workshop|visit|time)\b|\bthe same way\b|\bto me\b/i.test(s);
+  const cut = all.filter(leans);
+  return { after: all.filter((s) => !leans(s)).join(" "), cut };
 }
