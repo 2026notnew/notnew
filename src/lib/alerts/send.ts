@@ -1,16 +1,16 @@
 /**
- * Sends one digest through Amazon SES, or, with no ALERTS_FROM set (or a
+ * Sends one digest through Gmail SMTP, or, with no ALERTS_FROM set (or a
  * preview directory asked for), writes it to disk instead so it can be read
- * before any mail goes out. ALERTS_FROM must be an SES-verified address.
+ * before any mail goes out. ALERTS_FROM is the Gmail address (2026notnew@gmail.com) and GMAIL_APP_PASSWORD its app password.
  */
-import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
+import nodemailer from "nodemailer";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderHtml, renderText, type Digest } from "./render";
 
-let ses: SESv2Client | null = null;
+let smtp: nodemailer.Transporter | null = null;
 
-export type SendResult = { via: "ses"; messageId: string } | { via: "preview"; path: string };
+export type SendResult = { via: "smtp"; messageId: string } | { via: "preview"; path: string };
 
 export async function sendDigest(to: string, d: Digest, opts: { previewDir?: string } = {}): Promise<SendResult> {
   const html = renderHtml(d);
@@ -24,23 +24,23 @@ export async function sendDigest(to: string, d: Digest, opts: { previewDir?: str
     writeFileSync(`${base}.txt`, `To: ${to}\nSubject: ${d.subject}\n\n${text}`);
     return { via: "preview", path: `${base}.html` };
   }
-  ses ??= new SESv2Client({ region: process.env.AWS_REGION });
-  const r = await ses.send(
-    new SendEmailCommand({
-      FromEmailAddress: from,
-      Destination: { ToAddresses: [to] },
-      Content: {
-        Simple: {
-          Subject: { Data: d.subject, Charset: "UTF-8" },
-          Body: { Html: { Data: html, Charset: "UTF-8" }, Text: { Data: text, Charset: "UTF-8" } },
-          // One-click unsubscribe (RFC 8058): Gmail and Yahoo expect it from bulk senders.
-          Headers: [
-            { Name: "List-Unsubscribe", Value: `<${d.unsubscribeUrl}>` },
-            { Name: "List-Unsubscribe-Post", Value: "List-Unsubscribe=One-Click" },
-          ],
-        },
-      },
-    }),
-  );
-  return { via: "ses", messageId: r.MessageId ?? "" };
+  smtp ??= nodemailer.createTransport({
+    host: "smtp.gmail.com",
+    port: 465,
+    secure: true,
+    auth: { user: from, pass: process.env.GMAIL_APP_PASSWORD },
+  });
+  const r = await smtp.sendMail({
+    from: `NotNew <${from}>`,
+    to,
+    subject: d.subject,
+    html,
+    text,
+    // One-click unsubscribe (RFC 8058): Gmail and Yahoo expect it from bulk senders.
+    headers: {
+      "List-Unsubscribe": `<${d.unsubscribeUrl}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    },
+  });
+  return { via: "smtp", messageId: r.messageId };
 }

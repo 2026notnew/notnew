@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
-import { SITE_NAME, SITE_DOMAIN } from "@/lib/site";
+import { SITE_NAME, SITE_DOMAIN, CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = { title: `Privacy Policy — ${SITE_NAME}` };
 
@@ -54,7 +54,7 @@ export default function PrivacyPage() {
         <li>You may unsubscribe from newsletter email via the link in any message.</li>
         <li>
           Depending on where you live, you may have rights to access, correct,
-          or delete your personal information. Contact us at [privacy@{SITE_DOMAIN}]
+          or delete your personal information. Contact us at [{CONTACT_EMAIL}]
           to exercise them.
         </li>
       </ul>
@@ -73,7 +73,7 @@ export default function PrivacyPage() {
 
       <h2>Contact</h2>
       <p>
-        Questions about this policy: [privacy@{SITE_DOMAIN}], [{SITE_NAME}, LLC mailing
+        Questions about this policy: [{CONTACT_EMAIL}], [{SITE_NAME}, LLC mailing
         address].
       </p>
     </LegalPage>
