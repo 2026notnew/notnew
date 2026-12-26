@@ -1,0 +1,18 @@
+Fold Rolex (WATCHES_ROLEX) model categories into chips. APPLIED batch fold-watches_rolex-2026-12-25
+
+Rolex Datejust             /categories/.../rolex-datejust               -> ?model=datejust         existing chip    88 items
+Rolex Day-Date             /categories/.../rolex-day-date               -> ?model=day-date         existing chip    51 items
+Rolex Daytona              /categories/.../rolex-daytona                -> ?model=daytona          existing chip    13 items
+Rolex Explorer             /categories/.../rolex-explorer               -> ?model=explorer         existing chip    15 items
+Rolex GMT-Master           /categories/.../rolex-gmt-master             -> ?model=gmt-master       existing chip    19 items
+Rolex Oyster               /categories/.../rolex-oyster                 -> ?model=oyster-perpetual existing chip    54 items
+Rolex Submariner           /categories/.../rolex-submariner             -> ?model=submariner       existing chip    44 items
+
+
+284 items move to Rolex (163 finds, 121 queue). 4 get a different chip than the page they were on, or none:
+  find cmxrr9rqp005sr1udcg2lxg1a submariner -> oyster-perpetual  Rolex - Oyster Perpetual Submariner - Reference 5508 - With Gilt Tropical Chocolate Dial -
+  queue cmy1eye5i00ad90udxp6znttb oyster-perpetual -> (no chip)  Rolex Oysterdate - Black and Gilt Dial - Model Reference 6694 - c.1981
+  queue cmxvkt4mf001bzzud9yplzw76 oyster-perpetual -> (no chip)  ROLEX OYSTERDATE Black Gilt Re.6694
+  queue cmxx4h55u0085u5ud38yx3z24 oyster-perpetual -> (no chip)  Rolex Oysterdate Precision 6466 | Black Dial Mid-Size c.1975
+
+second-category rows re-pointed or dropped: 0; stars 0; mutes 0; saved searches 0

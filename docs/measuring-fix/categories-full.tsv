@@ -1,0 +1,279 @@
+camera-advertising	Camera Advertising	advertising-signs	Camera makers’ leaflets, posters and shop displays.	3
+signs	Signs	advertising-signs		383
+tins-packaging	Tins & Packaging	advertising-signs		179
+watch-advertising	Watch Advertising	advertising-signs	Print ads, dealer signs and shop displays from the watchmakers.	9
+american-flyer-prewar-o	Prewar O Gauge	american-flyer		4
+american-flyer-prewar-standard	Prewar Standard Gauge	american-flyer		1
+american-flyer-s-gauge	S Gauge	american-flyer		7
+back-bars	Back Bars	architectural-salvage		9
+church-ecclesiastical	Church & Ecclesiastical	architectural-salvage		4
+doors-hardware	Doors & Hardware	architectural-salvage		35
+garden-pieces	Garden Pieces	architectural-salvage		19
+ironwork-gates	Ironwork & Gates	architectural-salvage		14
+mantels-fireplaces	Mantels & Fireplaces	architectural-salvage		40
+salvage-lighting	Lighting	architectural-salvage		26
+stained-glass-windows	Stained Glass & Windows	architectural-salvage		40
+terra-cotta-stone	Terra Cotta & Stone	architectural-salvage		47
+weathervanes	Weathervanes	architectural-salvage		5
+art-posters	Art & Posters		Paintings, prints, sculpture, photographs and posters.	231
+folk-outsider-art	Folk & Outsider Art	art-posters		89
+paintings	Paintings	art-posters		201
+photographs	Photographs	art-posters		17
+posters	Posters	art-posters	Rock, advertising, film and travel posters, and the odd broadside.	1786
+sculpture	Sculpture	art-posters		238
+works-on-paper-prints	Works on Paper & Prints	art-posters		419
+automobilia-photos-art	Photos & Art	automobilia	Photographs, paintings, prints and sculpture of cars and their people.	128
+badges-emblems	Badges & Emblems	automobilia	Grille and club badges, emblems and rally plaques.	91
+brochures-manuals-books	Brochures, Manuals & Books	automobilia	Sales brochures, owner's manuals, factory yearbooks and motoring books.	181
+clubs-clocks-gifts	Clubs, Clocks & Gifts	automobilia	Car-club jackets, wall clocks, key cases, medals and other marque gifts.	96
+dealer-items-advertising	Dealer Items & Advertising	automobilia	Dealer signs, thermometers, counter displays and period print ads.	191
+hood-ornaments-mascots	Hood Ornaments & Mascots	automobilia	Radiator mascots, hood ornaments and radiator caps.	97
+license-plates-toppers	License Plates & Toppers	automobilia	Licence and number plates, plate toppers and frames.	335
+promo-styling-models	Promo & Styling Models	automobilia	Factory styling and wind-tunnel models, dealer promotional models.	10
+boats	Boats	boats-nautical		78
+diving	Diving	boats-nautical		10
+ocean-liner-memorabilia	Ocean Liner Memorabilia	boats-nautical		6
+outboard-motors	Outboard Motors	boats-nautical		0
+ship-fittings-lights	Ship Fittings & Lights	boats-nautical		30
+ship-models	Ship Models	boats-nautical		73
+yachting-trophies	Yachting Trophies	boats-nautical		20
+books-maps-comics	Books, Maps & Comics		Rare books, maps and globes, comics, ephemera and autographs.	419
+comics	Comics	books-maps-comics		37
+ephemera-autographs	Ephemera & Autographs	books-maps-comics		522
+maps-globes	Maps & Globes	books-maps-comics		597
+rare-books	Rare Books	books-maps-comics		696
+canon	Canon	cameras		83
+leica	Leica	cameras		573
+minolta	Minolta	cameras		26
+nikon	Nikon	cameras		208
+polaroid	Polaroid	cameras		29
+body-trim	Body & Trim	car-parts	Bonnets, noses, panels, bumpers, grilles and script.	11
+car-parts-lighting	Lighting	car-parts	Headlamps, side and tail lamps, spotlights.	16
+dash-gauges-interior	Dash, Gauges & Interior	car-parts	Dashboards, gauges, clocks, steering wheels and knobs.	17
+engine-mechanical	Engine & Mechanical	car-parts	Engines, carburettors, magnetos, horns and the rest under the bonnet.	14
+wheels-hubcaps-tires	Wheels, Hubcaps & Tires	car-parts	Wheels, hubcaps, wheel covers and tyres.	27
+car-parts	Car Parts	cars	Original parts for old cars: lamps, wheels, engines, body panels, dashboards and tool kits.	7
+arabia	Arabia	ceramics-pottery		20
+arne-bang	Arne Bang	ceramics-pottery		13
+royal-doulton	Royal Doulton	ceramics-pottery		36
+mantel-clocks	Mantel Clocks	clocks		43
+mystery-automaton-clocks	Mystery & Automaton Clocks	clocks		2
+tall-case-clocks	Tall Case Clocks	clocks		15
+wall-clocks	Wall Clocks	clocks		33
+bags-accessories	Bags & Accessories	clothing-jewelry		151
+childrens	Children’s	clothing-jewelry		3
+clothing-jewelry	Clothing & Jewelry		Vintage clothing for men, women and children, jewelry, bags and accessories.	369
+footwear	Footwear	clothing-jewelry	Shoes and boots with some age or a story: worn, vintage and deadstock pairs.	94
+jewelry	Jewelry	clothing-jewelry		170
+mens	Men’s	clothing-jewelry		43
+unisex	Unisex	clothing-jewelry		38
+womens	Women’s	clothing-jewelry		61
+coins	Coins	coins-currency		34
+tokens-medals	Tokens & Medals	coins-currency		123
+advertising-signs	Advertising & Signs	collectibles		76
+coins-currency	Coins & Currency	collectibles	Coins, tokens, banknotes and medals with a story.	21
+collectibles	Collectibles		Tiki, pens, shaving, knives, coins, signs, film and natural history.	1
+curiosities	Curiosities	collectibles	True one-offs: odd, wonderful things with no other home.	1333
+film-tv	Film & TV	collectibles		42
+knives	Knives	collectibles		72
+natural-history	Natural History	collectibles		107
+pens-writing	Pens & Writing	collectibles		44
+shaving	Shaving & Barbering	collectibles		89
+tiki-hawaiiana	Tiki & Hawaiiana	collectibles		22
+dc	DC	comics		42
+golden-age-other-publishers	Golden Age & Other Publishers	comics		31
+marvel	Marvel	comics		84
+bicycles	Bicycles	cycling		169
+batman	Batman	dc		8
+electronics	Electronics		Hi-fi, radios, TV and video, and tape machines.	5
+hi-fi	Hi-Fi & Audio	electronics		706
+radios	Radios	electronics		22
+tape-reel	Tape & Reel	electronics		39
+tv-video	TV & Video	electronics		9
+sneakers	Sneakers	footwear	Secondary-market sneakers only: worn, vintage, OG and deadstock pairs, never this season's drops.	123
+cabinets	Cabinets	furniture		91
+coffee-tables	Coffee Tables	furniture		184
+desks-bureaus	Desks & Bureaus	furniture		114
+dining-chairs	Dining Chairs	furniture		334
+lounge-chairs	Lounge Chairs	furniture		434
+seating	Seating	furniture		339
+shelving-wall-units	Shelving & Wall Units	furniture		28
+side-tables	Side Tables	furniture		146
+sideboards	Sideboards & Credenzas	furniture		139
+sofas-daybeds	Sofas & Daybeds	furniture		370
+storage	Storage	furniture		279
+tables	Tables	furniture		279
+epiphone	Epiphone	guitars		45
+fender	Fender	guitars		262
+gibson	Gibson	guitars		333
+martin	Martin	guitars		77
+rickenbacker	Rickenbacker	guitars		21
+architectural-salvage	Architectural Salvage	home-design	Pieces of old buildings: doors, mantels, stained glass, ironwork, back bars, church fittings and garden stone.	16
+barware	Barware	home-design		225
+ceramics-pottery	Ceramics & Pottery	home-design		767
+decor-objects	Decor & Objects	home-design		620
+furniture	Furniture	home-design		268
+glass	Glass	home-design		604
+home-design	Home & Design		Furniture, lighting, ceramics, glass, silver and the things that make a room.	15
+kitchenalia	Kitchenalia	home-design	Old kitchen and household tools collected for themselves: moulds, beaters, grinders, racks, irons and the like. Follows eBay's Collectibles › Kitchen & Home.	241
+lighting	Lighting	home-design		519
+silver-metalware	Silver & Metalware	home-design		525
+textiles-rugs	Textiles & Rugs	home-design		31
+rings	Rings	jewelry		118
+ceiling-chandeliers	Ceiling & Chandeliers	lighting		686
+floor-lamps	Floor Lamps	lighting		191
+table-desk-lamps	Table & Desk Lamps	lighting		622
+lionel-postwar-o	Postwar O Gauge	lionel		19
+lionel-prewar-o	Prewar O Gauge	lionel		11
+lionel-prewar-standard	Prewar Standard Gauge	lionel		9
+antique-maps	Antique Maps	maps-globes		415
+globes	Globes	maps-globes		27
+amazing-spider-man	Amazing Spider-Man	marvel		16
+fantastic-four	Fantastic Four	marvel		21
+strange-tales	Strange Tales	marvel		7
+x-men	X-Men	marvel		28
+documents	Documents	militaria		7
+field-gear	Field Gear	militaria		56
+helmets	Helmets	militaria		37
+medals-insignia	Medals & Insignia	militaria		61
+militaria	Militaria		Uniforms, flight jackets, helmets, medals, field gear and documents.	403
+uniforms-flight-jackets	Uniforms & Flight Jackets	militaria		39
+motorcycle-parts	Motorcycle Parts	motorcycles-mopeds	Original parts for old motorcycles, mopeds and scooters.	9
+automobilia	Automobilia	motoring	Plates, mascots, badges, sales literature, dealer pieces and car-world art.	255
+boats-nautical	Boats & Nautical	motoring	Ship models, diving gear, ship's instruments and maritime ephemera.	251
+cars	Cars	motoring		251
+motorcycles-mopeds	Motorcycles, Mopeds & Scooters	motoring	Motorcycles, mopeds and motor scooters (Vespa, Lambretta, Cushman), plus parts and two-wheeled curiosities.	520
+motoring	Motoring		Cars, motorcycles, scooters, boats, aviation, rail, parts and petroliana.	95
+motoring-aviation	Aviation	motoring		252
+petroliana	Petroliana	motoring	Gas station signs, pumps, oil cans, and garage advertising.	316
+rail	Rail	motoring		214
+amplifiers-effects	Amplifiers & Effects	musical-instruments		279
+banjos-mandolins-ukuleles	Banjos, Mandolins & Ukuleles	musical-instruments		22
+basses	Basses	musical-instruments		20
+brass-woodwind	Brass & Woodwind	musical-instruments		5
+drums-percussion	Drums & Percussion	musical-instruments		13
+guitars	Guitars	musical-instruments		385
+keyboards	Keyboards	musical-instruments		55
+musical-instruments	Musical Instruments		Guitars, basses, amps, keyboards, drums and everything else you play.	4
+orchestral-strings	Orchestral Strings	musical-instruments		26
+taxidermy	Taxidermy	natural-history		36
+parker	Parker	pens		56
+pens	Pens	pens-writing		113
+typewriters	Typewriters	pens-writing		184
+pumps-globes	Pumps & Globes	petroliana		63
+cameras	Cameras	photography		361
+lenses	Lenses	photography		653
+movie-cameras	Movie Cameras	photography		5
+photography	Photography		Cameras and lenses by maker, movie cameras and film.	0
+photography-film	Film	photography		1
+polaroid-sx-70	Polaroid SX-70	polaroid		7
+advertising	Advertising	posters	Travel, product and brand posters made to sell something.	412
+air-travel	Air Travel	posters	Airline and air-show posters: Pan Am, TWA, Air France, BOAC, Qantas and the rest.	823
+automobilia-posters	Automobilia	posters	Car, tyre, dealer, oil and motorcycle posters, with the racing ones (Grand Prix, Le Mans, Mille Miglia) under the Racing chip.	412
+exhibitions	Exhibitions	posters		169
+film	Film	posters		633
+music	Music	posters	Concert posters, gig posters and handbills.	277
+political	Political	posters		133
+posters-sports	Sports	posters		96
+rail-travel	Rail Travel	posters	Railway posters: LNER, LMS, British Railways, SNCF, the London Underground, Santa Fe and the other lines.	427
+travel	Travel	posters		179
+cds	CDs	records-media		2
+music-memorabilia	Music Memorabilia	records-media		17
+records-media	Records & Media		Vinyl by genre, tapes, CDs, VHS, laserdisc and film, and music memorabilia.	33
+vinyl	Vinyl	records-media		92
+calculators-computing	Calculators & Computing	science-technology		24
+medical	Medical	science-technology		31
+navigation	Navigation	science-technology		54
+science-technology	Science & Technology		Scientific and medical instruments, calculators, space and navigation.	18
+scientific-instruments	Scientific Instruments	science-technology		167
+space-nasa	Space & NASA	science-technology		69
+king-seiko	King Seiko	seiko		9
+cycling	Cycling	sports		80
+fishing-hunting	Fishing & Hunting	sports		222
+motorsport-memorabilia	Motorsport Memorabilia	sports		501
+sports	Sports		Cycling, fishing and hunting, motorsport memorabilia and other sporting collectibles.	288
+automotive-garage	Automotive & Garage	tools-garage		16
+blacksmith-farrier	Blacksmith & Farrier	tools-garage		10
+catalogs-literature	Catalogs & Literature	tools-garage		18
+hardware-locks	Hardware & Locks	tools-garage		8
+measuring-layout	Measuring & Layout	tools-garage	Rules, levels, squares, bevels, plumb bobs, dividers, gauges and surveying instruments for laying out and checking work, from boxwood folding rules to brass transits.	465
+metalworking-machinist	Metalworking & Machinist	tools-garage		60
+tool-storage	Tool Storage	tools-garage		395
+tools-garage	Tools & Garage		Tools by trade: woodworking, metalworking and machinist, garage, blacksmith, measuring, storage, hardware and locks.	262
+woodworking	Woodworking	tools-garage		527
+action-figures	Action Figures	toys-games		66
+banks	Banks	toys-games		6
+board-games	Board Games	toys-games		45
+cap-guns-western	Cap Guns & Western	toys-games		2
+die-cast-models	Die-cast & Models	toys-games		749
+dolls-bears	Dolls & Bears	toys-games		32
+pinball-arcade	Pinball & Arcade	toys-games		108
+tin-wind-up	Tin & Wind-up	toys-games		147
+toys-games	Toys & Games		Tin toys, die-cast, banks, board games, pinball and video games.	762
+trains	Trains	toys-games	Toy and model trains by maker, with their stations, accessories and catalogs.	6
+video-games-consoles	Video Games & Consoles	toys-games		132
+american-flyer	American Flyer	trains		0
+bassett-lowke	Bassett-Lowke	trains		2
+bing	Bing	trains		3
+hornby	Hornby	trains		15
+ives	Ives	trains		5
+jep	JEP	trains		2
+lionel	Lionel	trains		0
+marklin	Märklin	trains		21
+marx-trains	Marx	trains		6
+train-accessories-stations	Accessories & Stations	trains		1
+train-catalogs	Catalogs	trains		0
+outerwear	Outerwear	unisex		28
+tops	Tops	unisex		20
+workwear	Workwear	unisex		18
+blues	Blues	vinyl		1
+classical	Classical	vinyl		4
+country-folk	Country & Folk	vinyl		6
+electronic	Electronic	vinyl		32
+jazz	Jazz	vinyl		44
+rock	Rock	vinyl		303
+soul-funk	Soul & Funk	vinyl		26
+soundtracks	Soundtracks	vinyl		8
+world	World	vinyl		33
+omega-advertising	Omega	watch-advertising	Omega dealer signs and advertising.	5
+rolex-advertising	Rolex	watch-advertising	Rolex magazine ads, posters and official dealer signs.	25
+tag-heuer-advertising	TAG Heuer	watch-advertising	TAG Heuer ads and official dealer signs.	3
+clocks	Clocks	watches-clocks		96
+pocket-watches	Pocket Watches	watches-clocks		17
+watches-clocks	Watches & Clocks		Wristwatches by maker, pocket watches and clocks.	0
+wristwatches	Wristwatches	watches-clocks	Vintage and collectible timepieces.	312
+dresses-suits	Dresses & Suits	womens		162
+braces-drills	Braces & Drills	woodworking		221
+chisels-edge-tools	Chisels & Edge Tools	woodworking		480
+planes	Planes	woodworking		1474
+saws	Saws	woodworking		283
+japanese-woodblock	Japanese Woodblock	works-on-paper-prints		53
+a-lange-sohne	A. Lange & Söhne	wristwatches		17
+audemars-piguet	Audemars Piguet	wristwatches		18
+breitling	Breitling	wristwatches		14
+bulova	Bulova	wristwatches		12
+cartier	Cartier	wristwatches		29
+certina	Certina	wristwatches		7
+citizen	Citizen	wristwatches		7
+eterna	Eterna	wristwatches		11
+hamilton	Hamilton	wristwatches		25
+heuer	Heuer	wristwatches		34
+iwc	IWC	wristwatches		25
+jaeger-lecoultre	Jaeger-LeCoultre	wristwatches		17
+longines	Longines	wristwatches		67
+movado	Movado	wristwatches		9
+omega	Omega	wristwatches		283
+patek-philippe	Patek Philippe	wristwatches		71
+piaget	Piaget	wristwatches		8
+rolex	Rolex	wristwatches		243
+ront	RONT	wristwatches		15
+seiko	Seiko	wristwatches		147
+sturmanskie	Sturmanskie	wristwatches		7
+tag-heuer	TAG Heuer	wristwatches		2
+tissot	Tissot	wristwatches		3
+tudor	Tudor	wristwatches		25
+universal-geneve	Universal Genève	wristwatches		37
+vacheron-constantin	Vacheron Constantin	wristwatches		20
+vostok-europe	Vostok Europe	wristwatches		7
+waltham	Waltham	wristwatches		3
+zenith	Zenith	wristwatches		6

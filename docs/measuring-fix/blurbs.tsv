@@ -1,0 +1,226 @@
+key	slug	old	new
+RECORDS_VINYL	vinyl		Collectible vinyl records.
+RECORDS_CDS	cds		Collectible compact discs.
+RECORDS_CLASSICAL	classical		Classical records.
+RECORDS_SOUNDTRACKS	soundtracks		Film and television soundtracks.
+MUSIC_RECORDS_ELECTRONIC_DANCE	electronic		Electronic and synth records.
+MUSIC_RECORDS_REGGAE_SKA	world		Reggae, ska and world music records.
+TOOLS_AUTOMOTIVE	automotive-garage		Garage tools and equipment for working on cars.
+TOOLS_BLACKSMITH	blacksmith-farrier		Anvils, tongs, hammers and farrier's tools.
+TOOLS_HARDWARE	hardware-locks		Padlocks, door hardware and old locks.
+TOOLS_PLANES	planes		Hand planes from Stanley and Bailey to wooden moulding planes.
+TOOLS_SAWS	saws		Handsaws and backsaws, including Disston.
+TOOLS_AXES_EDGE	chisels-edge-tools		Chisels, gouges, axes and other edge tools.
+TOOLS_BRACES_DRILLS	braces-drills		Braces, bits and hand drills.
+TOOLS_MACHINIST	metalworking-machinist		Machinist's tools, lathes, vises and precision instruments.
+TOOLS_CHESTS	tool-storage		Tool chests, machinist's cabinets and carpenter's boxes.
+TOOLS_WOODWORKING	woodworking		Hand tools for the woodworking trades.
+TOOLS_CATALOGS	catalogs-literature		Tool catalogs, price lists and trade literature.
+WATCHES_BULOVA	bulova		Vintage Bulova wristwatches.
+DESIGN_TABLEWARE_BARWARE	barware		Cocktail shakers, glasses, decanters and other bar gear.
+JEWELRY	jewelry		Vintage and antique jewelry: rings, brooches, necklaces and bracelets.
+DESIGN_TEXTILES	textiles-rugs		Rugs, tapestries, quilts and other textiles.
+ART_PAINTINGS	paintings		Original oil, acrylic and watercolor paintings.
+ART_PRINTS	works-on-paper-prints		Prints, drawings and other original work on paper.
+ART_SCULPTURE	sculpture		Sculpture in bronze, stone, wood and other materials, from small desk pieces to large works.
+TRIBAL_ART	folk-outsider-art		Folk art and self-taught work: carvings, paintings, whirligigs and one-off creations.
+RARE_BOOKS	rare-books		Rare and collectible books: first editions, fine bindings and illustrated works.
+TIKI	tiki-hawaiiana		Tiki mugs, carvings, bar gear and Hawaiian souvenirs from the mid-century craze.
+SHAVING	shaving		Straight razors, safety razors, brushes and barber shop items.
+KNIVES	knives		Pocket knives, bowie knives and other vintage blades.
+WATCHES_POCKET	pocket-watches		Antique and vintage pocket watches in gold, silver and steel.
+GUITARS	guitars		Vintage electric and acoustic guitars.
+MI_BASSES	basses		Electric and acoustic bass guitars.
+MI_AMPS	amplifiers-effects		Guitar amplifiers and effects pedals.
+MI_FOLK	banjos-mandolins-ukuleles		Banjos, mandolins and ukuleles.
+MI_BRASS_WOODWIND	brass-woodwind		Trumpets, saxophones, clarinets, flutes and other horns.
+MUSIC_INSTRUMENTS	keyboards		Synthesizers, organs and electric pianos.
+MI_DRUMS	drums-percussion		Drums, cymbals and percussion.
+MI_ORCHESTRAL	orchestral-strings		Violins, violas, cellos and bows.
+TRANSPORTATION_AVIATION_AIRLINES	motoring-aviation		Aviation and aircraft collectibles: models, instruments, posters and memorabilia.
+TOYS_TIN_WINDUP	tin-wind-up		Tin and wind-up toys.
+GAMES_TOYS_DIECAST_MODEL_VEHICLES	die-cast-models		Die-cast cars and vehicles, from Dinky and Corgi to Matchbox.
+TOYS_BANKS	banks		Still and mechanical banks.
+TOYS_CAP_GUNS_WESTERN	cap-guns-western		Cap guns, holster sets and Western toys.
+GAMES_TOYS_RPG	board-games		Vintage board games and tabletop role-playing games.
+ARCADE_PINBALL	pinball-arcade		Pinball machines, arcade games and parts.
+VIDEO_GAMES	video-games-consoles		Vintage video games and consoles.
+GAMES_TOYS_DOLLS_BEARS	dolls-bears		Vintage dolls and teddy bears.
+CLOTHING_MENS	mens		Vintage men's clothing, from suits to casual wear.
+CLOTHING_WOMENS	womens		Vintage women's clothing, from day dresses to evening wear.
+CLOTHING_UNISEX	unisex		Vintage clothing that works on anyone: jackets, tops and workwear.
+CLOTHING_CHILDRENS	childrens		Vintage children's clothing and accessories.
+RECORDS_BLUES	blues		Blues records.
+RECORDS_COUNTRY_FOLK	country-folk		Country and folk records.
+RECORDS_MEMORABILIA	music-memorabilia		Concert posters, tour items and other music keepsakes.
+GAMES_TOYS_ACTION_FIGURES	action-figures		Vintage action figures and accessories.
+ART_PHOTOGRAPHS	photographs		Vintage and fine art photographic prints.
+MUSIC_RECORDS_ROCK_POP	rock		Rock records.
+MUSIC_RECORDS_JAZZ	jazz		Jazz records.
+MUSIC_RECORDS_SOUL_FUNK_R_B	soul-funk		Soul and funk records.
+BOOKS_PAPER_EPHEMERA	ephemera-autographs		Letters, documents, tickets, postcards, stamps and signed items.
+CARS	cars		Collector cars and car-related collectibles that aren't parts or automobilia.
+TRANSPORTATION_RAILROADIANA	rail		Railroad collectibles: lanterns, signs, timetables, locks and uniforms.
+MILITARIA_HELMETS	helmets		Military helmets from many eras.
+MILITARIA_WWII_FIELD_GEAR	field-gear		Canteens, packs, webbing and other field equipment.
+MILITARIA_DOCUMENTS	documents		Military papers, orders, letters and photographs.
+SCIENTIFIC_INSTRUMENTS	scientific-instruments		Microscopes, surveying instruments, telescopes and lab equipment.
+SCIENCE_MEDICAL	medical		Antique medical and dental instruments.
+SCIENCE_CALCULATORS	calculators-computing		Slide rules, mechanical calculators and early computers.
+SCIENCE_NAVIGATION	navigation		Sextants, compasses, chronometers and other navigation instruments.
+SPORTS_CYCLING	cycling		Bicycles, parts and cycling memorabilia.
+SPORTS_FISHING	fishing-hunting		Vintage fishing reels, rods, lures, decoys and hunting gear.
+PHOTO_LENSES	lenses		Camera lenses from the major makers.
+PHOTO_MOVIE_CAMERAS	movie-cameras		8mm, 16mm and 35mm movie cameras.
+PHOTO_FILM	photography-film		Film stocks and darkroom supplies.
+MUSIC_HIFI	hi-fi		Vintage hi-fi: amplifiers, receivers, turntables and speakers.
+ELECTRONICS_TV_VIDEO	tv-video		Vintage televisions and video equipment.
+FURNITURE_DINING_CHAIRS	dining-chairs		Vintage dining chairs, singly and in sets.
+FURNITURE_CABINETS	cabinets		Cabinets, vitrines and display cases.
+FURNITURE_SIDEBOARDS	sideboards		Sideboards, credenzas and buffets.
+FURNITURE_COFFEE_TABLES	coffee-tables		Mid-century and vintage coffee tables.
+LIGHTING_FLOOR_LAMPS	floor-lamps		Floor lamps and torchieres.
+CERAMICS_ROYAL_DOULTON	royal-doulton		Royal Doulton figurines, character jugs and tableware.
+CERAMICS_ARABIA	arabia		Arabia of Finland ceramics, from Kaj Franck's Kilta to studio pieces.
+CERAMICS_ARNE_BANG	arne-bang		Studio ceramics by Arne Bang of Denmark.
+SPACE	space-nasa		Space program memorabilia and flown or training items.
+ELECTRONICS_RADIOS	radios		Vintage radios, from cathedral sets to transistor portables.
+MILITARIA_WWII_MEDALS_INSIGNIA	medals-insignia		Medals, badges, patches and insignia.
+MILITARIA_UNIFORMS	uniforms-flight-jackets		Military uniforms and flight jackets.
+CLOTHING_BAGS_ACCESSORIES	bags-accessories		Handbags, belts, scarves and other fashion accessories.
+ELECTRONICS_TAPE	tape-reel		Reel-to-reel tape recorders and tape decks.
+AUTOMOTIVE_MOTORSPORT	motorsport-memorabilia		Racing programs, posters, trophies, helmets and other motorsport items.
+FURNITURE_DESKS_BUREAUS	desks-bureaus		Desks, bureaus and writing tables.
+FURNITURE_SEATING_LOUNGE_CHAIRS	lounge-chairs		Lounge chairs and armchairs, including designer classics.
+FURNITURE_SEATING_SOFAS_DAYBEDS	sofas-daybeds		Sofas, settees and daybeds.
+FURNITURE_SEATING	seating		Chairs, stools and benches.
+FURNITURE_TABLES_SIDE_TABLES	side-tables		Side tables, nightstands and occasional tables.
+FURNITURE_TABLES	tables		Dining, console and work tables.
+FURNITURE_STORAGE_SHELVING_WALL_UNITS	shelving-wall-units		Shelving, bookcases and wall units.
+FURNITURE_STORAGE	storage		Chests, dressers and other storage furniture.
+LIGHTING_CEILING_CHANDELIERS	ceiling-chandeliers		Chandeliers and pendant lights.
+LIGHTING_TABLE_DESK_LAMPS	table-desk-lamps		Table and desk lamps.
+ART_PRINTS_JAPANESE_WOODBLOCK	japanese-woodblock		Japanese woodblock prints from ukiyo-e masters to the shin-hanga era.
+POSTERS_ADVERTISING_TRAVEL_PLACES	travel		Vintage travel posters for cities, railways, airlines and ships.
+POSTERS_FILM	film		Movie posters from the silent era on.
+POSTERS_PROPAGANDA_POLITICAL	political		Political and protest posters.
+POSTERS_ARTS_EXHIBITIONS	exhibitions		Posters for art shows, museums and exhibitions.
+POSTERS_SPORTS	posters-sports		Posters for sporting events and teams.
+MAPS_GLOBES_ANTIQUE_MAPS	antique-maps		Antique maps and charts of cities, countries and the world.
+MAPS_GLOBES_GLOBES	globes		Terrestrial and celestial globes, tabletop and floor standing.
+COMICS_DC	dc		DC comic books and collectibles.
+COMICS_MARVEL	marvel		Marvel comic books and collectibles.
+OFFICE_WRITING_TYPEWRITERS	typewriters		Manual and portable typewriters.
+PENS	pens		Fountain pens, ballpoints and pencils from the major makers.
+COINS_CURRENCY_TOKENS_MEDALS	tokens-medals		Tokens, commemorative medals and badges.
+NATURAL_HISTORY_TAXIDERMY	taxidermy		Mounted animals, birds and fish.
+CLOCKS_MANTEL	mantel-clocks		Mantel and shelf clocks, from Victorian to Art Deco.
+CLOCKS_WALL	wall-clocks		Wall clocks, schoolhouse regulators and banjo clocks.
+CLOCKS_TALL_CASE	tall-case-clocks		Grandfather and longcase clocks.
+CLOCKS_MYSTERY_AUTOMATON	mystery-automaton-clocks		Mystery clocks and clocks with moving automaton figures.
+GUITARS_EPIPHONE	epiphone		Epiphone guitars from the vintage years.
+GUITARS_FENDER	fender		Fender guitars and basses, from Telecasters to Jazzmasters.
+GUITARS_GIBSON	gibson		Gibson electric and acoustic guitars.
+GUITARS_MARTIN	martin		C.F. Martin acoustic guitars.
+GUITARS_RICKENBACKER	rickenbacker		Rickenbacker guitars and basses.
+JEWELRY_RINGS	rings		Vintage and antique rings, from signet to cocktail.
+CAMERAS_CANON	canon		Canon film cameras, rangefinders and lenses.
+CAMERAS_LEICA	leica		Leica cameras, lenses and accessories, from screw mount to M series.
+CAMERAS_MINOLTA	minolta		Minolta film cameras and lenses.
+CAMERAS_NIKON	nikon		Nikon film cameras, lenses and accessories.
+CAMERAS_POLAROID	polaroid		Polaroid instant cameras and film.
+WATCHES_AUDEMARS_PIGUET	audemars-piguet		Vintage Audemars Piguet wristwatches.
+WATCHES_BREITLING	breitling		Vintage Breitling wristwatches.
+WATCHES_CARTIER	cartier		Vintage Cartier wristwatches.
+WATCHES_HAMILTON	hamilton		Vintage Hamilton wristwatches.
+WATCHES_HEUER	heuer		Vintage Heuer wristwatches.
+WATCHES_IWC	iwc		Vintage IWC wristwatches.
+WATCHES_LONGINES	longines		Vintage Longines wristwatches.
+WATCHES_OMEGA	omega		Vintage Omega wristwatches.
+WATCHES_PATEK	patek-philippe		Vintage Patek Philippe wristwatches.
+WATCHES_ROLEX	rolex		Vintage Rolex wristwatches.
+WATCHES_SEIKO	seiko		Vintage Seiko wristwatches.
+WATCHES_TUDOR	tudor		Vintage Tudor wristwatches.
+WATCHES_VACHERON_CONSTANTIN	vacheron-constantin		Vintage Vacheron Constantin wristwatches.
+CLOTHING_UNISEX_TOPS	tops		Vintage shirts, tees and sweaters.
+CLOTHING_WOMENS_DRESSES_SUITS	dresses-suits		Vintage dresses and suits.
+CLOTHING_UNISEX_OUTERWEAR	outerwear		Vintage coats and jackets.
+CLOTHING_UNISEX_WORKWEAR	workwear		Vintage work clothes and uniforms built to last.
+COMICS_BATMAN	batman		Batman comics and memorabilia.
+COMICS_AMAZING_SPIDER_MAN	amazing-spider-man		Amazing Spider-Man comic books.
+COMICS_STRANGE_TALES	strange-tales		Strange Tales comic books.
+COMICS_X_MEN	x-men		X-Men comic books.
+PENS_PARKER	parker		Parker pens, including Duofold, Vacumatic and 51.
+CAMERAS_POLAROID_POLAROID_SX_70	polaroid-sx-70		The folding Polaroid SX-70 and its accessories.
+WATCHES_SEIKO_KING_SEIKO	king-seiko		King Seiko watches from the 1960s and 70s.
+PETROLIANA_PUMPS_GLOBES	pumps-globes		Gas pump globes and visible pump heads.
+COMICS_GOLDEN_AGE_OTHER_PUBLISHERS	golden-age-other-publishers		Golden Age comics from publishers other than Marvel and DC.
+COMICS_MARVEL_FANTASTIC_FOUR	fantastic-four		Fantastic Four comic books.
+SPORTS_CYCLING_VINTAGE_BICYCLES	bicycles		Vintage and antique bicycles, from high wheelers to classic road and track bikes.
+HOME_DECOR_DECORATIVE_OBJECTS	decor-objects		Vases, sculptures, bowls and other decorative objects.
+HOME_DECOR_KITCHENALIA	kitchenalia	Old kitchen and household tools collected for themselves: moulds, beaters, grinders, racks, irons and the like. Follows eBay's Collectibles › Kitchen & Home.	Old kitchen and household tools worth keeping: moulds, beaters, grinders, racks, irons and more.
+COINS_CURRENCY_COINS	coins		Coins from around the world, ancient to modern.
+WATCHES_PIAGET	piaget		Vintage Piaget wristwatches.
+WATCHES_JAEGER_LECOULTRE	jaeger-lecoultre		Vintage Jaeger-LeCoultre wristwatches.
+WATCHES_A_LANGE_SOHNE	a-lange-sohne		Vintage A. Lange & Söhne wristwatches.
+WATCHES_MOVADO	movado		Vintage Movado wristwatches.
+WATCHES_ZENITH	zenith		Vintage Zenith wristwatches.
+WATCHES_TISSOT	tissot		Vintage Tissot wristwatches.
+WATCHES_ETERNA	eterna		Vintage Eterna wristwatches.
+WATCHES_CERTINA	certina		Vintage Certina wristwatches.
+WATCHES_CITIZEN	citizen		Vintage Citizen wristwatches.
+WATCHES_WALTHAM	waltham		Vintage Waltham wristwatches.
+WATCHES_VOSTOK_EUROPE	vostok-europe		Vintage Vostok Europe wristwatches.
+WATCHES_STURMANSKIE	sturmanskie		Vintage Sturmanskie wristwatches.
+WATCHES_RONT	ront		Vintage RONT wristwatches.
+WATCHES_UNIVERSAL_GEN_VE	universal-geneve		Vintage Universal Genève wristwatches.
+SALVAGE_DOORS_HARDWARE	doors-hardware		Antique doors, knobs, hinges, locks and other building hardware.
+SALVAGE_MANTELS	mantels-fireplaces		Carved mantels, fireplace surrounds, grates and fire tools.
+SALVAGE_GLASS	stained-glass-windows		Leaded and stained glass windows and panels.
+SALVAGE_IRONWORK	ironwork-gates		Wrought and cast iron gates, fences, railings and grilles.
+SALVAGE_LIGHTING	salvage-lighting		Light fixtures, sconces and lanterns pulled from old buildings.
+SALVAGE_BACK_BARS	back-bars		Carved wood back bars and bar fronts salvaged from old saloons and taverns.
+SALVAGE_CHURCH	church-ecclesiastical		Pews, altar pieces, lecterns, carvings and other fittings from churches.
+SALVAGE_STONE	terra-cotta-stone		Terra cotta, carved stone and cast ornaments from building facades.
+SALVAGE_WEATHERVANES	weathervanes		Copper and iron weathervanes, from roosters and horses to ships.
+SALVAGE_GARDEN	garden-pieces		Planters, urns, fountains, benches and statuary for the garden.
+NAUTICAL_DIVING	diving		Vintage diving helmets, regulators, masks and gear.
+NAUTICAL_TROPHIES	yachting-trophies		Yacht club trophies, burgees and racing memorabilia.
+NAUTICAL_SHIP_MODELS	ship-models		Builder's models, kit-built ships and cased models of boats and vessels.
+NAUTICAL_OCEAN_LINERS	ocean-liner-memorabilia		Ocean liner china, menus, posters and fittings.
+NAUTICAL_OUTBOARDS	outboard-motors		Vintage outboard motors and boating engines.
+NAUTICAL_FITTINGS	ship-fittings-lights		Brass ship lamps, portholes, bells, binnacles and other fittings.
+NAUTICAL_BOATS	boats		Classic wooden and vintage boats, canoes and dinghies.
+TRAINS_LIONEL	lionel		Lionel trains, track and accessories.
+TRAINS_AMERICAN_FLYER	american-flyer		American Flyer trains and accessories.
+TRAINS_IVES	ives		Ives toy trains, early American tinplate.
+TRAINS_MARKLIN	marklin		Marklin trains and accessories.
+TRAINS_BING	bing		Bing tinplate trains and toys.
+TRAINS_HORNBY	hornby		Hornby trains, from clockwork to Dublo.
+TRAINS_BASSETT_LOWKE	bassett-lowke		Bassett-Lowke model trains and boats.
+TRAINS_JEP	jep		JEP French tinplate trains.
+TRAINS_MARX	marx-trains		Marx tinplate trains and playsets.
+TRAINS_ACCESSORIES	train-accessories-stations		Stations, signals, bridges and other layout accessories.
+TRAINS_CATALOGS	train-catalogs		Train catalogs and dealer literature.
+TRAINS_LIONEL_PREWAR_STANDARD	lionel-prewar-standard		Pre-war Lionel Standard gauge trains, the big early tinplate sets.
+TRAINS_LIONEL_PREWAR_O	lionel-prewar-o		Pre-war Lionel O gauge trains and accessories.
+TRAINS_LIONEL_POSTWAR_O	lionel-postwar-o		Post-war Lionel O gauge locomotives, rolling stock and accessories.
+TRAINS_AF_PREWAR_STANDARD	american-flyer-prewar-standard		Pre-war American Flyer Standard gauge trains.
+TRAINS_AF_PREWAR_O	american-flyer-prewar-o		Pre-war American Flyer O gauge trains and accessories.
+TRAINS_AF_S_GAUGE	american-flyer-s-gauge		S gauge American Flyer locomotives, cars and accessories.
+FILM_TV	film-tv		Film and television collectibles: props, scripts, promo items and merchandise.
+FURNITURE	furniture		Furniture from antique to mid-century modern.
+CERAMICS	ceramics-pottery		Art pottery, studio ceramics and porcelain.
+DESIGN_GLASS	glass		Art glass, studio glass and vintage tableware.
+CLOCKS_INSTRUMENTS	clocks		Mantel, wall, longcase and table clocks.
+CAMERAS	cameras		Film cameras of every kind.
+COMICS	comics		Vintage comic books, from the Golden Age to the Bronze Age.
+WATCHES_TAG_HEUER	tag-heuer		Vintage TAG Heuer wristwatches.
+LIGHTING	lighting		Vintage and antique lamps, chandeliers and fixtures.
+SILVER_METALWARE	silver-metalware		Silver, pewter, brass and other metalware.
+MAPS_GLOBES	maps-globes		Antique maps, atlases and globes.
+OFFICE_WRITING	pens-writing		Fountain pens, typewriters and other writing instruments.
+ADVERTISING	advertising-signs		Vintage signs, displays and promotional pieces for brands and shops.
+NATURAL_HISTORY	natural-history		Fossils, minerals, shells, specimens and cabinet curiosities.
+SIGNS	signs		Porcelain, tin and neon signs for gas stations, shops, brands and roadside businesses.
+ADVERTISING_TINS_PACKAGING	tins-packaging		Advertising tins, boxes and bottles with their original lithography and labels.
