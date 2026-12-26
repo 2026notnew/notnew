@@ -33,6 +33,7 @@ import {
 import { externalIdFor, unwrapDoubledUrl } from "../src/lib/ingest/find-url";
 import { withPosterRules, words as guardWords } from "../src/lib/posters";
 import { brandAdRoute } from "../src/lib/brand-ads";
+import { categoryPassRoute } from "../src/lib/category-pass";
 import { matchesAny } from "../src/lib/keywords";
 import { guessCondition } from "../src/lib/condition";
 import { isSneaker, sneakerVerdict } from "../src/lib/sneakers";
@@ -528,6 +529,12 @@ async function main() {
     for (const p of prepared) {
       const b = brandAdRoute(p.category, p, validCategories);
       if (b.rule) Object.assign(p, { category: b.category, alsoIn: b.alsoIn });
+    }
+
+    // The category pass's subcategories (Wrenches, Vespa, Lenses > Leica ...): same title-word rules as the one-off move.
+    for (const p of prepared) {
+      const v = categoryPassRoute(p.category, p.title, validCategories);
+      if (v.rule) p.category = v.category;
     }
 
     // config/moderation-rules.json, before any page fetch: block rules refuse, review rules hold.
