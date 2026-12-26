@@ -365,7 +365,8 @@ R = {
         ("TOOLS_BRACES_DRILLS", W(r"brace", r"drill", r"auger", r"bit set", r"bits", r"gimlet", r"breast drill", r"hand drill")),
         ("TOOLS_MACHINIST", W(r"machinist", r"lathe", r"micrometer", r"starrett", r"brown & sharpe", r"indicator", r"vise", r"vice", r"anvil", r"milling", r"tap and die", r"tap & die")),
         ("TOOLS_AXES_EDGE", W(r"axe", r"ax", r"adze", r"hatchet", r"chisels?", r"gouges?", r"draw ?knife", r"slick", r"broad ?axe", r"froe", r"scorp", r"hewing")),
-        ("TOOLS_MEASURING", W(r"rule", r"level", r"square", r"caliper\w*", r"calliper\w*", r"gauge", r"marking", r"plumb bob", r"bevel", r"protractor", r"tape measure", r"divider\w*", r"compass(es)?")),
+        # tool words only: bare "square", "level", "gauge" and "caliper" filed skillets, glasses, reels and bike brakes here
+        ("TOOLS_MEASURING", W(r"(spirit|machinist'?s?|try|combination|carpenter'?s?|framing|steel|engineer'?s?) (level|square)", r"(folding|boxwood|ivory|zig-?zag|slide|two-?foot|log) rule", r"marking gauge", r"mortise gauge", r"plumb bob", r"sliding bevel", r"t-?bevel", r"protractor", r"tape measure", r"dividers?", r"(inside|outside|spring|vernier) calli?pers?", r"theodolite", r"surveyor'?s?")),
     ],
     "MILITARIA": [
         ("MILITARIA_DOCUMENTS", W(r"photographs?", r"photo album", r"documents?", r"letters?", r"certificate", r"discharge", r"pay ?book", r"diary", r"manual", r"map", r"leaflet", r"orders")),
