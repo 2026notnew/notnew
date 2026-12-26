@@ -54,7 +54,7 @@ RULES = [
     (R(r"the box sf"), R(r"furnace|trade card"), ["advertising", "ephemera-autographs"], "trade card"),
     (R(r"ted dawson"), R(r"reyrolle|kw"), ["science-technology"], "electrical meter"),
     (R(r"ted dawson"), R(r"handle"), ["woodworking", "tool-storage"], "tool handle"),
-    (R(r"jim bode"), R(r"trammel|square.?head hammer"), ["blacksmith-farrier"], "hearth/smith item"),
+    (R(r"jim bode"), R(r"fireplace trammel|square.?head hammer"), ["blacksmith-farrier"], "hearth/smith item"),
     (R(r"lannan"), R(r"fluid level"), ["science-technology"], "industrial gauge"),
     (R(r"industrial artifacts"), R(r"cable gauge"), ["science-technology"], "industrial gauge"),
 ]
