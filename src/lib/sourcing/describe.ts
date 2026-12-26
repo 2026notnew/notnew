@@ -18,6 +18,8 @@ import {
   looksLikeMeta,
   looksLikeStory,
   invalidQuotes,
+  isPhotoLettering,
+  quotesIn,
   unsupportedNumbers,
   copiesSeller,
   plainDescription,
@@ -174,7 +176,7 @@ function checkReply(res: Reply, facts: FindFacts, max: number): { text: string }
     console.error(`Description told a story about a person: ${out.slice(0, 80)}`);
     return { why: "it told a story about a person (a narrator, a relative, a remembered scene)" };
   }
-  const odd = unsupportedNumbers(out, facts);
+  const odd = unsupportedNumbers(quotesIn(out).filter((q) => isPhotoLettering(out, q)).reduce((t, q) => t.replace(q, " "), out), facts);
   if (odd.length) {
     console.error(`Description used numbers the listing never gave (${odd.join(", ")}): ${out.slice(0, 60)}`);
     return { why: `it used numbers or dates that are not in the listing (${odd.join(", ")}); leave out production years and any figure the listing or seller's text does not state` };

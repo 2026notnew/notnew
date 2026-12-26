@@ -88,7 +88,7 @@ Write 40 to 90 words of plain text in one or two short paragraphs. No headings, 
 
 Be true. Every statement of fact (maker, model, size, material, date, condition, history, who owned it) must come from the facts below, the seller's text or what the photo clearly shows. Don't invent provenance, history, specifications, measurements, condition, values or sale prices, and don't vouch for authenticity. If something isn't settled by the facts, make it a question or an obvious guess. Don't quote any number that isn't in the facts or the seller's text: no production years, dates, quantities or sizes you know from elsewhere.
 
-When the seller's own text is given, use it: work in two or three specific facts from it and, where it has a telling phrase, quote that phrase exactly in double quotation marks and say it is the seller's wording ("the seller calls it ..."). A quotation must be copied word for word from the seller's text or the title. Never put words in quotation marks that the seller did not write.
+When the seller's own text is given, use it: work in two or three specific facts from it and, where it has a telling phrase, quote that phrase exactly in double quotation marks and say it is the seller's wording ("the seller calls it ..."). A quotation must be copied word for word from the seller's text or the title. Never put words in quotation marks that the seller did not write. The one exception is lettering you can clearly read in the photo (an engraved lens ring, a dial, a maker's stamp): you may quote it in capitals, at most eight words, and only with a word like engraved, printed, stamped or marked saying that it is on the item. Don't quote lettering you can't read.
 
 Humor and imagery about the object are welcome. Stories about people are not: no narrator, no "I", "my" or "we", no uncle, grandfather, neighbour, friend or other character, and no remembered scene such as "years back" or "reminds me of a summer". Never present a made-up scene as something that happened to this item.
 
@@ -263,7 +263,18 @@ export function quotesIn(text: string): string[] {
  */
 export function invalidQuotes(text: string, source: { title: string; sellerText?: string | null }): string[] {
   const hay = plainQuote(`${source.title} ${source.sellerText ?? ""}`);
-  return quotesIn(text).filter((q) => !hay.includes(plainQuote(q).replace(/^[\s.,;:!?-]+|[\s.,;:!?-]+$/g, "")));
+  return quotesIn(text).filter((q) => !hay.includes(plainQuote(q).replace(/^[\s.,;:!?-]+|[\s.,;:!?-]+$/g, "")) && !isPhotoLettering(text, q));
+}
+
+/**
+ * Lettering read off the item in the photo (Chris allowed this 2026-12-26): a short quotation in
+ * capitals whose sentence says it is on the object. It can't be checked against the seller's text.
+ */
+export function isPhotoLettering(text: string, quote: string): boolean {
+  if (/[a-z]/.test(quote) || quote.trim().split(/\s+/).length > 8) return false;
+  const at = text.indexOf(quote);
+  const sentence = sentences(text).find((x) => x.includes(quote)) ?? text.slice(Math.max(0, at - 80), at + quote.length + 80);
+  return /\b(?:engraved|engraving|printed|stamped|marked|inscribed|lettered|etched|reads|reading|written|says)\b/i.test(sentence);
 }
 
 /**
