@@ -38,6 +38,8 @@ export function words(s: string): string {
 }
 
 export function hasKeyword(text: string, kw: string): boolean {
+  // A trailing * matches a word that starts so ("bg-*" is BG-105 and BG-7): catalog numbers can't be listed.
+  if (kw.endsWith("*")) return text.includes(words(kw.slice(0, -1)).trimEnd());
   return text.includes(words(kw));
 }
 

@@ -135,7 +135,7 @@ export async function getFindsInCategory(
     ...listable(staff),
     ...hide,
     OR: [{ category: { in: keys } }, { alsoIn: { some: { categoryKey: { in: keys } } } }, ...(slugs.length ? [{ subcategories: { hasSome: slugs } }] : [])],
-    ...(model.length ? { model: { in: model } } : {}),
+    ...(model.length ? { models: { hasSome: model } } : {}),
     ...(style.length ? { styles: { hasSome: style } } : {}),
   };
   // Live finds lead whatever the sort; gone ones trail.
@@ -159,14 +159,21 @@ export type FindCardData = Awaited<ReturnType<typeof getHotFinds>>[number];
  * The chips shown don't change as others are picked; their counts follow the chosen styles.
  */
 export async function modelChips(categoryKey: string, staff = false, min = 2, style: string[] = []) {
-  const where = { ...listable(staff), category: categoryKey, model: { not: null } };
-  const [models, all, shown] = await Promise.all([
+  const where = { ...listable(staff), category: categoryKey, NOT: { models: { isEmpty: true } } };
+  const [models, rows] = await Promise.all([
     prisma.categoryModel.findMany({ where: { categoryKey }, orderBy: { position: "asc" }, select: { slug: true, label: true } }),
-    prisma.find.groupBy({ by: ["model"], where, _count: true }),
-    style.length ? prisma.find.groupBy({ by: ["model"], where: { ...where, styles: { hasSome: style } }, _count: true }) : null,
+    prisma.find.findMany({ where, select: { models: true, styles: true } }),
   ]);
-  const total = new Map(all.map((c) => [c.model, c._count]));
-  const n = shown ? new Map(shown.map((c) => [c.model, c._count])) : total;
+  // A find with several models counts once under each.
+  const total = new Map<string, number>();
+  const n = new Map<string, number>();
+  for (const r of rows) {
+    const counted = !style.length || r.styles.some((s) => style.includes(s));
+    for (const m of r.models) {
+      total.set(m, (total.get(m) ?? 0) + 1);
+      if (counted) n.set(m, (n.get(m) ?? 0) + 1);
+    }
+  }
   return models.filter((m) => (total.get(m.slug) ?? 0) >= min).map((m) => ({ ...m, count: n.get(m.slug) ?? 0 }));
 }
 
@@ -177,11 +184,11 @@ export async function modelChips(categoryKey: string, staff = false, min = 2, st
 export async function styleChips(keys: string[], staff = false, min = 2, model: string[] = []) {
   const { STYLE_CONFIG } = await import("./styles");
   const where = { ...listable(staff), category: { in: keys }, NOT: { styles: { isEmpty: true } } };
-  const rows = await prisma.find.findMany({ where, select: { styles: true, model: true } });
+  const rows = await prisma.find.findMany({ where, select: { styles: true, models: true } });
   const total = new Map<string, number>();
   const n = new Map<string, number>();
   for (const r of rows) {
-    const counted = !model.length || (r.model !== null && model.includes(r.model));
+    const counted = !model.length || r.models.some((m) => model.includes(m));
     for (const s of r.styles) {
       total.set(s, (total.get(s) ?? 0) + 1);
       if (counted) n.set(s, (n.get(s) ?? 0) + 1);
@@ -237,7 +244,7 @@ async function searchWhere(
     ...(origin ? { id: { in: [...km.keys()] } } : {}),
     ...(f.countries ? { country: { in: f.countries } } : {}),
     ...(f.conditions ? { condition: { in: f.conditions } } : {}),
-    ...(f.models?.length ? { model: { in: f.models } } : {}),
+    ...(f.models?.length ? { models: { hasSome: f.models } } : {}),
     ...(f.styles?.length ? { styles: { hasSome: f.styles } } : {}),
     ...price,
     AND: [

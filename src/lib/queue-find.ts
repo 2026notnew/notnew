@@ -17,6 +17,7 @@ export function findDataFrom(
     sourceName: item.sourceName,
     country: item.country,
     model: item.model,
+    models: item.models,
     sellerText: item.sellerText,
     styles: item.styles,
     theme: item.theme,
