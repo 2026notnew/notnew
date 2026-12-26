@@ -41,7 +41,7 @@ import { logModeration, type ModerationEntry } from "../src/lib/moderation-log";
 import { inferCountry } from "../src/lib/country";
 import { fillsCanvas, probeImageSizeTwice, type Canvas, type ImageSize } from "../src/lib/image-size";
 import { currentThemes, routeToThemed } from "../src/lib/children";
-import { modelOf } from "../src/lib/models";
+import { modelFields, modelsOf } from "../src/lib/models";
 import { loadModels } from "../src/lib/models-db";
 import { loadThemes } from "../src/lib/themes-db";
 import { VOICE_BY_ID, cleanDescription, looksLikeMeta, wordCount } from "../src/lib/sourcing/voices";
@@ -666,7 +666,7 @@ async function main() {
           title: p.title,
           priceUsd: usd,
           priceText: p.price && p.price.currency !== "USD" ? p.price.text : null,
-          model: modelOf(p.category, p.title, modelRules),
+          ...modelFields(modelsOf(p.category, p.title, modelRules)),
           priceAmount: p.price?.amount ?? null,
           priceCurrency: p.price?.currency.toUpperCase() ?? null,
           country: p.country,

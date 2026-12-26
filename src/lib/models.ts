@@ -6,15 +6,24 @@ import { hasKeyword, words } from "./posters.ts";
 
 export type ModelRule = { categoryKey: string; slug: string; label: string; keywords: string[] };
 
-/** The model whose longest matching keyword is longest ("explorer ii" beats "explorer"). */
-export function modelOf(categoryKey: string, title: string, rules: ModelRule[]): string | null {
+/** Every model whose keyword is in the title, the longest matching keyword first ("explorer ii" ahead of "explorer"), then list order. */
+export function modelsOf(categoryKey: string, title: string, rules: ModelRule[]): string[] {
   const text = words(title);
-  let best: { slug: string; len: number } | null = null;
+  const hits: { slug: string; len: number }[] = [];
   for (const r of rules) {
     if (r.categoryKey !== categoryKey) continue;
-    for (const k of r.keywords) {
-      if (hasKeyword(text, k) && (!best || k.length > best.len)) best = { slug: r.slug, len: k.length };
-    }
+    const len = Math.max(0, ...r.keywords.filter((k) => hasKeyword(text, k)).map((k) => k.length));
+    if (len) hits.push({ slug: r.slug, len });
   }
-  return best?.slug ?? null;
+  return hits.sort((a, b) => b.len - a.len).map((h) => h.slug);
+}
+
+/** The best single model (the first of modelsOf), for price bands and similar finds. */
+export function modelOf(categoryKey: string, title: string, rules: ModelRule[]): string | null {
+  return modelsOf(categoryKey, title, rules)[0] ?? null;
+}
+
+/** The two columns for a find's matches: the best one and the whole list. */
+export function modelFields(slugs: string[]): { model: string | null; models: string[] } {
+  return { model: slugs[0] ?? null, models: slugs };
 }
