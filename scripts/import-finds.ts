@@ -33,6 +33,7 @@ import {
 import { externalIdFor, unwrapDoubledUrl } from "../src/lib/ingest/find-url";
 import { withPosterRules, words as guardWords } from "../src/lib/posters";
 import { brandAdRoute } from "../src/lib/brand-ads";
+import { categoryPassRoute } from "../src/lib/category-pass";
 import { matchesAny } from "../src/lib/keywords";
 import { guessCondition } from "../src/lib/condition";
 import { isSneaker, sneakerVerdict } from "../src/lib/sneakers";
@@ -41,7 +42,7 @@ import { logModeration, type ModerationEntry } from "../src/lib/moderation-log";
 import { inferCountry } from "../src/lib/country";
 import { fillsCanvas, probeImageSizeTwice, type Canvas, type ImageSize } from "../src/lib/image-size";
 import { currentThemes, routeToThemed } from "../src/lib/children";
-import { modelOf } from "../src/lib/models";
+import { modelFields, modelsOf } from "../src/lib/models";
 import { loadModels } from "../src/lib/models-db";
 import { loadThemes } from "../src/lib/themes-db";
 import { VOICE_BY_ID, cleanDescription, looksLikeMeta, wordCount } from "../src/lib/sourcing/voices";
@@ -530,6 +531,12 @@ async function main() {
       if (b.rule) Object.assign(p, { category: b.category, alsoIn: b.alsoIn });
     }
 
+    // The category pass's subcategories (Wrenches, Vespa, Lenses > Leica ...): same title-word rules as the one-off move.
+    for (const p of prepared) {
+      const v = categoryPassRoute(p.category, p.title, validCategories);
+      if (v.rule) p.category = v.category;
+    }
+
     // config/moderation-rules.json, before any page fetch: block rules refuse, review rules hold.
     const ruleFor = (p: Prepared, extra: { sellerText?: string | null; imageUrl?: string | null } = {}) =>
       moderate({ title: p.title, note: p.note, rawCategory: p.rawCategory, category: p.category, url: p.url, shop: p.sourceName, ...extra });
@@ -666,7 +673,7 @@ async function main() {
           title: p.title,
           priceUsd: usd,
           priceText: p.price && p.price.currency !== "USD" ? p.price.text : null,
-          model: modelOf(p.category, p.title, modelRules),
+          ...modelFields(modelsOf(p.category, p.title, modelRules)),
           priceAmount: p.price?.amount ?? null,
           priceCurrency: p.price?.currency.toUpperCase() ?? null,
           country: p.country,

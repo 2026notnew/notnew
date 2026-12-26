@@ -3,7 +3,7 @@
  * step with it. Cheap enough to recompute everything after any move.
  */
 import type { PrismaClient } from "@prisma/client";
-import { modelOf, type ModelRule } from "./models";
+import { modelsOf, type ModelRule } from "./models";
 import { STYLE_CONFIG, inStyleScope, stylesOf } from "./styles";
 
 type Db = Pick<PrismaClient, "categoryModel" | "find" | "queueItem" | "category">;
@@ -27,22 +27,22 @@ export async function assignModels(db: Db): Promise<number> {
   const styled = (key: string) => inStyleScope(key, (k) => parents.get(k) ?? null, STYLE_CONFIG.scope);
   const same = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
   let changed = 0;
-  const select = { id: true, category: true, title: true, model: true, styles: true, sellerText: true } as const;
+  const select = { id: true, category: true, title: true, model: true, models: true, styles: true, sellerText: true } as const;
   const finds = await db.find.findMany({ select });
   for (const f of finds) {
-    const m = modelOf(f.category, f.title, rules);
+    const ms = modelsOf(f.category, f.title, rules);
     const s = styled(f.category) ? stylesOf(f.title, f.sellerText) : [];
-    if (m === f.model && same(s, f.styles)) continue;
+    if ((ms[0] ?? null) === f.model && same(ms, f.models) && same(s, f.styles)) continue;
     changed++;
-    await db.find.update({ where: { id: f.id }, data: { model: m, styles: s } });
+    await db.find.update({ where: { id: f.id }, data: { model: ms[0] ?? null, models: ms, styles: s } });
   }
   const queue = await db.queueItem.findMany({ where: { status: { in: ["POOL", "QUEUED"] } }, select });
   for (const q of queue) {
-    const m = modelOf(q.category, q.title, rules);
+    const ms = modelsOf(q.category, q.title, rules);
     const s = styled(q.category) ? stylesOf(q.title, q.sellerText) : [];
-    if (m === q.model && same(s, q.styles)) continue;
+    if ((ms[0] ?? null) === q.model && same(ms, q.models) && same(s, q.styles)) continue;
     changed++;
-    await db.queueItem.update({ where: { id: q.id }, data: { model: m, styles: s } });
+    await db.queueItem.update({ where: { id: q.id }, data: { model: ms[0] ?? null, models: ms, styles: s } });
   }
   return changed;
 }

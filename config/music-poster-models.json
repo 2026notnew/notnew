@@ -1,0 +1,11 @@
+{
+  "_why": "Music poster chips (Art > Posters > Music), applied with: npx tsx scripts/models.ts --add config/music-poster-models.json --assign. A find can carry several (a Dead poster at the Fillmore is both). A trailing * matches a catalog-number prefix (bg-* is BG-105). Chip order is list order.",
+  "POSTERS_ROCK": [
+    { "slug": "bill-graham", "label": "Bill Graham / Fillmore", "keywords": ["bill graham", "fillmore", "winterland", "bg-*", "bgp-*", "nf-*"] },
+    { "slug": "family-dog", "label": "Family Dog / Avalon", "keywords": ["family dog", "avalon ballroom", "fd-*", "fdd-*"] },
+    { "slug": "grateful-dead", "label": "Grateful Dead", "keywords": ["grateful dead"] },
+    { "slug": "art-of-rock", "label": "Art of Rock handbills", "keywords": ["art of rock", "aor"] },
+    { "slug": "jazz", "label": "Jazz", "keywords": ["jazz"] },
+    { "slug": "beatles", "label": "Beatles", "keywords": ["beatles", "hard day", "let it be", "lucy in the sky"] }
+  ]
+}

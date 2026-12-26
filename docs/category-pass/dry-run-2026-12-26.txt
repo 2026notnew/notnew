@@ -1,0 +1,565 @@
+(dry) stage all: 3 renames, 120 categories to create, 8097 finds to move, 231 ambiguous left alone, 20080 finds read
+  rename AUTOMOTIVE: "Motoring" -> "Motoring & Transportation", /motoring -> /motoring-transportation (redirect)
+  rename POSTERS_PROPAGANDA_POLITICAL: "Political" -> "War & Political", /political -> /war-political (redirect)
+  rename FILM_TV: "Film & TV" -> "Entertainment Memorabilia", /film-tv -> /entertainment-memorabilia (redirect)
+
+  moved | tree  | off   | rule
+     18 |    18 | 0%           | pass: Portraits (ART_PAINTINGS)
+            Oil portrait of a learned lady, 1896
+            Portrait miniature reverse-painted on glass dome, c.1785
+            19th-century miniature portrait in folding leather case
+     17 |    13 | +31%         | pass: Landscapes & Seascapes (ART_PAINTINGS)  <-- >25% OFF
+            Waldemar Rosatis Baltic coastal landscape oil painting, 1961
+            Large old landscape oil painting
+            Signed 1881 European coastal harbor seascape oil painting
+     17 |    17 | 0%           | pass: Abstract (ART_PAINTINGS)
+            Untitled #73, 1960s Abstract Painting
+            Mid Century Abstract Mixed Media Painting All On Board Signed Jennings
+            Large Abstract Oil on Panel, Signed Persoons – 122 × 122 cm
+     52 |    59 | -12%         | pass: Bronze (ART_SCULPTURE)
+            Bronze Artillery Bookends(COL #1257)
+            1920s Art Deco bronze reclining nude, attributed to Bergman
+            Meiji old bronze kettle stand with openwork four-petal flowers
+     58 |    44 | +32%         | pass: Wood Carvings (ART_SCULPTURE)  <-- >25% OFF
+            Carved model canoe with lime details, mid 20th c.
+            Hand-carved St. Christopher with child, 60 cm
+            Hand-carved live wood iguana
+     22 |    15 | +47%         | pass: Busts & Figures (ART_SCULPTURE)  <-- >25% OFF
+            Painted plaster Holy Heart of Mary statue
+            Silent Hill 2 Red Pyramid Thing Limited Edition Statue 11.6" – Figure
+            Frosted crystal bust of young Napoleon II
+     89 |    66 | +35%         | pass: Lithographs (ART_PRINTS)  <-- >25% OFF
+            Winter - Les Saisons (1972), Framed Lithograph
+            L'Europe Notre Patrie (1961), Lithograph
+            Apollo-Soyuz Test Project Deke Slayton Signed NASA WS Lithograph
+     52 |    40 | +30%         | pass: Engravings & Etchings (ART_PRINTS)  <-- >25% OFF
+            History of the County of York, 6 volumes with Whittock steel engravings
+            Tomoe Yokoi Original Etching
+            Manesson Mallet Swabia engraving, 1683 (third copy)
+      1 |    16 | -94%         | pass: Botanical & Natural History Prints (ART_PRINTS)  <-- >25% OFF
+            Framed botanical engraving after Prévost
+     14 |    14 | 0%           | pass: Crate Labels (ART_PRINTS)
+            The IMPERIAL RUBY BIRDS EYE Caddy Crate Label || T.C. Williams Co., Richmond, Virginia, A.
+            DIANA Caddy Crate Label || A. Hoen & Co. Lithograph, Arrow, Antique
+            OSCEOLA BRAND Caddy Crate Label || Moore & Calvi, New York, A. Hoen & Co. Lithograph, Anti
+     23 |    29 | -21%         | pass: Masks & Carvings (TRIBAL_ART)
+            Large carved Tiki-style figure
+            New Caledonia carved figure, 1968 or earlier
+            Bena Biombo mask
+     62 |   100 | -38%         | misfile: Native American items out of Sports  <-- >25% OFF
+            Apache Basket
+            Navajo Golden Hill Turquoise Ring
+            Baleen Basket by Carl E. Hank
+      0 |       |              | misfile: Native American items in Folk & Outsider Art
+     25 |    23 | +9%          | pass: Circus & Theatre (POSTERS)
+            Circus on Ice, Hungary
+            Circus Astoria, Sweden
+            Lewis Bros. Circus
+    136 |   140 | -3%          | misfile: war posters into War & Political
+            1945 Lets Go! Where’s That Landing Boat? Howard Scott WWII Paperboy
+            Recognition Posters, Soviet Aircraft Collection of 12 Posters, US Navy 1942,
+            c.1969 SANE Anti Ballistic Missile System Protest Edward Sorel Vietnam War
+     31 |    25 | +24%         | misfile: kimono and obi out of Art
+            Vintage Tancho Women's Silk Obi Belt
+            Antique Japanese Hand-Painted Silk Shunga Art Fabric Ukiyoe Painting Kimono SP5
+            Vintage Gold Shima Women's Silk Nagoya Obi Belt
+     16 |    16 | 0%           | misfile: Warwick Goble egg prints out of Books
+            A Lady of Exquisite Beauty - Original Warwick Goble Print
+            The Mirror Beside the Resting Lady - Original Warwick Goble Print
+            An Audience with the Mountain Wind - Original Warwick Goble Print
+    163 |   186 | -12%         | pass: Autographs & Signed Photos (BOOKS_PAPER_EPHEMERA)
+            Ernest Buckler, Ox Bells and Fireflies, signed
+            Photograph signed by five presidents
+            Tony Hillerman, People of Darkness, signed lettered edition
+     60 |    64 | -6%          | pass: Advertisements & Cards (BOOKS_PAPER_EPHEMERA)
+            1984 Clinique Lipstick Advertisement
+            26 Guérin-Boutron chocolate trade cards, Voyage en Italie
+            1945 Princess Beatrix childhood portrait card
+     13 |    16 | -19%         | pass: Letters & Documents (BOOKS_PAPER_EPHEMERA)
+            Manuscript nautical chart of the Bay of Iskenderun, Turkey, 1858
+            Manuscripts: a miscellany of art and letters, no. 4, 1933
+            A Finely Illuminated Ottoman Dala’il al-Khayrat Manuscript with Views of Mecca and Medina,
+     54 |    60 | -10%         | pass: City Plans & Street Maps (MAPS_GLOBES)
+            Goad London 143—EC2—Shoreditch—Clifton, Paul & Worship Streets 1946 (1970) map
+            Newport — folding Rhode Island city & street map — Daniel Glover Beers 1870
+            Goad London 223B—W1—Soho—Noel, Berwick, Wardour & Oxford Streets 1960 (1970) map
+     18 |    60 | -70%         | pass: Views & Plates (MAPS_GLOBES)  <-- >25% OFF
+            Roberts, David "Convent of St. Saba April 12, 1839." From "Views in the Holy Land, Syria, 
+            Roberts, David "The Stone of Unction, Church of the Holy Sepulchre March 30th 1839." From 
+            Roberts, David "Quay at Suez February 11th 1839" From "Views in the Holy Land, Syria, Idum
+     62 |    81 | -23%         | pass: First Editions (RARE_BOOKS)
+            Greater London Plan 1944 (First Edition)
+            Book The First Special Service Force A War History Of The North Americans 1942-1944 1st Ed
+            Zora Neale Hurston, Their Eyes Were Watching God, 1937 first edition in jacket
+     17 |    40 | -57%         | pass: Signed & Inscribed (RARE_BOOKS)  <-- >25% OFF
+            Battle for the Mind, inscribed by William Sargant
+            Helen Keller, The Story of My Life, inscribed
+            Picasso monograph inscribed by Picasso
+    176 |   135 | +30%         | pass: Jackets & Coats (CLOTHING_FASHION)  <-- >25% OFF
+            Chanel 1995 Collarless Pink Tweed Jacket, 40
+            Ferrari 50th Anniversary Official Event Staff Jacket - 1947-1997 - Size XL
+            Vintage Black Leather Coat with Fur Trim - Size Medium
+     42 |    42 | 0%           | pass: Louis Vuitton (CLOTHING_BAGS_ACCESSORIES)
+            Louis Vuitton Monogram Coffret Tresor 24
+            Louis Vuitton Coussin PM bag
+            Louis Vuitton Stenciled Courrier Trunk with Key
+     24 |    25 | -4%          | pass: Chanel (CLOTHING_BAGS_ACCESSORIES)
+            Chanel 1994 Vintage Black Lambskin Medium Classic Double Flap Bag, 24k Gold Hardware
+            Chanel Vintage Beige Lambskin Medium Classic Handbag
+            Chanel Black Caviar Medium Classic 11.12 Handbag
+     23 |    25 | -8%          | pass: Hermès (CLOTHING_BAGS_ACCESSORIES)
+            Hermès Kelly Sellier 32 Brique Box Calf, 1995
+            Hermes Birkin 35 handbag in Gold Epsom Leather with Gold Hardware
+            Hermes Birkin 30 Craie Togo PHW
+     39 |    40 | -2%          | pass: Brooches (JEWELRY)
+            Edwardian turquoise and seed pearl brooch
+            Floris Edwardian Pearl & Turquoise Brooch 14K Yellow Gold
+            1960s turquoise and pearl bouquet brooch
+     36 |    38 | -5%          | pass: Earrings (JEWELRY)
+            Lila Ruby & Diamond Halo Stud Earrings 18K White Gold
+            1980s ruby stud earrings, 18ct
+            Kenneth Jay Lane 1960s Mughal-Style Glass Earrings
+     38 |    37 | +3%          | pass: Necklaces & Pendants (JEWELRY)
+            Vintage sapphire and diamond heart locket
+            Edwardian 9ct swivel seal with locket back
+            9ct Victorian belt-and-buckle locket, c.1890
+     18 |    25 | -28%         | pass: Storyboards & Production Art (FILM_TV)  <-- >25% OFF
+            Species (1995) Sil concept art
+            Philadelphia Experiment (1984) concept art, set of 7
+            Elf production-used storyboard, "Michael Reads from Santa's List"
+     52 |    55 | -5%          | pass: Fossils & Meteorites (NATURAL_HISTORY)
+            Solnhofen Fossil Lobster, 3.99 in
+            Gyroptychius agassizi Fossil Fish, Scotland, 12.75 in
+            NWA 14685 Lunar Meteorite Slice, 35 g
+     51 |    51 | 0%           | pass: Safety Razors (SHAVING)
+            1970 P4 Gillette Black Handle Super Speed DE Safety Razor | Factory Nickel Revamp
+            1966 L1 Gillette Slim Adjustable Safety Razor | Rhodium Revamp
+            1930's Gem Micromatic Bullet Tip Single Edge Open Comb Safety Razor Set | Original Conditi
+     22 |    22 | 0%           | pass: Straight Razors (SHAVING)
+            6/8" Vintage Restored Golden Rod Straight Razor With Coffin
+            5/8" Vintage Restored Dewey Razors WM Elliot Straight Razor
+            6/8" Vintage Restored Hart Steel Straight Razor With Dark Rose Wood Scales
+     17 |    20 | -15%         | misfile: tiki mugs out of Curiosities
+            Vintage Orchids of Hawaii Tiki Mug, never used (R72 Easter Island or R74)
+            Vintage Orchids of Hawaii Tiki Mug, pre-owned (R76 Lono or R91)
+            Islander Stockton Smiley Face Tiki Mug, OMC Japan 1966
+     20 |    20 | 0%           | misfile: Hawaiian shirts out of Curiosities
+            50s Hookano Polynesian Sailboat Pineapple Aloha Shirt
+            50s Waikiki Wear Red Floral Loop Collar Hawaiian Shirt
+            60s Duke Kahanamoku Red and White Zig Zag Hawaiian Shirt
+     31 |    31 | 0%           | misfile: Nike sneakers out of Curiosities
+            Nike x Travis Scott Cactus Jack high-top, brown and white
+            Nike Kobe 8 Black Mamba Collection Fade to Black
+            Nike Air Footscape Woven Chukka PRM 446337-200
+     23 |    20 | +15%         | misfile: doors out of Curiosities
+            Pair of Large Antique European Barn Doors
+            Set of 4 French Doors with Transom Window
+            Pair of Washed Antique Wood 3 Panel Arched Doors
+     17 |    20 | -15%         | misfile: lamps out of Curiosities
+            Pair of 1970s Doria Leuchten Brass and Ice Glass Wall Lamps
+            Pair of French Modernist Timber & Brass Table Lamps, 1970's
+            Pair of 1960s Mid Century Turned Teak Table Lamps with Original Shades
+     66 |    66 | 0%           | misfile: watch advertisements out of Wristwatches
+            1991 Rolex Explorer II Ref. 16570 "The test of time." Advertisement
+            1950s Universal Geneve  Tri Compax Advertisement
+            1983 Rolex Day Date Ref. 18038 feat. Arnold Palmer Advertisement
+    199 |   210 | -5%          | pass: Amplifiers & Receivers (MUSIC_HIFI)
+            1978 Luxman MQ-68c Stereo Tube Power Amplifier
+            Accuphase E-303 integrated amplifier with VU meters
+            Fisher X-202 tube integrated amplifier, serviced, with original literature
+     55 |    57 | -4%          | pass: Turntables (MUSIC_HIFI)
+            Michell Hydraulic Reference turntable, c.1975-76
+            Yamaha P-200 Belt Drive Semi-Automatic Turntable
+            JVC (Victor) QL-7 quartz-locked direct-drive turntable
+     39 |    54 | -28%         | pass: Tuners (MUSIC_HIFI)  <-- >25% OFF
+            Sequerra Model 1 FM tuner, custom wood cabinet
+            Pioneer TX-9500 II tuner
+            Marantz 2130 FM/AM tuner, restored
+     83 |   140 | -41%         | pass: Cassette & Reel-to-Reel Decks (MUSIC_HIFI)  <-- >25% OFF
+            Sony Walkman WM-FX488 Auto Reverse AM/FM Portable Cassette Player
+            Pioneer CT-F1050 Single Cassette Deck * Fully Serviced * New Belts
+            Sanyo MGP9 portable cassette player
+     65 |    46 | +41%         | pass: Speakers (MUSIC_HIFI)  <-- >25% OFF
+            Magneplanar SMGa Speakers * Fully Serviced * Local Pickup Only * Recapped *
+            Tannoy Arden Dual Concentric Speakers (pair), restored
+            ESS AMT 1 // Vintage / Speakers
+      0 |       |              | pass: Telephones (ELECTRONICS)
+     61 |    60 | +2%          | misfile: telephones out of Curiosities
+            GPO 312 "Call Exchange" Bakelite Telephone
+            1948 GPO 332 Telephone with Aluminium Chassis and Bells
+            GEC 332 Bakelite Telephone
+     60 |    56 | +7%          | pass: Cocktail Shakers (DESIGN_TABLEWARE_BARWARE)
+            'Thirst Extinguisher' Silver-Plated Fire Extinguisher Cocktail Shaker, English, 1930s
+            Napier Silver-Plated Cone Cocktail Shaker by Emil A. Schuelke, 1930s
+            Napier Penguin Cocktail Shaker by Emile Schulke, 1936
+     32 |    31 | +3%          | pass: Decanters (DESIGN_TABLEWARE_BARWARE)
+            Cut crystal decanter with silver mount, Germany, about 1900
+            Ruddspeed Bentley Radiator Grille Decanter
+            Antique Spirit Decanter, Edwardian, Cut Glass, Hallmarked Silver, English, 1903
+     26 |    24 | +8%          | pass: Ice Buckets (DESIGN_TABLEWARE_BARWARE)
+            Silver tomato ice bucket, Italy 1960
+            Guzzini ball-shaped ice bucket, 1970s
+            1960s-70s Blue Cut-to-Clear Ice Bucket and Shot Glass Set
+     44 |    48 | -8%          | pass: Barware Glasses (DESIGN_TABLEWARE_BARWARE)
+            Georges Briard Yellow and Gold Highball Glasses, Set of 6
+            Dyball Signed Turquoise Atomic Birds Glasses (Set of 5)
+            1950s Dorothy Thorpe "Atomic Splash" Gold Pitcher and Glasses
+    113 |   113 | 0%           | pass: Stent (CERAMICS)
+            Gulvvase i stentøj
+            Fad i stentøj
+            Høj riflet vase i stentøj
+    142 |   191 | -26%         | pass: Vases (CERAMICS)  <-- >25% OFF
+            Japanese Ceramic Suiban Flower Vase Pottery Ikebana Accessory Mountain Oval Y608
+            Tomas Anagrius vases
+            West German ceramic vase, 1950s-60s
+     92 |   127 | -28%         | pass: Bowls & Tea Bowls (CERAMICS)  <-- >25% OFF
+            Bitossi Carnival Mid Century Italian Ceramic Bowl
+            1960s French Ceramic Bowl
+            Song-Yuan Jizhou ware brown-glazed bowl
+     24 |    45 | -47%         | pass: Stoneware (CERAMICS)  <-- >25% OFF
+            15 vintage stoneware snail dishes
+            17th C stoneware shaving pitcher
+            Stoneware jar
+     34 |    29 | +17%         | pass: Plates & Tableware (CERAMICS)
+            Coalport plate with hand-painted roses, for Goode & Co, c.1880
+            1913 Alabama Porcelain License Plate
+            1909 West Virginia Porcelain License Plate
+     94 |   111 | -15%         | pass: Mirrors (HOME_DECOR_DECORATIVE_OBJECTS)
+            Vintage Gronda Mirror & Coat Rack by Luciano Bertoncini for Elco
+            William and Mary marquetry mirror
+            Mirror-tile disco Christmas baubles
+     27 |    24 | +13%         | pass: Planters (HOME_DECOR_DECORATIVE_OBJECTS)
+            Set of 5 Russell Woodard Spun Fiberglass White Plant Stand Garden Planters
+            Mid Century Sculptural Palmwood Planter
+            Pair of Antique Garden Planters, English, Outdoor Display Urn, Victorian, C.1850
+     22 |    22 | 0%           | pass: Baskets (HOME_DECOR_DECORATIVE_OBJECTS)
+            Antique Japanese Handwoven Vine Basket Kago Ikebana Arrangement Decoration B275
+            Vintage French Rope Basket by Audoux Minet
+            Large Antique Fireplace Set, English, Inglenook Fire Basket, Andirons, Victorian
+     17 |    16 | +6%          | pass: Trays (HOME_DECOR_DECORATIVE_OBJECTS)
+            KRUK Black/White Pasha Checkered Leather Catch-All Square Tray
+            Tudric Arts & Crafts pewter tray, rare Archibald Knox design no. 42, c. 1902
+            Harrods cocktail bar tray
+    257 |   244 | +5%          | pass: Drinking Glasses (DESIGN_GLASS)
+            Libbey Mid Century Longchamp Highball Glasses (Set of 2)
+            Vintage MCM Gold & White Highball Glasses, Ice Bucket & Caddy | 10-Piece Barware Set
+            Mid Century Culver Tyrol Highball Glasses (Set of 7)
+     67 |    64 | +5%          | pass: Vases (DESIGN_GLASS)
+            d'Argental Art Nouveau cameo glass berry vase
+            Iittala Alvar Aalto vase
+            Edward Hald Fiskgraal vase for Orrefors, 1950s
+     38 |    31 | +23%         | pass: Bowls & Dishes (DESIGN_GLASS)
+            Crown Crystal carnival glass nappy bowl, emu
+            Lalique Art Deco opalescent shell-motif bowl
+            Pair of Iittala Alvar Aalto bowls
+    188 |   150 | +25%         | pass: Cast Iron Cookware (HOME_DECOR_KITCHENALIA)
+            WAGNER - Square Skillet
+            Get it while its here! Unique Griswold #5 Skillet with Slant Logo and Smooth Bottom!
+            Enterprise No. 3 Double Wheel Cast Iron Coffee Mill, c. 1880s-1890s
+    205 |   230 | -11%         | pass: Wall Lights & Sconces (LIGHTING)
+            1950s Italian White Perforated Sconce Attributed to Gino Sarfatti
+            1930s Finnish Cylindrical Glass Plug-in Wall Lamp in the Manner of Paavo Tynell
+            Teak, brass and pressed glass wall lamp
+     81 |    66 | +23%         | pass: Lanterns (LIGHTING)
+            Religious processional lantern, mid 20th century
+            Large Arts & Crafts Aged Copper Hall Lantern with Cranberry Glass Shade
+            Solid Brass Ship’s Anchor Lantern
+     78 |   270 | -71%         | pass: Japanese Swords (MILITARIA)  <-- >25% OFF
+            Original British Multi-Generational WWI First Day of the Somme KIA Pattern 1895 Light Offi
+            Pre-WW1 British Model 1821 Pattern Light Cavalry Named Presentation Sword Yorkshire Dragoo
+            U.S. Naval Officer’s Model 1852 Dress Sword
+    214 |   140 | +53%         | pass: Tsuba & Sword Fittings (MILITARIA)  <-- >25% OFF
+            Japanese Sword Fittings Kozuka and Knife Blade, Silver Herons by a River with Gold Reeds a
+            Edo Period Samurai Sword Guard Tsuba, Iron Dragon among Plum Blossoms in Gold Nunome Inlay
+            Samurai Sword Guard Tsuba, Edo Period Iron Nadekaku with Hare, Chrysanthemums and Cloud in
+     52 |    53 | -2%          | pass: Badges & Wings (TRANSPORTATION_AVIATION_AIRLINES)
+            Great Korean War era circa 1951 Lockheed Aircraft Corporation Georgia Division Employee Ba
+            Great 1970s-1980s Eastern Air Lines Pilot Captain Hat with 7th Issue Badge
+            Rare Ca 1960's Pacific Air Lines Pilot Wing
+     26 |    25 | +4%          | pass: Propellers (TRANSPORTATION_AVIATION_AIRLINES)
+            1950's Space Age 83" Experimental 2-Bladed Polished Helicopter Rotor Airplane Propeller
+            1950s Polished Propeller
+            WWII Aeroproducts Propellers 1 Year Service Lapel Pin by Balfour on original card
+     25 |    18 | +39%         | pass: Manuals & Literature (TRANSPORTATION_AVIATION_AIRLINES)  <-- >25% OFF
+            SB2C Helldiver Flight Manual 01-25RA-1 June 1944
+            Convair RB-36H-III Peacemaker Flight Handbook May 1957
+            B-29 Superfortress Combined Manual Set: Flight, Erection and Maintenance, Cold Weather 194
+     24 |    34 | -29%         | pass: Flags & Signals (NAUTICAL)  <-- >25% OFF
+            Nautical Signal Pennant for Numeral "FIVE" in Frame
+            Framed International Code of Signals Numeral 8 Linen Pennant
+            Nautical Signal Flag of Letter "Y" in Shadowbox Frame
+     28 |    22 | +27%         | pass: Navigation Instruments (NAUTICAL)  <-- >25% OFF
+            Astra IIIB Sextant with Whole Horizon Mirror and Prism Level
+            Rare Brass Six-Sided Skylight Yacht Binnacle
+            Brass Marine Sextant by H. Hughes & Son Ltd., London
+    128 |   128 | 0%           | pass: Porsche (CARS)
+            1966 Porsche 906
+            1974 Porsche 914-4
+            1958 Porsche 356A 1600 Speedster
+     23 |    23 | 0%           | pass: Ford (CARS)
+            1962 Ford Galaxie 500 Sunliner Convertible, 390 V8
+            1966 Ford Bronco U15 Delivery Wagon, Rebuilt 289
+            1960 Ford Thunderbird convertible
+     20 |    16 | +25%         | pass: Chevrolet (CARS)
+            1958 Chevrolet Biscayne
+            1955 Chevrolet Bel Air 2-Door Hardtop
+            1958 Chevrolet Impala
+    102 |   102 | 0%           | pass: Vespa (MOTORCYCLES)
+            1958 Piaggio Vespa 150 Vba-1t Ownership Book Original Italian Documents
+            1962 Vespa 150 VBA
+            1964 Vespa 150 Sprint
+     48 |    48 | 0%           | pass: Lambretta (MOTORCYCLES)
+            1958 Lambretta LI 125
+            1969 Lambretta Lui 50 CL
+            1965 Lambretta Li 125
+     37 |    37 | 0%           | pass: Triumph (MOTORCYCLES)
+            1973 Triumph Hurricane X75, Craig Vetter Pre-Production Prototype
+            1962 Triumph T120 Bonneville
+            1972 Triumph Bonneville T120R, Restored
+     34 |    34 | 0%           | pass: BSA (MOTORCYCLES)
+            1970 BSA 650 Lightning
+            1969 BSA 441 Victor, restored
+            1968 BSA Firebird 650 Scrambler
+     37 |    29 | +28%         | pass: Harley-Davidson (MOTORCYCLES)  <-- >25% OFF
+            1914 Harley-Davidson board track racer
+            1936 Harley-Davidson VH 80ci police model with sidecar
+            1967 Harley Davidson XLH - Original Paint- Beautiful Running Survivor - Low Miles
+     28 |    28 | 0%           | pass: Honda (MOTORCYCLES)
+            1973 Honda CB750 K3
+            Kling Vectol Motorcycle Oil Can 1 Qt Full Vintage Honda Harley 1 Can Only
+            1964 Honda CA77 305 Dream, Titled Roller
+     24 |    24 | 0%           | pass: Norton (MOTORCYCLES)
+            1928 Norton Model 18 ES2
+            1974 Norton Commando, Dirt Tracker-Style Rebuild
+            1974 Norton 850 Commando John Player Special
+     32 |    33 | -3%          | pass: Helmets & Gear (MOTORCYCLES)
+            NICE 1940s GENO Crash Helmet Motorcycle Race Car Nascar Motorcycle Boat Leather
+            Boeri Motorcycle Helmet Vintage Full face Road Race Helmet Italy Collectors Item
+            Vintage Rider Helmets Black Three Quarter Open Face Motorcycle Helmet Classic
+     61 |    61 | 0%           | pass: Oil Cans (PETROLIANA)
+            Rare Vintage NOS Bike Pak Oil Can 4oz Oiler FULL
+            Vintage OILZWEL 5-Gallon "The Aristocrat" Motor Oil Can Gas Station Advertising
+            Vtg Long Life ATF Auto Trans Fluid 1 Quart Oil Can Full Tin Victor Oil Detroit
+     78 |    76 | +3%          | pass: Signs (PETROLIANA)
+            12-Foot Shell Station Porcelain Sign, Marked Shell Petroleum Company 1936
+            White, Green & Yellow Plastic BP Gas Station Sign Cover
+            Gulf "No-Nox" Gasoline SSP Advertising Sign
+     25 |    25 | 0%           | pass: Badges (PETROLIANA)
+            OAKLAND GM DIVISION AUTOMOBILE VINTAGE ENAMEL CAR RADIATOR GRILLE BADGE EMBLEM
+            Vintage Automobile Car Grill Badge For Porsche 356 Mercedes 190 Heimatwettbewerb
+            MILANO Itailia Vintage 1950s Car Club Grille Badge Automobile Emblem
+     51 |    51 | 0%           | pass: Railway Badges (TRANSPORTATION_RAILROADIANA)
+            Great 1930s Railway Express Agency Express Police Badge #78 in Chrome Plated Nickel
+            Beautiful 1870s-1880's Boston & Albany Railroad Police badge in Silver with T Pin
+            1910's - 20's Wheeling Traction System (Street Railway) Employee Badge
+     18 |    17 | +6%          | pass: Lanterns (TRANSPORTATION_RAILROADIANA)
+            ANTIQUE 1907 ADAMS & WESTLAKE CHICAGO BRASS KEROSENE RAILROAD LAMP / LANTERN
+            AT&SFRy - Santa Fe Railway 1913 A&W BB Lantern with AT&SFRy Cnx Cast Globe
+            CK&NRy - Chicago, Kansas & Nebraska Railway 1882 A&W Brass Top CE BB Lantern
+     16 |    16 | 0%           | pass: Signs (TRANSPORTATION_RAILROADIANA)
+            British Railway (E) FF Gentlemen Enamel Sign
+            Genuine LMS Railway Locomotive Running Shed Sign
+            Great Eastern Railway Cast Iron Sign
+     32 |    32 | 0%           | pass: Gretsch (GUITARS)
+            1960 Gretsch 6120, Western Orange, ex-Brian Setzer
+            1959 Gretsch 6131 Jet Firebird, red, with original case
+            1967 Gretsch 6105 Rally, Bamboo Yellow, with original case
+     16 |    16 | 0%           | pass: Danelectro (GUITARS)
+            1956 Danelectro U-1, copper, with tweed case
+            1969 Dan Armstrong Modified Danelectro
+            c.1967 Danelectro Coral Firefly 2N
+     16 |    16 | 0%           | pass: Wandré (GUITARS)
+            Wandre Scarabeo Solid Body Electric Guitar (1965)
+            Wandre Selene Semi-Hollow Body Electric Guitar (1960)
+            Wandre Mini Bass Semi-Hollow Body Electric Bass Guitar (1966)
+     36 |    36 | 0%           | pass: Hasselblad (CAMERAS)
+            Hasselblad 500C/M black with 80mm T* lens and A12 back
+            Hasselblad 500 EL Body
+            Hasselblad 1000F camera body
+     26 |    26 | 0%           | pass: Olympus (CAMERAS)
+            Olympus Mju - Camera works 35mm Point & Shoot Film - For Parts or Repair
+            Olympus Stylus Zoom Black 35mm Point & Shoot Film - Lens imperfection, scratches
+            Olympus Stylus Zoom 170 35mm Point & Shoot Film Camera - Working
+     24 |    22 | +9%          | pass: Mamiya (CAMERAS)
+            Mamiya 220 Film Camera Film Back fits M645
+            Mamiya/Sekor 200mm f/3.5 Auto Telephoto Lens Japanese Optics
+            Mamiya RZ67 Pro with waist-level finder and 120 back
+     27 |    21 | +29%         | pass: Rollei (CAMERAS)  <-- >25% OFF
+            Rolleiflex T Type 2, black
+            Rolleiflex Rolleinar 2 Bayonet III New Old Stock
+            Rolleiflex Automat Model 2 W/7,5cm f3,5 Tessar lens and 2 filters Ex
+     20 |    20 | 0%           | pass: Contax (CAMERAS)
+            Contax IIa color dial with 5cm f/2 Sonnar
+            Contax G1 35mm rangefinder body, boxed with strap
+            Zeiss Ikon Contax I with Sonnar 5cm f/2
+     17 |    17 | 0%           | pass: Pentax (CAMERAS)
+            Pentax K1000 - Camera Partially Works - Camera works. Major issues - For Parts
+            Asahi Pentax S1 35mm SLR Film Camera with 55mm Lens
+            Pentax Espio 80 - Camera Works 35mm Point & Shoot Film - For Parts or Repair
+    471 |   429 | +10%         | pass: Leica (PHOTO_LENSES)
+            Leica Summicron-M 50mm f/2
+            Leica Elmar-C 90mm f/4 for Leica CL
+            Leica APO-Summicron-M 90mm f/2 ASPH, Black (11884)
+     92 |    99 | -7%          | pass: Nikon (PHOTO_LENSES)
+            Nikon Nikkor-N.C 5cm f/1.1 Rangefinder Lens, Nikon S Mount
+            Nippon Kogaku Nikkor-N.C 5cm f/1.1, M39 screw mount
+            Nikon Nikkor 200mm f/2 ED AI-S Lens
+     34 |    41 | -17%         | pass: Canon (PHOTO_LENSES)
+            Canon 50mm f/0.95 "Dream Lens"
+            Canon FD 14mm f/2.8 L Ultra Wide Lens
+            Canon FD 85mm f/1.2 L Lens
+     24 |    35 | -31%         | pass: Microscopes (SCIENTIFIC_INSTRUMENTS)  <-- >25% OFF
+            Pillischer brass pocket microscope
+            Vintage French O C microscope with box and manual
+            Watson 'Henri Van Heurck' microscope, c.1895, ex-Golub collection
+     16 |    16 | 0%           | pass: Telescopes (SCIENTIFIC_INSTRUMENTS)
+            Gilbert & Gilkerson brass telescope on stand, London, c. 1800
+            Navarre Gregorian reflecting telescope
+            Surveyor's telescope with level and original tripod, 19th century
+     20 |    16 | +25%         | pass: Scales & Balances (SCIENTIFIC_INSTRUMENTS)
+            Old shop scale
+            Early 20th Century "Micrometer” Patent Counter Scale
+            Viig & Vraalsen general store scale, Kristiania
+     62 |    55 | +13%         | pass: Signed & Flown Items (SPACE)
+            Harrison Schmitt signed 'Full Earth' NASA litho
+            Gemini 10 Crew Signed Color NASA Lithograph of Gemini 10 Crew
+            Apollo 11 cover signed by Buzz Aldrin
+     61 |    86 | -29%         | pass: Fishing Lures (SPORTS_FISHING)  <-- >25% OFF
+            WEEDLESS HARDWARE • ANTIQUE TOM BAIT COMPANY TOP-RUNNING GIZMO Fishing Lure with ORIGINAL 
+            MANTORVILLE, MINNESOTA • FULL MOON TACKLE CO. 7" WOOD MUSKY LURE • 40/50 TOM ANDERSON
+            HEDDON TINY CRAZY CRAWLER FISHING LURE • 0320NF NATURAL LEOPARD FROG
+     50 |    55 | -9%          | pass: Decoys & Game Calls (SPORTS_FISHING)
+            c.1950 Ken Anger Black Duck Decoy, Dunnville, Ontario
+            Ned Burgess Drake Canvasback Decoy, Currituck, NC
+            c.1940s Doug Jester Hen Bufflehead Decoy, Chincoteague
+     58 |    50 | +16%         | misfile: duck decoys and calls out of Curiosities
+            Johnny Marsh Reelfoot-Style Duck Call
+            Pair of Early American Tin Sandpiper Decoys, circa 1910
+            Joe Jaroski Duck Call, Du Quoin IL
+     32 |    49 | -35%         | pass: Reels (SPORTS_FISHING)  <-- >25% OFF
+            Early Post-WWII Hardy Perfect 3 1/8" Leaded Fly Reel
+            Pre-WWII Hardy Perfect 3 1/8" Fly Reel
+            A.L. Walker Model 100 Salmon Reel, 2/0
+     40 |    80 | -50%         | pass: Components & Parts (SPORTS_CYCLING)  <-- >25% OFF
+            Goodyear Bike Tires Cardboard Tire Insert Sign With Tire
+            Antique Bike Bicycle Tire Bell or Horn Prewar 1930s-1940s Early USA made
+            Continental Argotal Tire - Tubeless, Folding, Black, Soft, Trail Casing, E25
+    112 |   127 | -12%         | pass: Signed Items (AUTOMOTIVE_MOTORSPORT)
+            1964 Mario Andretti signed USAC Championship Car jacket
+            Lewis Hamilton Signed 'North American Dream' Framed Print
+            1976 James Hunt Signed 'Just James' Japanese Grand Prix F1 Framed Print
+     75 |   100 | -25%         | pass: Helmets & Race-Worn (AUTOMOTIVE_MOTORSPORT)
+            Late 1970s Jim McElreath race-used Bell IndyCar helmet
+            1972 Henri Pescarolo race-used GPA FP1 Williams F1 helmet
+            Eddie Irvine Race Helmet
+     45 |    54 | -17%         | pass: Scrapers & Spokeshaves (TOOLS_WOODWORKING)
+            Founder's Grade Curved Sole for Stanley No. 67 Univ. Spoke Shave - mjdtoolparts
+            Stanley No. 80M Malleable Iron Cabinet Scraper USA – 26091602
+            Rare Vintage Stanley Sweet Heart BoxWood Handle No.85 Razor Edge Spoke Shave
+     33 |    39 | -15%         | pass: Moulding Planes & Cutters (TOOLS_WOODWORKING)
+            Large 3 1/2" Wide Mathieson Double Iron Moulder
+            RARE 7/8" Qurter Round Moulder by Mathieson Dundee
+            SUPERB 18th Century Round Moulder
+     24 |    21 | +14%         | pass: Hammers (TOOLS_WOODWORKING)
+            Early Small D Maydole Patent Claw Hammer
+            Stanley Cobbler’s Hammer 1 lb. Notched Rectangle Trademark Scarce – 26021403
+            UNUSUAL GEO BARNSLEY COBBLER'S HAMMER - LEATHER WORK
+    115 |   130 | -12%         | pass: Levels (TOOLS_MEASURING)
+            FINE STARRETT CAST IRON MACHINIST LEVEL - 6"
+            Vintage Stanley 42-347 Wood & Brass Level 48" Etched Logo USA Contractor Grade
+            Stanley No. 36 Vintage 18” Metal Level 3 Vials, USA MADE Tool
+     77 |    91 | -15%         | pass: Rules (TOOLS_MEASURING)
+            Extra Fine PRESTON Boxwood & Brass Rope Caliper Rule - 117445
+            Fine Rare Stanley Lumber Scale No. 82 Boxwood And Brass Rule
+            Set of 10 Boxwood Rules Including a 44-Inch 12-Fold
+     87 |   127 | -31%         | pass: Squares & Bevels (TOOLS_MEASURING)  <-- >25% OFF
+            Rare Variation Early Stanley No. 17 Square - 7 1/2"
+            Very Uncommon Disston 1909 Patent No 10 Miter Square
+            Large Cast Iron Frame Machinist Square with Rosewood Infill, 21" x 10 1/2"
+     65 |    64 | +2%          | pass: Gauges (TOOLS_MEASURING)
+            Craftsman Made Double Stem Mortise or Marking Gauge – 25070807
+            Mahogany Panel Gauge 36” Stem, 8” Fence Locking Thumbscrew – 26071401
+            Nester's Patent Clapboard Gauge, 1867
+    353 |   213 | +66%         | pass: Machinist Chests (TOOLS_CHESTS)  <-- >25% OFF
+            Vintage Large 9 Drawer Wood Machinist Chest
+            Vintage 3-Drawer Metal Tool Chest, Gray/Green Paint
+            Antique National Tool & Chest Co. "Star" 7 Drawer Machinist Chest, Chicago
+     57 |    75 | -24%         | pass: Wrenches (GARAGE_TOOLS_HAND_TOOLS)
+            Snap-On RXFS605B Vintage Factory Sealed 5-Piece SAE 6-Point Flare Nut Wrench Set
+            Vintage Snap On RXS 5 Piece SAE Open End Flare Nut Wrench Set 3/8"-5/8"
+            Snap-On OEX Series Combination Wrench 11pc Set 3/8"-1" 12pt Vintage
+    263 |       |              | misfile: TRAINS_LIONEL trains out of Die-cast & Models
+            Lionel Vintage O Gauge 242 Locomotive, 1615T & 242T Tenders VG
+            Lionel 622 Vintage O AT&SF NW-2 Powered Diesel Locomotive with Bell
+            Lionel 2367 Vintage O Wabash F-3 AB Diesel Locomotive Set VG
+     16 |       |              | misfile: TRAINS_AMERICAN_FLYER trains out of Die-cast & Models
+            American Flyer 343 Vintage S Gauge Nickel Plate Road 0-8-0 Steam Switcher VG
+            American Flyer 313 Vintage S Pennsylvania 4-6-2 Pacific Steam Loco & Tender VG
+            American Flyer 332AC Vintage S Union Pacific 4-8-4 Steam Locomotive and Tender VG
+    127 |       |              | misfile: TRAINS_MARX trains out of Die-cast & Models
+            Marx 333 Vintage O New York Central 4-6-2 Diecast Steam Locomotive & Tender
+            Marx Vintage O Assorted Freight Cars: 51100 & 80982 [5] VG
+            Marx 1998 Vintage O Allstate Alco S-3 Diesel Switcher VG
+      8 |       |              | misfile: TRAINS_MARKLIN trains out of Die-cast & Models
+            Pre-1930 Märklin DAMO toy butter churn
+            Pre-1930 Märklin DAMO toy fretsaw, to restore
+            Marklin 55127 1 Gauge GR/DR 02 Steam Locomotive with DCC & Sound #02 0314-1
+     10 |       |              | misfile: TRAINS_HORNBY trains out of Die-cast & Models
+            Hornby O Gauge R3917 2710 GN No.1 - Centenary Year Limited Edition, Boxed
+            Hornby O gauge M station set, boxed
+            Hornby Dublo OO Gauge R30477 BR Merchant Navy French Line CGT No.35019
+      6 |       |              | misfile: TRAINS_IVES trains out of Die-cast & Models
+            Ives 3243 Vintage Std. NYC and Hudson River 4-4-4 Electric Locomotive -Repainted
+            Ives 3236R Vintage Standard Gauge 0-4-0 Electric Locomotive
+            Ives 3243 Vintage Std Gauge NYC Lines 4-4-4 Electric Locomotive - Custom
+      0 |       |              | misfile: TRAINS_BING trains out of Die-cast & Models
+      0 |       |              | misfile: TRAINS_JEP trains out of Die-cast & Models
+      9 |       |              | misfile: TRAINS_BASSETT_LOWKE trains out of Die-cast & Models
+            Bassett-Lowke Coarse Scale O Gauge 3-Rail BR Blue 4-4-0 Steam Locomotive No.62078 'Prince 
+            Bassett-Lowke Coarse Scale O Gauge BL99026 LNER Green Class A3 No.4472 'Flying Scotsman' U
+            Bassett-Lowke Coarse Scale O Gauge Thames Clyde Express Boxed Set
+    191 |       |              | misfile: other trains out of Die-cast & Models
+            Regner 32mm/45mm Live Steam 'Cracklin Rose'
+            Kit Built O Gauge BR Green Derby Light Weight 2-Car DMU No.M79016 & MM79612
+            MTH 10-1107 Standard Gauge Dark Green Tinplate #418 Set (Set of 4) EX/Box
+     63 |    53 | +19%         | pass: Robots & Space Toys (TOYS_TIN_WINDUP)
+            1960s Waco Space Refuel Station tin toy, as-is
+            Yoshiya Commander Lithographed Tin Space Toy, Red Nose
+            Nomura Spaceman Walking Tin Astronaut Robot with Ray-Tool Arm
+      4 |    51 | -92%         | pass: Battery-Operated (TOYS_TIN_WINDUP)  <-- >25% OFF
+            Early 1950's Marx Dick Tracy Wind-Up Squad Car with Battery Operated Light
+            1960s TN Japan Battery-Operated Tin Litho Handy Hank No. 112 Bulldozer
+            Nomura / Showa battery-operated Antique Fire Car, boxed, 1960s
+     27 |    28 | -4%          | pass: Friction & Clockwork (TOYS_TIN_WINDUP)
+            Vintage Tin Friction Buick Convertible Safari Hunter Car Parts Restoration Japan
+            Vintage Bandai 1958 Cadillac Sedan DeVille 11.5" Tin Friction Car Japan Working
+            Pair of Paya clockwork tinplate motorcycles, 1930s
+     37 |    63 | -41%         | pass: Pinball Machines (ARCADE_PINBALL)  <-- >25% OFF
+            1970 Williams Jive Time pinball machine
+            Flying Circus pinball machine
+            1968 Bally Dixieland pinball machine
+     25 |    35 | -29%         | pass: Arcade Machines (ARCADE_PINBALL)  <-- >25% OFF
+            Alpine Ski arcade, Taito 1981
+            Atari Centipede arcade machine
+            Commando arcade, Capcom 1985
+     69 |    83 | -17%         | pass: Nintendo (VIDEO_GAMES)
+            Nintendo 3DS XL Console (3DS)[Red] – Scratch & Scuff Condition
+            Baseball – Nintendo Entertainment System (NES)
+            Mario Party 6 [CIB] – GameCube (GC)
+     36 |    34 | +6%          | pass: PlayStation (VIDEO_GAMES)
+            Captain America: Super Soldier, complete, PS3
+            Spider-Man 3 – PlayStation 3 (PS3)
+            LEGO DC Super Villains [Deluxe Edition] – PlayStation 4 (PS4)
+
+  ambiguous examples (left alone):
+    Nikon Nikkor-S.C 5cm f/1.4 Nippon Kogaku Tokyo, Leica Thread Mount  [PHOTO_LENSES_LEICA | PHOTO_LENSES_NIKON]
+    Nikon Nikkor-P.C 8.5cm f/2 Black, Leica Thread Mount  [PHOTO_LENSES_LEICA | PHOTO_LENSES_NIKON]
+    Ultra Rare Harley Davidson 1976 Bicentennial Arthur Fulmer Motorcycle   [MOTORCYCLES_HARLEY_DAVIDSON | MOTORCYCLES_HELMETS_GEAR]
+    1977-84 George Snider Signed Race Used Midget / IndyCar Helmet  [AUTOMOTIVE_MOTORSPORT_SIGNED_ITEMS | AUTOMOTIVE_MOTORSPORT_HELMETS_RACE_WORN]
+    Jacky Ickx signed gloves  [AUTOMOTIVE_MOTORSPORT_SIGNED_ITEMS | AUTOMOTIVE_MOTORSPORT_HELMETS_RACE_WORN]
+    LOT OF 3 BOXWOOD & BRASS RULES - STANLEY 42, ROUSE PRINTERS AND TAYLOR  [TOOLS_MEASURING_RULES | TOOLS_MEASURING_SQUARES_BEVELS]
+    Stanley No. 80 Cabinet Scraper with Decal, BB Cutter, in Box  [TOOLS_WOODWORKING_SCRAPERS_SPOKESHAVES | TOOLS_WOODWORKING_MOULDING_PLANES_CUTTERS]
+    Nikon Nikkor-S.C 5cm f/1.4 Black Rim EP, Leica Thread Mount  [PHOTO_LENSES_LEICA | PHOTO_LENSES_NIKON]
+
+  33 rules more than 25% off the tree; 25 moved finds carry a model chip (kept only if the new category has that chip)
+  moved out of: GAMES_TOYS_DIECAST_MODEL_VEHICLES 630, PHOTO_LENSES 597, MUSIC_HIFI 441, CERAMICS 405, DESIGN_GLASS 362, TOOLS_CHESTS 353, TOOLS_MEASURING 344, MOTORCYCLES 342, MILITARIA 292, LIGHTING 286, BOOKS_PAPER_EPHEMERA 234, CURIOSITIES 227, HOME_DECOR_KITCHENALIA 188, AUTOMOTIVE_MOTORSPORT 187, CARS 171, PETROLIANA 164, DESIGN_TABLEWARE_BARWARE 162, POSTERS 161, HOME_DECOR_DECORATIVE_OBJECTS 160, ART_PRINTS 156, CAMERAS 150, SPORTS_FISHING 143, ART_SCULPTURE 132, CLOTHING_FASHION 122, JEWELRY 113, VIDEO_GAMES 105, TRANSPORTATION_AVIATION_AIRLINES 103, TOOLS_WOODWORKING 102, CLOTHING_BAGS_ACCESSORIES 89, TRANSPORTATION_RAILROADIANA 85, RARE_BOOKS 79, SHAVING 73, MAPS_GLOBES 71, WATCHES 66, GUITARS 64, SPACE 62, ARCADE_PINBALL 62, SPORTS 62, SCIENTIFIC_INSTRUMENTS 60, ART_PAINTINGS 58, GARAGE_TOOLS 57, GAMES_TOYS 54, NATURAL_HISTORY 52, NAUTICAL 52, TOYS_TIN_WINDUP 40, SPORTS_CYCLING 40, CLOTHING_WOMENS 33, ART 25, TRIBAL_ART 23, CLOTHING_MENS 19, BOOKS_PAPER 19, FILM_TV 18, CLOTHING_UNISEX 2

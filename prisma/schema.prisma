@@ -136,7 +136,8 @@ model Find {
   sourceSite  SourceSite
   sourceName  String? // shop name when sourceSite is OTHER, shown as the source label
   country     String? // ISO 3166-1 alpha-2 of where the item is (src/lib/country.ts); null = unknown
-  model       String? // model slug within its maker category (CategoryModel), e.g. "submariner"
+  model       String? // the best-matching model slug (CategoryModel), e.g. "submariner"; models[0], kept for price bands and similar finds
+  models      String[] @default([]) // every matching model slug in its category: a Dead poster at the Fillmore is both "bill-graham" and "grateful-dead"
   sellerText  String? // the seller's own description, cleaned; research for the writers, never shown
   styles      String[] @default([]) // style slugs across Design (config/styles.json), e.g. "mid-century"
   theme       String?
@@ -262,7 +263,8 @@ model QueueItem {
   priceAmount   Float? // the asking price in the seller's currency
   priceCurrency String? // ISO 4217 of priceAmount
   country      String? // ISO code of where the item is
-  model        String? // model slug within its maker category (CategoryModel)
+  model        String? // the best-matching model slug (CategoryModel); models[0]
+  models       String[] @default([]) // every matching model slug in its category
   sellerText   String? // the seller's own description, cleaned (src/lib/ingest/page-images.ts)
   styles       String[] @default([]) // style slugs across Design (config/styles.json)
   abroad       Boolean     @default(false)
