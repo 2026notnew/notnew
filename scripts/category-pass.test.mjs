@@ -36,3 +36,21 @@ test("nothing is deleted or rolled up: only the three approved renames, nothing 
   assert.equal(RENAMES.length, 3);
   assert.ok(!CATS.some((c) => c.parentKey === "CURIOSITIES"));
 });
+
+test("loose title words no longer pull the wrong finds into the new subcategories", () => {
+  const to = (cat, title) => categoryPassRoute(cat, title, all).category;
+  assert.equal(to("MILITARIA", "Edo Period Samurai Armour with Kabuto"), "MILITARIA");
+  assert.equal(to("MILITARIA", "British WWI Officer's Sword"), "MILITARIA");
+  assert.equal(to("MILITARIA", "Japanese Sword Katana, Registered"), "MILITARIA_JAPANESE_SWORDS");
+  assert.equal(to("TOYS_TIN_WINDUP", "Vintage Japan Battery Operated Space Robot"), "TOYS_TIN_WINDUP_BATTERY_OPERATED");
+  assert.equal(to("GAMES_TOYS", "Alps Japan Battery Operated Drinking Bear"), "TOYS_TIN_WINDUP_BATTERY_OPERATED");
+  assert.equal(to("TOYS_TIN_WINDUP", "Robot Super Recorder 24 camera"), "TOYS_TIN_WINDUP");
+  assert.equal(to("TOOLS_CHESTS", "Gerstner 7-Drawer Machinist Chest"), "TOOLS_CHESTS_MACHINIST_CHESTS");
+  assert.equal(to("TOOLS_CHESTS", "Snap-on 3-Drawer Roll Cabinet"), "TOOLS_CHESTS_MECHANICS_CHESTS_CABINETS");
+  assert.equal(to("BOOKS_PAPER_EPHEMERA", "Buzz Aldrin signed copy of his memoir"), "BOOKS_PAPER_EPHEMERA");
+  assert.equal(to("BOOKS_PAPER", "Buzz Aldrin signed copy of his memoir"), "RARE_BOOKS_SIGNED_INSCRIBED");
+  assert.equal(to("BOOKS_PAPER_EPHEMERA", "Saint Anthony devotional card"), "BOOKS_PAPER_EPHEMERA");
+  assert.equal(to("BOOKS_PAPER_EPHEMERA", "The Letters of Horace Walpole"), "BOOKS_PAPER_EPHEMERA");
+  assert.equal(to("TOOLS_WOODWORKING", "Hammer Whey - 24 Servings"), "TOOLS_WOODWORKING");
+  assert.equal(to("MOTORCYCLES", "Yamaha XS650 with Norton decals"), "MOTORCYCLES");
+});

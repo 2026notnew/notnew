@@ -44,12 +44,12 @@ function M(id: string, to: string, from: string[], any: string[], o: { none?: st
 }
 
 // ---- Art & Posters
-N("ART_PAINTINGS", "Portraits", ["portraits?"], { expect: 18 });
+N("ART_PAINTINGS", "Portraits", ["portraits?"], { none: ["tintypes?", "photographs?", "studio portraits?"], expect: 18 });
 N("ART_PAINTINGS", "Landscapes & Seascapes", ["landscapes?", "seascapes?"], { expect: 13 });
-N("ART_PAINTINGS", "Abstract", ["abstract"], { expect: 17 });
-N("ART_SCULPTURE", "Bronze", ["bronze"], { expect: 59 });
-N("ART_SCULPTURE", "Wood Carvings", ["carved", "wood(?:en)? carvings?", "carvings?"], { expect: 44 });
-N("ART_SCULPTURE", "Busts & Figures", ["busts?", "statues?", "figures?", "figurines?"], { expect: 15 });
+N("ART_PAINTINGS", "Abstract", ["abstract"], { none: ["dictionary", "books?"], expect: 17 });
+N("ART_SCULPTURE", "Bronze", ["bronze"], { none: ["rings?", "hibachi", "trays?", "vases?", "umbrella stands?"], expect: 59 });
+N("ART_SCULPTURE", "Wood Carvings", ["carved", "wood(?:en)? carvings?", "carvings?"], { none: ["soapstone", "bread ?boards?", "interiors?"], expect: 44 });
+N("ART_SCULPTURE", "Busts & Figures", ["busts?", "statues?", "figures?", "figurines?"], { none: ["resident evil", "lara croft", "tomb raider", "licker", "stack figure", "action figures?"], expect: 15 });
 N("ART_PRINTS", "Lithographs", ["lithographs?", "lithography", "litografi\\w*"], { expect: 66 });
 N("ART_PRINTS", "Engravings & Etchings", ["engravings?", "etchings?", "radering\\w*"], { expect: 40 });
 const BOTANICAL = N("ART_PRINTS", "Botanical & Natural History Prints", ["botanical", "natural history prints?"], { expect: 16, weight: 1 });
@@ -65,16 +65,16 @@ M("kimono and obi out of Art", "CLOTHING_FASHION_KIMONO_OBI", ["ART", "ART_PAINT
 M("Warwick Goble egg prints out of Books", BOTANICAL, ["BOOKS_PAPER"], ["goble"], { expect: 16 });
 
 // ---- Books, Maps & Comics
-N("BOOKS_PAPER_EPHEMERA", "Autographs & Signed Photos", ["signed", "autographs?", "autographed", "signatures?"], { from: ["BOOKS_PAPER_EPHEMERA", "BOOKS_PAPER"], expect: 186 });
-N("BOOKS_PAPER_EPHEMERA", "Advertisements & Cards", ["advertisements?", "adverts?", "trade cards?", "cards?", "postcards?"], { from: ["BOOKS_PAPER_EPHEMERA", "BOOKS_PAPER"], expect: 64 });
-N("BOOKS_PAPER_EPHEMERA", "Letters & Documents", ["letters?", "documents?", "manuscripts?"], { from: ["BOOKS_PAPER_EPHEMERA", "BOOKS_PAPER"], expect: 16 });
+N("BOOKS_PAPER_EPHEMERA", "Autographs & Signed Photos", ["signed", "autographs?", "autographed", "signatures?"], { none: ["signed (?:first )?(?:editions?|copy|copies)", "(?:first|1st) editions?", "novels?", "books?", "copy of", "presentation copy"], from: ["BOOKS_PAPER_EPHEMERA", "BOOKS_PAPER"], expect: 186 });
+N("BOOKS_PAPER_EPHEMERA", "Advertisements & Cards", ["advertisements?", "adverts?", "trade cards?", "postcards?"], { from: ["BOOKS_PAPER_EPHEMERA", "BOOKS_PAPER"], expect: 64 });
+N("BOOKS_PAPER_EPHEMERA", "Letters & Documents", ["letters?", "documents?", "manuscripts?"], { none: ["^(?:the )?letters (?:to|of|from)", "stamps?", "manuscripts?:"], from: ["BOOKS_PAPER_EPHEMERA", "BOOKS_PAPER"], expect: 16 });
 N("MAPS_GLOBES", "City Plans & Street Maps", ["goad", "city plans?", "street plans?", "street maps?", "fire insurance"], { from: ["MAPS_GLOBES", "BOOKS_PAPER"], expect: 60 });
 N("MAPS_GLOBES", "Views & Plates", ["david roberts", "holy land", "nubia", "roberts"], { from: ["MAPS_GLOBES", "BOOKS_PAPER"], expect: 60 });
 N("RARE_BOOKS", "First Editions", ["first editions?", "1st editions?"], { from: ["RARE_BOOKS", "BOOKS_PAPER"], expect: 81 });
 N("RARE_BOOKS", "Signed & Inscribed", ["signed", "inscribed", "inscriptions?"], { from: ["RARE_BOOKS", "BOOKS_PAPER"], expect: 40 });
 
 // ---- Clothing & Jewelry (garment types sit beside Women's / Men's / Unisex; nothing moves out of them but their own loose finds)
-N("CLOTHING_FASHION", "Jackets & Coats", ["jackets?", "coats?", "sukajan", "parkas?", "blazers?"], { none: ["coat (?:racks?|stands?|hooks?|trees?)", "hat (?:and|&)? ?coat", "coat (?:and|&) hat", "umbrella stand", "hall stand", "hall tree"], from: ["CLOTHING_FASHION", "CLOTHING_MENS", "CLOTHING_WOMENS", "CLOTHING_UNISEX"], expect: 135 });
+N("CLOTHING_FASHION", "Jackets & Coats", ["jackets?", "coats?", "sukajan", "parkas?", "blazers?"], { none: ["panel coat", "coat (?:racks?|stands?|hooks?|trees?)", "hat (?:and|&)? ?coat", "coat (?:and|&) hat", "umbrella stand", "hall stand", "hall tree"], from: ["CLOTHING_FASHION", "CLOTHING_MENS", "CLOTHING_WOMENS", "CLOTHING_UNISEX"], expect: 135 });
 N("CLOTHING_FASHION", "Kimono & Obi", [], { slug: "kimono-obi" });
 N("CLOTHING_BAGS_ACCESSORIES", "Louis Vuitton", ["louis vuitton", "vuitton"], { expect: 42 });
 N("CLOTHING_BAGS_ACCESSORIES", "Chanel", ["chanel"], { expect: 25 });
@@ -85,21 +85,21 @@ N("JEWELRY", "Necklaces & Pendants", ["necklaces?", "pendants?", "lockets?"], { 
 
 // ---- Collectibles
 N("FILM_TV", "Storyboards & Production Art", ["storyboards?", "concept art", "production art", "production cels?"], { expect: 25 });
-N("NATURAL_HISTORY", "Fossils & Meteorites", ["fossils?", "meteorites?", "mammoth", "trilobites?", "ammonites?", "tooth", "teeth"], { expect: 55 });
+N("NATURAL_HISTORY", "Fossils & Meteorites", ["fossils?", "meteorites?", "mammoth", "trilobites?", "ammonites?", "tooth", "teeth"], { none: ["bookends?", "stone column"], expect: 55 });
 N("SHAVING", "Safety Razors", ["safety razors?"], { expect: 51 });
 N("SHAVING", "Straight Razors", ["straight razors?", "cut ?throat razors?"], { expect: 22 });
 M("tiki mugs out of Curiosities", "TIKI", ["CURIOSITIES"], ["tiki"], { expect: 20 });
 M("Hawaiian shirts out of Curiosities", "CLOTHING_MENS", ["CURIOSITIES"], ["(?:hawaiian|aloha) shirts?"], { expect: 20 });
 M("Nike sneakers out of Curiosities", "CLOTHING_FOOTWEAR_SNEAKERS", ["CURIOSITIES"], ["nike"], { none: ["shirts?", "tees?", "t-shirts?", "hoodies?"], expect: 31 });
-M("doors out of Curiosities", "SALVAGE_DOORS_HARDWARE", ["CURIOSITIES"], ["doors?", "doorknobs?", "door knockers?"], { expect: 20 });
+M("doors out of Curiosities", "SALVAGE_DOORS_HARDWARE", ["CURIOSITIES"], ["doors?", "doorknobs?", "door knockers?"], { none: ["olieverf", "bloemstilleven"], expect: 20 });
 M("lamps out of Curiosities", "SALVAGE_LIGHTING", ["CURIOSITIES"], ["street lamps?", "lamp posts?", "gas lamps?", "lamps?"], { expect: 20 });
 M("watch advertisements out of Wristwatches", "ADVERTISING_WATCHES", ["WATCHES"], ["advertisements?", "print ads?"], { expect: 66 });
 
 // ---- Electronics
-N("MUSIC_HIFI", "Amplifiers & Receivers", ["amplifiers?", "amps?", "receivers?"], { expect: 210 });
+N("MUSIC_HIFI", "Amplifiers & Receivers", ["amplifiers?", "amps?", "receivers?"], { none: ["wireless", "mikroport", "sennheiser"], expect: 210 });
 N("MUSIC_HIFI", "Turntables", ["turntables?", "record players?"], { expect: 57 });
 N("MUSIC_HIFI", "Tuners", ["tuners?"], { expect: 54 });
-N("MUSIC_HIFI", "Cassette & Reel-to-Reel Decks", ["cassette", "reel(?:[- ]to[- ]reel)?", "tape decks?", "decks?"], { expect: 140 });
+N("MUSIC_HIFI", "Cassette & Reel-to-Reel Decks", ["cassette", "reel(?:[- ]to[- ]reel)?", "tape decks?", "decks?"], { none: ["walkman", "video"], expect: 140 });
 N("MUSIC_HIFI", "Speakers", ["speakers?", "loudspeakers?"], { expect: 46 });
 const PHONES = N("ELECTRONICS", "Telephones", ["telephones?", "western electric"], { from: ["ELECTRONICS"] });
 M("telephones out of Curiosities", PHONES, ["CURIOSITIES"], ["telephones?", "western electric", "rotary phones?", "payphones?"], { expect: 60 });
@@ -126,7 +126,7 @@ N("LIGHTING", "Wall Lights & Sconces", ["wall lights?", "wall lamps?", "sconces?
 N("LIGHTING", "Lanterns", ["lanterns?"], { expect: 66, slug: "lighting-lanterns" });
 
 // ---- Militaria
-N("MILITARIA", "Japanese Swords", ["swords?", "katana", "samurai", "wakizashi", "tanto", "nihonto"], { expect: 270 });
+N("MILITARIA", "Japanese Swords", ["katana", "samurai swords?", "japanese swords?", "wakizashi", "tanto", "nihonto"], { none: ["armou?r", "yoroi", "kabuto", "tsuba", "guards?", "fittings?"], expect: 270 });
 N("MILITARIA", "Tsuba & Sword Fittings", ["tsuba", "kozuka", "menuki", "fuchi", "kashira"], { expect: 140, weight: 1 });
 
 // ---- Motoring (renamed Motoring & Transportation below)
@@ -144,7 +144,7 @@ N("MOTORCYCLES", "Triumph", ["triumph"], { expect: 37 });
 N("MOTORCYCLES", "BSA", ["bsa"], { expect: 34 });
 N("MOTORCYCLES", "Harley-Davidson", ["harley[- ]davidson"], { expect: 29 });
 N("MOTORCYCLES", "Honda", ["honda"], { expect: 28 });
-N("MOTORCYCLES", "Norton", ["norton"], { expect: 24 });
+N("MOTORCYCLES", "Norton", ["norton"], { none: ["yamaha", "midsomer", "decals?"], expect: 24 });
 N("MOTORCYCLES", "Helmets & Gear", ["helmets?", "goggles?", "gauntlets?"], { expect: 33, slug: "motorcycle-helmets-gear" });
 N("PETROLIANA", "Oil Cans", ["oil cans?"], { expect: 61 });
 N("PETROLIANA", "Signs", ["signs?"], { expect: 76, slug: "petroliana-signs" });
@@ -186,13 +186,15 @@ N("AUTOMOTIVE_MOTORSPORT", "Helmets & Race-Worn", ["helmets?", "gloves?", "race 
 
 // ---- Tools & Garage (Hand Tools holds only Wrenches for now: Sockets, Ratchets and Pliers wait until they grow)
 N("TOOLS_WOODWORKING", "Scrapers & Spokeshaves", ["scrapers?", "spokeshaves?", "shaves?", "drawknives?"], { expect: 54 });
-N("TOOLS_WOODWORKING", "Moulding Planes & Cutters", ["mou?lders?", "mou?lding planes?", "cutters?"], { expect: 39 });
-N("TOOLS_WOODWORKING", "Hammers", ["hammers?"], { expect: 21 });
+N("TOOLS_WOODWORKING", "Moulding Planes & Cutters", ["mou?lders?", "mou?lding planes?", "cutters?"], { none: ["cigar", "washer", "tank"], expect: 39 });
+N("TOOLS_WOODWORKING", "Hammers", ["hammers?"], { none: ["whey", "servings", "hardcover"], expect: 21 });
 N("TOOLS_MEASURING", "Levels", ["levels?"], { expect: 130 });
 N("TOOLS_MEASURING", "Rules", ["rules?", "rulers?"], { expect: 91 });
 N("TOOLS_MEASURING", "Squares & Bevels", ["squares?", "bevels?"], { expect: 127 });
 N("TOOLS_MEASURING", "Gauges", ["gauges?", "gages?"], { expect: 64 });
-N("TOOLS_CHESTS", "Machinist Chests", ["machinists?", "tool chests?", "(?:top|roll(?:ing)?|side|base|mechanic'?s) (?:tool )?(?:chests?|cabinets?)", "gerstner", "snap-on", "kennedy (?:machinist|tool|chest|box)", "craftsman"], { none: ["chair", "armchair", "blueprints?", "sofa"], expect: 213 });
+const MACHINIST = N("TOOLS_CHESTS", "Machinist Chests", ["machinists?", "gerstner", "patternmaker'?s"], { weight: 1, expect: 213 });
+RULES.push({ id: "pass: Machinist Chests, plain tool chests (TOOLS_CHESTS)", to: MACHINIST, from: ["TOOLS_CHESTS"], any: ["tool chests?", "kennedy (?:tool|chest|box)"], none: ["chair", "armchair", "blueprints?", "sofa", "snap-on", "craftsman", "mechanic'?s", "roll(?:ing)? (?:cabinets?|carts?)", "(?:top|intermediate|flip-top) (?:chests?|boxes)"] });
+N("TOOLS_CHESTS", "Mechanics' Chests & Cabinets", ["snap-on", "craftsman", "mechanic'?s", "(?:top|roll(?:ing)?|side|base|intermediate|flip-top) (?:tool )?(?:chests?|cabinets?)", "roll(?:ing)? (?:cabinets?|carts?)", "wall cabinet"], { none: ["chair", "armchair", "blueprints?", "sofa"], slug: "mechanics-chests-cabinets" });
 const HAND = C("GARAGE_TOOLS", "Hand Tools");
 N(HAND, "Wrenches", ["wrenches", "wrench", "spanners?"], { from: ["GARAGE_TOOLS"], expect: 75 });
 
@@ -208,10 +210,11 @@ const TRAIN_MAKERS: [string, string[]][] = [
   ["TRAINS_JEP", ["jep"]],
   ["TRAINS_BASSETT_LOWKE", ["bassett[- ]lowke"]],
 ];
-for (const [to, any] of TRAIN_MAKERS) M(`${to} trains out of Die-cast & Models`, to, ["GAMES_TOYS_DIECAST_MODEL_VEHICLES"], any, { weight: 2 });
+const NOT_TRAINS = ["dump trucks?", "bus terminal", "mail truck", "churn", "fretsaw", "damo"];
+for (const [to, any] of TRAIN_MAKERS) M(`${to} trains out of Die-cast & Models`, to, ["GAMES_TOYS_DIECAST_MODEL_VEHICLES"], any, { weight: 2, none: NOT_TRAINS });
 M("other trains out of Die-cast & Models", "TRAINS", ["GAMES_TOYS_DIECAST_MODEL_VEHICLES"], ["trains?", "locomotives?", "railway", "railroad", "o gauge", "ho gauge", "tenders?", "rolling stock", "boxcars?", "cabooses?", "freight cars?", "passenger cars?", "gauge", "live steam", "steam engines?", "mth", "accucraft", "kit built", "tinplate"], { weight: 1 });
-N("TOYS_TIN_WINDUP", "Robots & Space Toys", ["robots?", "space", "rockets?", "astronauts?", "spaceships?"], { from: ["TOYS_TIN_WINDUP", "GAMES_TOYS"], expect: 53 });
-N("TOYS_TIN_WINDUP", "Battery-Operated", ["battery[- ]operated"], { expect: 51 });
+N("TOYS_TIN_WINDUP", "Robots & Space Toys", ["robots?", "space", "rockets?", "astronauts?", "spaceships?"], { none: ["cameras?", "radios?", "leather", "recorder", "lens", "zenith", "battery[- ]operated"], from: ["TOYS_TIN_WINDUP", "GAMES_TOYS"], expect: 53 });
+N("TOYS_TIN_WINDUP", "Battery-Operated", ["battery[- ]operated"], { from: ["TOYS_TIN_WINDUP", "GAMES_TOYS"], weight: 2, expect: 51 });
 N("TOYS_TIN_WINDUP", "Friction & Clockwork", ["friction", "clockwork"], { expect: 28 });
 N("ARCADE_PINBALL", "Pinball Machines", ["pinball", "pin ball", "flippers?"], { from: ["ARCADE_PINBALL", "GAMES_TOYS"], expect: 63 });
 N("ARCADE_PINBALL", "Arcade Machines", ["arcade", "coin[- ]op(?:erated)?"], { expect: 35 });
