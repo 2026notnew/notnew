@@ -4,7 +4,7 @@ import { LocationLine } from "@/components/ItemLocation";
 import { notFound } from "next/navigation";
 import { CategoryPicker } from "@/components/CategoryPicker";
 import { SuggestCategory } from "@/components/SuggestCategory";
-import { categoryOptions, favoriteCategoryKeys } from "@/lib/categories-db";
+import { categoryHrefs, categoryOptions, favoriteCategoryKeys } from "@/lib/categories-db";
 import { viewerIsStaff } from "@/lib/auth";
 import { isPhotoUrl } from "@/lib/photos";
 import type { Metadata } from "next";
@@ -83,6 +83,7 @@ export default async function FindDetailPage({
   const alike = await moreLikeThis(find, await getCategories(), wantedFinds(find.comments.length), await muteFilter(find.category));
 
   const category = find.categoryRef;
+  const catHref = await categoryHrefs();
   const [categoryOpts, favorites] = await Promise.all([categoryOptions(), favoriteCategoryKeys()]);
   const cover = find.images.find(isPhotoUrl);
   const isStaff = user?.role === "ADMIN" || user?.role === "MODERATOR";
@@ -99,12 +100,12 @@ export default async function FindDetailPage({
     <main className="mx-auto max-w-3xl px-4 py-8">
       <div className="mb-4 text-sm text-zinc-500">
         {category && (
-          <Link href={`/categories/${category.slug}`} className="hover:underline">
+          <Link href={catHref(category.slug)} className="hover:underline">
             {category.label}
           </Link>
         )}
         {find.subcategories.map((s) => (
-          <Link key={s} href={`/categories/${category?.slug}/${s}`} className="hover:underline">
+          <Link key={s} href={catHref(s)} className="hover:underline">
             {" "}
             · {childLabel(s)}
           </Link>

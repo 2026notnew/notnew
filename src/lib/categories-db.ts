@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { orderTree, pathLabel, type CategoryOption, type CategoryRow } from "@/lib/categories";
+import { categoryPath, orderTree, pathLabel, type CategoryOption, type CategoryRow } from "@/lib/categories";
 
 /** Every category, parents before children, alphabetical within a level. Once per request. */
 export const getCategories = cache(async (): Promise<CategoryRow[]> => {
@@ -43,3 +43,12 @@ export const favoriteState = cache(async (): Promise<{ signedIn: boolean; keys: 
 
 /** The signed-in user's favorite category keys (empty when signed out). */
 export const favoriteCategoryKeys = async (): Promise<string[]> => (await favoriteState()).keys;
+
+/** The canonical address of a category by slug (short slugs redirect, so links use this). Falls back to the short address. */
+export async function categoryHrefs(): Promise<(slug: string | undefined | null) => string> {
+  const { all, bySlug } = await categoryMaps();
+  return (slug) => {
+    const c = slug ? bySlug.get(slug) : undefined;
+    return c ? categoryPath(all, c.key) : `/categories/${slug ?? ""}`;
+  };
+}

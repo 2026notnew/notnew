@@ -18,7 +18,12 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
   if (!find || !/^https?:\/\//i.test(find.url) || (find.status !== "APPROVED" && find.status !== "PENDING")) {
     return Response.redirect(new URL(`/finds/${id}`, req.url), 302);
   }
-  after(() => checkFindOnView(id));
+  // Crawlers and link previewers follow /go too; they must not trigger a re-check of the seller's page.
+  const ua = req.headers.get("user-agent") ?? "";
+  const prefetch = req.headers.has("purpose") || req.headers.has("next-router-prefetch") || req.headers.get("sec-purpose")?.includes("prefetch");
+  if (!prefetch && ua && !/bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget|python-requests|headless/i.test(ua)) {
+    after(() => checkFindOnView(id));
+  }
   return new Response(null, {
     status: 302,
     headers: { Location: find.url, "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
