@@ -23,8 +23,11 @@ export function toggleChip(selected: string[], slug: string): string[] {
 /** A category address with the chosen models and styles, sort and page; an empty or default one leaves its parameter out. */
 export function chipHref(base: string, q: { model: string[]; style: string[]; sort?: string; page?: number }): string {
   const p: string[] = [];
-  if (q.model.length) p.push(`model=${q.model.map(encodeURIComponent).join(",")}`);
-  if (q.style.length) p.push(`style=${q.style.map(encodeURIComponent).join(",")}`);
+  // Sorted, so one set of chips has one address however it was picked (a crawler sees one URL, not every order).
+  const model = [...q.model].sort();
+  const style = [...q.style].sort();
+  if (model.length) p.push(`model=${model.map(encodeURIComponent).join(",")}`);
+  if (style.length) p.push(`style=${style.map(encodeURIComponent).join(",")}`);
   if (q.sort && q.sort !== "best") p.push(`sort=${encodeURIComponent(q.sort)}`);
   if (q.page && q.page > 1) p.push(`page=${q.page}`);
   return p.length ? `${base}?${p.join("&")}` : base;

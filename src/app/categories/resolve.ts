@@ -41,13 +41,24 @@ export async function resolveCategory(slugs: string[], query = ""): Promise<Cate
   return node;
 }
 
-export async function categoryMetadata(slugs: string[]): Promise<Metadata> {
+export async function categoryMetadata(
+  slugs: string[],
+  query: { model?: string; style?: string; sort?: string; page?: string } = {},
+): Promise<Metadata> {
   const last = slugs[slugs.length - 1];
   const { bySlug } = await categoryMaps();
   const node = bySlug.get(liveSlug(bySlug, last));
   if (!node) return { title: `Not found — ${SITE_NAME}` };
   const up = ancestorsOf(await getCategories(), node.key).reverse();
-  return { title: [node.label, ...up.map((c) => c.label), `${SITE_NAME}`].join(" — "), description: node.blurb || up[0]?.blurb };
+  // Chip, sort and page variants all name the same category: point them at its
+  // plain address and keep them out of search indexes (they are a crawl space).
+  const filtered = Boolean(query.model || query.style || query.sort || query.page);
+  return {
+    title: [node.label, ...up.map((c) => c.label), `${SITE_NAME}`].join(" — "),
+    description: node.blurb || up[0]?.blurb,
+    alternates: { canonical: categoryPath(await getCategories(), node.key) },
+    ...(filtered ? { robots: { index: false, follow: true } } : {}),
+  };
 }
 
 export type ChipQuery = Promise<{ model?: string; style?: string; sort?: string; page?: string }>;

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { categoryHrefs } from "@/lib/categories-db";
 import { sourceLabel } from "@/lib/categories";
 import { isPhotoUrl } from "@/lib/photos";
 import { effectiveAvailability } from "@/lib/availability";
@@ -20,7 +21,7 @@ function formatDate(date: Date): string {
   }).format(date);
 }
 
-export function FindCard({
+export async function FindCard({
   find,
   featured = false,
   excerpt = false,
@@ -34,6 +35,7 @@ export function FindCard({
   saved?: boolean; // signed in: on their watchlist or not; undefined hides the button
 }) {
   const category = find.categoryRef;
+  const catHref = await categoryHrefs();
   const cover = [...find.images, ...find.sourceImages].find(isPhotoUrl);
   const avail = effectiveAvailability(find);
   const unavailable = avail !== "AVAILABLE";
@@ -76,14 +78,14 @@ export function FindCard({
         <div className="flex items-center gap-2 text-xs text-zinc-500">
           {category && (
             <Link
-              href={`/categories/${category.slug}`}
+              href={catHref(category.slug)}
               className="font-medium uppercase tracking-wide hover:text-zinc-900 dark:hover:text-zinc-100"
             >
               {category.label}
             </Link>
           )}
           {find.subcategories.map((s) => (
-            <Link key={s} href={`/categories/${category?.slug}/${s}`} className="font-medium uppercase tracking-wide hover:text-zinc-900 dark:hover:text-zinc-100">
+            <Link key={s} href={catHref(s)} className="font-medium uppercase tracking-wide hover:text-zinc-900 dark:hover:text-zinc-100">
               · {childLabel(s)}
             </Link>
           ))}
