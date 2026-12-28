@@ -79,10 +79,14 @@ export async function getHomeFinds(staff = false, favoriteKeys: readonly string[
   const live = (f: { availability: FindCardData["availability"]; expiresAt: Date | null }) =>
     effectiveAvailability(f) === "AVAILABLE";
   const now = new Date();
+  // Hot Finds never repeats a find already shown in the Featured row above it.
+  const featuredRow = rotateFeatured(featured.filter(live));
+  const inRow = new Set(featuredRow.map((f) => f.id));
+  const notFeatured = <T extends { id: string }>(rows: T[]) => rows.filter((f) => !inRow.has(f.id));
   if (!favoriteKeys.length) {
     return {
-      featured: rotateFeatured(featured.filter(live)),
-      hot: variedHot(recent, live, now, 24),
+      featured: featuredRow,
+      hot: variedHot(notFeatured(recent), live, now, 24),
     };
   }
   // The newest 300 can all be one import's worth of other categories, so the
@@ -97,9 +101,9 @@ export async function getHomeFinds(staff = false, favoriteKeys: readonly string[
     });
   const [fav, rel] = await Promise.all([inScope(scope.fav), scope.rel.keys.size ? inScope(scope.rel) : Promise.resolve([])]);
   const seen = new Set<string>();
-  const pool = [...recent, ...fav, ...rel].filter((f) => !seen.has(f.id) && seen.add(f.id));
+  const pool = notFeatured([...recent, ...fav, ...rel]).filter((f) => !seen.has(f.id) && seen.add(f.id));
   return {
-    featured: rotateFeatured(featured.filter(live)),
+    featured: featuredRow,
     hot: variedHotFor(pool, live, scope, now, 24),
   };
 }
