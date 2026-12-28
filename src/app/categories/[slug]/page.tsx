@@ -4,8 +4,8 @@ import { categoryMetadata, queryString, resolveCategory, type ChipQuery } from "
 
 type Params = Promise<{ slug: string }>;
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  return categoryMetadata([(await params).slug]);
+export async function generateMetadata({ params, searchParams }: { params: Params; searchParams: ChipQuery }): Promise<Metadata> {
+  return categoryMetadata([(await params).slug], await searchParams);
 }
 
 export default async function CategoryPage({ params, searchParams }: { params: Params; searchParams: ChipQuery }) {

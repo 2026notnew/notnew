@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { categoryHrefs } from "@/lib/categories-db";
 import { sourceLabel } from "@/lib/categories";
 import { isPhotoUrl } from "@/lib/photos";
 import { effectiveAvailability } from "@/lib/availability";
@@ -12,7 +13,8 @@ import { SaveFindButton } from "@/components/SaveFindButton";
 import { ConditionBadge } from "@/components/ConditionBadge";
 
 /** One find as a row: for scanning many similar things by price and place, with a photo big enough to judge. */
-export function FindRow({ find, away = null, saved }: { find: FindCardData; away?: string | null; saved?: boolean }) {
+export async function FindRow({ find, away = null, saved }: { find: FindCardData; away?: string | null; saved?: boolean }) {
+  const catHref = await categoryHrefs();
   const cover = [...find.images, ...find.sourceImages].find(isPhotoUrl);
   const avail = effectiveAvailability(find);
   const unavailable = avail !== "AVAILABLE";
@@ -38,7 +40,7 @@ export function FindRow({ find, away = null, saved }: { find: FindCardData; away
             <span className="rounded bg-zinc-900/85 px-1 font-semibold uppercase text-white">{avail === "SOLD" ? "Too Late" : "Gone"}</span>
           )}
           {category && (
-            <Link href={`/categories/${category.slug}`} className="uppercase tracking-wide hover:text-zinc-900 dark:hover:text-zinc-100">
+            <Link href={catHref(category.slug)} className="uppercase tracking-wide hover:text-zinc-900 dark:hover:text-zinc-100">
               {category.label}
               {find.subcategories.length > 0 && ` · ${find.subcategories.map(childLabel).join(" · ")}`}
             </Link>

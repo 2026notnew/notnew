@@ -28,7 +28,9 @@ test("clicking adds a chip, clicking again removes it", () => {
 
 test("links keep the other filter and drop empty ones", () => {
   const base = "/categories/watches-clocks/wristwatches/rolex";
-  assert.equal(chipHref(base, { model: ["submariner", "gmt-master"], style: [] }), `${base}?model=submariner,gmt-master`);
+  assert.equal(chipHref(base, { model: ["submariner", "gmt-master"], style: [] }), `${base}?model=gmt-master,submariner`);
+  // One set of chips has one address, whatever order they were picked in.
+  assert.equal(chipHref(base, { model: ["gmt-master", "submariner"], style: [] }), chipHref(base, { model: ["submariner", "gmt-master"], style: [] }));
   assert.equal(chipHref(base, { model: ["submariner"], style: ["art-deco"] }), `${base}?model=submariner&style=art-deco`);
   assert.equal(chipHref(base, { model: [], style: [] }), base);
 });
