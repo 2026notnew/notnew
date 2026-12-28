@@ -1,3 +1,4 @@
+import { cleanTitle } from "@/lib/title-clean";
 import type { Prisma, QueueItem } from "@prisma/client";
 import { eraLabel } from "@/lib/sourcing/voices";
 import { guessCondition } from "@/lib/condition";
@@ -10,7 +11,7 @@ export function findDataFrom(
 ): Prisma.FindUncheckedCreateInput {
   return {
     url: item.url,
-    title: item.title,
+    title: cleanTitle(item.title),
     category: item.category,
     subcategories: item.subcategories,
     sourceSite: item.source,
