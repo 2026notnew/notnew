@@ -187,6 +187,12 @@ const EU_PC: Record<string, RegExp> = {
   ...Object.fromEntries(["BE", "CH", "AT", "DK", "NO"].map((c) => [c, /^\d{4}$/])),
 };
 
+// Four-digit countries have real codes that look like years (2000 Antwerpen, 1950 Sion), so there the word after it
+// decides (2026-12-29: "2024 Next" for a Belgian shop, "1970 Reference" for an Austrian one).
+const YEAR = /^(?:19|20)\d\d$/;
+const NOT_A_TOWN =
+  /^(?:Next|Previous|Reference|The|All|January|February|March|April|May|June|July|August|September|October|November|December|Januar|Februar|März|Mai|Juni|Juli|Oktober|Dezember)\b/;
+
 /** The value seen most often; ties go to the first seen. Footers repeat the shop's own address. */
 function mostCommon<T>(xs: T[], key: (x: T) => string): T | null {
   const n = new Map<string, number>();
@@ -227,7 +233,8 @@ export function placeFromShopPage(html: string, country: string | null): Place |
   if (shape) {
     // Only after a house number ("Grotestraat 1, 5142 GB Waalwijk"), so years and prices aren't read as post codes.
     const street = (m: RegExpMatchArray) => /[A-Za-zÀ-ÿ.]\s+\d{1,4}[a-zA-Z]?\s*,?\s*$/.test(text.slice(Math.max(0, m.index! - 40), m.index));
-    const a = mostCommon([...text.matchAll(EU_ADDR)].filter((m) => shape.test(m[1]) && street(m)),(m) => m[1]);
+    const year = (m: RegExpMatchArray) => YEAR.test(m[1]) && NOT_A_TOWN.test(m[2]);
+    const a = mostCommon([...text.matchAll(EU_ADDR)].filter((m) => shape.test(m[1]) && street(m) && !year(m)), (m) => m[1]);
     return a ? place({ location: a[2], postcode: a[1], country }) : null;
   }
   return null;
