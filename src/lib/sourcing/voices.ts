@@ -253,6 +253,10 @@ export function unsupportedNumbers(text: string, facts: { title: string; categor
   const corpus = `${joined.replace(/(?<=\d),(?=\d)/g, "")} ${joined.replace(/(?<=\d),(?=\d)/g, ".")}`;
   // Film and lens formats (35mm, 120 film) are the kind of thing the item is, not a claim about this one.
   const generic = /\b(?:8|9\.5|16|35|110|120|126|127|135|220)\s?mm\b|\b(?:110|120|126|127|135|220)\s(?:film|format)\b/gi;
+  // A graded slab (CGC, PSA ...) shows its grade on the label: that figure is read off the item, not invented.
+  const graded = /\b(?:CGC|CBCS|PGX|PSA|BGS|PCGS|NGC)\b/i.test(corpus);
+  const grade = /\b(?:(?:grad(?:e|ed|ing)|rated|scor(?:e|ed))(?:\s+(?:of|at|as|a))?|CGC|CBCS|PGX|PSA|BGS|PCGS|NGC)\s+(?:10|[1-9](?:\.\d)?)\b/gi;
+  if (graded) text = text.replace(grade, " ");
   const found = (text.replace(generic, " ").replace(/(?<=\d),(?=\d)/g, "").match(/\d[\d.]*\d|\d/g) ?? []).map((n) => n.replace(/\.+$/, ""));
   return [...new Set(found.filter((n) => n.length >= 2 && !corpus.includes(n)))];
 }

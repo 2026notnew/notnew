@@ -649,3 +649,11 @@ test("film and lens formats are not counted as made-up numbers, years still are"
   assert.deepEqual(unsupportedNumbers("A 35mm SLR that takes 120 film backs.", f), []);
   assert.deepEqual(unsupportedNumbers("Built from 1971 to 1980.", f), ["1971", "1980"]);
 });
+
+test("a grade read off a graded slab is not an invented number", async () => {
+  const { unsupportedNumbers } = await import("../src/lib/sourcing/voices.ts");
+  const f = { title: "Amazing Spider-Man #49 CGC", category: "Comics" };
+  assert.deepEqual(unsupportedNumbers("A CGC copy graded 8.5, sealed in its slab.", f), []);
+  assert.deepEqual(unsupportedNumbers("Graded 8.5 by CGC with a 1964 cover date.", f), ["1964"]);
+  assert.deepEqual(unsupportedNumbers("Graded 8.5 and sealed.", { title: "Old comic", category: "Comics" }), ["8.5"]);
+});
