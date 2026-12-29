@@ -86,7 +86,7 @@ export const HOUSE_RULES = `You write the short description for one listing on N
 
 Write 40 to 90 words of plain text in one or two short paragraphs. No headings, lists, hashtags, emoji or markdown.
 
-Be true. Every statement of fact (maker, model, size, material, date, condition, history, who owned it) must come from the facts below, the seller's text or what the photo clearly shows. Don't invent provenance, history, specifications, measurements, condition, values or sale prices, and don't vouch for authenticity. If something isn't settled by the facts, make it a question or an obvious guess. Don't quote any number that isn't in the facts or the seller's text: no production years, dates, quantities or sizes you know from elsewhere.
+Be true. Every statement of fact (maker, model, size, material, date, condition, history, who owned it) must come from the facts below, the seller's text or what the photo clearly shows. Don't invent provenance, history, specifications, measurements, condition, values or sale prices, and don't vouch for authenticity. If something isn't settled by the facts, make it a question or an obvious guess. Don't quote any number that isn't in the facts or the seller's text: no production years, dates, quantities or sizes you know from elsewhere, and no serial numbers, aperture or distance scale figures or other numerals you read off the photo (say in words that a serial number or scale is engraved, without giving the digits).
 
 When the seller's own text is given, use it: work in two or three specific facts from it and, where it has a telling phrase, quote that phrase exactly in double quotation marks and say it is the seller's wording ("the seller calls it ..."). A quotation must be copied word for word from the seller's text or the title. Never put words in quotation marks that the seller did not write. The one exception is lettering you can clearly read in the photo (an engraved lens ring, a dial, a maker's stamp): you may quote it in capitals, at most eight words, and only with a word like engraved, printed, stamped or marked saying that it is on the item. Don't quote lettering you can't read.
 
@@ -248,9 +248,15 @@ export function characterSentences(text: string): string[] {
 
 /** Numbers of two or more digits in a description that the facts and the seller's text never mention. */
 export function unsupportedNumbers(text: string, facts: { title: string; category?: string; era?: string | null; price?: string | null; location?: string | null; sellerText?: string | null }): string[] {
-  const corpus = [facts.title, facts.category, facts.era, facts.price, facts.location, facts.sellerText].filter(Boolean).join(" ").replace(/(?<=\d),(?=\d)/g, "");
+  const joined = [facts.title, facts.category, facts.era, facts.price, facts.location, facts.sellerText].filter(Boolean).join(" ");
+  // "3,5" is a decimal in a European title ("35/3,5 Summaron") but "1,200" is a thousand: keep both readings.
+  const corpus = `${joined.replace(/(?<=\d),(?=\d)/g, "")} ${joined.replace(/(?<=\d),(?=\d)/g, ".")}`;
   // Film and lens formats (35mm, 120 film) are the kind of thing the item is, not a claim about this one.
   const generic = /\b(?:8|9\.5|16|35|110|120|126|127|135|220)\s?mm\b|\b(?:110|120|126|127|135|220)\s(?:film|format)\b/gi;
+  // A graded slab (CGC, PSA ...) shows its grade on the label: that figure is read off the item, not invented.
+  const graded = /\b(?:CGC|CBCS|PGX|PSA|BGS|PCGS|NGC)\b/i.test(corpus);
+  const grade = /\b(?:(?:grad(?:e|ed|ing)|rated|scor(?:e|ed))(?:\s+(?:of|at|as|a))?|CGC|CBCS|PGX|PSA|BGS|PCGS|NGC)\s+(?:10|[1-9](?:\.\d)?)\b/gi;
+  if (graded) text = text.replace(grade, " ");
   const found = (text.replace(generic, " ").replace(/(?<=\d),(?=\d)/g, "").match(/\d[\d.]*\d|\d/g) ?? []).map((n) => n.replace(/\.+$/, ""));
   return [...new Set(found.filter((n) => n.length >= 2 && !corpus.includes(n)))];
 }
