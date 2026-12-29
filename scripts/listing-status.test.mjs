@@ -1194,6 +1194,14 @@ test("shop page: protocol-relative schema.org availability", () => {
   assert.deepEqual(classifyShopPage(200, url, url, micro), { state: "gone", reason: "SOLD_OUT" });
 });
 
+test("shop page: whitespace around a schema.org availability", () => {
+  const url = "https://www.vinterior.co/furniture/chairs/x";
+  const ld = (availability) =>
+    `<script type="application/ld+json">${JSON.stringify({ "@type": "Product", offers: { "@type": "Offer", availability } })}</script>`;
+  assert.deepEqual(classifyShopPage(200, url, url, ld(" http://schema.org/InStock")), { state: "live" });
+  assert.deepEqual(classifyShopPage(200, url, url, ld("\n  http://schema.org/OutOfStock ")), { state: "gone", reason: "SOLD_OUT" });
+});
+
 test("shop page: microdata availability in merchant-feed spelling", () => {
   const url = "https://relicsmusic.co.nz/products/x";
   const m = (v) => `<meta itemprop="availability" content="${v}">`;
