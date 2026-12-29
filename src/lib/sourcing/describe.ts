@@ -408,6 +408,17 @@ export async function describeQueued(opts: { limit?: number; log?: (line: string
     for (const [id, r] of await runBatch(retryText.map((j) => ({ ...j, imageUrl: null })), true, opts.log)) results.set(id, r === "retry-text" ? null : r);
   }
 
+  // The batch gets one shot per item, so a reply the truth checks throw away
+  // (a made-up year, a quote the seller never wrote) used to fail the item on
+  // every later run too. writeDescription tries twice and tells the writer
+  // what was wrong the second time; give each leftover item that chance.
+  const leftover = jobs.filter((j) => !results.get(j.id)).slice(0, RETRY_PER_RUN);
+  for (const j of leftover) {
+    const r = await writeDescription(j.facts, j.voice, j.imageUrl);
+    if (r.written) results.set(j.id, r.text);
+  }
+  if (leftover.length) opts.log?.(`  description retry: ${leftover.filter((j) => results.get(j.id)).length} of ${leftover.length} recovered`);
+
   for (const j of jobs) {
     const text = results.get(j.id) ?? null;
     if (!text) {
@@ -425,6 +436,7 @@ export async function describeQueued(opts: { limit?: number; log?: (line: string
 type BatchJob = { id: string; facts: FindFacts; voice: Voice; imageUrl: string | null };
 
 const SELLER_FETCH_PER_RUN = 60;
+const RETRY_PER_RUN = 120;
 const BATCH_POLL_MS = 30_000;
 const BATCH_MAX_WAIT_MS = (Number(process.env.DESCRIBE_BATCH_WAIT_MIN) || 90) * 60_000;
 
