@@ -179,7 +179,7 @@ function checkReply(res: Reply, facts: FindFacts, max: number): { text: string }
   const odd = unsupportedNumbers(quotesIn(out).filter((q) => isPhotoLettering(out, q)).reduce((t, q) => t.replace(q, " "), out), facts);
   if (odd.length) {
     console.error(`Description used numbers the listing never gave (${odd.join(", ")}): ${out.slice(0, 60)}`);
-    return { why: `it used numbers or dates that are not in the listing (${odd.join(", ")}); leave out production years and any figure the listing or seller's text does not state` };
+    return { why: `it used numbers or dates that are not in the listing (${odd.join(", ")}); leave out production years and any figure the listing or seller's text does not state, including serial numbers and aperture or distance scale figures read off the photo (say in words that they are engraved)` };
   }
   const fake = invalidQuotes(out, facts);
   if (fake.length) {
