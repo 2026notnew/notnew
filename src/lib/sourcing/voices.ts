@@ -196,11 +196,16 @@ export function cleanDescription(raw: string, max = 900): string {
     .slice(0, max);
 }
 
-/** Used when no model is set up, or the call fails. Never under 20 chars. */
+/**
+ * Used when no model is set up, or the call fails. Never under 20 chars. Keeps
+ * the "Spotted on ... See the original listing ..." frame that isPlainDescription
+ * looks for, and adds only what the listing itself states (category, price).
+ */
 export function plainDescription(facts: FindFacts): string {
   const where = facts.location ? ` in ${facts.location}` : "";
+  const what = facts.category ? `, listed under ${facts.category}${facts.price ? ` at ${facts.price}` : ""}` : facts.price ? `, listed at ${facts.price}` : "";
   const era = facts.era ? ` It looks to date from the ${facts.era}.` : "";
-  return `Spotted on ${facts.source}${where}.${era} See the original listing for every photo and detail.`;
+  return `Spotted on ${facts.source}${where}${what}.${era} See the original listing for every photo and detail.`;
 }
 
 /** True for the plainDescription fallback, the finds still waiting for a written description. */

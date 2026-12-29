@@ -301,7 +301,7 @@ test("model replies are tidied, and the plain fallback reads well", () => {
   assert.equal(cleanDescription("Line one.\n\n\n\nLine two."), "Line one.\n\nLine two.");
   assert.equal(
     plainDescription(facts),
-    "Spotted on eBay in Tulsa, OK. It looks to date from the 1950s. See the original listing for every photo and detail.",
+    "Spotted on eBay in Tulsa, OK, listed under Petroliana at $1,200. It looks to date from the 1950s. See the original listing for every photo and detail.",
   );
   assert.ok(plainDescription({ ...facts, era: null, location: null }).length >= 20);
   assert.equal(eraLabel(1967), "1960s");
