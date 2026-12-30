@@ -8,6 +8,7 @@ import {
   classifyEbayItem,
   classifyEtsyListing,
   classifyShopifyProduct,
+  isAuctionLot,
   classifyShopPage,
   redirectedAway,
   craigslistImageKey,
@@ -336,6 +337,13 @@ test("shopify product json", () => {
   assert.deepEqual(classifyShopifyProduct(200, { available: false }), { state: "gone", reason: "SOLD_OUT" });
   assert.deepEqual(classifyShopifyProduct(404, null), { state: "gone", reason: "NOT_FOUND" });
   assert.equal(classifyShopifyProduct(429, null).blocked, true);
+  // an ended auction lot stays "available" at its starting bid (RockPosters, 2026-12-30)
+  const lot = { handle: "auction-x-poster", tags: ["Type: Posters", "wk_end_auction"], available: true };
+  assert.deepEqual(classifyShopifyProduct(200, lot), { state: "gone", reason: "ENDED" });
+  assert.deepEqual(shopifySecondOpinion(classifyShopifyProduct(200, lot)), { state: "gone", reason: "ENDED" });
+  assert.equal(isAuctionLot({ handle: "bg-1-poster", tags: "a, b" }), false);
+  assert.equal(isAuctionLot({ handle: "bg-1-poster", tags: "a, WK_end_auction" }), true);
+  assert.deepEqual(productToItem({ handle: "auction-y", title: "AUCTION - Y", images: [{ src: "https://x/y.jpg" }], variants: [{ price: "500", available: true }] }, { name: "S", host: "s.com", currency: "USD" }, { USD: 1 }), { skip: "auction" });
   assert.equal(goneText("RESERVED"), "is on hold for another buyer");
 });
 

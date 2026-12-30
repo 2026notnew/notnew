@@ -552,13 +552,28 @@ export function classifyShopPage(
   return { state: "unknown", why: av ? `availability "${av}"` : "no availability on the page" };
 }
 
+/**
+ * An auction lot rather than a fixed-price item. RockPosters (2026-12-30) leaves
+ * ended lots "available" at the starting bid, so a feed or a check can't tell they
+ * are over: the lot is tagged wk_end_auction and its handle starts "auction-".
+ * We don't list auctions (nothing here stores an end time), so any such lot counts as over.
+ */
+export function isAuctionLot(p: { handle?: string; tags?: string[] | string }): boolean {
+  const tags = Array.isArray(p.tags) ? p.tags : (p.tags ?? "").split(",");
+  return tags.some((t) => t.trim().toLowerCase() === "wk_end_auction") || /^auction-/i.test(p.handle ?? "");
+}
+
 /** Judge a Shopify /products/<handle>.js response ({ available: boolean }). */
 export function classifyShopifyProduct(status: number, body: unknown): Verdict {
   if (status === 404) return { state: "gone", reason: "NOT_FOUND" };
   if (status !== 200) {
     return { state: "unknown", why: `HTTP ${status}`, blocked: status === 429 || status === 403 };
   }
-  const av = (body as { available?: unknown } | null)?.available;
+  const b = body as { available?: unknown; handle?: unknown; tags?: unknown } | null;
+  if (isAuctionLot({ handle: typeof b?.handle === "string" ? b.handle : undefined, tags: b?.tags as string[] | string | undefined })) {
+    return { state: "gone", reason: "ENDED" };
+  }
+  const av = b?.available;
   if (av === true) return { state: "live" };
   if (av === false) return { state: "gone", reason: "SOLD_OUT" };
   return { state: "unknown", why: "no availability in product JSON" };
@@ -584,6 +599,7 @@ export function classifyShopifySecondOpinion(status: number, body: unknown): Ver
 /** The same rule over an already-judged product JSON answer. */
 export function shopifySecondOpinion(v: Verdict): Verdict | null {
   if (v.state === "live") return v;
+  if (v.state === "gone" && v.reason === "ENDED") return v; // an auction lot: the product JSON names it
   if (v.state === "gone" && v.reason === "SOLD_OUT") return { state: "unknown", why: SHOPIFY_UNAVAILABLE };
   return null;
 }

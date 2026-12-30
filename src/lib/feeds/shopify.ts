@@ -1,6 +1,7 @@
 /**
  * Shopify /products.json -> inbox items for scripts/import-finds.ts. Pure.
  */
+import { isAuctionLot } from "../ingest/listing-status";
 
 export type ShopifyProduct = {
   handle?: string;
@@ -9,6 +10,7 @@ export type ShopifyProduct = {
   vendor?: string;
   published_at?: string | null;
   created_at?: string;
+  tags?: string[] | string;
   variants?: { price?: string; available?: boolean }[];
   images?: { src?: string }[];
 };
@@ -46,9 +48,10 @@ export function productToItem(
   p: ShopifyProduct,
   shop: FeedShop,
   usdPer: Record<string, number>,
-): { item: InboxItem } | { skip: "unavailable" | "no image" | "too cheap" | "incomplete" | "excluded" } {
+): { item: InboxItem } | { skip: "unavailable" | "no image" | "too cheap" | "incomplete" | "excluded" | "auction" } {
   if (!p.handle || !p.title) return { skip: "incomplete" };
   if (shop.skipTitle && new RegExp(shop.skipTitle, "i").test(p.title)) return { skip: "excluded" };
+  if (isAuctionLot(p)) return { skip: "auction" };
   const variants = p.variants ?? [];
   const live = variants.filter((v) => v.available !== false);
   if (!live.length) return { skip: "unavailable" };
