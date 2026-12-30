@@ -678,3 +678,9 @@ test("quoted ad copy and a title's own 'my' are not a story", async () => {
   assert.equal(looksLikeStory(b), false);
   assert.equal(looksLikeStory(withoutQuotesAndTitle("My uncle kept one in the garage.", "Old thermometer")), true);
 });
+
+test("repairing a reply never splits a decimal", async () => {
+  const { repairSentences } = await import("../src/lib/sourcing/describe.ts");
+  const text = "The comic sits in a CGC slab graded 9.8 with white pages. It was printed in 1947 for newsstands. The cover shows a leopard and a panther.";
+  assert.equal(repairSentences(text, (x) => /1947/.test(x)), "The comic sits in a CGC slab graded 9.8 with white pages. The cover shows a leopard and a panther.");
+});

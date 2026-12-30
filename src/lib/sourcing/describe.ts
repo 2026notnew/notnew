@@ -172,7 +172,8 @@ export function withoutQuotesAndTitle(text: string, title: string): string {
 }
 
 export function repairSentences(text: string, bad: (sentence: string) => boolean): string | null {
-  const all = sentences(text);
+  // Split only where a full stop is followed by a space and a new sentence: sentences() also splits "9.8" and "$1,200.50".
+  const all = text.split(/(?<=[.!?]["')\]]?)\s+(?=["'(\[]?[A-Z0-9])/).map((x) => x.trim()).filter(Boolean);
   const kept = all.filter((x) => !bad(x));
   if (!kept.length || kept.length === all.length) return null;
   const out = kept.join(" ");
