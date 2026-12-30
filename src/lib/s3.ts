@@ -24,7 +24,9 @@ const EXT: Record<string, string> = {
  * Returns a presigned PUT URL for a browser upload plus the public CloudFront
  * URL the object will be reachable at once uploaded.
  */
-export async function createUploadUrl(contentType: string): Promise<{
+export const MAX_UPLOAD_BYTES = 10_000_000;
+
+export async function createUploadUrl(contentType: string, size?: number): Promise<{
   uploadUrl: string;
   publicUrl: string;
   key: string;
@@ -32,11 +34,21 @@ export async function createUploadUrl(contentType: string): Promise<{
   if (!ALLOWED.has(contentType)) {
     throw new Error("Unsupported image type.");
   }
+  // With a size, the URL only accepts exactly that many bytes (the length is signed), so a
+  // browser cannot be talked into uploading more than the cap.
+  if (size !== undefined && (!Number.isInteger(size) || size <= 0 || size > MAX_UPLOAD_BYTES)) {
+    throw new Error("That photo is too large (10 MB at most).");
+  }
   const key = `finds/${randomUUID()}.${EXT[contentType]}`;
 
   const uploadUrl = await getSignedUrl(
     s3,
-    new PutObjectCommand({ Bucket: BUCKET, Key: key, ContentType: contentType }),
+    new PutObjectCommand({
+      Bucket: BUCKET,
+      Key: key,
+      ContentType: contentType,
+      ...(size !== undefined ? { ContentLength: size } : {}),
+    }),
     { expiresIn: 120 },
   );
 

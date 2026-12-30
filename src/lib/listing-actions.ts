@@ -1,0 +1,113 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { getCurrentUser } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { isAllowedImageUrl } from "@/lib/s3";
+import { memberListingsEnabled } from "@/lib/member-listings";
+import { validateListing, usernameLooksLikeEmail, MAX_LISTING_PHOTOS } from "@/lib/listing-form";
+import { getRates } from "@/lib/fx";
+import { convert, normalizeCurrency } from "@/lib/money";
+import { inferCountry } from "@/lib/country";
+import { subcategoriesFor } from "@/lib/children-db";
+import { moderate } from "@/lib/sourcing/moderate";
+import { checkSpam, holdReason, rateLimited, repeatOfOwn, sameTextHit, SPAM_WINDOWS } from "@/lib/spam";
+import { logModeration } from "@/lib/moderation-log";
+
+export type ListingState = { error?: string } | null;
+
+/** A member lists their own item. Saved as Pending; the usual queue and rules decide. */
+export async function submitListing(_prev: ListingState, formData: FormData): Promise<ListingState> {
+  const user = await getCurrentUser();
+  if (!user) return { error: "You must be signed in to list an item." };
+  const staff = user.role === "ADMIN" || user.role === "MODERATOR";
+  if (!memberListingsEnabled() && !staff) return { error: "Listing your own items isn't open yet." };
+  if (user.status !== "ACTIVE") return { error: "Your account can't do that right now. If you think this is a mistake, contact support." };
+  if (usernameLooksLikeEmail(user.username, user.email))
+    return { error: "Your public name is still the start of your email address. Pick a username in your account settings first, then come back." };
+
+  const category = String(formData.get("category") ?? "");
+  const images = formData.getAll("images").map(String).filter((u) => isAllowedImageUrl(u)).slice(0, MAX_LISTING_PHOTOS + 1);
+  const checked = validateListing({
+    title: String(formData.get("title") ?? ""),
+    description: String(formData.get("description") ?? ""),
+    category,
+    priceRaw: String(formData.get("price") ?? ""),
+    condition: String(formData.get("condition") ?? ""),
+    location: String(formData.get("location") ?? ""),
+    delivery: String(formData.get("delivery") ?? ""),
+    bestOffer: formData.get("bestOffer") === "on",
+    owns: formData.get("owns") === "on",
+    images,
+  });
+  if ("error" in checked) return checked;
+  const v = checked.value;
+  if (!(await prisma.category.findUnique({ where: { key: v.category }, select: { key: true } })))
+    return { error: "Pick a category." };
+
+  const rates = await getRates();
+  const currency = normalizeCurrency(formData.get("priceCurrency") || "USD", rates);
+  if (!currency) return { error: "Use a 3-letter currency code like USD, EUR or GBP." };
+  const usd = convert(v.priceAmount, currency, "USD", rates);
+  const price = usd === null ? null : Math.round(usd * 100) / 100;
+
+  // The importer's block and review rules apply here too (guns, Nazi-era, and so on).
+  const verdict = moderate({ title: v.title, category: v.category, sellerText: v.description });
+  if (verdict?.action === "block")
+    return { error: `That kind of item can't be listed here (${verdict.name}). If you think this is a mistake, contact support.` };
+
+  const now = Date.now();
+  const [hour, day, own, same] = await Promise.all([
+    prisma.find.count({ where: { submittedBy: user.id, createdAt: { gte: new Date(now - 3_600_000) } } }),
+    prisma.find.count({ where: { submittedBy: user.id, createdAt: { gte: new Date(now - 86_400_000) } } }),
+    prisma.find.findMany({ where: { submittedBy: user.id, createdAt: { gte: new Date(now - SPAM_WINDOWS.ownDays * 86_400_000) } }, select: { title: true }, take: 500 }),
+    prisma.find.findFirst({ where: { description: v.description, submittedBy: { not: user.id }, createdAt: { gte: new Date(now - SPAM_WINDOWS.sameTextDays * 86_400_000) } }, select: { id: true } }),
+  ]);
+  if (!staff) {
+    const limited = rateLimited(hour, day);
+    if (limited) return { error: limited };
+  }
+  const spam = [...checkSpam({ title: v.title, description: v.description, url: null })];
+  const again = repeatOfOwn(v.title, own.map((f) => f.title));
+  if (again) spam.push(again);
+  if (same) spam.push(sameTextHit());
+  const hold = [holdReason(spam), verdict ? verdict.reason : null].filter(Boolean).join("; ").slice(0, 280) || null;
+
+  const created = await prisma.find.create({
+    data: {
+      kind: "LISTING",
+      sourceSite: "MEMBER",
+      url: null,
+      title: v.title,
+      description: v.description,
+      holdReason: hold,
+      category: v.category,
+      subcategories: await subcategoriesFor(v.category, { title: v.title, url: null }),
+      price,
+      priceAmount: v.priceAmount,
+      priceCurrency: currency,
+      condition: v.condition,
+      location: v.location,
+      country: inferCountry({ place: v.location }),
+      delivery: v.delivery,
+      bestOffer: v.bestOffer,
+      images: v.images,
+      sourceImages: [],
+      status: "PENDING",
+      origin: "HUMAN",
+      submittedBy: user.id,
+    },
+    select: { id: true },
+  });
+  const flagged = [...spam.map((h) => ({ ruleId: h.ruleId, reason: h.reason })), ...(verdict ? [{ ruleId: verdict.ruleId, reason: verdict.reason }] : [])];
+  if (flagged.length)
+    await logModeration(
+      prisma,
+      { id: user.id, username: user.username ?? "user" },
+      flagged.map((h) => ({ action: "spam_hold" as const, kind: "find" as const, itemId: created.id, url: "", title: v.title, ruleId: h.ruleId, reason: h.reason })),
+    );
+
+  revalidatePath("/");
+  redirect("/submit?type=listing&submitted=1");
+}
