@@ -7,7 +7,8 @@
  * URL goes back to AVAILABLE with a revision, so the next Too Late pass checks it
  * at its real address: the 404 was about the bad URL, not the listing. Finds
  * someone else changed since (availability not SOLD, or another reason) are left.
- * A queue item whose repaired key is already taken is left and listed.
+ * A queue item whose repaired key is already taken is left and listed. A find whose
+ * repaired URL another find already has is repaired but stays gone, and is listed.
  *
  * Dry run unless --apply.
  * Usage: node ../deploy/with-env.mjs . ../tools/node_modules/.bin/tsx scripts/fix-doubled-urls.ts [--apply]
@@ -43,23 +44,48 @@ async function main() {
   for (const q of queue.slice(0, 3)) console.log(`  e.g. ${q.url}\n    -> ${q.fixed}`);
 
   const taken: string[] = [];
+  // Two doubled spellings of one listing repair to the same key; the unique index would stop --apply halfway.
+  const claimed = new Map<string, string>();
   for (const q of queue) {
     const key = externalIdFor(new URL(q.fixed));
     const other = await prisma.queueItem.findUnique({ where: { source_externalId: { source: q.source, externalId: key } }, select: { id: true } });
-    if (other && other.id !== q.id) {
-      taken.push(`${q.id} (repaired key already on ${other.id})`);
+    const earlier = claimed.get(`${q.source} ${key}`);
+    if ((other && other.id !== q.id) || earlier) {
+      taken.push(`${q.id} (repaired key already on ${other && other.id !== q.id ? other.id : earlier})`);
       continue;
     }
+    claimed.set(`${q.source} ${key}`, q.id);
     if (apply) await prisma.queueItem.update({ where: { id: q.id }, data: { url: q.fixed, externalId: key } });
   }
   if (taken.length) console.log(`Queue items left as they are, key taken: ${taken.length}\n  ${taken.join("\n  ")}`);
+
+  // Find has no unique key, so a clean import of the same listing (or a second doubled
+  // spelling) would sit beside the repaired one. Restoring both would put it up twice.
+  const seen = new Map<string, string>();
+  const dupeOf = new Map<string, string>();
+  for (const { f, fixed } of finds) {
+    const key = externalIdFor(new URL(fixed));
+    const other =
+      seen.get(key) ??
+      (await prisma.find.findFirst({
+        where: { id: { not: f.id }, OR: [{ url: fixed }, { externalId: key }] },
+        select: { id: true },
+      }))?.id;
+    if (other) dupeOf.set(f.id, other);
+    else seen.set(key, f.id);
+  }
+  const keptGone = wronglyGone.filter(({ f }) => dupeOf.has(f.id));
+  if (dupeOf.size) {
+    console.log(`Finds whose repaired URL another find already has: ${dupeOf.size} (repaired, but left as they are if gone: ${keptGone.length})`);
+    for (const [id, other] of dupeOf) console.log(`  ${id} = ${other}`);
+  }
 
   if (!apply) {
     console.log("Dry run. Run with --apply to save.");
     return;
   }
   for (const { f, fixed } of finds) {
-    const gone = f.availability === "SOLD" && f.sourceGoneReason === "NOT_FOUND";
+    const gone = f.availability === "SOLD" && f.sourceGoneReason === "NOT_FOUND" && !dupeOf.has(f.id);
     await prisma.$transaction([
       prisma.findRevision.create({ data: { findId: f.id, snapshot: snapshotOf(f), editorName: EDITOR } }),
       prisma.find.update({
@@ -73,7 +99,7 @@ async function main() {
       }),
     ]);
   }
-  console.log(`Saved ${queue.length - taken.length} queue items and ${finds.length} finds (${wronglyGone.length} back to AVAILABLE).`);
+  console.log(`Saved ${queue.length - taken.length} queue items and ${finds.length} finds (${wronglyGone.length - keptGone.length} back to AVAILABLE).`);
 }
 
 main()

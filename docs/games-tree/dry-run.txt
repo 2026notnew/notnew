@@ -1,0 +1,91 @@
+Games tree. DRY RUN batch games-tree-2026-12-30
+
+New categories under Toys & Games: Games (games), Card Games (card-games), Role-Playing & Wargames (role-playing-wargames), Puzzles (puzzles)
+Re-parented under Games (slugs unchanged): Board Games, Video Games & Consoles, Trading Card Games
+
+Board Games holds 46 finds + 36 queue items; 68 items leave it.
+  finds : GAMES_TOYS_GAMES_RPG_WARGAMES 13, RARE_BOOKS 19, GAMES_TOYS_GAMES_PUZZLES 1, GAMES_TOYS_GAMES_CARD 2
+  queue : RARE_BOOKS 19, GAMES_TOYS_GAMES_RPG_WARGAMES 13, GAMES_TOYS_GAMES_CARD 1
+  staying in Board Games: 11 finds, 3 queue
+
+find  GAMES_TOYS_GAMES_CARD          1949 Big League Baseball Card Game, State College Game Laboratory
+queue GAMES_TOYS_GAMES_CARD          1949 Big League Baseball Card Game, State College Game Laboratory
+find  GAMES_TOYS_GAMES_CARD          McLoughlin Brothers Game of Nations card game, 1890
+find  GAMES_TOYS_GAMES_PUZZLES       Walt Disney wooden jigsaw puzzle
+find  GAMES_TOYS_GAMES_RPG_WARGAMES  Dungeons & Dragons 1e Accessory: Players Reference Screen and Dungeon Master's Screen
+queue GAMES_TOYS_GAMES_RPG_WARGAMES  Dungeons & Dragons 1e Accessory: Players Reference Screen and Dungeon Master's Screen
+find  GAMES_TOYS_GAMES_RPG_WARGAMES  Dungeons & Dragons Magazine: Dungeon #3 TSR
+queue GAMES_TOYS_GAMES_RPG_WARGAMES  Dungeons & Dragons Magazine: Dungeon #3 TSR
+find  GAMES_TOYS_GAMES_RPG_WARGAMES  Dungeons & Dragons Paperback: Bledsaw & Owen - City State of the Invincible Overlord
+queue GAMES_TOYS_GAMES_RPG_WARGAMES  Dungeons & Dragons Paperback: Bledsaw & Owen - City State of the Invincible Overlord
+find  GAMES_TOYS_GAMES_RPG_WARGAMES  Paperback RPG Book: Call of Cthulhu 1920's: HP Lovecraft's Arkham - Unveiling the Legend-Haunted Cit
+queue GAMES_TOYS_GAMES_RPG_WARGAMES  Paperback RPG Book: Call of Cthulhu 1920's: HP Lovecraft's Arkham - Unveiling the Legend-Haunted Cit
+find  GAMES_TOYS_GAMES_RPG_WARGAMES  Paperback RPG Book: Call of Cthulhu 1920's: HP Lovecraft's Kingsport - The City in the Mists
+queue GAMES_TOYS_GAMES_RPG_WARGAMES  Paperback RPG Book: Call of Cthulhu 1920's: HP Lovecraft's Kingsport - The City in the Mists
+find  GAMES_TOYS_GAMES_RPG_WARGAMES  RPG Paperback: Call of Cthulhu: Shadows of Yog-Sothoth
+queue GAMES_TOYS_GAMES_RPG_WARGAMES  RPG Paperback: Call of Cthulhu: Shadows of Yog-Sothoth
+find  GAMES_TOYS_GAMES_RPG_WARGAMES  Vintage Advanced Dungeons & Dragons: Introduction to Dungeons & Dragons Box Set NO MINIS
+queue GAMES_TOYS_GAMES_RPG_WARGAMES  Vintage Advanced Dungeons & Dragons: Introduction to Dungeons & Dragons Box Set NO MINIS
+find  GAMES_TOYS_GAMES_RPG_WARGAMES  Vintage Dungeons & Dragons Box Set: Basic Set 1001 1979 With Uncut Chits
+queue GAMES_TOYS_GAMES_RPG_WARGAMES  Vintage Dungeons & Dragons Box Set: Basic Set 1001 1979 With Uncut Chits
+find  GAMES_TOYS_GAMES_RPG_WARGAMES  Vintage Dungeons & Dragons Game Book: Desert of Desolation 2e COMPLETE - FIRST PRINTING
+queue GAMES_TOYS_GAMES_RPG_WARGAMES  Vintage Dungeons & Dragons Game Book: Desert of Desolation 2e COMPLETE - FIRST PRINTING
+find  GAMES_TOYS_GAMES_RPG_WARGAMES  Vintage Dungeons and Dragons Paperback: Gary Gygax - Role-Playing Mastery FIRST PRINTING
+queue GAMES_TOYS_GAMES_RPG_WARGAMES  Vintage Dungeons and Dragons Paperback: Gary Gygax - Role-Playing Mastery FIRST PRINTING
+find  GAMES_TOYS_GAMES_RPG_WARGAMES  Vintage RPG Book: Rolemaster - Fire and Ice, The Elemental Campaign
+queue GAMES_TOYS_GAMES_RPG_WARGAMES  Vintage RPG Book: Rolemaster - Fire and Ice, The Elemental Campaign
+find  GAMES_TOYS_GAMES_RPG_WARGAMES  Vintage RPG Game Book: Larry Elmore - Sovereign Stone Campaign Sourcebook SIGNED
+queue GAMES_TOYS_GAMES_RPG_WARGAMES  Vintage RPG Game Book: Larry Elmore - Sovereign Stone Campaign Sourcebook SIGNED
+find  GAMES_TOYS_GAMES_RPG_WARGAMES  Vintage RPG Paperback: Call of Cthulhu: The Fungi from Yuggoth FIRST PRINTING
+queue GAMES_TOYS_GAMES_RPG_WARGAMES  Vintage RPG Paperback: Call of Cthulhu: The Fungi from Yuggoth FIRST PRINTING
+find  RARE_BOOKS                     Antique Art Hardback: Jules Lebarte - Recherches sur la Peinture en Email dans L'antiquite et au Moy
+queue RARE_BOOKS                     Antique Art Hardback: Jules Lebarte - Recherches sur la Peinture en Email dans L'antiquite et au Moy
+find  RARE_BOOKS                     Antique Cocktail Hardback: Jerry Thomas - The Bon Vivant's Companion or How to Mix Drinks 1928
+queue RARE_BOOKS                     Antique Cocktail Hardback: Jerry Thomas - The Bon Vivant's Companion or How to Mix Drinks 1928
+find  RARE_BOOKS                     Antique Fiction Hardback: H A Guerber - Myths and Legends of the Middle Ages 1913
+queue RARE_BOOKS                     Antique Fiction Hardback: H A Guerber - Myths and Legends of the Middle Ages 1913
+find  RARE_BOOKS                     Antique Fiction Hardback: Hans Christian Andersen - In Spain 1864
+queue RARE_BOOKS                     Antique Fiction Hardback: Hans Christian Andersen - In Spain 1864
+find  RARE_BOOKS                     Antique Non-Fiction Hardback: Morals and Dogma of the Ancient and Accepted Scottish Rite of Freemaso
+queue RARE_BOOKS                     Antique Non-Fiction Hardback: Morals and Dogma of the Ancient and Accepted Scottish Rite of Freemaso
+find  RARE_BOOKS                     Antique Non-Fiction Hardback: S Newhouse - The Trapper's Guide SEVENTH EDITION 1881
+queue RARE_BOOKS                     Antique Non-Fiction Hardback: S Newhouse - The Trapper's Guide SEVENTH EDITION 1881
+find  RARE_BOOKS                     Art Hardback: Gordon Matta-Clark: NYC Graffiti Archive 1972/73 LIMITED FIRST EDITION
+queue RARE_BOOKS                     Art Hardback: Gordon Matta-Clark: NYC Graffiti Archive 1972/73 LIMITED FIRST EDITION
+find  RARE_BOOKS                     Fiction Hardback: George Wharton Edwards - The Forest of Arden with some of its legends FIRST EDITIO
+queue RARE_BOOKS                     Fiction Hardback: George Wharton Edwards - The Forest of Arden with some of its legends FIRST EDITIO
+find  RARE_BOOKS                     Sci-Fi Paperback: Philip K Dick - The King of the Elves: Collected Stories 1947-1952 Subterranean Pr
+queue RARE_BOOKS                     Sci-Fi Paperback: Philip K Dick - The King of the Elves: Collected Stories 1947-1952 Subterranean Pr
+find  RARE_BOOKS                     Vintage Art Folio: New York, New York - P.S.1. Gallery 1986
+queue RARE_BOOKS                     Vintage Art Folio: New York, New York - P.S.1. Gallery 1986
+find  RARE_BOOKS                     Vintage Children's Paperback: Dunigan's History of Robinson Crusoe 1890s
+queue RARE_BOOKS                     Vintage Children's Paperback: Dunigan's History of Robinson Crusoe 1890s
+find  RARE_BOOKS                     Vintage Fantasy Paperback: Gary Gygax - Gord the Rogue: Sea of Death FIRST PRINTING
+queue RARE_BOOKS                     Vintage Fantasy Paperback: Gary Gygax - Gord the Rogue: Sea of Death FIRST PRINTING
+find  RARE_BOOKS                     Vintage Fantasy Paperbacks: Stephen King - The Dark Tower, Parts 1 & 2 Fantasy & Science Fiction Mag
+queue RARE_BOOKS                     Vintage Fantasy Paperbacks: Stephen King - The Dark Tower, Parts 1 & 2 Fantasy & Science Fiction Mag
+find  RARE_BOOKS                     Vintage Fiction Hardback: Caroline Miller - Lamb in his Bosom 1933
+queue RARE_BOOKS                     Vintage Fiction Hardback: Caroline Miller - Lamb in his Bosom 1933
+find  RARE_BOOKS                     Vintage Fiction Hardbacks: Lawrence Durrell - The Alexandria Quartet 1962
+queue RARE_BOOKS                     Vintage Fiction Hardbacks: Lawrence Durrell - The Alexandria Quartet 1962
+find  RARE_BOOKS                     Vintage Non-Fiction Hardback: E V Gordon - An Introduction to Old Norse REVISED EDITION 1957
+queue RARE_BOOKS                     Vintage Non-Fiction Hardback: E V Gordon - An Introduction to Old Norse REVISED EDITION 1957
+find  RARE_BOOKS                     Vintage Non-Fiction Hardback: Paramhansa Yogananda - Autobiography of a Yogi THIRD EDITION 1951
+queue RARE_BOOKS                     Vintage Non-Fiction Hardback: Paramhansa Yogananda - Autobiography of a Yogi THIRD EDITION 1951
+find  RARE_BOOKS                     Vintage Non-Fiction Hardback: Robert Rhodes James - Winston S Churchill: His complete Speeches 1897 
+queue RARE_BOOKS                     Vintage Non-Fiction Hardback: Robert Rhodes James - Winston S Churchill: His complete Speeches 1897 
+find  RARE_BOOKS                     Vintage Non-Fiction Hardback: The Complete Short Stories of Saki (H H Munro) 1939
+queue RARE_BOOKS                     Vintage Non-Fiction Hardback: The Complete Short Stories of Saki (H H Munro) 1939
+
+Staying in Board Games (finds):
+  Carl Auböck chess set #5606 with board and box
+  Harrisonburg VA Pencil Drawn Parcheesi Board
+  Chad Valley tin Chinese checkers
+  Kesoil traffic board game, 1970s advertising game
+  Ebony and boxwood backgammon chequers in box, c.1900
+  Carved Ramayana chess set, Indonesia 1960s-70s
+  Malachite chess set
+  Large handmade chess set
+  Antique 1891 NEWPORT YACHT RACE Children's Board Game, Sailing Toy Box
+  Napoleonic prisoner-of-war carved bone chess set
+  Hand-Painted Double-Sided Checkers and Parcheesi Gameboard, c. 1880

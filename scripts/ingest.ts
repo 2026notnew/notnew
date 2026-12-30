@@ -25,15 +25,18 @@ async function main() {
   const over = await markEndedAuctions();
   if (over) console.log(`Auctions ended: ${over} marked Too Late`);
   const c = await sweepListings();
-  console.log(`Listing check: ${c.checked} checked`);
+  console.log(`Listing check: ${c.checked} checked of ${c.due} due`);
   for (const [source, t] of Object.entries(c.bySource)) {
     console.log(
       `  ${source}: ${t.live} live, ${t.gone} gone, ${t.relisted} relisted, ${t.unknown} no answer`,
     );
   }
+  for (const [source, n] of Object.entries(c.noKeys)) console.log(`  ${source}: ${n} more due but not checked, API keys not set`);
   console.log(`  answered only as Chrome after a refusal: ${c.viaBrowser}`);
   const refusing = Object.entries(c.byHost).filter(([, h]) => h.refused > 0).sort((a, b) => b[1].refused - a[1].refused);
-  if (refusing.length) console.log(`  still refusing: ${refusing.map(([host, h]) => `${host} ${h.refused}/${h.refused + h.answered}`).join(", ")}`);
+  // 429 is a rate limit (slow down, or another job was asking at the same time); 403 is a refusal.
+  const said = (r: Record<string, number>) => Object.entries(r).map(([why, n]) => `${why} x${n}`).join("; ");
+  if (refusing.length) console.log(`  still refusing: ${refusing.map(([host, h]) => `${host} ${h.refused}/${h.refused + h.answered} (${said(h.refusals)})`).join(", ")}`);
   const unclear = Object.entries(c.byHost).filter(([, h]) => h.unclear > 0).sort((a, b) => b[1].unclear - a[1].unclear);
   // A shop answering with an error status (e.g. Shopify's 402 for a closed store)
   // needs a different look than a page that loaded without stating availability.
@@ -46,7 +49,9 @@ async function main() {
   // site change than a sell-out (2026-12-21: 98 doubled thevintagetoolshoppe.com URLs).
   const manyGone = Object.entries(c.byHost).filter(([, h]) => h.gone >= MANY_GONE).sort((a, b) => b[1].gone - a[1].gone);
   if (manyGone.length) console.log(`  many gone at one shop, open two before trusting: ${manyGone.map(([host, h]) => `${host} ${h.gone}/${h.answered}`).join(", ")}`);
-  for (const s of c.stopped) console.log(`  ${s}: stopped after repeated blocks`);
+  for (const s of c.stopped) console.log(`  ${s}: stopped after repeated blocks, ${c.leftUnchecked[s] ?? 0} left unchecked`);
+  const left = Object.values(c.leftUnchecked).reduce((a, b) => a + b, 0);
+  if (left) console.log(`  left unchecked at stopped shops: ${left}`);
   for (const n of c.notes) console.log(`  ${n}`);
   if (checkOnly) return;
 

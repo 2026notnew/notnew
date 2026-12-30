@@ -29,6 +29,7 @@ import {
 import { shopRulesFor, shopifyProductJs } from "./shop-checks";
 import { REFUSED, browserGet } from "./browser-fetch";
 import { unwrapDoubledUrl } from "./find-url";
+import { runSweep, type CheckResult, type SweepResult } from "./sweep";
 
 /**
  * Listing checks: ask the source whether a find's listing is still up, and if
@@ -79,16 +80,6 @@ const SHOP_GAP_MS = 1500;
 
 // Facebook needs a login to see a listing, so it can't be checked.
 const UNCHECKED_SOURCES: SourceSite[] = ["FACEBOOK"];
-
-export type CheckOutcome = "live" | "gone" | "relisted" | "unknown" | "skipped";
-
-export type CheckResult = {
-  outcome: CheckOutcome;
-  blocked?: boolean;
-  note?: string;
-  /** The shop refused Node's fetch and answered the Chrome-like one. */
-  viaBrowser?: boolean;
-};
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -430,34 +421,13 @@ export async function checkFindOnView(id: string): Promise<void> {
   }
 }
 
-export type SweepResult = {
-  checked: number;
-  bySource: Partial<Record<SourceSite, Record<CheckOutcome, number>>>;
-  /** Sources (or, for OTHER, shop hosts) we stopped asking because they kept blocking us. */
-  stopped: string[];
-  /** Answered only after the Chrome-like retry. */
-  viaBrowser: number;
-  /** Per shop host: checks that got an answer, and refusals even as Chrome. */
-  byHost: Record<string, { answered: number; refused: number; unclear: number; gone: number; why?: string }>;
-  notes: string[];
-};
-
-const hostOf = (url: string) => {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return "?";
-  }
-};
-
 /**
- * Check every live, checkable find not checked in the last
- * SWEEP_RECHECK_HOURS, oldest check first. Finds never checked go first, so
- * the first run after deploying covers everything already in the database.
+ * Check live, checkable finds not checked in the last SWEEP_RECHECK_HOURS,
+ * oldest check first (never checked before those), up to SWEEP_MAX checks.
  */
 export async function sweepListings(): Promise<SweepResult> {
   const cutoff = new Date(Date.now() - SWEEP_RECHECK_HOURS * 3_600_000);
-  const finds: Find[] = await prisma.find.findMany({
+  const finds = await prisma.find.findMany({
     where: {
       availability: "AVAILABLE",
       status: { in: ["APPROVED", "PENDING"] },
@@ -465,56 +435,24 @@ export async function sweepListings(): Promise<SweepResult> {
       OR: [{ sourceCheckedAt: null }, { sourceCheckedAt: { lt: cutoff } }],
     },
     orderBy: [{ sourceCheckedAt: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }],
-    take: SWEEP_MAX,
+    select: { id: true, title: true, url: true, sourceSite: true, externalId: true },
   });
 
-  const result: SweepResult = { checked: 0, bySource: {}, stopped: [], viaBrowser: 0, byHost: {}, notes: [] };
-  const blockedInARow: Record<string, number> = {};
-  const lastAsked: Record<string, number> = {};
-
-  // Interleave shops so the per-shop gap rarely means waiting.
-  const queue = [...finds];
-  for (let n = 0; queue.length && n < finds.length * 2; n++) {
-    const now = Date.now();
-    const i = Math.max(0, queue.findIndex((f) => now - (lastAsked[hostOf(f.url)] ?? 0) >= (SWEEP_GAP_MS[f.sourceSite] ?? SHOP_GAP_MS)));
-    const find = queue.splice(i, 1)[0];
-    if (!isCheckable(find)) continue; // seed/placeholder links: leave alone
-    const src = find.sourceSite;
-    const host = hostOf(find.url);
-    // Many unrelated shops share OTHER, so a block stops that shop, not the source.
-    const who = src === "OTHER" ? host : src;
-    if (result.stopped.includes(who)) continue;
-    const wait = (lastAsked[host] ?? 0) + (SWEEP_GAP_MS[src] ?? SHOP_GAP_MS) - Date.now();
-    if (wait > 0) await sleep(wait);
-    lastAsked[host] = Date.now();
-
-    const r = await checkFind(find);
-    // A check can make a second request, so the gap counts from its end.
-    lastAsked[host] = Date.now();
-    result.checked++;
-    if (r.viaBrowser) result.viaBrowser++;
-    const h = (result.byHost[host] ??= { answered: 0, refused: 0, unclear: 0, gone: 0 });
-    if (r.outcome === "gone") h.gone++;
-    if (r.outcome === "unknown" && r.blocked) h.refused++;
-    else if (r.outcome === "unknown") {
-      h.unclear++;
-      h.why ??= r.note;
-    } else if (r.outcome !== "skipped") h.answered++;
-    const tally = (result.bySource[src] ??= {
-      live: 0,
-      gone: 0,
-      relisted: 0,
-      unknown: 0,
-      skipped: 0,
-    });
-    tally[r.outcome]++;
-    if (r.outcome === "gone" || r.outcome === "relisted" || r.note === "error" || r.note === SHOPIFY_UNAVAILABLE) {
-      result.notes.push(`${src} ${find.id} "${find.title.slice(0, 60)}": ${r.note ?? r.outcome}`);
-    }
-
-    // Three blocks in a row from one shop (or API source): stop asking it until tomorrow.
-    blockedInARow[who] = r.blocked ? (blockedInARow[who] ?? 0) + 1 : 0;
-    if (blockedInARow[who] >= 3) result.stopped.push(who);
-  }
-  return result;
+  return runSweep(
+    finds.filter(isCheckable), // seed/placeholder links: leave alone
+    {
+      max: SWEEP_MAX,
+      noKeys: [
+        ...(process.env.EBAY_CLIENT_ID && process.env.EBAY_CLIENT_SECRET ? [] : (["EBAY"] as const)),
+        ...(process.env.ETSY_API_KEY ? [] : (["ETSY"] as const)),
+      ],
+      gapMs: (source) => SWEEP_GAP_MS[source] ?? SHOP_GAP_MS,
+      check: async ({ id }) => {
+        // Read late: the list can be an hour old by the time a find's turn comes.
+        const find = await prisma.find.findUnique({ where: { id } });
+        return find && find.status !== "REJECTED" ? checkFind(find) : null;
+      },
+      reportNotes: ["error", SHOPIFY_UNAVAILABLE],
+    },
+  );
 }

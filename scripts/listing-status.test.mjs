@@ -1210,6 +1210,14 @@ test("shop page: protocol-relative schema.org availability", () => {
   assert.deepEqual(classifyShopPage(200, url, url, micro), { state: "gone", reason: "SOLD_OUT" });
 });
 
+test("shop page: whitespace around a schema.org availability", () => {
+  const url = "https://www.vinterior.co/furniture/chairs/x";
+  const ld = (availability) =>
+    `<script type="application/ld+json">${JSON.stringify({ "@type": "Product", offers: { "@type": "Offer", availability } })}</script>`;
+  assert.deepEqual(classifyShopPage(200, url, url, ld(" http://schema.org/InStock")), { state: "live" });
+  assert.deepEqual(classifyShopPage(200, url, url, ld("\n  http://schema.org/OutOfStock ")), { state: "gone", reason: "SOLD_OUT" });
+});
+
 test("shop page: microdata availability in merchant-feed spelling", () => {
   const url = "https://relicsmusic.co.nz/products/x";
   const m = (v) => `<meta itemprop="availability" content="${v}">`;
@@ -1284,7 +1292,7 @@ test("search: picked categories take in their children", () => {
   assert.deepEqual(parseSearch({ cat: ["Watches", "watches", "posters"] }, "US").cats, ["watches", "posters"]);
 });
 
-import { placeFromListing, placeFromShopPage, geoKey, distanceKm } from "../src/lib/place.ts";
+import { placeFromListing, placeFromShopPage, placeFromUrl, geoKey, distanceKm } from "../src/lib/place.ts";
 import { parseSearch as parseSearch2 } from "../src/lib/search.ts";
 
 test("place: marketplace item pages", () => {
@@ -1309,6 +1317,20 @@ test("place: dealer pages by the shop's country", () => {
   assert.equal(placeFromShopPage(nl, "NL").postcode, "5142 GB");
 });
 
+test("place: a link that says where the item is", () => {
+  const at = (slug, h = "classiccars.com") => {
+    const p = placeFromUrl(`https://${h}/listings/view/2131679/${slug}`);
+    return p && [p.location, p.postcode, p.country];
+  };
+  assert.deepEqual(at("1967-chevrolet-camaro-for-sale-in-concord-north-carolina-28027"), ["Concord, NC", "28027", "US"]);
+  assert.deepEqual(at("1953-mg-td-roadster-for-sale-in-poulsbo-wa-98370"), ["Poulsbo, WA", "98370", "US"]);
+  assert.deepEqual(at("1967-chevrolet-camaro-for-sale-in-st-charles-missouri-63301", "www.classiccars.com"), ["St Charles, MO", "63301", "US"]);
+  assert.deepEqual(at("x-for-sale-in-wheeling-west-virginia-26003"), ["Wheeling, WV", "26003", "US"]);
+  assert.deepEqual(at("x-for-sale-in-new-york-new-york-10001"), ["New York, NY", "10001", "US"]);
+  assert.equal(at("1967-chevrolet-camaro"), null);
+  assert.equal(at("x-for-sale-in-concord-north-carolina-28027", "shop.example"), null);
+});
+
 test("place: geocode keys and distance", () => {
   assert.equal(geoKey({ country: "GB", postcode: "SK11 6AA", location: "Macclesfield" }), "gb|sk11 6aa|");
   assert.equal(geoKey({ country: null, postcode: null, location: " Oslo " }), "||oslo");
@@ -1323,6 +1345,13 @@ test("place: geocode keys and distance", () => {
 test("place: years and prices aren't post codes", () => {
   assert.equal(placeFromShopPage("<p>Antique Swiss 1890 clock, Vissen Tekeningen 1880</p>", "NL"), null);
   assert.equal(placeFromShopPage("<p>Bredgade 12, 1260 København</p>", "DK").postcode, "1260");
+  assert.equal(placeFromShopPage("<p>News 12, 2024 Next</p>", "BE"), null);
+  assert.equal(placeFromShopPage("<p>Omega 3, 1970 Reference</p>", "AT"), null);
+  assert.equal(placeFromShopPage("<p>News 12, 2024 Next</p><p>Kloosterstraat 15, 2000 Antwerpen</p>", "BE").postcode, "2000");
+  assert.equal(placeFromShopPage("<p>Nieuws 14, 2021 December</p>", "NL"), null);
+  assert.equal(placeFromShopPage("<p>Orologi 3 2026 The Casa</p>", "IT"), null);
+  assert.equal(placeFromShopPage("<p>Nieuws 14 2021 December</p><p>Schiedamseweg 5, 3026AB Rotterdam</p>", "NL").postcode, "3026AB");
+  assert.equal(placeFromShopPage("<p>Via Roma 3, 20121 Milano</p>", "IT").postcode, "20121");
 });
 
 import { postcodeOf } from "../src/lib/place.ts";
@@ -1559,6 +1588,75 @@ test("sneakers: secondary market only", async () => {
   assert.equal(ebay("2015 Air Jordan 1 Retro High OG Bred", "1000"), true);
   assert.equal(ebay("Nike Dunk Low 2026 Panda", "1000"), false);
   assert.equal(ebay("Nike Air Max 1 sneakers", "3000"), true);
+});
+
+test("sweep: a blocking shop is asked three times and doesn't use up the cap", async () => {
+  const { runSweep } = await import("../src/lib/ingest/sweep.ts");
+  const at = (host, n) => Array.from({ length: n }, (_, i) => ({ id: `${host}-${i}`, title: "x", url: `https://www.${host}/p/${i}`, sourceSite: "OTHER" }));
+  let clock = 1_000_000;
+  const asked = [];
+  const r = await runSweep([...at("blocks.example", 20), ...at("a.example", 6), ...at("b.example", 6)], {
+    max: 10,
+    gapMs: () => 1500,
+    now: () => clock,
+    sleep: async (ms) => void (clock += ms),
+    check: async (f) => {
+      const host = new URL(f.url).hostname;
+      asked.push([host, clock]);
+      clock += 100;
+      return host.includes("blocks") ? { outcome: "unknown", blocked: true, note: "HTTP 429" } : { outcome: "live" };
+    },
+    reportNotes: [],
+  });
+  assert.equal(r.due, 32);
+  assert.equal(r.checked, 10);
+  assert.deepEqual(r.stopped, ["blocks.example"]);
+  assert.deepEqual(r.leftUnchecked, { "blocks.example": 17 });
+  assert.deepEqual(r.byHost["blocks.example"].refusals, { "HTTP 429": 3 });
+  assert.equal(r.bySource.OTHER.live, 7);
+  const last = {};
+  for (const [host, t] of asked) {
+    if (last[host]) assert.ok(t - last[host] >= 1500, `${host} asked again after ${t - last[host]}ms`);
+    last[host] = t;
+  }
+});
+
+test("sweep: everything due is checked when under the cap, vanished finds don't count", async () => {
+  const { runSweep } = await import("../src/lib/ingest/sweep.ts");
+  const due = ["1", "2", "3"].map((id) => ({ id, title: "t", url: `https://s${id}.example/x`, sourceSite: "OTHER" }));
+  const r = await runSweep(due, {
+    max: 500,
+    gapMs: () => 0,
+    check: async (f) => (f.id === "2" ? null : f.id === "3" ? { outcome: "gone", note: "SOLD_OUT" } : { outcome: "unknown", note: "odd" }),
+    reportNotes: ["odd"],
+  });
+  assert.equal(r.checked, 2);
+  assert.deepEqual(r.notes, ['OTHER 1 "t": odd https://s1.example/x', 'OTHER 3 "t": SOLD_OUT https://s3.example/x']);
+  assert.deepEqual(r.stopped, []);
+});
+
+test("sweep: finds whose source has no API keys are counted, not checked", async () => {
+  const { runSweep } = await import("../src/lib/ingest/sweep.ts");
+  const find = (id, sourceSite) => ({ id, title: "t", url: `https://${sourceSite.toLowerCase()}.example/${id}`, sourceSite });
+  const due = [find("1", "EBAY"), find("2", "EBAY"), find("3", "OTHER"), find("4", "ETSY"), find("5", "OTHER")];
+  const run = async (noKeys) => {
+    const asked = [];
+    const r = await runSweep(due, {
+      max: 2,
+      noKeys,
+      gapMs: () => 0,
+      check: async (f) => (asked.push(f.id), { outcome: "live" }),
+      reportNotes: [],
+    });
+    return { r, asked };
+  };
+  const without = await run(["EBAY", "ETSY"]);
+  assert.deepEqual(without.asked, ["3", "5"]);
+  assert.equal(without.r.due, 2);
+  assert.deepEqual(without.r.noKeys, { EBAY: 2, ETSY: 1 });
+  const withKeys = await run([]);
+  assert.deepEqual(withKeys.asked, ["1", "2"]);
+  assert.deepEqual(withKeys.r.noKeys, {});
 });
 
 test("doubled find URLs: the inner URL on the same shop is the real one", async () => {

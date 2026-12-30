@@ -433,7 +433,8 @@ export function schemaAvailability(html: string): string | null {
       for (const o of [offer, ...nested]) {
         const av = o && typeof o === "object" ? String(o.availability ?? "") : "";
         // Some shops write it protocol-relative: "//schema.org/InStock" (jimbodetools.com).
-        const v = av.replace(/^(?:https?:)?\/\/schema\.org\//i, "").trim();
+        // Trimmed first: vinterior.co's carries whitespace before "http" (10 live pages unread on 2026-12-29).
+        const v = av.trim().replace(/^(?:https?:)?\/\/schema\.org\//i, "");
         if (v) return v;
       }
     }

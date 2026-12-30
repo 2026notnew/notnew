@@ -1,6 +1,8 @@
 {
   "_why": "Looser words that count only when choosing among a parent's children (src/lib/children.ts routeToThemed), never as a global theme match: a bare 'door' is Architectural Salvage > Doors & Hardware only once an item is already in Architectural Salvage. Keys are Theme names. Added 2026-12-24 with scripts/salvage-nautical-trains-tree.ts and 2026-12-25 with scripts/photo-clothing-tree.ts. 2026-12-25: bare anchor, boat, yacht, sailing and motor dropped (they caught Anchor Hocking glass, yacht-club ephemera, a trawler's bell).",
   "children": {
+    "VIDEO_GAMES_NINTENDO": ["nes", "snes", "super nintendo", "famicom", "super famicom", "game boy", "gameboy", "gbc", "gba", "gamecube", "n64", "nintendo 64", "wii", "wii u", "ds", "3ds", "virtual boy"],
+    "VIDEO_GAMES_PLAYSTATION": ["ps1", "ps2", "ps3", "ps4", "ps5", "psp", "ps vita", "psx"],
     "salvage doors hardware": ["door", "doors", "doorknob", "doorknobs", "door knob", "door knobs", "knocker", "escutcheon", "escutcheons", "hinge", "hinges", "backplate", "backplates", "door pull", "door plate", "lock"],
     "mantels fireplaces": ["mantel", "mantels", "mantle", "fireplace", "fireplaces", "surround", "hearth", "fire screen", "firedogs"],
     "stained glass windows": ["stained glass", "leaded glass", "leaded", "window", "windows", "transom", "sidelight", "sidelights", "beveled glass", "casement"],

@@ -139,6 +139,26 @@ function fromMeta(html: string): Place | null {
   return place({ location: loc[1].split(" - ")[0], postcode: pc?.[1] ?? null });
 }
 
+const US_STATES: Record<string, string> = {
+  alabama: "AL", alaska: "AK", arizona: "AZ", arkansas: "AR", california: "CA", colorado: "CO", connecticut: "CT", delaware: "DE",
+  "district-of-columbia": "DC", florida: "FL", georgia: "GA", hawaii: "HI", idaho: "ID", illinois: "IL", indiana: "IN", iowa: "IA",
+  kansas: "KS", kentucky: "KY", louisiana: "LA", maine: "ME", maryland: "MD", massachusetts: "MA", michigan: "MI", minnesota: "MN",
+  mississippi: "MS", missouri: "MO", montana: "MT", nebraska: "NE", nevada: "NV", "new-hampshire": "NH", "new-jersey": "NJ",
+  "new-mexico": "NM", "new-york": "NY", "north-carolina": "NC", "north-dakota": "ND", ohio: "OH", oklahoma: "OK", oregon: "OR",
+  pennsylvania: "PA", "rhode-island": "RI", "south-carolina": "SC", "south-dakota": "SD", tennessee: "TN", texas: "TX", utah: "UT",
+  vermont: "VT", virginia: "VA", washington: "WA", "west-virginia": "WV", wisconsin: "WI", wyoming: "WY",
+};
+const FOR_SALE_IN = new RegExp(`-for-sale-in-(.+?)-(${[...Object.keys(US_STATES), ...Object.values(US_STATES)].join("|")})-(\\d{5})/?$`, "i");
+
+/** A listing whose link already says where the item is, so its page needn't be read. */
+export function placeFromUrl(url: string): Place | null {
+  if (host(url) !== "classiccars.com") return null;
+  const m = new URL(url).pathname.match(FOR_SALE_IN);
+  if (!m) return null;
+  const town = m[1].split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+  return place({ location: `${town}, ${US_STATES[m[2].toLowerCase()] ?? m[2].toUpperCase()}`, postcode: m[3], country: "US" });
+}
+
 export function placeFromListing(html: string, url: string): Place | null {
   const site = SITES[host(url)];
   if (site) return site(html);
@@ -160,6 +180,18 @@ const US_ADDR = /\b([A-Z][A-Za-z.' -]{1,30}),? (AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA
 const AU_ADDR = /\b([A-Z][A-Za-z' -]{1,30}),? (NSW|VIC|QLD|SA|WA|TAS|ACT|NT|Victoria|New South Wales|Queensland) (\d{4})\b/g;
 // Continental "1234 AB Town" (NL), "12345 Town" (DE/FR/IT/ES/FI), "1234 Town" (BE/CH/AT/DK/NO).
 const EU_ADDR = /\b(\d{4} ?[A-Z]{2}|\d{4,5}) ([A-ZÀ-Ý][a-zà-ÿß'-]+(?: [A-ZÀ-Ý][a-zà-ÿß'-]+)?)\b/g;
+// Each country's own shape, so a year isn't read as a post code (2026-12-25: "2021 December" for a Dutch shop, "2026 The Casa" for an Italian one).
+const EU_PC: Record<string, RegExp> = {
+  NL: /^\d{4} ?[A-Z]{2}$/,
+  ...Object.fromEntries(["DE", "FR", "IT", "ES", "FI", "SE"].map((c) => [c, /^\d{5}$/])),
+  ...Object.fromEntries(["BE", "CH", "AT", "DK", "NO"].map((c) => [c, /^\d{4}$/])),
+};
+
+// Four-digit countries have real codes that look like years (2000 Antwerpen, 1950 Sion), so there the word after it
+// decides (2026-12-29: "2024 Next" for a Belgian shop, "1970 Reference" for an Austrian one).
+const YEAR = /^(?:19|20)\d\d$/;
+const NOT_A_TOWN =
+  /^(?:Next|Previous|Reference|The|All|January|February|March|April|May|June|July|August|September|October|November|December|Januar|Februar|März|Mai|Juni|Juli|Oktober|Dezember)\b/;
 
 /** The value seen most often; ties go to the first seen. Footers repeat the shop's own address. */
 function mostCommon<T>(xs: T[], key: (x: T) => string): T | null {
@@ -197,10 +229,12 @@ export function placeFromShopPage(html: string, country: string | null): Place |
     const a = mostCommon([...text.matchAll(AU_ADDR)], (m) => m[3]);
     return a ? place({ location: `${a[1].trim()}, ${a[2]}`, postcode: a[3], country }) : null;
   }
-  if (country && ["NL", "DE", "FR", "BE", "CH", "AT", "DK", "NO", "SE", "FI", "IT", "ES"].includes(country)) {
+  const shape = country ? EU_PC[country] : undefined;
+  if (shape) {
     // Only after a house number ("Grotestraat 1, 5142 GB Waalwijk"), so years and prices aren't read as post codes.
     const street = (m: RegExpMatchArray) => /[A-Za-zÀ-ÿ.]\s+\d{1,4}[a-zA-Z]?\s*,?\s*$/.test(text.slice(Math.max(0, m.index! - 40), m.index));
-    const a = mostCommon([...text.matchAll(EU_ADDR)].filter(street), (m) => m[1]);
+    const year = (m: RegExpMatchArray) => YEAR.test(m[1]) && NOT_A_TOWN.test(m[2]);
+    const a = mostCommon([...text.matchAll(EU_ADDR)].filter((m) => shape.test(m[1]) && street(m) && !year(m)), (m) => m[1]);
     return a ? place({ location: a[2], postcode: a[1], country }) : null;
   }
   return null;
