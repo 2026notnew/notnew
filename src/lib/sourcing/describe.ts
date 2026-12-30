@@ -163,6 +163,14 @@ export type Reply = { stop_reason: string | null; content: { type: string; text?
  * stand as a description: at least two sentences and 90 characters, and no
  * more than half the sentences gone. Null when it can't be saved.
  */
+export function withoutQuotesAndTitle(text: string, title: string): string {
+  const titleWords = new Set(title.toLowerCase().match(/[a-z']+/g) ?? []);
+  const own = ["my", "our", "we", "mine", "ours"].filter((w) => titleWords.has(w));
+  let out = text.replace(/["“][^"”]{3,300}["”]/g, " ");
+  for (const w of own) out = out.replace(new RegExp(`\\b${w}\\b`, "gi"), " ");
+  return out;
+}
+
 export function repairSentences(text: string, bad: (sentence: string) => boolean): string | null {
   const all = sentences(text);
   const kept = all.filter((x) => !bad(x));
@@ -192,7 +200,9 @@ export function checkReply(res: Reply, facts: FindFacts, max: number, repair = m
     console.error(`Description talked about the brief instead: ${out.slice(0, 80)}`);
     return { why: "it talked about these instructions instead of describing the item" };
   }
-  if (looksLikeStory(out)) {
+  // Quoted ad copy ("We recommend...") and a title like "My z Kronsztadtu" say "we" and "my" with no narrator behind them.
+  const unquoted = withoutQuotesAndTitle(out, facts.title);
+  if (looksLikeStory(unquoted)) {
     console.error(`Description told a story about a person: ${out.slice(0, 80)}`);
     return { why: "it told a story about a person (a narrator, a relative, a remembered scene)" };
   }
