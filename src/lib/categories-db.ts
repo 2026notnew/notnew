@@ -1,3 +1,4 @@
+import { findPath, topCategorySlug } from "@/lib/find-path";
 import "server-only";
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
@@ -51,4 +52,10 @@ export async function categoryHrefs(): Promise<(slug: string | undefined | null)
     const c = slug ? bySlug.get(slug) : undefined;
     return c ? categoryPath(all, c.key) : `/categories/${slug ?? ""}`;
   };
+}
+
+/** A find's canonical address (/finds/<top category>/<title>-<id>); build it once per request, then call it per card. */
+export async function findHrefs(): Promise<(find: { id: string; title: string; category: string }) => string> {
+  const all = await getCategories();
+  return (find) => findPath(topCategorySlug(all, find.category), find);
 }

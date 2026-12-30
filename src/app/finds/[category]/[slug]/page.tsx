@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CONDITION_LABELS } from "@/lib/condition";
 import { LocationLine } from "@/components/ItemLocation";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { CategoryPicker } from "@/components/CategoryPicker";
 import { SuggestCategory } from "@/components/SuggestCategory";
 import { categoryHrefs, categoryOptions, favoriteCategoryKeys } from "@/lib/categories-db";
@@ -12,7 +12,9 @@ import { after } from "next/server";
 import { SignInButton } from "@clerk/nextjs";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { sourceLabel } from "@/lib/categories";
+import { ancestorsOf, categoryPath, sourceLabel } from "@/lib/categories";
+import { findPath, idFromSlug, topCategorySlug } from "@/lib/find-path";
+import { SITE_URL, breadcrumbLd, jsonLd, metaDescription, productLd } from "@/lib/seo";
 import { childLabel } from "@/lib/children";
 import { setFeatured, setAvailability } from "@/lib/actions";
 import { UnpublishButton } from "@/components/UnpublishButton";
@@ -50,25 +52,38 @@ async function getFind(id: string, staff: boolean) {
   });
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}): Promise<Metadata> {
-  const { id } = await params;
-  const find = await getFind(id, await viewerIsStaff());
-  if (!find) return { title: `Not found — ${SITE_NAME}` };
-  return { title: `${find.title} — ${SITE_NAME}`, description: find.description };
+type Params = Promise<{ category: string; slug: string }>;
+
+/** The address a find lives at; any other spelling of it (old title, other category) redirects here. */
+async function canonicalPath(find: { id: string; title: string; category: string }): Promise<string> {
+  return findPath(topCategorySlug(await getCategories(), find.category), find);
 }
 
-export default async function FindDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
-  const find = await getFind(id, await viewerIsStaff());
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const id = idFromSlug((await params).slug);
+  const find = id ? await getFind(id, await viewerIsStaff()) : null;
+  if (!find) return { title: `Not found — ${SITE_NAME}`, robots: { index: false } };
+  const path = await canonicalPath(find);
+  const description = metaDescription(find.description);
+  const image = find.images.find(isPhotoUrl) ?? find.sourceImages.find(isPhotoUrl);
+  return {
+    title: `${find.title} — ${SITE_NAME}`,
+    description,
+    alternates: { canonical: path },
+    // A staff-only preview (no photo yet) is not for the index.
+    ...(find.hasPhoto ? {} : { robots: { index: false, follow: false } }),
+    openGraph: { type: "website", siteName: SITE_NAME, title: find.title, description, url: path, ...(image ? { images: [image] } : {}) },
+    twitter: { card: image ? "summary_large_image" : "summary", title: find.title, description, ...(image ? { images: [image] } : {}) },
+  };
+}
+
+export default async function FindDetailPage({ params }: { params: Params }) {
+  const { category: seenCategory, slug } = await params;
+  const id = idFromSlug(slug);
+  const find = id ? await getFind(id, await viewerIsStaff()) : null;
   if (!find) notFound();
+  const canonical = await canonicalPath(find);
+  if (canonical !== `/finds/${seenCategory}/${slug}`) permanentRedirect(canonical);
 
   const user = await getCurrentUser();
   const myVote = user
@@ -96,8 +111,36 @@ export default async function FindDetailPage({
   const findId = find.id;
   if (!unavailable) after(() => checkFindOnView(findId));
 
+  const tree = await getCategories();
+  const photos = [...find.images, ...find.sourceImages].filter(isPhotoUrl);
+  const crumbs = [
+    { name: SITE_NAME, url: SITE_URL },
+    ...[...ancestorsOf(tree, find.category), ...(category ? tree.filter((c) => c.key === find.category) : [])].map((c) => ({
+      name: c.label,
+      url: `${SITE_URL}${categoryPath(tree, c.key)}`,
+    })),
+    { name: find.title, url: `${SITE_URL}${canonical}` },
+  ];
+  const ld = [
+    productLd({
+      url: `${SITE_URL}${canonical}`,
+      title: find.title,
+      description: find.description,
+      images: photos,
+      priceAmount: find.priceAmount,
+      priceCurrency: find.priceCurrency,
+      condition: find.condition,
+      available: !unavailable,
+      sellerName: seenOn,
+    }),
+    breadcrumbLd(crumbs),
+  ];
+
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
+      {ld.map((d, i) => (
+        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(d) }} />
+      ))}
       <div className="mb-4 text-sm text-zinc-500">
         {category && (
           <Link href={catHref(category.slug)} className="hover:underline">

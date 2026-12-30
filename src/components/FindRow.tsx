@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { categoryHrefs } from "@/lib/categories-db";
+import { categoryHrefs, findHrefs } from "@/lib/categories-db";
 import { sourceLabel } from "@/lib/categories";
 import { isPhotoUrl } from "@/lib/photos";
 import { effectiveAvailability } from "@/lib/availability";
@@ -15,6 +15,7 @@ import { ConditionBadge } from "@/components/ConditionBadge";
 /** One find as a row: for scanning many similar things by price and place, with a photo big enough to judge. */
 export async function FindRow({ find, away = null, saved }: { find: FindCardData; away?: string | null; saved?: boolean }) {
   const catHref = await categoryHrefs();
+  const findHref = await findHrefs();
   const cover = [...find.images, ...find.sourceImages].find(isPhotoUrl);
   const avail = effectiveAvailability(find);
   const unavailable = avail !== "AVAILABLE";
@@ -22,7 +23,7 @@ export async function FindRow({ find, away = null, saved }: { find: FindCardData
 
   return (
     <li className="flex items-center gap-4 py-3">
-      <Link href={`/finds/${find.id}`} className="shrink-0">
+      <Link href={findHref(find)} className="shrink-0">
         {cover ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={cover} alt="" loading="lazy" className={`h-24 w-24 rounded-md object-cover sm:h-32 sm:w-32 ${unavailable ? "opacity-50 grayscale" : ""}`} />
@@ -31,7 +32,7 @@ export async function FindRow({ find, away = null, saved }: { find: FindCardData
         )}
       </Link>
       <div className="min-w-0 flex-1">
-        <Link href={`/finds/${find.id}`} className="line-clamp-2 text-base font-semibold text-zinc-900 hover:underline dark:text-zinc-50" title={find.title}>
+        <Link href={findHref(find)} className="line-clamp-2 text-base font-semibold text-zinc-900 hover:underline dark:text-zinc-50" title={find.title}>
           {find.title}
         </Link>
         <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-zinc-500">
