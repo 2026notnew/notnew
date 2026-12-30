@@ -8,6 +8,9 @@ import {
   classifyEbayItem,
   classifyEtsyListing,
   classifyShopifyProduct,
+  isAuctionLot,
+  judgeAuctionLot,
+  liveLotHandles,
   classifyShopPage,
   redirectedAway,
   craigslistImageKey,
@@ -336,6 +339,19 @@ test("shopify product json", () => {
   assert.deepEqual(classifyShopifyProduct(200, { available: false }), { state: "gone", reason: "SOLD_OUT" });
   assert.deepEqual(classifyShopifyProduct(404, null), { state: "gone", reason: "NOT_FOUND" });
   assert.equal(classifyShopifyProduct(429, null).blocked, true);
+  // an ended auction lot stays "available" at its starting bid (RockPosters, 2026-12-30)
+  assert.equal(isAuctionLot({ handle: "bg-1-poster", tags: "a, b" }), false);
+  assert.equal(isAuctionLot({ handle: "bg-1-poster", tags: "a, WK_end_auction" }), true);
+  assert.equal(isAuctionLot({ handle: "auction-x" }), true);
+  const live = liveLotHandles(200, { products: [{ handle: "auction-open" }] });
+  assert.deepEqual(judgeAuctionLot("auction-open", live), { state: "live" });
+  assert.deepEqual(judgeAuctionLot("auction-over", live), { state: "gone", reason: "ENDED" });
+  assert.equal(judgeAuctionLot("auction-over", liveLotHandles(403, null)).state, "unknown");
+  const lot = { handle: "auction-y", title: "AUCTION - Y", images: [{ src: "https://x/y.jpg" }], variants: [{ price: "500", available: true }] };
+  const shop = { name: "S", host: "s.com", currency: "USD" };
+  assert.deepEqual(productToItem(lot, shop, { USD: 1 }), { skip: "auction ended" });
+  assert.deepEqual(productToItem(lot, shop, { USD: 1 }, new Set()), { skip: "auction ended" });
+  assert.ok("item" in productToItem(lot, shop, { USD: 1 }, new Set(["auction-y"])));
   assert.equal(goneText("RESERVED"), "is on hold for another buyer");
 });
 

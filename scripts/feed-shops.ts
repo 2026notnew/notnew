@@ -32,6 +32,7 @@ import {
   type InboxItem,
   type ShopifyProduct,
 } from "../src/lib/feeds/shopify";
+import { isAuctionLot, liveLotHandles } from "../src/lib/ingest/listing-status";
 import { moderate } from "../src/lib/sourcing/moderate";
 import { parsePrice } from "../src/lib/money";
 import { recordPrices, type Observed } from "../src/lib/price-history";
@@ -115,6 +116,7 @@ async function readShop(shop: FeedShop, isKnown: (url: string) => boolean): Prom
   const r: ShopResult = { shop: shop.name, outcome: "ok", detail: "", seen: 0, recent: 0, known: 0, skipped: {}, items: [] };
   const base = `https://${shop.host}`;
   let blocks = 0;
+  let liveLots: Set<string> | null | undefined;
 
   // robots.txt: 4xx means no rules; a block or 5xx means stay away tonight.
   const rob = await politeGet(`${base}/robots.txt`, CFG.pauseMs, "text/plain");
@@ -146,11 +148,18 @@ async function readShop(shop: FeedShop, isKnown: (url: string) => boolean): Prom
       return { ...r, outcome: page === 1 ? "error" : "ok", detail: `page ${page}: not JSON (not a Shopify feed?)` };
     }
     r.seen += products.length;
+    // Auction lots stay "available" after bidding closes: only ones on the shop's live-auctions list are imported.
+    if (liveLots === undefined && products.some(isAuctionLot)) {
+      const lg = await politeGet(`${base}/collections/live-auctions/products.json?limit=250`, pause, "application/json");
+      let parsed: unknown = null;
+      try { parsed = lg && !isBlock(lg.status, lg.body) ? JSON.parse(lg.body) : null; } catch { /* unreadable */ }
+      liveLots = liveLotHandles(lg?.status ?? 0, parsed);
+    }
     const recent = newestFirst(products).filter((p) => isRecent(p, now, CFG.maxAgeDays));
     r.recent += recent.length;
     for (const p of recent) {
       if (r.items.length >= (shop.maxNewPerNight ?? CFG.maxNewPerShop)) break;
-      const res = productToItem(p, { ...shop, minPriceUsd: shop.minPriceUsd ?? CFG.minPriceUsd }, USD_PER);
+      const res = productToItem(p, { ...shop, minPriceUsd: shop.minPriceUsd ?? CFG.minPriceUsd }, USD_PER, liveLots ?? null);
       if ("skip" in res) {
         r.skipped[res.skip] = (r.skipped[res.skip] ?? 0) + 1;
         continue;

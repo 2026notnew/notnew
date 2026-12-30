@@ -36,6 +36,8 @@ export function findDataFrom(
     images: [],
     sourceImages: [item.imageUrl, ...item.sourceImages],
     externalId: item.externalId,
+    expiresAt: item.endsAt,
+    listingFormat: item.listingFormat,
     autoIngested: true,
     origin: item.origin,
     // The importer's cross-lists (e.g. a Rolex ad also shown under Wristwatches > Rolex).
