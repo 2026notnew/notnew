@@ -118,3 +118,50 @@ test("a signed photo upload is capped at 10 MB", async () => {
   const r = await createUploadUrl("image/jpeg", 123456);
   assert.match(r.uploadUrl, /content-length/i);
 });
+
+import { productLd } from "../src/lib/seo.ts";
+import { deliveryText, listingMetaDescription, listedBy, MEMBER_BADGE } from "../src/lib/member-listing-display.ts";
+
+const ld = (patch = {}) =>
+  productLd({
+    url: "https://notnew.test/finds/music/x-1",
+    title: "Gibson ES-335",
+    description: "Original case.",
+    images: Array.from({ length: 12 }, (_, i) => `https://cdn.test/finds/${i}.jpg`),
+    priceAmount: 450,
+    priceCurrency: "USD",
+    condition: "USED_GOOD",
+    available: true,
+    sellerName: "chris_m",
+    ...patch,
+  });
+
+test("a member listing's markup names the member as seller and carries up to 10 photos", () => {
+  const m = ld({ member: true });
+  assert.equal(m.offers.seller["@type"], "Person");
+  assert.equal(m.offers.seller.name, "chris_m");
+  assert.equal(m.image.length, 10);
+  assert.equal(m.offers.availability, "https://schema.org/InStock");
+});
+
+test("a shared find's markup is unchanged: shop as seller, 4 photos", () => {
+  const f = ld({ sellerName: "Reverb" });
+  assert.equal(f.offers.seller["@type"], "Organization");
+  assert.equal(f.image.length, 4);
+});
+
+test("a sold listing is marked SoldOut", () => {
+  assert.equal(ld({ member: true, available: false }).offers.availability, "https://schema.org/SoldOut");
+});
+
+test("listing wording", () => {
+  assert.equal(MEMBER_BADGE, "Listed by a member");
+  assert.equal(listedBy("chris_m"), "Listed by a member: chris_m");
+  assert.equal(deliveryText("BOTH"), "Pickup or shipping");
+  assert.equal(deliveryText(null), null);
+  assert.equal(deliveryText("NOPE"), null);
+  const d = listingMetaDescription("A".repeat(300), "Portland, OR");
+  assert.ok(d.length <= 160);
+  assert.ok(d.endsWith("For sale in Portland, OR."));
+  assert.match(listingMetaDescription("Short one.", null), /For sale by a member\.$/);
+});

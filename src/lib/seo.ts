@@ -36,12 +36,15 @@ type ProductInput = {
   condition: string;
   available: boolean;
   sellerName: string;
+  /** A member's own item: the seller is a person, not a shop, and all its photos count (up to 10). */
+  member?: boolean;
 };
 
 /**
  * Product markup. The offer is left out when there is no real price (a missing
  * one, or a price-on-application placeholder): a made-up number would be worse
- * than none. The seller is the shop the item is listed with, since we do not sell it.
+ * than none. The seller is the shop the item is listed with, since we do not sell it; for a
+ * member's own item it is the member's public username.
  */
 export function productLd(p: ProductInput) {
   const priced = p.priceAmount != null && p.priceAmount > 0 && p.priceAmount < 10_000_000;
@@ -52,7 +55,7 @@ export function productLd(p: ProductInput) {
     name: p.title,
     description: metaDescription(p.description, 500),
     url: p.url,
-    ...(p.images.length ? { image: p.images.slice(0, 4) } : {}),
+    ...(p.images.length ? { image: p.images.slice(0, p.member ? 10 : 4) } : {}),
     ...(priced
       ? {
           offers: {
@@ -62,7 +65,7 @@ export function productLd(p: ProductInput) {
             priceCurrency: p.priceCurrency || "USD",
             availability: p.available ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
             ...(cond ? { itemCondition: cond } : {}),
-            seller: { "@type": "Organization", name: p.sellerName },
+            seller: { "@type": p.member ? "Person" : "Organization", name: p.sellerName },
           },
         }
       : {}),

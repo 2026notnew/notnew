@@ -19,6 +19,8 @@ export const findCardSelect = {
   priceWas: true,
   priceDroppedAt: true,
   sourceSite: true,
+  kind: true,
+  bestOffer: true,
   sourceName: true,
   country: true,
   images: true,

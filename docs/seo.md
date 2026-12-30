@@ -21,6 +21,10 @@ Standing consideration: every user-facing change should say what it does to how 
 - The offer is left out when there is no real price: missing, zero, or a price-on-application placeholder (shop feeds use seven-figure dummies).
 - `noindex` when the find has no photo (a staff-only preview).
 
+## Member listings
+
+A member's own item uses the same address, canonical, breadcrumb and sitemap rules. Its `Product` markup names the member's public username as a `Person` seller and lists up to 10 photos; its meta description ends "For sale in <town, region>.". It is `noindex` only if it has no photo. Nothing is served until a moderator approves it, and none of it is public while `MEMBER_LISTINGS_ENABLED` is off. See `member-listings.md`.
+
 ## Sitemaps
 
 `/sitemap.xml` is an index; `/sitemaps/0` is the home page, about and every category; `/sitemaps/1..n` are 10,000 finds each, ordered by id so a page of finds does not shift. Only approved finds with a photo that are still available are listed. Sold and ended finds stay up as a record (marked `SoldOut` in the markup) and drop out of the sitemap. `robots.txt` points at the index.
