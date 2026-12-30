@@ -280,6 +280,7 @@ model QueueItem {
   eraYear      Int?
   condition    Condition @default(UNKNOWN) // from the source's field or the words; Approve copies it
   listedAt     DateTime?
+  endsAt       DateTime? // an auction's close, from the listing; Approve copies it to Find.expiresAt
   seller       String?
   favorites    Int?
   fingerprint  String

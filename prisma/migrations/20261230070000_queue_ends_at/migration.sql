@@ -1,0 +1,1 @@
+ALTER TABLE "QueueItem" ADD COLUMN "endsAt" TIMESTAMP(3);
