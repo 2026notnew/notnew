@@ -601,6 +601,7 @@ model CategoryModel {
   slug        String
   label       String
   keywords    String[]
+  filterGroup String? // the filter row a chip sits in (Model, Subject, Maker...); null = the one unlabeled row
   position    Int      @default(0)
   source      String   @default("staff")
   createdAt   DateTime @default(now())

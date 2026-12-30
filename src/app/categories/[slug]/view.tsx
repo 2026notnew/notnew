@@ -137,28 +137,31 @@ export async function CategoryView({
             })}
           </nav>
         )}
-        {models.length > 0 && (
-          <nav aria-label="Models" className="mt-3 flex flex-wrap gap-2 text-xs">
-            {[{ slug: "", label: `All ${node.label}`, count: 0 }, ...models].map((m) => {
-              const active = m.slug ? model.includes(m.slug) : model.length === 0;
-              return (
-                <Link
-                  key={m.slug || "all"}
-                  href={chipHref(here, { model: m.slug ? toggleChip(model, m.slug) : [], style, sort })}
-                  scroll={false}
-                  className={`rounded-full border px-2.5 py-0.5 ${
-                    active
-                      ? "border-zinc-700 bg-zinc-700 text-white dark:border-zinc-300 dark:bg-zinc-300 dark:text-black"
-                      : "border-zinc-300 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
-                  }`}
-                >
-                  {m.label}
-                  {m.count > 0 && <span className="ml-1 opacity-60">{m.count}</span>}
-                </Link>
-              );
-            })}
-          </nav>
-        )}
+        {models.length > 0 &&
+          // One row per filter group (Model, Subject, Maker...), in list order; chips without a group share one row. "All" sits on the first row.
+          [...new Set(models.map((m) => m.filterGroup ?? ""))].map((group, row) => (
+            <nav key={group || "models"} aria-label={group || "Models"} className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+              {group && <span className="w-14 text-zinc-500">{group}</span>}
+              {[...(row === 0 ? [{ slug: "", label: `All ${node.label}`, count: 0 }] : []), ...models.filter((m) => (m.filterGroup ?? "") === group)].map((m) => {
+                const active = m.slug ? model.includes(m.slug) : model.length === 0;
+                return (
+                  <Link
+                    key={m.slug || "all"}
+                    href={chipHref(here, { model: m.slug ? toggleChip(model, m.slug) : [], style, sort })}
+                    scroll={false}
+                    className={`rounded-full border px-2.5 py-0.5 ${
+                      active
+                        ? "border-zinc-700 bg-zinc-700 text-white dark:border-zinc-300 dark:bg-zinc-300 dark:text-black"
+                        : "border-zinc-300 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                    }`}
+                  >
+                    {m.label}
+                    {m.count > 0 && <span className="ml-1 opacity-60">{m.count}</span>}
+                  </Link>
+                );
+              })}
+            </nav>
+          ))}
       </header>
 
       {filtered && (
