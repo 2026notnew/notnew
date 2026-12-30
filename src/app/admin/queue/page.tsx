@@ -406,7 +406,7 @@ function QueueCard({
         className="relative block aspect-[4/3] bg-zinc-100 dark:bg-zinc-900"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={q.imageUrl} alt={q.title} loading="lazy" className="h-full w-full object-cover" />
+        <img src={q.imageUrl} alt={q.title} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
         {q.abroad && (
           <span className="absolute left-2 top-2 rounded bg-black/70 px-1.5 py-0.5 text-xs font-semibold text-white">
             {q.country ?? "Abroad"}
