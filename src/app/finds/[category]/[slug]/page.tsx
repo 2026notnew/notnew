@@ -1,4 +1,4 @@
-import { SafeImg } from "@/components/SafeImg";
+import { SafeImg, placeholderKind } from "@/components/SafeImg";
 import { publicKinds } from "@/lib/member-listings";
 import Link from "next/link";
 import { CONDITION_LABELS } from "@/lib/condition";
@@ -256,7 +256,7 @@ export default async function FindDetailPage({ params }: { params: Params }) {
       <div className="relative mt-4 overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
         {cover ? (
           // Never wider than the photo itself: a small one sits framed on the mat instead of stretching.
-          <SafeImg src={cover} alt={find.title} className="mx-auto block h-auto max-h-[80vh] w-auto max-w-full" />
+          <SafeImg src={cover} alt={find.title} kind={placeholderKind(seenCategory)} variant="hero" className="mx-auto block h-auto max-h-[80vh] w-auto max-w-full" />
         ) : (
           <div className="flex aspect-[16/9] items-center justify-center text-zinc-400">
             No image yet
