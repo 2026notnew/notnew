@@ -28,6 +28,7 @@
     "test:held": "node --import ./scripts/ts-resolve.mjs --test scripts/held-items.test.mjs scripts/hold-words.test.mjs",
     "test:queue-thumbs": "node --test scripts/queue-thumbs.test.mjs",
     "test:category-pass": "node --import ./scripts/ts-resolve.mjs --test scripts/category-pass.test.mjs",
+    "test:filter-labels": "node --import ./scripts/ts-resolve.mjs --test scripts/filter-labels.test.mjs",
     "test:discussion": "node --import ./scripts/ts-resolve.mjs --test scripts/discussion-layout.test.mjs"
   },
   "dependencies": {
