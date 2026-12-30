@@ -1,0 +1,45 @@
+Dry run 2026-12-30 against live Posters > Music (282 approved finds, titles only). Chips under 2 finds stay hidden.
+
+Model
+  97 Bill Graham Presents
+  52 Family Dog
+  13 Art of Rock handbills
+  10 Jazz
+  59 Fillmore
+  11 Winterland
+  26 Avalon Ballroom
+   6 Oakland Coliseum
+
+Subject
+  28 Grateful Dead
+  16 Quicksilver Messenger Service
+  13 Big Brother & Janis Joplin
+   4 Jefferson Airplane / Starship
+  11 Santana
+   7 Country Joe & the Fish
+   6 Youngbloods
+   3 Electric Flag
+   4 Frank Zappa / Mothers
+   2 The Doors
+   2 Pink Floyd
+   3 Jimi Hendrix
+   3 Fleetwood Mac
+   3 Bob Dylan
+   1 Rolling Stones
+   6 Beatles
+
+Maker
+  13 Wes Wilson
+  12 Rick Griffin
+  21 Stanley Mouse
+  11 Alton Kelley
+  13 Victor Moscoso
+   7 Bonnie MacLean
+  17 David Singer
+  10 Randy Tuten
+   6 Lee Conklin
+   4 Norman Orr
+   1 Greg Irons
+   2 Mark Arminski
+
+finds with no chip: 80 of 282

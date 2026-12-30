@@ -165,7 +165,7 @@ export type FindCardData = Awaited<ReturnType<typeof getHotFinds>>[number];
 export async function modelChips(categoryKey: string, staff = false, min = 2, style: string[] = []) {
   const where = { ...listable(staff), category: categoryKey, NOT: { models: { isEmpty: true } } };
   const [models, rows] = await Promise.all([
-    prisma.categoryModel.findMany({ where: { categoryKey }, orderBy: { position: "asc" }, select: { slug: true, label: true } }),
+    prisma.categoryModel.findMany({ where: { categoryKey }, orderBy: { position: "asc" }, select: { slug: true, label: true, filterGroup: true } }),
     prisma.find.findMany({ where, select: { models: true, styles: true } }),
   ]);
   // A find with several models counts once under each.
