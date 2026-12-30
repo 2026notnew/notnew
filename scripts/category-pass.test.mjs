@@ -54,3 +54,20 @@ test("loose title words no longer pull the wrong finds into the new subcategorie
   assert.equal(to("TOOLS_WOODWORKING", "Hammer Whey - 24 Servings"), "TOOLS_WOODWORKING");
   assert.equal(to("MOTORCYCLES", "Yamaha XS650 with Norton decals"), "MOTORCYCLES");
 });
+
+test("license plates leave Curiosities, the Automobilia parent and stray categories for License Plates & Toppers", () => {
+  const ok = new Set([...all, "AUTOMOBILIA_PLATES"]);
+  for (const [from, t] of [
+    ["CURIOSITIES", "1938 Alabama License Plates (pair)"],
+    ["CURIOSITIES", "1915 California Porcelain License Plate, Low Four-Digit 7952"],
+    ["AUTOMOTIVE_AUTOMOBILIA", "1939 New Mexico License Plate"],
+    ["CERAMICS_PLATES_TABLEWARE", "1911 Michigan Porcelain License Plate Auto Tag 21624"],
+    ["MOTORCYCLES", "1951 California Motorcycle License Plate"],
+    ["PETROLIANA", "Skelly Gasoline License Plate Topper (Johnson Oil Co.)"],
+  ]) assert.equal(categoryPassRoute(from, t, ok).category, "AUTOMOBILIA_PLATES", t);
+  for (const [from, t] of [
+    ["CURIOSITIES", "Hope Japan Space Patrol Tank, Tin Plate"],
+    ["CERAMICS_PLATES_TABLEWARE", "Seven American Airlines salad plates by Syracuse, 1980s"],
+    ["CURIOSITIES", "Vintage Industrial Laboratory Hot Plate"],
+  ]) assert.notEqual(categoryPassRoute(from, t, ok).category, "AUTOMOBILIA_PLATES", t);
+});

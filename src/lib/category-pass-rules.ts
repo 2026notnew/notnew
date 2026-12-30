@@ -102,6 +102,11 @@ N("MUSIC_HIFI", "Tuners", ["tuners?"], { expect: 54 });
 N("MUSIC_HIFI", "Cassette & Reel-to-Reel Decks", ["cassette", "reel(?:[- ]to[- ]reel)?", "tape decks?", "decks?"], { none: ["walkman", "video"], expect: 140 });
 N("MUSIC_HIFI", "Speakers", ["speakers?", "loudspeakers?"], { expect: 46 });
 const PHONES = N("ELECTRONICS", "Telephones", ["telephones?", "western electric"], { from: ["ELECTRONICS"] });
+// License plates: the importer's keyword rule misses plurals and "porcelain license" is a ceramics guard, so plates landed in Curiosities, the Automobilia parent and unrelated categories.
+M("license plates and toppers into License Plates & Toppers", "AUTOMOBILIA_PLATES",
+  ["CURIOSITIES", "AUTOMOTIVE_AUTOMOBILIA", "AUTOMOTIVE", "AUTOMOTIVE_MOTORSPORT", "MOTORCYCLES", "CERAMICS", "CERAMICS_PLATES_TABLEWARE", "SIGNS", "PETROLIANA", "ADVERTISING", "SILVER_METALWARE", "GAMES_TOYS", "HOME_DECOR_DECORATIVE_OBJECTS", "LIGHTING"],
+  ["licen[cs]e plates?", "number plates?", "(?:vanity|dealer) plates?", "plate toppers?"],
+  { none: ["tin plates?", "hot plates?", "bicycle", "bike"], weight: 3 });
 M("telephones out of Curiosities", PHONES, ["CURIOSITIES"], ["telephones?", "western electric", "rotary phones?", "payphones?"], { expect: 60 });
 
 // ---- Home & Design
