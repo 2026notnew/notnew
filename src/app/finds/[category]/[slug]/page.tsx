@@ -1,4 +1,5 @@
-import { SafeImg, placeholderKind } from "@/components/SafeImg";
+import { SafeImg } from "@/components/SafeImg";
+import { placeholderKind } from "@/lib/placeholder-kind";
 import { publicKinds } from "@/lib/member-listings";
 import Link from "next/link";
 import { CONDITION_LABELS } from "@/lib/condition";

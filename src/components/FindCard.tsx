@@ -5,7 +5,7 @@ import { isPhotoUrl } from "@/lib/photos";
 import { effectiveAvailability } from "@/lib/availability";
 import type { FindCardData } from "@/lib/queries";
 import { CoverImage } from "@/components/CoverImage";
-import { kindFromHref } from "@/components/SafeImg";
+import { kindFromHref } from "@/lib/placeholder-kind";
 import { Price } from "@/components/Price";
 import { PriceArrow } from "@/components/PriceArrow";
 import { PriceWas } from "@/components/PriceWas";

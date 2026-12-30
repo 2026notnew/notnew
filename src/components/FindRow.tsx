@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { SafeImg, kindFromHref } from "@/components/SafeImg";
+import { SafeImg } from "@/components/SafeImg";
+import { kindFromHref } from "@/lib/placeholder-kind";
 import { categoryHrefs, findHrefs } from "@/lib/categories-db";
 import { sourceLabel } from "@/lib/categories";
 import { isPhotoUrl } from "@/lib/photos";
