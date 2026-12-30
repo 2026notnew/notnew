@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { PhotoPlaceholder, type PlaceholderKind } from "@/components/SafeImg";
+import { PhotoPlaceholder } from "@/components/SafeImg";
+import type { PlaceholderKind } from "@/lib/placeholder-kind";
 
 /**
  * A cover photo that fills its box (object-cover) only when it can do so
