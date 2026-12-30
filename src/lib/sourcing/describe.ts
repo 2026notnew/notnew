@@ -447,12 +447,17 @@ export async function describeQueued(opts: { limit?: number; log?: (line: string
   // (a made-up year, a quote the seller never wrote) used to fail the item on
   // every later run too. writeDescription tries twice and tells the writer
   // what was wrong the second time; give each leftover item that chance.
+  // An item that fails the batch and this retry (three replies in all) gets the
+  // plain fallback now instead of being resubmitted every hour; describe-plain.ts
+  // writes it properly later.
   const leftover = jobs.filter((j) => !results.get(j.id)).slice(0, RETRY_PER_RUN);
+  const gaveUp = new Set<string>();
   for (const j of leftover) {
     const r = await writeDescription(j.facts, j.voice, j.imageUrl);
-    if (r.written) results.set(j.id, r.text);
+    results.set(j.id, r.text);
+    if (!r.written) gaveUp.add(j.id);
   }
-  if (leftover.length) opts.log?.(`  description retry: ${leftover.filter((j) => results.get(j.id)).length} of ${leftover.length} recovered`);
+  if (leftover.length) opts.log?.(`  description retry: ${leftover.length - gaveUp.size} of ${leftover.length} recovered, ${gaveUp.size} left on the plain description`);
 
   for (const j of jobs) {
     const text = results.get(j.id) ?? null;
@@ -462,7 +467,7 @@ export async function describeQueued(opts: { limit?: number; log?: (line: string
       continue;
     }
     // Only fill a blank: an item approved or written meanwhile is left alone.
-    const r = await prisma.queueItem.updateMany({ where: { id: j.id, status: "QUEUED", description: null }, data: { description: text, voice: j.voice.id } });
+    const r = await prisma.queueItem.updateMany({ where: { id: j.id, status: "QUEUED", description: null }, data: { description: text, voice: gaveUp.has(j.id) ? null : j.voice.id } });
     if (r.count) tally.written++;
   }
   return tally;
