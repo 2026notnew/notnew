@@ -1,0 +1,199 @@
+[
+ {
+  "key": "SPORTS_SPORTS_CARDS",
+  "slug": "sports-cards",
+  "label": "Sports Cards",
+  "parent": "SPORTS",
+  "theme": "sports cards",
+  "keywords": [
+   "sports card",
+   "sports cards",
+   "trading card sports",
+   "rookie card",
+   "rookie cards",
+   "hobby box",
+   "wax box",
+   "wax pack"
+  ]
+ },
+ {
+  "key": "SPORTS_SPORTS_CARDS_BASEBALL",
+  "slug": "baseball-cards",
+  "label": "Baseball",
+  "parent": "SPORTS_SPORTS_CARDS",
+  "theme": "baseball cards",
+  "keywords": [
+   "baseball card",
+   "baseball cards",
+   "topps baseball",
+   "bowman baseball",
+   "t206",
+   "tobacco card"
+  ]
+ },
+ {
+  "key": "SPORTS_SPORTS_CARDS_BASKETBALL",
+  "slug": "basketball-cards",
+  "label": "Basketball",
+  "parent": "SPORTS_SPORTS_CARDS",
+  "theme": "basketball cards",
+  "keywords": [
+   "basketball card",
+   "basketball cards",
+   "nba card",
+   "nba cards",
+   "topps basketball"
+  ]
+ },
+ {
+  "key": "SPORTS_SPORTS_CARDS_FOOTBALL",
+  "slug": "football-cards",
+  "label": "Football",
+  "parent": "SPORTS_SPORTS_CARDS",
+  "theme": "football cards",
+  "keywords": [
+   "football card",
+   "football cards",
+   "nfl card",
+   "nfl cards",
+   "topps football"
+  ]
+ },
+ {
+  "key": "SPORTS_SPORTS_CARDS_HOCKEY",
+  "slug": "hockey-cards",
+  "label": "Hockey",
+  "parent": "SPORTS_SPORTS_CARDS",
+  "theme": "hockey cards",
+  "keywords": [
+   "hockey card",
+   "hockey cards",
+   "nhl card",
+   "nhl cards",
+   "o-pee-chee",
+   "gretzky rookie"
+  ]
+ },
+ {
+  "key": "SPORTS_SPORTS_CARDS_SOCCER",
+  "slug": "soccer-cards",
+  "label": "Soccer",
+  "parent": "SPORTS_SPORTS_CARDS",
+  "theme": "soccer cards",
+  "keywords": [
+   "soccer card",
+   "soccer cards",
+   "football sticker",
+   "panini sticker",
+   "panini stickers"
+  ]
+ },
+ {
+  "key": "SPORTS_SPORTS_CARDS_BOXING_WRESTLING",
+  "slug": "boxing-wrestling-cards",
+  "label": "Boxing & Wrestling",
+  "parent": "SPORTS_SPORTS_CARDS",
+  "theme": "boxing wrestling cards",
+  "keywords": [
+   "boxing card",
+   "boxing cards",
+   "wrestling card",
+   "wrestling cards",
+   "wwf card"
+  ]
+ },
+ {
+  "key": "SPORTS_SPORTS_CARDS_GOLF",
+  "slug": "golf-cards",
+  "label": "Golf",
+  "parent": "SPORTS_SPORTS_CARDS",
+  "theme": "golf cards",
+  "keywords": [
+   "golf card",
+   "golf cards",
+   "pga card",
+   "pga cards"
+  ]
+ },
+ {
+  "key": "SPORTS_SPORTS_CARDS_MULTI_OTHER",
+  "slug": "multi-sport-cards",
+  "label": "Multi-Sport & Other",
+  "parent": "SPORTS_SPORTS_CARDS",
+  "theme": "multi-sport cards",
+  "keywords": [
+   "multi-sport card",
+   "multi sport cards",
+   "sportscasters card",
+   "sports card lot"
+  ]
+ },
+ {
+  "key": "GAMES_TOYS_TRADING_CARD_GAMES",
+  "slug": "trading-card-games",
+  "label": "Trading Card Games",
+  "parent": "GAMES_TOYS",
+  "theme": "trading card games",
+  "keywords": [
+   "trading card game",
+   "tcg",
+   "ccg",
+   "booster pack",
+   "booster box"
+  ]
+ },
+ {
+  "key": "GAMES_TOYS_TRADING_CARD_GAMES_POKEMON",
+  "slug": "pokemon-cards",
+  "label": "Pokémon",
+  "parent": "GAMES_TOYS_TRADING_CARD_GAMES",
+  "theme": "pokemon cards",
+  "keywords": [
+   "pokemon card",
+   "pokemon cards",
+   "pokémon card",
+   "holo card",
+   "old-back",
+   "1st edition holo",
+   "base set pokemon"
+  ]
+ },
+ {
+  "key": "GAMES_TOYS_TRADING_CARD_GAMES_MAGIC",
+  "slug": "magic-the-gathering",
+  "label": "Magic: The Gathering",
+  "parent": "GAMES_TOYS_TRADING_CARD_GAMES",
+  "theme": "magic the gathering",
+  "keywords": [
+   "magic the gathering",
+   "magic: the gathering",
+   "mtg card",
+   "mtg cards"
+  ]
+ },
+ {
+  "key": "GAMES_TOYS_TRADING_CARD_GAMES_YUGIOH",
+  "slug": "yu-gi-oh-cards",
+  "label": "Yu-Gi-Oh!",
+  "parent": "GAMES_TOYS_TRADING_CARD_GAMES",
+  "theme": "yugioh cards",
+  "keywords": [
+   "yugioh card",
+   "yu-gi-oh card",
+   "yu-gi-oh cards"
+  ]
+ },
+ {
+  "key": "GAMES_TOYS_TRADING_CARD_GAMES_OTHER",
+  "slug": "other-card-games",
+  "label": "Other Card Games",
+  "parent": "GAMES_TOYS_TRADING_CARD_GAMES",
+  "theme": "other card games",
+  "keywords": [
+   "digimon card",
+   "lorcana",
+   "flesh and blood tcg",
+   "star wars ccg"
+  ]
+ }
+]

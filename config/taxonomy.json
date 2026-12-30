@@ -773,6 +773,111 @@
         "theodolite",
         "scientific instrument"
       ]
+    },
+    {
+      "label": "Baseball Cards",
+      "parent": "Sports Cards",
+      "keywords": [
+        "baseball card",
+        "baseball cards"
+      ]
+    },
+    {
+      "label": "Basketball Cards",
+      "parent": "Sports Cards",
+      "keywords": [
+        "basketball card",
+        "basketball cards"
+      ]
+    },
+    {
+      "label": "Football Cards",
+      "parent": "Sports Cards",
+      "keywords": [
+        "football card",
+        "football cards"
+      ]
+    },
+    {
+      "label": "Hockey Cards",
+      "parent": "Sports Cards",
+      "keywords": [
+        "hockey card",
+        "hockey cards"
+      ]
+    },
+    {
+      "label": "Soccer Cards",
+      "parent": "Sports Cards",
+      "keywords": [
+        "soccer card",
+        "soccer cards"
+      ]
+    },
+    {
+      "label": "Boxing & Wrestling Cards",
+      "parent": "Sports Cards",
+      "keywords": [
+        "boxing card",
+        "wrestling card"
+      ]
+    },
+    {
+      "label": "Golf Cards",
+      "parent": "Sports Cards",
+      "keywords": [
+        "golf card",
+        "golf cards"
+      ]
+    },
+    {
+      "label": "Sports Cards",
+      "parent": "Sports",
+      "keywords": [
+        "sports card",
+        "sports cards",
+        "rookie card",
+        "rookie cards",
+        "hobby box",
+        "wax box"
+      ]
+    },
+    {
+      "label": "Pokémon Cards",
+      "parent": "Trading Card Games",
+      "keywords": [
+        "pokemon card",
+        "pokemon cards",
+        "pokémon card",
+        "pokémon cards"
+      ]
+    },
+    {
+      "label": "Magic: The Gathering",
+      "parent": "Trading Card Games",
+      "keywords": [
+        "magic the gathering",
+        "mtg card",
+        "mtg cards"
+      ]
+    },
+    {
+      "label": "Yu-Gi-Oh! Cards",
+      "parent": "Trading Card Games",
+      "keywords": [
+        "yugioh card",
+        "yu-gi-oh card",
+        "yu-gi-oh cards"
+      ]
+    },
+    {
+      "label": "Trading Card Games",
+      "parent": "Toys & Games",
+      "keywords": [
+        "trading card game",
+        "tcg",
+        "ccg"
+      ]
     }
   ]
 }
