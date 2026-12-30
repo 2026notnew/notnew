@@ -4,7 +4,7 @@
  *   --add FILE   { "WATCHES_ROLEX": [{ "slug", "label", "keywords": [] }], ... }
  *                (existing slugs get their label and keywords replaced)
  *   --list       models per category with item counts
- *   --assign     recompute Find.model / QueueItem.model (also nightly)
+ *   --assign     recompute Find.model / QueueItem.model (run it after a config change; the importer and the Approve button only copy chips a find already carries, see docs/chip-upkeep.md)
  *
  * Usage: npx tsx scripts/models.ts --add models.json --assign --list
  */

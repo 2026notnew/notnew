@@ -25,6 +25,11 @@
     { "slug": "dylan", "label": "Bob Dylan", "keywords": ["bob dylan"], "group": "Subject" },
     { "slug": "rolling-stones", "label": "Rolling Stones", "keywords": ["rolling stones"], "group": "Subject" },
     { "slug": "beatles", "label": "Beatles", "keywords": ["beatles", "hard day", "let it be", "lucy in the sky"], "group": "Subject" },
+    { "slug": "blue-cheer", "label": "Blue Cheer", "keywords": ["blue cheer"], "group": "Subject" },
+    { "slug": "canned-heat", "label": "Canned Heat", "keywords": ["canned heat"], "group": "Subject" },
+    { "slug": "moby-grape", "label": "Moby Grape", "keywords": ["moby grape"], "group": "Subject" },
+    { "slug": "steve-miller", "label": "Steve Miller Band", "keywords": ["steve miller"], "group": "Subject" },
+    { "slug": "buffalo-springfield", "label": "Buffalo Springfield", "keywords": ["buffalo springfield"], "group": "Subject" },
     { "slug": "wes-wilson", "label": "Wes Wilson", "keywords": ["wes wilson"], "group": "Maker" },
     { "slug": "rick-griffin", "label": "Rick Griffin", "keywords": ["rick griffin", "& griffin", "griffin &"], "group": "Maker" },
     { "slug": "stanley-mouse", "label": "Stanley Mouse", "keywords": ["stanley mouse", "mouse &", "& mouse", "mouse signed"], "group": "Maker" },
@@ -36,6 +41,9 @@
     { "slug": "lee-conklin", "label": "Lee Conklin", "keywords": ["lee conklin"], "group": "Maker" },
     { "slug": "norman-orr", "label": "Norman Orr", "keywords": ["norman orr"], "group": "Maker" },
     { "slug": "greg-irons", "label": "Greg Irons", "keywords": ["greg irons"], "group": "Maker" },
-    { "slug": "mark-arminski", "label": "Mark Arminski", "keywords": ["arminski", "arminsky"], "group": "Maker" }
+    { "slug": "mark-arminski", "label": "Mark Arminski", "keywords": ["arminski", "arminsky"], "group": "Maker" },
+    { "slug": "frank-kozik", "label": "Frank Kozik", "keywords": ["kozik"], "group": "Maker" },
+    { "slug": "arlene-owseichik", "label": "Arlene Owseichik", "keywords": ["owseichik"], "group": "Maker" },
+    { "slug": "bob-fried", "label": "Bob Fried", "keywords": ["bob fried", "robert fried"], "group": "Maker" }
   ]
 }
