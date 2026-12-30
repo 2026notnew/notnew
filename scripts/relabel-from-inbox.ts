@@ -7,6 +7,7 @@
  *
  * Usage: npx tsx scripts/relabel-from-inbox.ts [--apply]
  */
+import { linked } from "../src/lib/member-listings";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
@@ -82,7 +83,7 @@ async function main() {
     if (m.ex.length < 3) m.ex.push(x.title.slice(0, 60));
     moves.set(to, m);
   };
-  for (const f of finds) plan("f", f);
+  for (const f of linked(finds)) plan("f", f);
   for (const q of queue) plan("q", q);
   let n = 0;
   for (const [to, m] of [...moves].sort((a, b) => b[1].f.length + b[1].q.length - a[1].f.length - a[1].q.length)) {

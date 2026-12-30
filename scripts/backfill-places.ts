@@ -14,6 +14,7 @@
  *
  *   tsx scripts/backfill-places.ts [--max-listings N] [--shops-only] [--dry-run]
  */
+import { linked } from "../src/lib/member-listings";
 import { prisma } from "@/lib/prisma";
 import { placeFromListing, placeFromShopPage, placeFromUrl, type Place } from "@/lib/place";
 import { geocodePlace } from "@/lib/geocode";
@@ -63,7 +64,7 @@ async function rows(where: object): Promise<Row[]> {
     prisma.find.findMany({ where: { status: { in: ["APPROVED", "PENDING", "DRAFT"] }, ...where }, select: { id: true, url: true, country: true } }),
     prisma.queueItem.findMany({ where, select: { id: true, url: true, country: true } }),
   ]);
-  return [...f.map((r) => ({ ...r, kind: "find" as const })), ...q.map((r) => ({ ...r, kind: "queue" as const }))];
+  return [...linked(f).map((r) => ({ ...r, kind: "find" as const })), ...q.map((r) => ({ ...r, kind: "queue" as const }))];
 }
 
 async function save(r: Row, data: { location?: string | null; postcode?: string | null; lat?: number | null; lng?: number | null; placeFrom: string | null }) {
@@ -184,7 +185,7 @@ async function geocode() {
     const sel = { id: true, url: true, country: true, location: true, postcode: true } as const;
     const w = { lat: null, placeFrom: "listing" };
     const [f, q] = await Promise.all([prisma.find.findMany({ where: w, select: sel }), prisma.queueItem.findMany({ where: w, select: sel })]);
-    return [...f.map((r) => ({ ...r, kind: "find" as const })), ...q.map((r) => ({ ...r, kind: "queue" as const }))];
+    return [...linked(f).map((r) => ({ ...r, kind: "find" as const })), ...q.map((r) => ({ ...r, kind: "queue" as const }))];
   };
   let pinned = 0;
   let missed = 0;

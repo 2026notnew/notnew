@@ -1,3 +1,4 @@
+import { publicKinds } from "@/lib/member-listings";
 import Link from "next/link";
 import { CONDITION_LABELS } from "@/lib/condition";
 import { LocationLine } from "@/components/ItemLocation";
@@ -38,7 +39,7 @@ import { SITE_NAME, shownName } from "@/lib/site";
 
 async function getFind(id: string, staff: boolean) {
   return prisma.find.findFirst({
-    where: { id, status: "APPROVED", ...(staff ? {} : { hasPhoto: true }) },
+    where: { id, status: "APPROVED", ...(staff ? {} : { hasPhoto: true }), ...publicKinds(staff) },
     include: {
       submittedByUser: { select: { username: true, clerkId: true } },
       categoryRef: { select: { slug: true, label: true } },
@@ -306,6 +307,7 @@ export default async function FindDetailPage({ params }: { params: Params }) {
             </p>
           )}
         </div>
+        {find.url && (
         <a
           href={`/go/${find.id}`}
           target="_blank"
@@ -314,6 +316,7 @@ export default async function FindDetailPage({ params }: { params: Params }) {
         >
           View original listing →
         </a>
+        )}
       </div>
 
       <p className="mt-6 whitespace-pre-line leading-relaxed text-zinc-700 dark:text-zinc-300">

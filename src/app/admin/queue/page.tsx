@@ -199,7 +199,7 @@ export default async function QueuePage({
                       {f.eraTag && ` · ${f.eraTag}`}
                       {author && ` · by ${author}`} ·{" "}
                       <a
-                        href={f.url}
+                        href={f.url ?? `/finds/${f.id}`}
                         target="_blank"
                         rel="noopener noreferrer nofollow"
                         className="text-blue-600 hover:underline dark:text-blue-400"

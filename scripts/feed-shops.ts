@@ -15,6 +15,7 @@
  * Shops and limits: config/feed-shops.json.
  * Usage: npx tsx scripts/feed-shops.ts [--out DIR] [--dry-run] [--only host]
  */
+import { linked } from "../src/lib/member-listings";
 import dotenv from "dotenv";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
@@ -207,14 +208,14 @@ async function main() {
     }),
   ]);
   const findByKey = new Map<string, (typeof finds)[number]>();
-  for (const f of finds) {
+  for (const f of linked(finds)) {
     try {
       findByKey.set(externalIdOf(f.url), f);
     } catch {}
   }
   const prices = { drops: 0, rises: 0 };
   const known = new Set<string>(queued.map((q) => externalIdOf(`https://${q.externalId}`)));
-  for (const f of finds) {
+  for (const f of linked(finds)) {
     try {
       known.add(externalIdOf(f.url));
     } catch {}

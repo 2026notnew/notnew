@@ -66,7 +66,8 @@ export async function fetchListingMeta(
 async function validCategory(key: string): Promise<boolean> {
   return !!key && !!(await prisma.category.findUnique({ where: { key }, select: { key: true } }));
 }
-const VALID_SOURCES = new Set<string>(Object.keys(SOURCE_LABELS));
+// MEMBER is set by listing an item, never picked: a find always links to someone else's listing.
+const VALID_SOURCES = new Set<string>(Object.keys(SOURCE_LABELS).filter((k) => k !== "MEMBER"));
 
 export type SubmitState = { error?: string } | null;
 
@@ -668,7 +669,7 @@ export async function updateFind(
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
   const category = String(formData.get("category") ?? "");
-  const sourceSite = String(formData.get("sourceSite") ?? "");
+  const sourceSite = existing.kind === "LISTING" ? "MEMBER" : String(formData.get("sourceSite") ?? "");
   const url = String(formData.get("url") ?? "").trim();
   const priceRaw = String(formData.get("price") ?? "").trim();
   const eraTag = String(formData.get("eraTag") ?? "").trim() || null;
@@ -681,9 +682,11 @@ export async function updateFind(
   if (description.length < 20)
     return { error: "Description needs to be a bit longer (20+ chars)." };
   if (!(await validCategory(category))) return { error: "Pick a category." };
-  if (!VALID_SOURCES.has(sourceSite as SourceSite))
+  if (existing.kind !== "LISTING" && !VALID_SOURCES.has(sourceSite as SourceSite))
     return { error: "Pick a source site." };
-  if (!/^https?:\/\//.test(url))
+  // A member listing has no outside link (the form shows it empty); finds must keep a real one.
+  const isListing = existing.kind === "LISTING";
+  if (!isListing && !/^https?:\/\//.test(url))
     return { error: "Enter a valid link starting with http(s)://" };
 
   const rates = await getRates();
@@ -694,7 +697,8 @@ export async function updateFind(
     return { error: "Enter the asking price as a number." };
   const usd = priceAmount === null ? null : convert(priceAmount, priceCurrency, "USD", rates);
   const price = usd === null ? null : Math.round(usd * 100) / 100;
-  if (price !== null && price < 100)
+  // The $100 floor is for finds; member listings have no minimum.
+  if (!isListing && price !== null && price < 100)
     return { error: `${SITE_NAME} is for items $100 and up.` };
 
   let expiresAt: Date | null = null;
@@ -734,9 +738,9 @@ export async function updateFind(
       title,
       description,
       category: category,
-      subcategories: await subcategoriesFor(category, { title, url }),
+      subcategories: await subcategoriesFor(category, { title, url: isListing ? null : url }),
       sourceSite: sourceSite as SourceSite,
-      url,
+      url: isListing ? null : url,
       price,
       priceAmount,
       priceCurrency: priceAmount === null ? null : priceCurrency,

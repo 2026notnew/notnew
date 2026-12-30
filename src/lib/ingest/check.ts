@@ -79,12 +79,17 @@ const SWEEP_GAP_MS: Partial<Record<SourceSite, number>> = {
 const SHOP_GAP_MS = 1500;
 
 // Facebook needs a login to see a listing, so it can't be checked.
-const UNCHECKED_SOURCES: SourceSite[] = ["FACEBOOK"];
+// A member's own listing has no outside page to check.
+const UNCHECKED_SOURCES: SourceSite[] = ["FACEBOOK", "MEMBER"];
+
+/** A find known to have an outside link: member listings (url null) never get this far. */
+type LinkedFind = Find & { url: string };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Can this find be checked at all? Seed and placeholder links can't. */
-export function isCheckable(f: Pick<Find, "sourceSite" | "url" | "externalId">): boolean {
+export function isCheckable<T extends Pick<Find, "sourceSite" | "url" | "externalId">>(f: T): f is T & { url: string } {
+  if (f.url === null) return false;
   switch (f.sourceSite) {
     case "CRAIGSLIST":
       return !!parseCraigslistUrl(f.url);
@@ -127,7 +132,7 @@ function json(body: string): unknown {
   }
 }
 
-async function craigslistVerdict(find: Find): Promise<Verdict> {
+async function craigslistVerdict(find: LinkedFind): Promise<Verdict> {
   const res = await request(find.url, {
     headers: { "User-Agent": BROWSER_UA, Accept: "text/html" },
   });
@@ -135,7 +140,7 @@ async function craigslistVerdict(find: Find): Promise<Verdict> {
   return classifyCraigslistPage(res.status, res.body);
 }
 
-async function ebayVerdict(find: Find): Promise<Verdict> {
+async function ebayVerdict(find: LinkedFind): Promise<Verdict> {
   const path = ebayItemPath(find.externalId, find.url);
   if (!path) return { state: "unknown", why: "no eBay item id" };
   const token = await getEbayToken();
@@ -151,7 +156,7 @@ async function ebayVerdict(find: Find): Promise<Verdict> {
   return classifyEbayItem(res.status, json(res.body));
 }
 
-async function etsyVerdict(find: Find): Promise<Verdict> {
+async function etsyVerdict(find: LinkedFind): Promise<Verdict> {
   const id = etsyListingId(find.externalId, find.url);
   if (!id) return { state: "unknown", why: "no Etsy listing id" };
   const key = process.env.ETSY_API_KEY;
@@ -207,7 +212,7 @@ async function liveLotsOf(origin: string): Promise<Set<string> | null> {
   return handles;
 }
 
-async function shopVerdict(find: Find): Promise<Verdict & { viaBrowser?: boolean }> {
+async function shopVerdict(find: LinkedFind): Promise<Verdict & { viaBrowser?: boolean }> {
   const v = await shopVerdictOfPage(find);
   if (v.state !== "live") return v;
   // An auction lot stays "available" after bidding closes: ask the live-auctions list.
@@ -217,7 +222,7 @@ async function shopVerdict(find: Find): Promise<Verdict & { viaBrowser?: boolean
   return { ...judgeAuctionLot(handle, await liveLotsOf(u.origin)), viaBrowser: v.viaBrowser };
 }
 
-async function shopVerdictOfPage(find: Find): Promise<Verdict & { viaBrowser?: boolean }> {
+async function shopVerdictOfPage(find: LinkedFind): Promise<Verdict & { viaBrowser?: boolean }> {
   // Finds imported before the importer repaired doubled URLs still carry them.
   const url = unwrapDoubledUrl(find.url);
   const rules = shopRulesFor(find.sourceSite, url);
@@ -256,7 +261,8 @@ async function shopVerdictOfPage(find: Find): Promise<Verdict & { viaBrowser?: b
 export async function sourceVerdict(
   find: Pick<Find, "sourceSite" | "url" | "externalId" | "title" | "price" | "location" | "images" | "sourceImages">,
 ): Promise<Verdict & { viaBrowser?: boolean }> {
-  const f = find as Find;
+  if (find.url === null) return { state: "unknown", why: "no outside link (member listing)" };
+  const f = find as LinkedFind;
   return f.sourceSite === "CRAIGSLIST"
     ? craigslistVerdict(f)
     : f.sourceSite === "EBAY"
@@ -267,7 +273,7 @@ export async function sourceVerdict(
 }
 
 /** Search the posting's region for the same item, relisted. */
-async function findRelisting(find: Find): Promise<SearchResult | null> {
+async function findRelisting(find: LinkedFind): Promise<SearchResult | null> {
   const posting = parseCraigslistUrl(find.url);
   const query = relistQuery(find.title);
   if (!posting || !query) return null;
@@ -301,7 +307,7 @@ async function findRelisting(find: Find): Promise<SearchResult | null> {
 }
 
 /** Ask the source about one find and record the answer. Never throws. */
-export async function checkFind(find: Find): Promise<CheckResult> {
+export async function checkFind(find: LinkedFind): Promise<CheckResult> {
   const now = new Date();
   try {
     if (find.availability !== "AVAILABLE" || !isCheckable(find)) {
@@ -450,7 +456,7 @@ export async function sweepListings(): Promise<SweepResult> {
       check: async ({ id }) => {
         // Read late: the list can be an hour old by the time a find's turn comes.
         const find = await prisma.find.findUnique({ where: { id } });
-        return find && find.status !== "REJECTED" ? checkFind(find) : null;
+        return find && find.url !== null && find.status !== "REJECTED" ? checkFind({ ...find, url: find.url }) : null;
       },
       reportNotes: ["error", SHOPIFY_UNAVAILABLE],
     },
