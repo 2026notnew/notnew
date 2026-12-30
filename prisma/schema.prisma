@@ -155,6 +155,7 @@ model Find {
   placeFrom    String? // "listing" = this item's page, "shop" = the dealer's own address (ShopPlace)
   availability Availability @default(AVAILABLE)
   expiresAt    DateTime?
+  listingFormat String? // AUCTION or FIXED (buy it now) as the source listed it; null = never recorded
   featured     Boolean      @default(false)
   featuredReason String? // one line on why, from the finder's suggestion or staff
   holdReason   String? // why a submitted find was flagged for a closer look: a spam rule (config/spam-rules.json)
@@ -281,6 +282,7 @@ model QueueItem {
   condition    Condition @default(UNKNOWN) // from the source's field or the words; Approve copies it
   listedAt     DateTime?
   endsAt       DateTime? // an auction's close, from the listing; Approve copies it to Find.expiresAt
+  listingFormat String? // AUCTION or FIXED (buy it now), from the listing page; Approve copies it to Find
   seller       String?
   favorites    Int?
   fingerprint  String

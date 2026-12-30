@@ -65,6 +65,7 @@ type InboxItem = {
   featuredReason?: unknown; // one line on why
   description?: unknown; // written by the finder in `voice` (src/lib/sourcing/voices.ts)
   voice?: unknown;
+  format?: unknown; // AUCTION or FIXED; an item with endsAt is an auction
   endsAt?: unknown; // an auction's close (ISO time), read from the listing page; an ended one is refused
 };
 
@@ -457,6 +458,7 @@ async function main() {
       featuredReason: string | null;
       written: { description: string; voice: string } | null;
       endsAt: Date | null;
+      listingFormat: string | null;
       note: string;
       rawCategory: string;
       hold: ModerationVerdict | null;
@@ -527,6 +529,7 @@ async function main() {
         featuredReason: raw.featured === true ? str(raw.featuredReason).replace(/\s+/g, " ").slice(0, 200) || null : null,
         written: finderDescription(raw),
         endsAt,
+        listingFormat: endsAt ? "AUCTION" : /^(auction|fixed)$/i.test(str(raw.format)) ? str(raw.format).toUpperCase() : null,
         note: str(raw.note),
         rawCategory: str(raw.category),
         hold: null,
@@ -682,6 +685,7 @@ async function main() {
       try {
         const data = {
           endsAt: p.endsAt,
+          listingFormat: p.listingFormat,
           url: p.url,
           title: p.title,
           priceUsd: usd,
