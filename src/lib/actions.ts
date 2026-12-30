@@ -39,12 +39,13 @@ const BLOCKED_MSG =
 
 export async function requestUploadUrl(
   contentType: string,
+  size?: number,
 ): Promise<{ uploadUrl: string; publicUrl: string } | { error: string }> {
   const user = await getCurrentUser();
   if (!user) return { error: "Sign in to upload." };
   if (user.status !== "ACTIVE") return { error: BLOCKED_MSG };
   try {
-    const { uploadUrl, publicUrl } = await createUploadUrl(contentType);
+    const { uploadUrl, publicUrl } = await createUploadUrl(contentType, size);
     return { uploadUrl, publicUrl };
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Upload failed." };
