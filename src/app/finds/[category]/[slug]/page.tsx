@@ -37,6 +37,7 @@ import { PriceWas } from "@/components/PriceWas";
 import { formatMoney } from "@/lib/money";
 import { SITE_NAME, shownName } from "@/lib/site";
 import { ListingGallery } from "@/components/ListingGallery";
+import { ContactSeller } from "@/components/ContactSeller";
 import { SOLD_BY_SELLER, deliveryText, listedBy, listingMetaDescription } from "@/lib/member-listing-display";
 
 async function getFind(id: string, staff: boolean) {
@@ -324,6 +325,9 @@ export default async function FindDetailPage({ params }: { params: Params }) {
             </p>
           )}
         </div>
+        {isListing && user?.id !== find.submittedBy && !unavailable && (
+          <ContactSeller findId={find.id} signedIn={!!user} sellerName={shownName(find.submittedByUser)} />
+        )}
         {find.url && (
         <a
           href={`/go/${find.id}`}

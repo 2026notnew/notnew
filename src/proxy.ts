@@ -20,7 +20,7 @@ export default clerkMiddleware(async (auth, req) => {
   const outside = req.headers.get("x-notnew-outside") === "1" || !isInsideHost(req.headers.get("host"));
   // The email's unsubscribe link must work without the password: mail apps post to it
   // unattended, and its token alone decides what it does.
-  const open = req.nextUrl.pathname === "/enter" || req.nextUrl.pathname === "/alerts/off";
+  const open = req.nextUrl.pathname === "/enter" || req.nextUrl.pathname === "/alerts/off" || req.nextUrl.pathname === "/messages/off";
   if (gateEnabled() && outside && !open) {
     if (req.cookies.get(GATE_COOKIE)?.value !== (await gateToken())) {
       const to = new URL("/enter", req.url);
