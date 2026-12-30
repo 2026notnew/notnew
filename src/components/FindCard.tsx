@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { categoryHrefs } from "@/lib/categories-db";
+import { categoryHrefs, findHrefs } from "@/lib/categories-db";
 import { sourceLabel } from "@/lib/categories";
 import { isPhotoUrl } from "@/lib/photos";
 import { effectiveAvailability } from "@/lib/availability";
@@ -36,6 +36,7 @@ export async function FindCard({
 }) {
   const category = find.categoryRef;
   const catHref = await categoryHrefs();
+  const findHref = await findHrefs();
   const cover = [...find.images, ...find.sourceImages].find(isPhotoUrl);
   const avail = effectiveAvailability(find);
   const unavailable = avail !== "AVAILABLE";
@@ -46,7 +47,7 @@ export async function FindCard({
         featured ? "sm:col-span-2 sm:row-span-2" : ""
       }`}
     >
-      <Link href={`/finds/${find.id}`} className="block">
+      <Link href={findHref(find)} className="block">
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-zinc-100 dark:bg-zinc-900">
           {cover ? (
             <CoverImage src={cover} alt={find.title} dim={unavailable} />
@@ -99,7 +100,7 @@ export async function FindCard({
           )}
         </div>
 
-        <Link href={`/finds/${find.id}`}>
+        <Link href={findHref(find)}>
           <h3
             className={`font-semibold leading-snug text-zinc-900 group-hover:underline dark:text-zinc-50 ${
               featured ? "text-xl" : "text-base"
