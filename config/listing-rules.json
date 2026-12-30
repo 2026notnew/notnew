@@ -1,0 +1,5 @@
+{
+  "_why": "Abuse controls for member listings (src/lib/listing-trust.ts, docs/member-listings-abuse.md). Reports: when this many different members report a live listing for one of these reasons, it goes back to Pending with a hold reason so a moderator looks before it stays up. Hiding is reversible: approving it again puts it back. New sellers: until a member has an approved listing at least `trustedAfterDays` old, they are held to these limits. Raise a number to loosen a rule.",
+  "autoHide": { "reports": 2, "reasons": ["SCAM", "PROHIBITED", "SPAM"] },
+  "newSeller": { "maxActive": 3, "maxPerDay": 5, "trustedAfterDays": 7 }
+}

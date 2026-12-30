@@ -32,6 +32,8 @@ const FLAG_LABELS: Record<string, string> = {
   WRONG_CATEGORY: "Wrong category",
   BROKEN_LINK: "Broken link",
   OTHER: "Other",
+  SCAM: "Looks like a scam",
+  PROHIBITED: "Not allowed here",
 };
 
 const btn =
