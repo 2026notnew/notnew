@@ -1,6 +1,6 @@
 # Auction end times
 
-An auction find needs `endsAt` in its inbox JSON. The importer refuses a lot that has already ended;
+An auction find needs `endsAt` in its inbox JSON (that also records `listingFormat` AUCTION). For a Buy It Now item send `"format":"FIXED"`, so it is never mistaken for an auction. The importer refuses a lot that has already ended;
 otherwise it stores the time on the queue item, Approve copies it to `Find.expiresAt`, and
 `scripts/ingest.ts` marks the find Too Late (reason ENDED) once the time passes, with no network call.
 
