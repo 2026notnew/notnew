@@ -138,7 +138,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             className={`${field} min-w-56 flex-1`}
           />
         </div>
-        <details className="relative sm:col-span-5" open={!!picker || (picked.size > 0 && !results)}>
+        <details className="relative sm:col-span-5">
           <summary className="cursor-pointer select-none text-sm font-medium text-zinc-600 dark:text-zinc-400">
             Categories{picked.size ? `: ${all.filter((c) => picked.has(c.slug)).map((c) => c.label).join(", ")}` : " (all)"}{picker && !picked.size ? ` · results in ${picker.withResults.filter((c) => c.depth === 0).length}` : ""}
           </summary>
