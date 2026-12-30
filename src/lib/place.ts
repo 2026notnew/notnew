@@ -193,6 +193,25 @@ const YEAR = /^(?:19|20)\d\d$/;
 const NOT_A_TOWN =
   /^(?:Next|Previous|Reference|The|All|January|February|March|April|May|June|July|August|September|October|November|December|Januar|Februar|März|Mai|Juni|Juli|Oktober|Dezember)\b/;
 
+// A page rarely puts a comma between street and town, so the match starts in the street
+// (2026-12-30: "Uintah Avenue Orlando", "Heidelberg Telefon").
+const STREET =
+  /^.*\S\s+(?:Street|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Highway|Hwy|Lane|Way|Trail|Ct|Plz)\b\.?\s*(?:[NSEW]\b\.?\s+|in\s+)?(?=[A-Z])/i;
+const UNIT = /^.*\b(?:Suite|Ste|Unit)\.? [A-Z]\s+(?=[A-Z])/i;
+// "Mead St Stratford" is a street, "Port St. Lucie" isn't.
+const ST_STREET =
+  /^.*\S\s+St\b\.?\s*(?!(?:Louis|Paul|Petersburg|Augustine|Charles|Joseph|Cloud|George|Clair|Clairsville|Lucie|Peter|Peters|Helena|Helens|Albans|John|Johns|Johnsbury|Johnsville|James|Mary|Marys|Simons|Francis|Francisville|Michael|Michaels|Leonard|Ignace|Martinville|Anthony|Matthews)\b)(?=[A-Z])/i;
+
+function usTown(name: string, before: string): string {
+  // Digits aren't part of the match, so "45th St Seattle" arrives as "St Seattle".
+  let t = (/\d(?:st|nd|rd|th)\s*$/i.test(before) ? "1st " : "") + name.trim();
+  for (const r of [STREET, ST_STREET, UNIT]) t = t.replace(r, "");
+  return t.replace(/^1st /, "");
+}
+
+const PAGE_WORD =
+  /^(?:The|Telefon|Telefoon|Tel|Phone|Mobil|Email|Mail|Kontakt|Contact|Route|Opening|Openingstijden|Öffnungszeiten|Klantenservice|Cash|Visit|Nederland|Netherlands|Deutschland|Germany)$/;
+
 /** The value seen most often; ties go to the first seen. Footers repeat the shop's own address. */
 function mostCommon<T>(xs: T[], key: (x: T) => string): T | null {
   const n = new Map<string, number>();
@@ -223,7 +242,7 @@ export function placeFromShopPage(html: string, country: string | null): Place |
   }
   if (country === "US") {
     const a = mostCommon([...text.matchAll(US_ADDR)], (m) => m[3]);
-    return a ? place({ location: `${a[1].trim().split(/ {2,}|, /).pop()}, ${a[2]}`, postcode: a[3], country }) : null;
+    return a ? place({ location: `${usTown(a[1], text.slice(Math.max(0, a.index! - 10), a.index))}, ${a[2]}`, postcode: a[3], country }) : null;
   }
   if (country === "AU") {
     const a = mostCommon([...text.matchAll(AU_ADDR)], (m) => m[3]);
@@ -235,7 +254,8 @@ export function placeFromShopPage(html: string, country: string | null): Place |
     const street = (m: RegExpMatchArray) => /[A-Za-zÀ-ÿ.]\s+\d{1,4}[a-zA-Z]?\s*,?\s*$/.test(text.slice(Math.max(0, m.index! - 40), m.index));
     const year = (m: RegExpMatchArray) => YEAR.test(m[1]) && NOT_A_TOWN.test(m[2]);
     const a = mostCommon([...text.matchAll(EU_ADDR)].filter((m) => shape.test(m[1]) && street(m) && !year(m)), (m) => m[1]);
-    return a ? place({ location: a[2], postcode: a[1], country }) : null;
+    const town = a?.[2].split(" ").filter((w, i) => i === 0 || !PAGE_WORD.test(w)).join(" ");
+    return a ? place({ location: town, postcode: a[1], country }) : null;
   }
   return null;
 }
