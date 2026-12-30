@@ -668,3 +668,13 @@ test("a sentence with an invented number is cut and the rest kept, if enough is 
   assert.ok("text" in r && !/1947/.test(r.text) && /edge chips/.test(r.text));
   assert.ok("why" in checkReply(reply("It was made in 1947 for forecourts. Another 1950 sign too."), f, 900, true));
 });
+
+test("quoted ad copy and a title's own 'my' are not a story", async () => {
+  const { withoutQuotesAndTitle } = await import("../src/lib/sourcing/describe.ts");
+  const { looksLikeStory } = await import("../src/lib/sourcing/voices.ts");
+  const a = withoutQuotesAndTitle('A thermometer that says "We recommend EX-LAX for children" in navy.', "Ex-Lax thermometer");
+  assert.equal(looksLikeStory(a), false);
+  const b = withoutQuotesAndTitle("A Polish poster for My z Kronsztadtu, printed in red.", "1967 Polish poster My z Kronsztadtu");
+  assert.equal(looksLikeStory(b), false);
+  assert.equal(looksLikeStory(withoutQuotesAndTitle("My uncle kept one in the garage.", "Old thermometer")), true);
+});
