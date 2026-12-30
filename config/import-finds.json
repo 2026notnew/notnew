@@ -277,7 +277,7 @@
         "stanley no"
       ]
     },
-    { "category": "AUTOMOBILIA_PLATES", "keywords": ["license plate", "licence plate", "number plate", "auto tag", "plate topper", "license plate topper", "license plate frame"] },
+    { "category": "AUTOMOBILIA_PLATES", "overridesCuriosities": true, "keywords": ["license plate", "license plates", "licence plate", "licence plates", "number plate", "number plates", "auto tag", "plate topper", "plate toppers", "license plate topper", "license plate frame", "license plate frames"] },
     { "category": "AUTOMOBILIA_MODELS", "keywords": ["styling model", "styling concept model", "wind tunnel model", "clay model", "design model", "dealer promo model"] },
     { "category": "AUTOMOBILIA_MASCOTS", "keywords": ["hood ornament", "bonnet ornament", "car mascot", "radiator mascot", "radiator cap mascot", "bonnet mascot", "motometer"] },
     { "category": "AUTOMOBILIA_BADGES", "keywords": ["grille badge", "grill badge", "car badge", "car club badge", "bumper badge", "bar badge", "radiator badge", "radiator emblem", "dash plaque", "rally plaque", "rallye plaque", "hood emblem", "trunk emblem"] },
