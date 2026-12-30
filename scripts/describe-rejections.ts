@@ -33,8 +33,8 @@ async function main() {
       const err = console.error;
       let why = "";
       console.error = (m: string) => { why = String(m).replace(/\(.*$/, "").slice(0, 45); };
-      const strict = d.checkReply(res as any, facts, 900, false);
-      const rep = d.checkReply(res as any, facts, 900, true);
+      const strict = d.checkReply(res as Parameters<typeof d.checkReply>[0], facts, 900, false);
+      const rep = d.checkReply(res as Parameters<typeof d.checkReply>[0], facts, 900, true);
       console.error = err;
       tally.n++;
       if ("text" in strict) tally.strictOk++;
