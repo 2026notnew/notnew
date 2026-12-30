@@ -1,0 +1,3 @@
+-- AlterEnum
+ALTER TYPE "FlagReason" ADD VALUE 'SCAM';
+ALTER TYPE "FlagReason" ADD VALUE 'PROHIBITED';

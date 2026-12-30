@@ -29,6 +29,7 @@ import { parseWords } from "@/lib/sourcing/format";
 import { ABROAD_SOURCES } from "@/lib/sourcing/config";
 import { SITE_NAME } from "@/lib/site";
 import { isCondition, parseCondition } from "@/lib/condition";
+import { reportsHideListing } from "@/lib/listing-trust";
 import { checkSpam, holdReason, rateLimited, repeatOfOwn, sameTextHit, SPAM_WINDOWS } from "@/lib/spam";
 
 // Shown to paused/banned users when they attempt to contribute.
@@ -221,7 +222,7 @@ export async function approveFind(formData: FormData): Promise<void> {
   const condition = formData.get("condition");
   if (!id) return;
 
-  const find = await prisma.find.findUnique({ where: { id }, select: { images: true, sourceImages: true } });
+  const find = await prisma.find.findUnique({ where: { id }, select: { images: true, sourceImages: true, kind: true } });
   if (!find) return;
   if (!hasPhoto(find)) redirect(`/admin/finds/${id}/edit?nophoto=1`);
 
@@ -229,6 +230,9 @@ export async function approveFind(formData: FormData): Promise<void> {
     where: { id },
     data: { status: "APPROVED", featured, featuredAt: featured ? new Date() : null, ...(isCondition(condition) ? { condition } : {}) },
   });
+  // A listing a moderator looked at after reports is judged: its open reports are closed, so the
+  // next two reports (not the old ones) are what would pull it back again.
+  if (find.kind === "LISTING") await prisma.flag.updateMany({ where: { findId: id, status: "OPEN" }, data: { status: "RESOLVED" } });
 
   revalidatePath("/admin", "layout");
   revalidatePath("/");
@@ -483,6 +487,8 @@ const VALID_FLAG_REASONS = new Set([
   "WRONG_CATEGORY",
   "BROKEN_LINK",
   "OTHER",
+  "SCAM",
+  "PROHIBITED",
 ]);
 
 export type FlagState = { error?: string; ok?: boolean } | null;
@@ -516,6 +522,22 @@ export async function submitFlag(
       notes,
     },
   });
+
+  // A live member listing that enough different members report as a scam, spam or not allowed
+  // goes back to Pending, with the reason, until a moderator has looked. Approving it restores it.
+  const listing = await prisma.find.findUnique({ where: { id: findId }, select: { kind: true, status: true, title: true } });
+  if (listing?.kind === "LISTING" && listing.status === "APPROVED") {
+    const open = await prisma.flag.findMany({ where: { findId, status: "OPEN" }, select: { userId: true, reason: true } });
+    const verdict = reportsHideListing(open);
+    if (verdict.hide) {
+      await prisma.find.update({ where: { id: findId }, data: { status: "PENDING", holdReason: verdict.reason } });
+      await logModeration(prisma, { id: user.id, username: user.username ?? "user" }, [
+        { action: "spam_hold", kind: "find", itemId: findId, url: "", title: listing.title, ruleId: "RPT", reason: verdict.reason ?? "reported" },
+      ]);
+      revalidatePath("/");
+      revalidatePath(`/finds/${findId}`);
+    }
+  }
 
   revalidatePath("/admin", "layout");
   return { ok: true };

@@ -328,7 +328,7 @@ export default async function FindDetailPage({ params }: { params: Params }) {
       )}
 
       <div className="mt-6 flex flex-col items-start gap-2">
-        <FlagButton findId={find.id} canFlag={!!user} />
+        <FlagButton findId={find.id} canFlag={!!user} listing={find.kind === "LISTING"} />
         {user && <SuggestCategory findId={find.id} current={find.category} options={categoryOpts} favorites={favorites} />}
       </div>
 

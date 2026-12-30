@@ -13,12 +13,24 @@ const REASONS: { value: string; label: string }[] = [
   { value: "OTHER", label: "Something else" },
 ];
 
+// A member's own item for sale: reports about the item and the seller, not about a link out.
+const LISTING_REASONS: { value: string; label: string }[] = [
+  { value: "SCAM", label: "Looks like a scam" },
+  { value: "PROHIBITED", label: "Not allowed here (weapons, stolen, counterfeit…)" },
+  { value: "SPAM", label: "Spam or self-promotion" },
+  { value: "ALREADY_SOLD", label: "Already sold" },
+  { value: "WRONG_CATEGORY", label: "Wrong category" },
+  { value: "OTHER", label: "Something else" },
+];
+
 export function FlagButton({
   findId,
   canFlag,
+  listing = false,
 }: {
   findId: string;
   canFlag: boolean;
+  listing?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState<FlagState, FormData>(
@@ -65,7 +77,7 @@ export function FlagButton({
         <option value="" disabled>
           Choose a reason…
         </option>
-        {REASONS.map((r) => (
+        {(listing ? LISTING_REASONS : REASONS).map((r) => (
           <option key={r.value} value={r.value}>
             {r.label}
           </option>

@@ -106,6 +106,8 @@ enum FlagReason {
   WRONG_CATEGORY
   BROKEN_LINK
   OTHER
+  SCAM // member listings: looks like a scam
+  PROHIBITED // member listings: not allowed here (weapons, stolen, counterfeit, and so on)
 }
 
 enum FlagStatus {

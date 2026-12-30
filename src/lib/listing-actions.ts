@@ -14,6 +14,7 @@ import { subcategoriesFor } from "@/lib/children-db";
 import { moderate } from "@/lib/sourcing/moderate";
 import { checkSpam, holdReason, rateLimited, repeatOfOwn, sameTextHit, SPAM_WINDOWS } from "@/lib/spam";
 import { logModeration } from "@/lib/moderation-log";
+import { newSellerLimit } from "@/lib/listing-trust";
 
 export type ListingState = { error?: string } | null;
 
@@ -67,6 +68,13 @@ export async function submitListing(_prev: ListingState, formData: FormData): Pr
   if (!staff) {
     const limited = rateLimited(hour, day);
     if (limited) return { error: limited };
+    // A seller with no listing that has stood for a week is held to the new-seller limits.
+    const [active, oldest] = await Promise.all([
+      prisma.find.count({ where: { kind: "LISTING", submittedBy: user.id, OR: [{ status: "PENDING" }, { status: "APPROVED", availability: "AVAILABLE" }] } }),
+      prisma.find.findFirst({ where: { kind: "LISTING", submittedBy: user.id, status: "APPROVED" }, orderBy: { createdAt: "asc" }, select: { createdAt: true } }),
+    ]);
+    const tooMany = newSellerLimit({ active, today: day, oldestApproved: oldest?.createdAt ?? null });
+    if (tooMany) return { error: tooMany };
   }
   const spam = [...checkSpam({ title: v.title, description: v.description, url: null })];
   const again = repeatOfOwn(v.title, own.map((f) => f.title));
