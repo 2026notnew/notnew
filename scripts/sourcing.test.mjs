@@ -657,3 +657,14 @@ test("a grade read off a graded slab is not an invented number", async () => {
   assert.deepEqual(unsupportedNumbers("Graded 8.5 by CGC with a 1964 cover date.", f), ["1964"]);
   assert.deepEqual(unsupportedNumbers("Graded 8.5 and sealed.", { title: "Old comic", category: "Comics" }), ["8.5"]);
 });
+
+test("a sentence with an invented number is cut and the rest kept, if enough is left", async () => {
+  const { checkReply } = await import("../src/lib/sourcing/describe.ts");
+  const f = { title: "Mobil Pegasus sign", category: "Petroliana", source: "eBay", era: null, price: null, location: null };
+  const reply = (t) => ({ stop_reason: "end_turn", content: [{ type: "text", text: t }] });
+  const text = "A porcelain Pegasus sign with a deep red flying horse on white. The enamel shows a few edge chips along the top. It was made in 1947 for forecourts. A good piece for a garage wall.";
+  assert.ok("why" in checkReply(reply(text), f, 900, false));
+  const r = checkReply(reply(text), f, 900, true);
+  assert.ok("text" in r && !/1947/.test(r.text) && /edge chips/.test(r.text));
+  assert.ok("why" in checkReply(reply("It was made in 1947 for forecourts. Another 1950 sign too."), f, 900, true));
+});

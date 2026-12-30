@@ -17,6 +17,7 @@ import {
   cleanDescription,
   looksLikeMeta,
   looksLikeStory,
+  sentences,
   invalidQuotes,
   isPhotoLettering,
   quotesIn,
@@ -155,12 +156,31 @@ function userContent(text: string, imageUrl: string | null): string | ({ type: "
   return imageUrl ? [{ type: "image", source: { type: "url", url: imageUrl } }, { type: "text", text }] : text;
 }
 
-type Reply = { stop_reason: string | null; content: { type: string; text?: string }[] };
+export type Reply = { stop_reason: string | null; content: { type: string; text?: string }[] };
 
-/** A model reply as description text, or why it should be thrown away (said back to the writer on the retry). */
-function checkReply(res: Reply, facts: FindFacts, max: number): { text: string } | { why: string } {
+/**
+ * Drops the sentences `bad` flags and keeps the rest, when enough is left to
+ * stand as a description: at least two sentences and 90 characters, and no
+ * more than half the sentences gone. Null when it can't be saved.
+ */
+export function repairSentences(text: string, bad: (sentence: string) => boolean): string | null {
+  const all = sentences(text);
+  const kept = all.filter((x) => !bad(x));
+  if (!kept.length || kept.length === all.length) return null;
+  const out = kept.join(" ");
+  if (kept.length < 2 || out.length < 90 || all.length - kept.length > all.length / 2) return null;
+  return out;
+}
+
+/**
+ * A model reply as description text, or why it should be thrown away (said back to the writer on the retry).
+ * An invented number or quotation used to fail the whole reply; with `repair` (short descriptions) the
+ * sentences that carry it are cut and the rest kept, if enough is left. The checks themselves are unchanged:
+ * the text that comes out passes all of them.
+ */
+export function checkReply(res: Reply, facts: FindFacts, max: number, repair = max <= 900): { text: string } | { why: string } {
   if (res.stop_reason === "refusal") return { why: "refused" };
-  const out = cleanDescription(
+  let out = cleanDescription(
     res.content
       .filter((b) => b.type === "text" && typeof b.text === "string")
       .map((b) => b.text)
@@ -176,12 +196,27 @@ function checkReply(res: Reply, facts: FindFacts, max: number): { text: string }
     console.error(`Description told a story about a person: ${out.slice(0, 80)}`);
     return { why: "it told a story about a person (a narrator, a relative, a remembered scene)" };
   }
-  const odd = unsupportedNumbers(quotesIn(out).filter((q) => isPhotoLettering(out, q)).reduce((t, q) => t.replace(q, " "), out), facts);
+  const oddIn = (t: string) => unsupportedNumbers(quotesIn(t).filter((q) => isPhotoLettering(t, q)).reduce((x, q) => x.replace(q, " "), t), facts);
+  let odd = oddIn(out);
+  if (odd.length && repair) {
+    const fixed = repairSentences(out, (x) => oddIn(x).length > 0);
+    if (fixed && !oddIn(fixed).length) {
+      out = fixed;
+      odd = [];
+    }
+  }
   if (odd.length) {
     console.error(`Description used numbers the listing never gave (${odd.join(", ")}): ${out.slice(0, 60)}`);
     return { why: `it used numbers or dates that are not in the listing (${odd.join(", ")}); leave out production years and any figure the listing or seller's text does not state, including serial numbers and aperture or distance scale figures read off the photo (say in words that they are engraved)` };
   }
-  const fake = invalidQuotes(out, facts);
+  let fake = invalidQuotes(out, facts);
+  if (fake.length && repair) {
+    const fixed = repairSentences(out, (x) => invalidQuotes(x, facts).length > 0);
+    if (fixed && !invalidQuotes(fixed, facts).length && !oddIn(fixed).length) {
+      out = fixed;
+      fake = [];
+    }
+  }
   if (fake.length) {
     console.error(`Description quoted words the seller never wrote (${fake[0].slice(0, 40)}): ${out.slice(0, 60)}`);
     return { why: `it put words in quotation marks that the seller did not write ("${fake[0].slice(0, 60)}"); only quote the seller's exact words` };
@@ -491,7 +526,7 @@ type QueueFacts = {
   eraYear: number | null; priceUsd: number | null; location: string | null; priceText: string | null; sellerText: string | null; imageUrl: string;
 };
 
-function queueFacts(q: QueueFacts): FindFacts {
+export function queueFacts(q: QueueFacts): FindFacts {
   return factsOf({
     title: q.title,
     category: q.category,
