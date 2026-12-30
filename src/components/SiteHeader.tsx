@@ -6,9 +6,14 @@ import { favoriteCategoryKeys, getCategories } from "@/lib/categories-db";
 import { pathLabel } from "@/lib/categories";
 import { splitFavorites } from "@/lib/favorites";
 import { SITE_NAME } from "@/lib/site";
+import { getCurrentUser } from "@/lib/auth";
+import { memberListingsEnabled } from "@/lib/member-listings";
+import { unreadCount } from "@/lib/messaging/queries";
 
 export async function SiteHeader() {
   const staff = await isStaff();
+  const me = memberListingsEnabled() || staff ? await getCurrentUser() : null;
+  const unread = me ? await unreadCount(me.id) : 0;
   const all = await getCategories();
   const top = all.filter((c) => !c.parentKey);
   const { favorites } = splitFavorites(all, await favoriteCategoryKeys());
@@ -54,6 +59,12 @@ export async function SiteHeader() {
             >
               Submit a Find
             </Link>
+            {me && (
+              <Link href="/account/messages" className="text-sm font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">
+                Messages
+                {unread > 0 && <span className="ml-1 rounded-full bg-sky-700 px-1.5 py-0.5 text-xs font-semibold text-white">{unread}</span>}
+              </Link>
+            )}
             <Link
               href="/account"
               className="text-sm font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"

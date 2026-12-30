@@ -17,6 +17,7 @@ import { FindCard } from "@/components/FindCard";
 import { MuteButton } from "@/components/MuteButton";
 import { SITE_NAME } from "@/lib/site";
 import { memberListingsEnabled } from "@/lib/member-listings";
+import { saveMessageEmail } from "@/lib/message-actions";
 
 export const metadata: Metadata = { title: `Account — ${SITE_NAME}` };
 export const dynamic = "force-dynamic";
@@ -64,6 +65,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <>
             {" "}
             <Link href="/account/listings" className="font-semibold underline">My listings</Link>
+            {" · "}
+            <Link href="/account/messages" className="font-semibold underline">Messages</Link>
           </>
         )}
       </p>
@@ -100,6 +103,20 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           4 to {USERNAME_MAX} letters, numbers, - or _. You can also sign in with it instead of your email.
         </p>
       </section>
+
+      {(memberListingsEnabled() || user.role === "ADMIN" || user.role === "MODERATOR") && (
+        <section className="mb-12 max-w-2xl">
+          <h2 className={heading}>Messages</h2>
+          <form action={saveMessageEmail} className="flex flex-col gap-2 text-sm">
+            <label className="flex items-center gap-2">
+              <input type="checkbox" name="emailMessages" defaultChecked={pref?.emailMessages ?? true} className="h-4 w-4" />
+              Email me when someone writes about a listing
+            </label>
+            <p className="text-xs text-zinc-500">Messages always arrive in your Messages page. The email shows the message but never anyone&apos;s address.</p>
+            <button className="w-fit rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">Save</button>
+          </form>
+        </section>
+      )}
 
       <section className="mb-12 max-w-2xl">
         <h2 className={heading}>Preferences</h2>
