@@ -9,8 +9,8 @@ export type ShopifyProduct = {
   product_type?: string;
   vendor?: string;
   published_at?: string | null;
-  created_at?: string;
   tags?: string[] | string;
+  created_at?: string;
   variants?: { price?: string; available?: boolean }[];
   images?: { src?: string }[];
 };
@@ -48,10 +48,12 @@ export function productToItem(
   p: ShopifyProduct,
   shop: FeedShop,
   usdPer: Record<string, number>,
-): { item: InboxItem } | { skip: "unavailable" | "no image" | "too cheap" | "incomplete" | "excluded" | "auction" } {
+  /** Handles on the shop's live-auctions list; null when it couldn't be read. An auction lot not on it has closed. */
+  liveLots: Set<string> | null = null,
+): { item: InboxItem } | { skip: "unavailable" | "no image" | "too cheap" | "incomplete" | "excluded" | "auction ended" } {
   if (!p.handle || !p.title) return { skip: "incomplete" };
   if (shop.skipTitle && new RegExp(shop.skipTitle, "i").test(p.title)) return { skip: "excluded" };
-  if (isAuctionLot(p)) return { skip: "auction" };
+  if (isAuctionLot(p) && !liveLots?.has(p.handle)) return { skip: "auction ended" };
   const variants = p.variants ?? [];
   const live = variants.filter((v) => v.available !== false);
   if (!live.length) return { skip: "unavailable" };

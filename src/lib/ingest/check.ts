@@ -10,6 +10,9 @@ import {
   classifyEbayItem,
   classifyEtsyListing,
   classifyShopifyProduct,
+  isAuctionLot,
+  judgeAuctionLot,
+  liveLotHandles,
   shopifySecondOpinion,
   classifyShopPage,
   ebayItemPath,
@@ -194,7 +197,36 @@ async function fetchOrBrowser(
   return { ...second, viaBrowser: !(second.state === "unknown" && second.blocked) };
 }
 
+const liveLots = new Map<string, { at: number; handles: Set<string> | null }>();
+
+/** The shop's live-auctions handles, read at most once every ten minutes per shop. */
+async function liveLotsOf(origin: string): Promise<Set<string> | null> {
+  const hit = liveLots.get(origin);
+  if (hit && Date.now() - hit.at < 600_000) return hit.handles;
+  let handles: Set<string> | null = null;
+  await fetchOrBrowser(
+    `${origin}/collections/live-auctions/products.json?limit=250`,
+    { "User-Agent": SHOP_UA, Accept: "application/json" },
+    (status, body) => {
+      handles = liveLotHandles(status, json(body));
+      return handles ? { state: "live" } : { state: "unknown", why: `HTTP ${status}`, blocked: isBlocked(status, body) };
+    },
+  );
+  liveLots.set(origin, { at: Date.now(), handles });
+  return handles;
+}
+
 async function shopVerdict(find: Find): Promise<Verdict & { viaBrowser?: boolean }> {
+  const v = await shopVerdictOfPage(find);
+  if (v.state !== "live") return v;
+  // An auction lot stays "available" after bidding closes: ask the live-auctions list.
+  const u = URL.canParse(find.url) ? new URL(find.url) : null;
+  const handle = u?.pathname.match(/\/products\/([^/]+?)(?:\.js)?\/?$/)?.[1];
+  if (!u || !handle || !isAuctionLot({ handle })) return v;
+  return { ...judgeAuctionLot(handle, await liveLotsOf(u.origin)), viaBrowser: v.viaBrowser };
+}
+
+async function shopVerdictOfPage(find: Find): Promise<Verdict & { viaBrowser?: boolean }> {
   // Finds imported before the importer repaired doubled URLs still carry them.
   const url = unwrapDoubledUrl(find.url);
   const rules = shopRulesFor(find.sourceSite, url);

@@ -553,14 +553,27 @@ export function classifyShopPage(
 }
 
 /**
- * An auction lot rather than a fixed-price item. RockPosters (2026-12-30) leaves
- * ended lots "available" at the starting bid, so a feed or a check can't tell they
- * are over: the lot is tagged wk_end_auction and its handle starts "auction-".
- * We don't list auctions (nothing here stores an end time), so any such lot counts as over.
+ * An auction lot on a Shopify shop (RockPosters runs Webkul's auction app): tagged
+ * wk_end_auction, handle starting "auction-". Shopify keeps an ended lot "available"
+ * at its starting bid, so the product JSON can't say the auction is over; the shop's
+ * live-auctions collection can (a lot is on it only while bidding is open).
  */
 export function isAuctionLot(p: { handle?: string; tags?: string[] | string }): boolean {
   const tags = Array.isArray(p.tags) ? p.tags : (p.tags ?? "").split(",");
   return tags.some((t) => t.trim().toLowerCase() === "wk_end_auction") || /^auction-/i.test(p.handle ?? "");
+}
+
+/** Handles on a /collections/live-auctions/products.json answer, or null if it isn't one. */
+export function liveLotHandles(status: number, body: unknown): Set<string> | null {
+  const products = (body as { products?: { handle?: unknown }[] } | null)?.products;
+  if (status !== 200 || !Array.isArray(products)) return null;
+  return new Set(products.map((p) => String(p.handle ?? "")).filter(Boolean));
+}
+
+/** A lot the product JSON calls live is live only while it is on the live-auctions list. */
+export function judgeAuctionLot(handle: string, live: Set<string> | null): Verdict {
+  if (!live) return { state: "unknown", why: "live-auctions list unreadable" };
+  return live.has(handle) ? { state: "live" } : { state: "gone", reason: "ENDED" };
 }
 
 /** Judge a Shopify /products/<handle>.js response ({ available: boolean }). */
@@ -569,11 +582,7 @@ export function classifyShopifyProduct(status: number, body: unknown): Verdict {
   if (status !== 200) {
     return { state: "unknown", why: `HTTP ${status}`, blocked: status === 429 || status === 403 };
   }
-  const b = body as { available?: unknown; handle?: unknown; tags?: unknown } | null;
-  if (isAuctionLot({ handle: typeof b?.handle === "string" ? b.handle : undefined, tags: b?.tags as string[] | string | undefined })) {
-    return { state: "gone", reason: "ENDED" };
-  }
-  const av = b?.available;
+  const av = (body as { available?: unknown } | null)?.available;
   if (av === true) return { state: "live" };
   if (av === false) return { state: "gone", reason: "SOLD_OUT" };
   return { state: "unknown", why: "no availability in product JSON" };
@@ -599,7 +608,6 @@ export function classifyShopifySecondOpinion(status: number, body: unknown): Ver
 /** The same rule over an already-judged product JSON answer. */
 export function shopifySecondOpinion(v: Verdict): Verdict | null {
   if (v.state === "live") return v;
-  if (v.state === "gone" && v.reason === "ENDED") return v; // an auction lot: the product JSON names it
   if (v.state === "gone" && v.reason === "SOLD_OUT") return { state: "unknown", why: SHOPIFY_UNAVAILABLE };
   return null;
 }
