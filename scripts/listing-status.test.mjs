@@ -1354,6 +1354,32 @@ test("place: years and prices aren't post codes", () => {
   assert.equal(placeFromShopPage("<p>Via Roma 3, 20121 Milano</p>", "IT").postcode, "20121");
 });
 
+test("place: the town without the street or page words around it", () => {
+  const us = (t) => placeFromShopPage(`<p>${t} 12345</p>`, "US").location;
+  for (const [text, town] of [
+    ["12 Uintah Avenue Orlando, FL", "Orlando, FL"],
+    ["1200 Dexter Ave N. Seattle, WA", "Seattle, WA"],
+    ["136 Holt Avenue in Winter Park, FL", "Winter Park, FL"],
+    ["9 Bainbridge St.Philadelphia, PA", "Philadelphia, PA"],
+    ["115 DAVENPORT ST LE CLAIRE, IA", "LE CLAIRE, IA"],
+    ["400 N 45th St Seattle, WA", "Seattle, WA"],
+    ["400 S 7th Street Phoenix, AZ", "Phoenix, AZ"],
+    ["30 N Prince St Suite C Lancaster, PA", "Lancaster, PA"],
+    ["2 Victory Lane Elkhart Lake, WI", "Elkhart Lake, WI"],
+    ["2200 Eustis St. St. Paul, MN", "St. Paul, MN"],
+    ["5 Main Street St. Ignace, MI", "St. Ignace, MI"],
+    ["10 Port St. Lucie, FL", "Port St. Lucie, FL"],
+    ["10 East St. Louis, IL", "East St. Louis, IL"],
+    ["10 St. Louis, MO", "St. Louis, MO"],
+    ["10 Federal Way, WA", "Federal Way, WA"],
+    ["10 Lane City, TX", "Lane City, TX"],
+    ["10 Fond du Lac, WI", "Fond du Lac, WI"],
+  ]) assert.equal(us(text), town);
+  assert.equal(placeFromShopPage("<p>Hauptweg 5, 69117 Heidelberg Telefon 06221</p>", "DE").location, "Heidelberg");
+  assert.equal(placeFromShopPage("<p>Kerkweg 5, 3994JA Houten The Netherlands</p>", "NL").location, "Houten");
+  assert.equal(placeFromShopPage("<p>Kerkweg 5, 2587 VX Den Haag</p>", "NL").location, "Den Haag");
+});
+
 import { postcodeOf } from "../src/lib/place.ts";
 
 test("place: typed post codes", () => {

@@ -1,4 +1,4 @@
-Fold Video Games & Consoles (VIDEO_GAMES) model categories into chips. DRY RUN batch fold-video_games-2026-12-25
+Fold Video Games & Consoles (VIDEO_GAMES) model categories into chips. APPLIED batch fold-video_games-2026-12-25
 
 Nintendo                   /categories/.../nintendo                     -> ?model=nintendo         NEW chip    69 items
 PlayStation                /categories/.../playstation                  -> ?model=playstation      NEW chip    36 items

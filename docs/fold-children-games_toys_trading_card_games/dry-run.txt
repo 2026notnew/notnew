@@ -1,4 +1,4 @@
-Fold Trading Card Games (GAMES_TOYS_TRADING_CARD_GAMES) model categories into chips. DRY RUN batch fold-games_toys_trading_card_games-2026-12-25
+Fold Trading Card Games (GAMES_TOYS_TRADING_CARD_GAMES) model categories into chips. APPLIED batch fold-games_toys_trading_card_games-2026-12-25
 
 Pokémon                    /categories/.../pokemon-cards                -> ?model=pokemon          NEW chip    14 items
 Magic: The Gathering       /categories/.../magic-the-gathering          -> ?model=magic-the-gathering NEW chip     0 items

@@ -1,0 +1,10 @@
+Fold DC (COMICS_DC) model categories into chips. APPLIED batch fold-comics_dc-2026-12-25
+
+Batman                     /categories/.../batman                       -> ?model=batman           NEW chip    14 items
+
+
+14 items move to DC (8 finds, 6 queue). 2 get a different chip than the page they were on, or none:
+  find cmxpguct0003y04uda1vd178d batman -> (no chip)  Detective Comics #123, 7.0 (1947)
+  find cmxmw7oe400t74vudwzvbbi3r batman -> (no chip)  Detective Comics #320 (1963), FN-
+
+second-category rows re-pointed or dropped: 0; stars 0; mutes 0; saved searches 0
