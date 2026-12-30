@@ -20,7 +20,7 @@ async function main() {
 
   const file = arg("--add");
   if (file) {
-    const spec = JSON.parse(readFileSync(file, "utf8")) as Record<string, { slug: string; label: string; keywords: string[] }[]>;
+    const spec = JSON.parse(readFileSync(file, "utf8")) as Record<string, { slug: string; label: string; keywords: string[]; group?: string }[]>;
     for (const [categoryKey, models] of Object.entries(spec)) {
       if (!(await prisma.category.findUnique({ where: { key: categoryKey } }))) {
         console.log(`  no category ${categoryKey}; skipped`);
@@ -31,8 +31,8 @@ async function main() {
         const keywords = [...new Set(m.keywords.map((k) => k.trim().toLowerCase()).filter(Boolean))];
         await prisma.categoryModel.upsert({
           where: { categoryKey_slug: { categoryKey, slug: m.slug } },
-          create: { categoryKey, slug: m.slug, label: m.label, keywords, position: position++, source: "staff" },
-          update: { label: m.label, keywords, position: position++ },
+          create: { categoryKey, slug: m.slug, label: m.label, keywords, filterGroup: m.group ?? null, position: position++, source: "staff" },
+          update: { label: m.label, keywords, filterGroup: m.group ?? null, position: position++ },
         });
       }
       console.log(`  ${categoryKey}: ${models.length} models`);
