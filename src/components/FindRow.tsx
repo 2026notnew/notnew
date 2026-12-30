@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SafeImg } from "@/components/SafeImg";
 import { categoryHrefs, findHrefs } from "@/lib/categories-db";
 import { sourceLabel } from "@/lib/categories";
 import { isPhotoUrl } from "@/lib/photos";
@@ -25,8 +26,7 @@ export async function FindRow({ find, away = null, saved }: { find: FindCardData
     <li className="flex items-center gap-4 py-3">
       <Link href={findHref(find)} className="shrink-0">
         {cover ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={cover} alt="" loading="lazy" className={`h-24 w-24 rounded-md object-cover sm:h-32 sm:w-32 ${unavailable ? "opacity-50 grayscale" : ""}`} />
+          <SafeImg src={cover} alt="" loading="lazy" className={`h-24 w-24 rounded-md object-cover sm:h-32 sm:w-32 ${unavailable ? "opacity-50 grayscale" : ""}`} />
         ) : (
           <div className="flex h-24 w-24 items-center justify-center rounded-md bg-zinc-100 text-xs sm:h-32 sm:w-32 text-zinc-400 dark:bg-zinc-900">No image</div>
         )}

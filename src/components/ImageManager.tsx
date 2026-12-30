@@ -1,5 +1,6 @@
 "use client";
 
+import { SafeImg } from "@/components/SafeImg";
 import { useEffect, useState } from "react";
 import { requestUploadUrl } from "@/lib/actions";
 
@@ -102,8 +103,7 @@ export function ImageManager({
               key={u}
               className="group relative aspect-square overflow-hidden rounded-md border border-zinc-200 dark:border-zinc-800"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={u} alt="" className="h-full w-full object-cover" />
+                            <SafeImg src={u} alt="" className="h-full w-full object-cover" />
               {i === 0 && (
                 <span className="absolute left-1 top-1 rounded bg-black/70 px-1 text-[10px] font-semibold text-white">
                   Hero

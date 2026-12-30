@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SafeImg } from "@/components/SafeImg";
 import type { Origin, Prisma, QueueItem } from "@prisma/client";
 import { CategoryPicker } from "@/components/CategoryPicker";
 import { CategorySelect } from "@/components/CategorySelect";
@@ -185,8 +186,8 @@ export default async function QueuePage({
                 >
                   <div className="aspect-square w-full shrink-0 overflow-hidden rounded-md bg-zinc-100 sm:w-40 dark:bg-zinc-900">
                     {cover && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={cover} alt={f.title} loading="lazy" className="h-full w-full object-cover" />
+                       
+                      <SafeImg src={cover} alt={f.title} loading="lazy" className="h-full w-full object-cover" />
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
@@ -405,8 +406,8 @@ function QueueCard({
         rel="noopener noreferrer nofollow"
         className="relative block aspect-[4/3] bg-zinc-100 dark:bg-zinc-900"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={q.imageUrl} alt={q.title} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+        { }
+        <SafeImg src={q.imageUrl} alt={q.title} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
         {q.abroad && (
           <span className="absolute left-2 top-2 rounded bg-black/70 px-1.5 py-0.5 text-xs font-semibold text-white">
             {q.country ?? "Abroad"}
