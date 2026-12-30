@@ -5,6 +5,7 @@
  *
  *   tsx scripts/queue-sold.ts [--tsv out.tsv]
  */
+import { linked } from "../src/lib/member-listings";
 import { writeFileSync } from "node:fs";
 import type { SourceSite } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -39,7 +40,7 @@ async function main() {
       title: q.title, price: q.priceUsd, location: q.location, images: q.imageUrl ? [q.imageUrl] : [],
       sourceImages: q.sourceImages,
     })),
-    ...drafts.map((f) => ({
+    ...linked(drafts).map((f) => ({
       kind: "draft" as const, id: f.id, sourceSite: f.sourceSite, url: f.url, externalId: f.externalId,
       title: f.title, price: f.price, location: f.location, images: f.images, sourceImages: f.sourceImages,
     })),

@@ -5,6 +5,7 @@
  *
  *   tsx scripts/backfill-posters.ts [--apply] [--json out.json]
  */
+import { linked } from "../src/lib/member-listings";
 import { writeFileSync } from "node:fs";
 import { prisma } from "../src/lib/prisma";
 import { POSTER_RULES, classifyPoster } from "../src/lib/posters";
@@ -33,7 +34,7 @@ async function main() {
   });
   const rows: Row[] = [
     ...queue.map((q) => ({ kind: "queue" as const, ...q })),
-    ...finds.map((f) => ({ kind: "find" as const, theme: null, ...f })),
+    ...linked(finds).map((f) => ({ kind: "find" as const, theme: null, ...f })),
   ];
 
   const out: (Row & { to: string; subs: string[]; unsure: string[]; movedIn: boolean })[] = [];

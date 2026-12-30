@@ -1,3 +1,4 @@
+import { publicKinds } from "@/lib/member-listings";
 import "server-only";
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
@@ -13,7 +14,7 @@ let memo: { at: number; bands: Promise<Map<string, LabeledBand>> } | null = null
 async function load(): Promise<Map<string, LabeledBand>> {
   const [finds, cats, models] = await Promise.all([
     prisma.find.findMany({
-      where: { status: "APPROVED", price: { gt: 0 } },
+      where: { status: "APPROVED", price: { gt: 0 }, ...publicKinds() },
       select: { id: true, category: true, model: true, price: true },
     }),
     prisma.category.findMany({ select: { key: true, parentKey: true, label: true } }),

@@ -4,6 +4,7 @@
  * model calls. Used by scripts/send-digests.ts; not imported by pages, so it
  * reads the database directly rather than through the request caches.
  */
+import { publicKinds } from "@/lib/member-listings";
 import type { AlertFrequency, PrismaClient } from "@prisma/client";
 import { randomBytes } from "node:crypto";
 import { categoryPath, pathLabel, type CategoryRow } from "../categories";
@@ -251,6 +252,7 @@ export async function buildDigest(db: PrismaClient, who: Recipient, siteUrl: str
     const where = {
       status: "APPROVED" as const,
       hasPhoto: true,
+      ...publicKinds(),
       availability: "AVAILABLE" as const,
       createdAt: { gte: since },
       OR: [{ category: { in: scope } }, { alsoIn: { some: { categoryKey: { in: scope } } } }],

@@ -4,7 +4,7 @@
 export type FindSnapshot = {
   title: string;
   description: string;
-  url: string;
+  url: string | null; // null for a member listing
   category: string;
   sourceSite: string;
   price: number | null;
@@ -23,7 +23,7 @@ export type FindSnapshot = {
 export function snapshotOf(f: {
   title: string;
   description: string;
-  url: string;
+  url: string | null; // null for a member listing
   category: string;
   sourceSite: string;
   price: number | null;

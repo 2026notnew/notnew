@@ -52,6 +52,21 @@ enum SourceSite {
   REVERB
   GSA_AUCTIONS
   FORUMS // saved searches only: niche forums and sites in src/lib/sourcing/feeds.ts
+  MEMBER // a member's own item for sale (FindKind LISTING); no outside link
+}
+
+// A find shares someone else's listing (it links out); a listing is a member's own
+// item for sale on this site (docs/member-listings.md).
+enum FindKind {
+  FIND
+  LISTING
+}
+
+// How a member listing gets to the buyer.
+enum Delivery {
+  LOCAL_PICKUP
+  SHIPS
+  BOTH
 }
 
 
@@ -130,7 +145,11 @@ model User {
 
 model Find {
   id          String     @id @default(cuid())
-  url         String
+  url         String? // the outside listing; null only for kind LISTING (a member's own item)
+  kind        FindKind   @default(FIND)
+  bestOffer   Boolean    @default(false) // LISTING: the seller will consider offers
+  delivery    Delivery? // LISTING: local pickup, ships or both
+  soldAt      DateTime? // LISTING: when the member marked it sold
   title       String
   description String
   price       Float? // US dollars, for sorting and filtering; refreshed nightly from priceAmount/priceCurrency
@@ -211,6 +230,7 @@ model Find {
   @@index([externalId])
   @@index([status, hasPhoto, createdAt])
   @@index([status, condition])
+  @@index([kind, status])
 }
 
 model FindRevision {

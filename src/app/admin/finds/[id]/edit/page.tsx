@@ -70,7 +70,7 @@ export default async function EditFindPage({
           description: find.description,
           category: find.category,
           sourceSite: find.sourceSite,
-          url: find.url,
+          url: find.url ?? "",
           price: find.price,
           priceAmount: find.priceAmount,
           priceCurrency: find.priceCurrency,

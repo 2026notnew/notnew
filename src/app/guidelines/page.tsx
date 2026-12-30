@@ -14,7 +14,7 @@ export default function GuidelinesPage() {
 
       <h2>What belongs here</h2>
       <ul>
-        <li>Vintage, antique, or genuinely collectible items, $100 and up.</li>
+        <li>Vintage, antique, or genuinely collectible items of significance.</li>
         <li>
           Things a knowledgeable collector would look twice at — not commodities.
         </li>

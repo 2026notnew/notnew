@@ -1,0 +1,29 @@
+# Member-listed items
+
+Members list their own items for sale next to finds. Full scope: the "Scope: member-listed items" doc in the NotNew project. This file records what is built and the rules the code relies on.
+
+## Rules (Chris, 2026-12-30)
+
+- One kind of row: `Find.kind` is `FIND` (shares someone else's listing, links out) or `LISTING` (a member's own item). Same table, same URLs, same search.
+- A listing has `url = null` and `sourceSite = MEMBER` (label "Listed by a member"). A database check (`Find_url_by_kind`) enforces that a find always has a link and a listing never does.
+- Price required in the form (code, not the column); no minimum for listings. The $100 floor stays for finds.
+- Photos: 1 to 10, `images[0]` is the cover. Contact is by in-site mailbox with relayed email; no payments on the site.
+- Every listing goes through the approval queue and the moderation rules. A new seller's first listing gets one review. Vehicles are allowed; firearms and weapons are blocked.
+- No expiry; a mark-as-sold button sets `availability = SOLD` and `soldAt`.
+- Minimalist is dev only; AWS is production (read/write). Nothing here deploys anywhere.
+
+## Feature flag
+
+`MEMBER_LISTINGS_ENABLED=1` turns member listings on. Off (the default), `publicKinds()` (`src/lib/member-listings.ts`) adds `kind: FIND` to every public query: category and search lists (`listable`), the featured row, the find page, both sitemaps, the alert digest and price bands. Staff can still open a listing to preview it.
+
+## What not to run on a listing
+
+Anything that reads `Find.url` to talk to a source site must skip listings: the listing sweep, check-on-view, `/go/<id>`, price refresh, the stale audit. `sourceSite = MEMBER` is in `UNCHECKED_SOURCES`, `isCheckable` is false for a null url, and `/go` redirects to the find page. New crawlers should select with `linked()` or `kind: "FIND"`.
+
+## SEO
+
+Listings use the find address pattern (`/finds/<top category>/<title>-<id>`, `docs/seo.md`), the same canonical, sitemap entry (approved, with photo, available), `Product` JSON-LD and breadcrumbs. Sold listings stay up as a record and leave the sitemap. Nothing unapproved is served. Still to do in later PRs: offer `seller` as a member display name, delivery in the markup, descriptions as plain text with no links.
+
+## Built so far
+
+1. Data model and gate (this PR): `FindKind`, `Delivery`, `SourceSite.MEMBER`, nullable `url`, `bestOffer`, `delivery`, `soldAt`, the flag, the crawler exclusions, tests.

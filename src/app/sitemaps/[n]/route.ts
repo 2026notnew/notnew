@@ -1,3 +1,4 @@
+import { publicKinds } from "@/lib/member-listings";
 import { prisma } from "@/lib/prisma";
 import { getCategories } from "@/lib/categories-db";
 import { categoryPath } from "@/lib/categories";
@@ -22,7 +23,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ n: string }> }
 
   // Stable order by id, so a page of finds does not shift when others change.
   const rows = await prisma.find.findMany({
-    where: { status: "APPROVED", hasPhoto: true },
+    where: { status: "APPROVED", hasPhoto: true, ...publicKinds() },
     orderBy: { id: "asc" },
     skip: (n - 1) * SITEMAP_CHUNK,
     take: SITEMAP_CHUNK,

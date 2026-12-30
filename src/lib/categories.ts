@@ -73,11 +73,12 @@ export const SOURCE_LABELS: Record<SourceSite, string> = {
   REVERB: "Reverb",
   GSA_AUCTIONS: "GSA Auctions",
   FORUMS: "Forums & niche sites",
+  MEMBER: "Listed by a member",
 };
 
-/** Sources a find can name (not FORUMS, which only groups saved searches). */
+/** Sources a shared find can name (not FORUMS, which only groups saved searches, nor MEMBER, which is set by listing an item). */
 export const FIND_SOURCE_OPTIONS = Object.entries(SOURCE_LABELS).filter(
-  ([v]) => v !== "FORUMS",
+  ([v]) => v !== "FORUMS" && v !== "MEMBER",
 ) as [SourceSite, string][];
 
 /** Sources the daily queue can search, for Admin > Sources. */
