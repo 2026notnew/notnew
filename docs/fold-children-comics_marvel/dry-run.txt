@@ -1,0 +1,12 @@
+Fold Marvel (COMICS_MARVEL) model categories into chips. APPLIED batch fold-comics_marvel-2026-12-25
+
+Amazing Spider-Man         /categories/.../amazing-spider-man           -> ?model=amazing-spider-man NEW chip    43 items
+Strange Tales              /categories/.../strange-tales                -> ?model=strange-tales    NEW chip    12 items
+X-Men                      /categories/.../x-men                        -> ?model=x-men            NEW chip    59 items
+Fantastic Four             /categories/.../fantastic-four               -> ?model=fantastic-four   NEW chip    23 items
+
+
+137 items move to Marvel (82 finds, 55 queue). 1 get a different chip than the page they were on, or none:
+  find cmxpdyr9300hharudu9dkwmtc amazing-spider-man -> (no chip)  Web of Spider-Man #32, graded
+
+second-category rows re-pointed or dropped: 0; stars 0; mutes 0; saved searches 0

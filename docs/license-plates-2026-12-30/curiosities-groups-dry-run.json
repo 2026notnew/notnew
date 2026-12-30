@@ -1,0 +1,968 @@
+[
+ {
+  "group": "Telephones",
+  "id": "cmy3o6oje0nay9wudborv27wo",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "CocaCola Disc Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3nbqa40gaf9wudfpl9yu4m",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "2702 - Green Princess Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o6r9w0ns59wudz2bvgdkm",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "Bald Eagle Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o6rbd0nse9wudbo1ym8sd",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "ALF Novelty Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o6s0m0nwe9wudidi074j8",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "2702 - Orange Princess Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o6s7x0nxh9wud1i60i90o",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "Trimline Touch Tone Wall Phone - Green"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o6wrf0ooh9wudx83qm5zf",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "1956 Chevy Truck Novelty Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o71b40pg99wudyotez7wp",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "702 - Green Princess Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3nbxf30j3a9wud6tqqcib5",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "Black 57 Chevy Novelty Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o6yfs0oyx9wudhyqk8ejg",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "Ericsson - 4110 Wall Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o6zv40p7x9wudz5ry1c18",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "Black Dodge Dakota Pickup Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o70940pa69wudnpq3ne91",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "701 - Aqua Blue Princess Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o71vi0pjn9wude0h02v97",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "2702 - Black Princess Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o72lu0pny9wudj5jffqyn",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "Beavis and Butthead Novelty Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o72v70ppl9wudsy8w3vk6",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "2554 Armoured Wall Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o73kd0pto9wud6z61qrrb",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "701 - White Princess Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o73yg0pvz9wud230szmj9",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "Disney Princess Amimated Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o75u30q7d9wudsmj78cuy",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "Trimline Touch Tone Wall Phone - Ivory"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o768h0q9p9wud0babcd4t",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "Trimline Touch Tone Wall Phone - Orange"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o6pw60nkh9wud5mwe0qko",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "Swatch Twin Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o6r5m0nrh9wudjh397n8b",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "2702 - Yellow Princess Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o6ra30ns69wudn1blf4a9",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "Trimline - Blue - Rotary Dial Wall Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o6req0nsx9wudt3lv3l1p",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "Joe Cool Snoopy and Woodstock Novelty Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o6s590nx29wudcvgfvpat",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "701 - Turquoise Princess Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o6svo0o1c9wud2exkmc5m",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "702 - Black Princess Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o6u720o8z9wud8ppt0dji",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "Brushed Chrome Princess Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o717h0pfo9wudi8634ar5",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "Natalie Phone White"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o72m50po19wudg44yjhiy",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "USS Enterprise NCC-1701-D Novelty Phone (Next Gen)"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o738r0prs9wudmyoofaz6",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "Trimline - Green - Rotary Dial Wall Phone"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o73v30pvh9wudbd1qbcdl",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "Helicopter Phone - Black"
+ },
+ {
+  "group": "Telephones",
+  "id": "cmy3o76de0qaj9wudmcgmw9wr",
+  "from": "CURIOSITIES",
+  "to": "ELECTRONICS_TELEPHONES",
+  "title": "Cabbage Patch Kids Novelty Phone"
+ },
+ {
+  "group": "Sconces",
+  "id": "cmy9eux06004kfuud6gswiyth",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_WALL_LIGHTS_SCONCES",
+  "title": "Pair of Gerald Thurston hurricane sconces for Lightolier"
+ },
+ {
+  "group": "Sconces",
+  "id": "cmy3n2v1a04vq9wudkxfc2xnf",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_WALL_LIGHTS_SCONCES",
+  "title": "Pair of PH Hat sconces by Poul Henningsen for Louis Poulsen"
+ },
+ {
+  "group": "Sconces",
+  "id": "cmxwah6g7005304udjg8m8tyx",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_WALL_LIGHTS_SCONCES",
+  "title": "1960's Italian Wall Sconces by Mazzega"
+ },
+ {
+  "group": "Sconces",
+  "id": "cmy9ewjxq012bfuudro69nkav",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_WALL_LIGHTS_SCONCES",
+  "title": "Pair of Maison Arlus bronze sconces, 1950s"
+ },
+ {
+  "group": "Sconces",
+  "id": "cmy9ewkll015ofuud95r84pgg",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_WALL_LIGHTS_SCONCES",
+  "title": "Gaetano Sciolari space-age wall sconces, 1960s"
+ },
+ {
+  "group": "Sconces",
+  "id": "cmy3il3mf023k9wudx7v5bi6g",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_WALL_LIGHTS_SCONCES",
+  "title": "Pair of Seguso Bullicante sconces, Italy 1950s"
+ },
+ {
+  "group": "Sconces",
+  "id": "cmy9m4gv8004xrbudenhoxq6k",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_WALL_LIGHTS_SCONCES",
+  "title": "Pair of Hans-Agne Jakobsson sconces, 1960s"
+ },
+ {
+  "group": "Sconces",
+  "id": "cmxwah6se006v04udh7r6lrsh",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_WALL_LIGHTS_SCONCES",
+  "title": "1970s Pair of Balance C-1550 Wall Sconces"
+ },
+ {
+  "group": "Sconces",
+  "id": "cmy3il3jt022x9wudp9wpxwuz",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_WALL_LIGHTS_SCONCES",
+  "title": "Pair of 1950s Gino Sarfatti for Arteluce conical sconces"
+ },
+ {
+  "group": "Sconces",
+  "id": "cmy3il3mc023j9wudgcenvotx",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_WALL_LIGHTS_SCONCES",
+  "title": "Pair of 1970s Nordisk Solar orange sconces"
+ },
+ {
+  "group": "Sconces",
+  "id": "cmy3il3nt023w9wudbacaafu7",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_WALL_LIGHTS_SCONCES",
+  "title": "1950s Italian articulating sconces attributed to Sarfatti"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy3n2hyh03m79wud46ccg31a",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Werner Schou Elektro pendant for Coronell"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy6y3xwu00fa4iudm2tuf6jg",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Tulip opaline glass pendant, 1950s"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy9euwvr0039fuudqgk6bv4a",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Jo Hammerborg copper and black pendant, 1960s"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy9euww4003dfuudylh9gz2t",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "PH 5 pendant by Poul Henningsen, 1980s"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy9euwse002bfuudqsbnqyz1",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Hans-Agne Jakobsson triple copper and teak pendant"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy9euwsy002hfuudiwbhcn49",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Doria Leuchten glass globe pendant, 1970s"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy9euwvc0035fuudsyi8b6oq",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "PH 5 pendant in blue tones, 1960s"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy9euwws003kfuud8619xgrh",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Three Jo Hammerborg 'Tunika' copper pendants, c. 1960s"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy9euwxw003vfuud59x2tn98",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "PH Kontrast pendant by Poul Henningsen, 1962"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy9ew24h0098fuudjpll4ipu",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Pair of Jo Hammerborg 'Nova' pendants for Fog & Mørup"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy9ewk6y013ofuudjqvpjgie",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "PH 5 pendant by Louis Poulsen, 1970s"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy6y3y4500gw4iudblbo53ye",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Holmegaard glass pendant, Denmark, 1960s-70s"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy6y3xx300fc4iud6yszlebl",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Elektrosvit opaline pendant, Czechoslovakia, 1950s"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy6y3y7400he4iudxx9992zh",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Large opaline glass pendant, 1950s"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy9ewjug011wfuudmiiayxn6",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Saturn pendant by Jo Hammerborg, brass and black, 1950s"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy9ewjwi0126fuudain3684m",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Ultra copper pendant by Jo Hammerborg, 1966"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy9ewjxc012afuud0ij8l6su",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Ultra solid copper pendant by Jo Hammerborg, Fog & Mørup"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy6y3xwp00f94iudjrazx11m",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Curved opaline glass pendant, 1970s"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy6y3xwy00fb4iudvn0viofr",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Czech white opaline pendant, 1950s"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy9ewk0m012sfuudboebl6ky",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Saturn pendant by Jo Hammerborg, copper and black, 1950s"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy9ewk1g012wfuudso5sb1wq",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Equator pendant by Jo Hammerborg for Fog & Mørup, 1960s"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy9ewk290131fuudqq3z2l4f",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Semi pendant by Bonderup & Thorup for Fog & Mørup"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy9ewk2q0134fuudpggf7z25",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "AJ Royal pendant by Louis Poulsen, 1960s"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy9ewk7g013qfuudk8assq6g",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "PH 5 pendant by Poul Henningsen for Louis Poulsen"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy9ewkcb014dfuud6zf8nqal",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Flowerpot pendant by Verner Panton for Louis Poulsen"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy9ewkgp014zfuudrpflorlw",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Mazzega Murano glass and chrome pendant, 1960s"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy6y3y0q00g64iudhf23ft1d",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Louis Poulsen 'Louisiana' pendant, 1960s"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy6y3y0l00g54iudhipthqpr",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Danish copper and 'Daisy' glass pendant, 1960s"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy3n2hwq03lm9wud3xb25npf",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "1970s Italian space-age glass and chrome pendant"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy3n2hy403m39wudsk2ut2ev",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Holmegaard Etude pendant in white glass"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy3nbps20g3f9wud2oyprdsk",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Poul Henningsen Pendant for Louis Poulsen"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy6y3y5m00h64iud56q6mudg",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Gino Sarfatti amethyst Seguso glass pendant, 1960s"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy3n2lli03ve9wudupryhadj",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Mid-century Danish copper pendant"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy3n2lqg03wl9wud1kg8bbs2",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Poul Henningsen PH Artichoke glass pendant, Louis Poulsen"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy6y3xwl00f84iud0iwzr8oj",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Hungarian opaline globe pendant, 1960s"
+ },
+ {
+  "group": "Pendant lights",
+  "id": "cmy3nbq3z0g879wudwewmiv3l",
+  "from": "CURIOSITIES",
+  "to": "LIGHTING_CEILING_CHANDELIERS",
+  "title": "Helena Tynell Pendant Lights for Glashütte Limburg (Pair)"
+ },
+ {
+  "group": "Pendant jewelry",
+  "id": "cmy3n2uv004ud9wudhhg8ff7w",
+  "from": "CURIOSITIES",
+  "to": "JEWELRY_NECKLACES_PENDANTS",
+  "title": "1950s Thorlux grey enamel pendant from Fawley"
+ },
+ {
+  "group": "Star Wars / Kenner figures",
+  "id": "cmy3nbpw00g519wudbv0jniul",
+  "from": "CURIOSITIES",
+  "to": "GAMES_TOYS_ACTION_FIGURES",
+  "title": "Kenner 1983 Princess Leia Boushh Disguise, sealed 65-back card"
+ },
+ {
+  "group": "Star Wars / Kenner figures",
+  "id": "cmy3nbotv0fry9wud5rqw57iu",
+  "from": "CURIOSITIES",
+  "to": "GAMES_TOYS_ACTION_FIGURES",
+  "title": "Kenner Star Wars Han Solo Bespin Return of the Jedi 77 Back Mint on Card"
+ },
+ {
+  "group": "Star Wars / Kenner figures",
+  "id": "cmy3nbp690fwf9wud2efy92zm",
+  "from": "CURIOSITIES",
+  "to": "GAMES_TOYS_ACTION_FIGURES",
+  "title": "Kenner Star Wars The Emperor Return of the Jedi 77 Back Mint on Card"
+ },
+ {
+  "group": "Star Wars / Kenner figures",
+  "id": "cmy6y402f00su4iudifea8emh",
+  "from": "CURIOSITIES",
+  "to": "GAMES_TOYS_ACTION_FIGURES",
+  "title": "Kenner Star Wars Desert Sail Skiff, Sealed in Box"
+ },
+ {
+  "group": "Star Wars / Kenner figures",
+  "id": "cmy6y403z00t34iudl6anvrxk",
+  "from": "CURIOSITIES",
+  "to": "GAMES_TOYS_ACTION_FIGURES",
+  "title": "Kenner Star Wars Tatooine Skiff, Power of the Force, Boxed AFA 85"
+ },
+ {
+  "group": "Star Wars / Kenner figures",
+  "id": "cmy6y404500t44iudowsmxv09",
+  "from": "CURIOSITIES",
+  "to": "GAMES_TOYS_ACTION_FIGURES",
+  "title": "Kenner Star Wars Wampa, Sealed in Box"
+ },
+ {
+  "group": "Star Wars / Kenner figures",
+  "id": "cmy6y404a00t54iud8pnd8yod",
+  "from": "CURIOSITIES",
+  "to": "GAMES_TOYS_ACTION_FIGURES",
+  "title": "Kenner Star Wars Endor Forest Ranger, Sealed in Box"
+ },
+ {
+  "group": "Star Wars / Kenner figures",
+  "id": "cmy6y409p00u14iud60vnotzm",
+  "from": "CURIOSITIES",
+  "to": "GAMES_TOYS_ACTION_FIGURES",
+  "title": "Kenner Star Wars Y-Wing Fighter Vehicle, Boxed"
+ },
+ {
+  "group": "Star Wars / Kenner figures",
+  "id": "cmy3nbp3o0fvk9wudpyx20hk5",
+  "from": "CURIOSITIES",
+  "to": "GAMES_TOYS_ACTION_FIGURES",
+  "title": "Kenner Star Wars Lobot Return of the Jedi 77 Back Mint on Card"
+ },
+ {
+  "group": "Star Wars / Kenner figures",
+  "id": "cmy3n2qws04le9wudz0wrd3km",
+  "from": "CURIOSITIES",
+  "to": "GAMES_TOYS_ACTION_FIGURES",
+  "title": "Kenner 18 Inch Alien Figure in Box (1979)"
+ },
+ {
+  "group": "Star Wars / Kenner figures",
+  "id": "cmy3n2qq704jz9wudlkugkvha",
+  "from": "CURIOSITIES",
+  "to": "GAMES_TOYS_ACTION_FIGURES",
+  "title": "Kenner Bionic Woman Fembot Doll, New in Box (1978)"
+ },
+ {
+  "group": "Star Wars / Kenner figures",
+  "id": "cmy3n2qwh04lc9wud3bjrnmys",
+  "from": "CURIOSITIES",
+  "to": "GAMES_TOYS_ACTION_FIGURES",
+  "title": "Kenner Star Wars Darth Vader TIE Fighter (1978)"
+ },
+ {
+  "group": "Star Wars / Kenner figures",
+  "id": "cmy3n2qvi04l49wudygp84hwp",
+  "from": "CURIOSITIES",
+  "to": "GAMES_TOYS_ACTION_FIGURES",
+  "title": "Kenner Star Wars Power of the Force Ewok Battle Wagon, New in Box (1985)"
+ },
+ {
+  "group": "Star Wars / Kenner figures",
+  "id": "cmy3nboup0fsa9wudvu030fde",
+  "from": "CURIOSITIES",
+  "to": "GAMES_TOYS_ACTION_FIGURES",
+  "title": "Kenner Star Wars Weequay Return of the Jedi 65 Back Mint on Card"
+ },
+ {
+  "group": "Star Wars / Kenner figures",
+  "id": "cmy3nbp3m0fvj9wudzbqto9q4",
+  "from": "CURIOSITIES",
+  "to": "GAMES_TOYS_ACTION_FIGURES",
+  "title": "Kenner Star Wars Snaggletooth 21 Back Mint on Card AFA 80"
+ },
+ {
+  "group": "Star Wars / Kenner figures",
+  "id": "cmy3nbuql0i2i9wud96i61tpj",
+  "from": "CURIOSITIES",
+  "to": "GAMES_TOYS_ACTION_FIGURES",
+  "title": "Hoth Imperial Attack Base - Complete in Box - Vintage Kenner (1980)"
+ },
+ {
+  "group": "Star Wars / Kenner figures",
+  "id": "cmy3n2qrj04kb9wud4lqbjsjl",
+  "from": "CURIOSITIES",
+  "to": "GAMES_TOYS_ACTION_FIGURES",
+  "title": "Kenner Bionic Woman Jamie Sommers Doll, New in Box (1976)"
+ },
+ {
+  "group": "Vans sneakers",
+  "id": "cmy3nbphi0fzb9wudoe4xj6oz",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_FOOTWEAR_SNEAKERS",
+  "title": "Vintage Vans Style #86"
+ },
+ {
+  "group": "Vans sneakers",
+  "id": "cmy3nbpnc0g1o9wud4fcvwoy8",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_FOOTWEAR_SNEAKERS",
+  "title": "Vans Skate Era x Supreme Dollar"
+ },
+ {
+  "group": "Vans sneakers",
+  "id": "cmy37fgvy01mgadudmapls3wp",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_FOOTWEAR_SNEAKERS",
+  "title": "Vintage Vans Style #36 (Old Skool), US9.5"
+ },
+ {
+  "group": "Vans sneakers",
+  "id": "cmy37fgwd01mkadudmagx80mf",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_FOOTWEAR_SNEAKERS",
+  "title": "Vintage Vans Style #36 (Old Skool), US5"
+ },
+ {
+  "group": "Vans sneakers",
+  "id": "cmy3nbpjx0g089wud6qho0z0m",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_FOOTWEAR_SNEAKERS",
+  "title": "Vintage Vans Style #86"
+ },
+ {
+  "group": "Vans sneakers",
+  "id": "cmy3nbpk20g0a9wudfowb2ns4",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_FOOTWEAR_SNEAKERS",
+  "title": "Vintage Vans Style #36 (Old Skool)"
+ },
+ {
+  "group": "Vans sneakers",
+  "id": "cmy37fgw101mhadud2je7xvjw",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_FOOTWEAR_SNEAKERS",
+  "title": "Vintage Vans Style #86, US12"
+ },
+ {
+  "group": "Vans sneakers",
+  "id": "cmy37fgw501miadudy7fvzjaf",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_FOOTWEAR_SNEAKERS",
+  "title": "Vintage Vans Style #86, US6"
+ },
+ {
+  "group": "Vans sneakers",
+  "id": "cmy3nbpj00fzv9wudd4taoe3j",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_FOOTWEAR_SNEAKERS",
+  "title": "Vintage Vans Style #86"
+ },
+ {
+  "group": "Vans sneakers",
+  "id": "cmy3nbpma0g179wudih55mlyf",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_FOOTWEAR_SNEAKERS",
+  "title": "Vintage Vans Style #77"
+ },
+ {
+  "group": "Vans sneakers",
+  "id": "cmy3nbpmc0g189wuddn4e85j2",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_FOOTWEAR_SNEAKERS",
+  "title": "Vintage Vans Style #73"
+ },
+ {
+  "group": "Vans sneakers",
+  "id": "cmy3nbpkr0g0j9wudaleojbp5",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_FOOTWEAR_SNEAKERS",
+  "title": "Vintage Vans Style #36 (Old Skool)"
+ },
+ {
+  "group": "Vans sneakers",
+  "id": "cmy3nbpm80g169wudqicus3yf",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_FOOTWEAR_SNEAKERS",
+  "title": "Vintage Vans Style #73 Sport navy suede, made in USA"
+ },
+ {
+  "group": "Shirts",
+  "id": "cmxv26xzk002vu9udazu3izan",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_MENS",
+  "title": "60s Green Tribal Tiki Outrigger Canoe Hawaiian Shirt"
+ },
+ {
+  "group": "Shirts",
+  "id": "cmy3nbpi30fzk9wud0izs88kp",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_MENS",
+  "title": "1990 New York Giants Super Bowl T-shirt"
+ },
+ {
+  "group": "Shirts",
+  "id": "cmy6y40j800vl4iudgcuhrt3o",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_MENS",
+  "title": "Vietnam War US Army 1st Special Forces Group Taiwan-Made Named PT Shirt"
+ },
+ {
+  "group": "Shirts",
+  "id": "cmy7p17i902lm4iud1d4l1qtl",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_MENS",
+  "title": "Cooke Street Vintage Cotton Hawaiian Pullover Shirt, Large"
+ },
+ {
+  "group": "Shirts",
+  "id": "cmy3nbphs0fzf9wudg551e4eg",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_MENS",
+  "title": "1980s Boston Celtics \"Green Stuff\" caricature T-shirt"
+ },
+ {
+  "group": "Shirts",
+  "id": "cmy9nj4wn0017erudkmdw5a6l",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_MENS",
+  "title": "Kay O' Kauai Hawaiian Shirt with Tiki Buttons, 1940s-50s"
+ },
+ {
+  "group": "Shirts",
+  "id": "cmy9nj4wr0018eruda18o9icw",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_MENS",
+  "title": "Nani of Hawaii Ukulele Print Mandarin Collar Shirt, 1940s-50s"
+ },
+ {
+  "group": "Shirts",
+  "id": "cmy9nj4xq001merud8coacug8",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_MENS",
+  "title": "Andrade Resort Shops Honolulu Tiki Aloha Shirt with Loop Collar, 1950s"
+ },
+ {
+  "group": "Shirts",
+  "id": "cmy3nbpfq0fyp9wud4u9auo3k",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_MENS",
+  "title": "1990s Charlotte Hornets T-shirt"
+ },
+ {
+  "group": "Shirts",
+  "id": "cmy3nbpfk0fyn9wudi0gx948m",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_MENS",
+  "title": "1994 New York Rangers Stanley Cup Champions T-shirt"
+ },
+ {
+  "group": "Shirts",
+  "id": "cmy3nbpfn0fyo9wud5qjtgenr",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_MENS",
+  "title": "1990s Barry Sanders neon T-shirt"
+ },
+ {
+  "group": "Shirts",
+  "id": "cmy3nbphv0fzg9wudwdojq3f1",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_MENS",
+  "title": "1989-90 New York Rangers Patrick Division Champs T-shirt"
+ },
+ {
+  "group": "Shirts",
+  "id": "cmy3nbphz0fzi9wudm9t4op8b",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_MENS",
+  "title": "1997 Dallas Stars Mike Modano T-shirt"
+ },
+ {
+  "group": "Shirts",
+  "id": "cmy37fgu001lwadudnw25guf6",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_MENS",
+  "title": "1950s-60s Thunderbird Paniolo Cowboy Western Shirt with Tropical Print"
+ },
+ {
+  "group": "Shirts",
+  "id": "cmy37fgws01moadudzkbyob1e",
+  "from": "CURIOSITIES",
+  "to": "CLOTHING_MENS",
+  "title": "1950s Prince Kuhio Hula Girl and Tiki Print Aloha Shirt"
+ },
+ {
+  "group": "Ceramic vases",
+  "id": "cmy6y409600ty4iudir7we75h",
+  "from": "CURIOSITIES",
+  "to": "CERAMICS_VASES",
+  "title": "T. Zernich Brutalist Studio Pottery Vase (c. 1968)"
+ },
+ {
+  "group": "Ceramic vases",
+  "id": "cmy6y40a700u44iud8ta95jov",
+  "from": "CURIOSITIES",
+  "to": "CERAMICS_VASES",
+  "title": "Italian Art Pottery Rosewood Red Vase for Raymor"
+ },
+ {
+  "group": "Ceramic vases",
+  "id": "cmy6y40ad00u54iudjx53a5eg",
+  "from": "CURIOSITIES",
+  "to": "CERAMICS_VASES",
+  "title": "Massive Aldo Londi Bitossi Art Pottery Vase for Raymor"
+ },
+ {
+  "group": "Ceramic vases",
+  "id": "cmxwah600001l04udhkqc4191",
+  "from": "CURIOSITIES",
+  "to": "CERAMICS_VASES",
+  "title": "MCM Ceramic Bottle Vase by Carolyn Dulin, Cranbrook Academy of Art"
+ },
+ {
+  "group": "Ceramic vases",
+  "id": "cmy6y409100tx4iud3wgx5qdy",
+  "from": "CURIOSITIES",
+  "to": "CERAMICS_VASES",
+  "title": "Treimane Val-David Stoneware Vase with Figures"
+ },
+ {
+  "group": "Ceramic vases",
+  "id": "cmy6y409c00tz4iudvrk5dq2s",
+  "from": "CURIOSITIES",
+  "to": "CERAMICS_VASES",
+  "title": "Monumental Jaru California Pottery Vase, Peach Crackle Glaze (1982)"
+ },
+ {
+  "group": "Ceramic vases",
+  "id": "cmy6y409v00u24iud41o5xeyp",
+  "from": "CURIOSITIES",
+  "to": "CERAMICS_VASES",
+  "title": "Marcello Fantoni 17 in Italian Art Pottery Floor Vase"
+ },
+ {
+  "group": "Ceramic vases",
+  "id": "cmy6y40b200u94iudjv48m9dn",
+  "from": "CURIOSITIES",
+  "to": "CERAMICS_VASES",
+  "title": "Alvino Bagni Italian Art Pottery Bottle Vase for Raymor"
+ },
+ {
+  "group": "Ceramic vases",
+  "id": "cmy3n2i8h03ov9wud0o5qok5t",
+  "from": "CURIOSITIES",
+  "to": "CERAMICS_VASES",
+  "title": "Rare Aldo Londi Bitossi Ceramic Bottle Vase with Orange Geometric Glaze"
+ },
+ {
+  "group": "Ceramic vases",
+  "id": "cmy3gmhgu006qivudq1j2l7ju",
+  "from": "CURIOSITIES",
+  "to": "CERAMICS_VASES",
+  "title": "1960s Italian Bellini Hand-Painted Geometric Pottery Vase"
+ },
+ {
+  "group": "Ceramic vases",
+  "id": "cmy3bj2ef00fxzsud9g5folz4",
+  "from": "CURIOSITIES",
+  "to": "CERAMICS_VASES",
+  "title": "Polia Pillin Signed California Studio Pottery Vase"
+ },
+ {
+  "group": "Glass vases",
+  "id": "cmy3n2i6r03og9wudijmrb5iy",
+  "from": "CURIOSITIES",
+  "to": "DESIGN_GLASS_VASES",
+  "title": "Sanyu Glass Narumi Fantasy Handkerchief Vase in Pink and Blue"
+ },
+ {
+  "group": "Glass vases",
+  "id": "cmxwah6c7004604udazhcpl37",
+  "from": "CURIOSITIES",
+  "to": "DESIGN_GLASS_VASES",
+  "title": "Vintage c. 1970 Glass Vase with Fused Glass Overlay"
+ },
+ {
+  "group": "Glass vases",
+  "id": "cmy3bj1zs00eazsudo6rn316q",
+  "from": "CURIOSITIES",
+  "to": "DESIGN_GLASS_VASES",
+  "title": "Italian Modern Murano Striped Art Glass Vase, c.1960s"
+ }
+]

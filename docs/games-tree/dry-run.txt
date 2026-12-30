@@ -1,4 +1,4 @@
-Games tree. DRY RUN batch games-tree-2026-12-30
+Games tree. APPLIED batch games-tree-2026-12-30
 
 New categories under Toys & Games: Games (games), Card Games (card-games), Role-Playing & Wargames (role-playing-wargames), Puzzles (puzzles)
 Re-parented under Games (slugs unchanged): Board Games, Video Games & Consoles, Trading Card Games
