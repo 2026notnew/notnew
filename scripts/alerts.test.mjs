@@ -58,9 +58,9 @@ test("saved-find notes and subjects", async () => {
   assert.equal(endsIn(new Date("2026-12-23T12:20:00Z"), now), "Ends in 1 hour");
   assert.equal(endsIn(new Date("2026-12-24T18:00:00Z"), now), "Ends tomorrow");
   const item = (title, note) => ({ id: title, title, url: "u", image: null, price: null, place: null, note });
-  assert.equal(savedSubject("OnlyOld", { kind: "SAVED", title: "", items: [item("Rolex 5513", "Ends in 5 hours")] }), "Ending soon: Rolex 5513 · OnlyOld");
-  assert.equal(savedSubject("OnlyOld", { kind: "SAVED", title: "", items: [item("A", "Sold or no longer listed"), item("B", "Sold or no longer listed")] }), "2 of your saved finds sold · OnlyOld");
-  assert.equal(savedSubject("OnlyOld", { kind: "SAVED", title: "", items: [item("A", "Ends in 3 hours"), item("B", "Sold or no longer listed")] }), "1 saved find ends soon · OnlyOld");
+  assert.equal(savedSubject("NotNew", { kind: "SAVED", title: "", items: [item("Rolex 5513", "Ends in 5 hours")] }), "Ending soon: Rolex 5513 · NotNew");
+  assert.equal(savedSubject("NotNew", { kind: "SAVED", title: "", items: [item("A", "Sold or no longer listed"), item("B", "Sold or no longer listed")] }), "2 of your saved finds sold · NotNew");
+  assert.equal(savedSubject("NotNew", { kind: "SAVED", title: "", items: [item("A", "Ends in 3 hours"), item("B", "Sold or no longer listed")] }), "1 saved find ends soon · NotNew");
 });
 
 test("followed search: one key per search, readable label", async () => {

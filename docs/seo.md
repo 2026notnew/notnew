@@ -33,7 +33,7 @@ Standing consideration: every user-facing change should say what it does to how 
 ## Before lifting the gate
 
 1. Set `NEXT_PUBLIC_SITE_URL` to the real origin (it falls back to `https://notnew.com`, the placeholder in `site.ts`) and rebuild: it is baked in at build time and feeds every canonical, sitemap URL and the markup.
-2. Replace the site name if `NEXT_PUBLIC_SITE_NAME` is still the temporary one (OnlyOld branding), so titles and `og:site_name` are final.
+2. Make sure `NEXT_PUBLIC_SITE_NAME` is unset (the temporary OnlyOld branding is gone; the default is NotNew), so titles and `og:site_name` are final.
 3. Gate: the shared password redirects crawlers to `/enter`. Options: (a) remove `SITE_PASSWORD`; (b) let known crawlers through for `/finds/*`, `/categories/*`, `/sitemap*` and `robots.txt` only, verified by reverse DNS, keeping the rest private; (c) keep it closed until launch. Prefer (a) or (b) at launch, never user-agent matching alone, since the header is trivially faked.
 4. Submit `/sitemap.xml` in Search Console and Bing Webmaster Tools; check the Rich Results test on a handful of finds.
 5. Check the outside proxy (Caddy) passes `/robots.txt` and `/sitemap.xml` and does not add `X-Robots-Tag`.
