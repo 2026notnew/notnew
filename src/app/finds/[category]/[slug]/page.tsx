@@ -1,4 +1,4 @@
-import { SafeImg } from "@/components/SafeImg";
+import { PhotoPlaceholder, SafeImg } from "@/components/SafeImg";
 import { placeholderKind } from "@/lib/placeholder-kind";
 import { publicKinds } from "@/lib/member-listings";
 import Link from "next/link";
@@ -259,9 +259,7 @@ export default async function FindDetailPage({ params }: { params: Params }) {
           // Never wider than the photo itself: a small one sits framed on the mat instead of stretching.
           <SafeImg src={cover} alt={find.title} kind={placeholderKind(seenCategory)} variant="hero" className="mx-auto block h-auto max-h-[80vh] w-auto max-w-full" />
         ) : (
-          <div className="flex aspect-[16/9] items-center justify-center text-zinc-400">
-            No image yet
-          </div>
+          <PhotoPlaceholder kind={placeholderKind(seenCategory)} variant="hero" label={find.title} />
         )}
         {/* Same badge as the cards, but the photo stays in full color here. */}
         {unavailable && (

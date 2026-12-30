@@ -6,6 +6,7 @@ import { effectiveAvailability } from "@/lib/availability";
 import type { FindCardData } from "@/lib/queries";
 import { CoverImage } from "@/components/CoverImage";
 import { kindFromHref } from "@/lib/placeholder-kind";
+import { PhotoPlaceholder } from "@/components/SafeImg";
 import { Price } from "@/components/Price";
 import { PriceArrow } from "@/components/PriceArrow";
 import { PriceWas } from "@/components/PriceWas";
@@ -54,9 +55,7 @@ export async function FindCard({
           {cover ? (
             <CoverImage src={cover} alt={find.title} dim={unavailable} kind={kindFromHref(findHref(find))} />
           ) : (
-            <div className="flex h-full items-center justify-center text-zinc-400">
-              <span className="text-sm">No image</span>
-            </div>
+            <PhotoPlaceholder kind={kindFromHref(findHref(find))} />
           )}
           <LocationBadge find={find} />
           {!find.hasPhoto && (
