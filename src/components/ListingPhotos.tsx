@@ -1,5 +1,6 @@
 "use client";
 
+import { SafeImg } from "@/components/SafeImg";
 import { useState } from "react";
 import { requestUploadUrl } from "@/lib/actions";
 import { MAX_LISTING_PHOTOS } from "@/lib/listing-form";
@@ -98,8 +99,7 @@ export function ListingPhotos() {
               }}
               className="relative aspect-square overflow-hidden rounded-md border border-zinc-200 dark:border-zinc-800"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.url} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
+                            <SafeImg src={p.url} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
               {i === 0 && <span className="absolute left-1 top-1 rounded bg-black/70 px-1.5 text-xs text-white">Cover</span>}
               <button
                 type="button"

@@ -1,5 +1,6 @@
 "use client";
 
+import { SafeImg } from "@/components/SafeImg";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { CategoryOption } from "@/lib/categories";
@@ -293,8 +294,8 @@ export function QueueBulkList({
                 aria-label={`Select ${r.title}`}
               />
               <a href={r.url} target="_blank" rel="noopener noreferrer nofollow" className="shrink-0">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={r.imageUrl} referrerPolicy="no-referrer" alt="" width={72} height={72} loading="lazy" decoding="async" className="h-[4.5rem] w-[4.5rem] rounded bg-zinc-100 object-cover dark:bg-zinc-900" />
+                { }
+                <SafeImg src={r.imageUrl} referrerPolicy="no-referrer" alt="" width={72} height={72} loading="lazy" decoding="async" className="h-[4.5rem] w-[4.5rem] rounded bg-zinc-100 object-cover dark:bg-zinc-900" />
               </a>
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline gap-2">

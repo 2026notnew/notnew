@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { PhotoPlaceholder } from "@/components/SafeImg";
 
 /**
  * A cover photo that fills its box (object-cover) only when it can do so
@@ -10,6 +11,7 @@ import { useEffect, useRef, useState } from "react";
 export function CoverImage({ src, alt, dim = false }: { src: string; alt: string; dim?: boolean }) {
   const ref = useRef<HTMLImageElement>(null);
   const [framed, setFramed] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   function check() {
     const img = ref.current;
@@ -21,10 +23,16 @@ export function CoverImage({ src, alt, dim = false }: { src: string; alt: string
   }
 
   useEffect(() => {
-    if (ref.current?.complete) check();
+    const img = ref.current;
+    if (img?.complete) {
+      if (img.naturalWidth === 0) setFailed(true);
+      else check();
+    }
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
   }, []);
+
+  if (failed) return <PhotoPlaceholder label={alt} />;
 
   return (
     // Sources vary widely; cached S3/CloudFront images render via next/image elsewhere.
@@ -34,6 +42,7 @@ export function CoverImage({ src, alt, dim = false }: { src: string; alt: string
       src={src}
       alt={alt}
       onLoad={check}
+      onError={() => setFailed(true)}
       data-framed={framed || undefined}
       className={`h-full w-full transition duration-300 ${
         framed

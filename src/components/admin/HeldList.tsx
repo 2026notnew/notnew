@@ -1,3 +1,4 @@
+import { SafeImg } from "@/components/SafeImg";
 import { prisma } from "@/lib/prisma";
 import { releaseHeld, rejectHeld } from "@/lib/held-actions";
 import { holdLabel, holdWords } from "@/lib/hold-words";
@@ -49,8 +50,7 @@ export function HeldList({ items }: { items: Held[] }) {
       {items.map((q) => (
         <li key={q.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2">
           <a href={q.url} target="_blank" rel="noopener noreferrer nofollow" className="shrink-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={q.imageUrl} alt="" loading="lazy" className="h-12 w-12 rounded object-cover" />
+            <SafeImg src={q.imageUrl} alt="" loading="lazy" className="h-12 w-12 rounded object-cover" />
           </a>
           <div className="min-w-0 flex-1">
             <a href={q.url} target="_blank" rel="noopener noreferrer nofollow" className="block truncate text-sm font-medium hover:underline" title={q.title}>
