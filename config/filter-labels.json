@@ -1,0 +1,7 @@
+{
+  "_why": "What a chip row is called on a category page. The filter keys (Model, Subject, Maker) stay what music-poster-models.json and CategoryModel.filterGroup store; this only changes the words a visitor sees. Keyed by category key; a category inherits its nearest ancestor's label for a key unless it sets its own. A key with no label shows as itself.",
+  "labels": {
+    "POSTERS": { "Maker": "Artist", "Subject": "Subject" },
+    "POSTERS_ROCK": { "Model": "Collection" }
+  }
+}

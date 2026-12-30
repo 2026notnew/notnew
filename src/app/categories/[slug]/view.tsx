@@ -8,6 +8,7 @@ import { getAccount, muteFilter } from "@/lib/prefs";
 import { viewerIsStaff } from "@/lib/auth";
 import { getFindsInCategory, modelChips, styleChips } from "@/lib/queries";
 import { STYLE_CONFIG, inStyleScope } from "@/lib/styles";
+import { filterLabel } from "@/lib/filter-labels";
 import { chipHref, knownChips, parseChips, toggleChip } from "@/lib/chips";
 import { ancestorsOf, categoryButtons, categoryPath, descendantKeys, type CategoryRow } from "@/lib/categories";
 import { favoriteState, getCategories } from "@/lib/categories-db";
@@ -48,6 +49,8 @@ export async function CategoryView({
   const style = wantedStyles.filter((s) => knownStyles.has(s));
   const models = await modelChips(node.key, staff, 2, style);
   const model = knownChips(wantedModels, models.map((m) => m.slug));
+  const rowLabel = (group: string) =>
+    filterLabel(node.key, trail.map((c) => c.key), group);
   // Styles (Mid-Century, Art Deco, French Provincial) cut across the design families (config/styles.json).
   const styles = styled ? await styleChips(keys, staff, 2, model) : [];
   const sort = parseCategorySort(wantedSort);
@@ -140,8 +143,8 @@ export async function CategoryView({
         {models.length > 0 &&
           // One row per filter group (Model, Subject, Maker...), in list order; chips without a group share one row. "All" sits on the first row.
           [...new Set(models.map((m) => m.filterGroup ?? ""))].map((group, row) => (
-            <nav key={group || "models"} aria-label={group || "Models"} className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-              {group && <span className="w-14 text-zinc-500">{group}</span>}
+            <nav key={group || "models"} aria-label={group ? rowLabel(group) : "Models"} className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+              {group && <span className="w-20 text-zinc-500">{rowLabel(group)}</span>}
               {[...(row === 0 ? [{ slug: "", label: `All ${node.label}`, count: 0 }] : []), ...models.filter((m) => (m.filterGroup ?? "") === group)].map((m) => {
                 const active = m.slug ? model.includes(m.slug) : model.length === 0;
                 return (
