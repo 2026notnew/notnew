@@ -36,6 +36,8 @@ import { PriceArrow } from "@/components/PriceArrow";
 import { PriceWas } from "@/components/PriceWas";
 import { formatMoney } from "@/lib/money";
 import { SITE_NAME, shownName } from "@/lib/site";
+import { ListingGallery } from "@/components/ListingGallery";
+import { SOLD_BY_SELLER, deliveryText, listedBy, listingMetaDescription } from "@/lib/member-listing-display";
 
 async function getFind(id: string, staff: boolean) {
   return prisma.find.findFirst({
@@ -65,7 +67,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const find = id ? await getFind(id, await viewerIsStaff()) : null;
   if (!find) return { title: `Not found — ${SITE_NAME}`, robots: { index: false } };
   const path = await canonicalPath(find);
-  const description = metaDescription(find.description);
+  const description = find.kind === "LISTING" ? listingMetaDescription(find.description, find.location) : metaDescription(find.description);
   const image = find.images.find(isPhotoUrl) ?? find.sourceImages.find(isPhotoUrl);
   return {
     title: `${find.title} — ${SITE_NAME}`,
@@ -105,12 +107,13 @@ export default async function FindDetailPage({ params }: { params: Params }) {
   const isStaff = user?.role === "ADMIN" || user?.role === "MODERATOR";
   const avail = effectiveAvailability(find);
   const unavailable = avail !== "AVAILABLE";
+  const isListing = find.kind === "LISTING";
   const seenOn = sourceLabel(find.sourceSite, find.sourceName, find.url);
 
   // Once the page is sent, ask the source whether the listing is still up
   // (throttled per find inside); the next view shows the answer.
   const findId = find.id;
-  if (!unavailable) after(() => checkFindOnView(findId));
+  if (!unavailable && !isListing) after(() => checkFindOnView(findId));
 
   const tree = await getCategories();
   const photos = [...find.images, ...find.sourceImages].filter(isPhotoUrl);
@@ -132,7 +135,8 @@ export default async function FindDetailPage({ params }: { params: Params }) {
       priceCurrency: find.priceCurrency,
       condition: find.condition,
       available: !unavailable,
-      sellerName: seenOn,
+      sellerName: isListing ? find.submittedByUser.username : seenOn,
+      member: isListing,
     }),
     breadcrumbLd(crumbs),
   ];
@@ -162,7 +166,7 @@ export default async function FindDetailPage({ params }: { params: Params }) {
 
       {unavailable && (
         <div className="mt-3 rounded-md bg-zinc-900 px-3 py-2 text-sm font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900">
-          {unavailableLine(avail, seenOn, find.sourceGoneReason)}{" "}
+          {isListing && avail === "SOLD" ? SOLD_BY_SELLER : unavailableLine(avail, seenOn, find.sourceGoneReason)}{" "}
           <span className="font-normal opacity-80">
             We keep the listing here as a record.
           </span>
@@ -243,6 +247,10 @@ export default async function FindDetailPage({ params }: { params: Params }) {
         </div>
       )}
 
+      {isListing && (
+        <ListingGallery photos={find.images.filter(isPhotoUrl)} title={find.title} badge={unavailable ? (avail === "SOLD" ? "Too Late" : "No longer available") : null} />
+      )}
+      {!isListing && (
       <div className="relative mt-4 overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
         {cover ? (
           // Never wider than the photo itself: a small one sits framed on the mat instead of stretching.
@@ -260,12 +268,14 @@ export default async function FindDetailPage({ params }: { params: Params }) {
           </span>
         )}
       </div>
+      )}
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-2xl font-bold">
             <Price find={find} empty="Price on listing" askedClassName="text-base font-normal text-zinc-500" />
             <PriceWas find={find} className="text-base" />
+            {isListing && find.bestOffer && <span className="ml-2 text-base font-normal text-zinc-500">or best offer</span>}
           </p>
           {find.prices.length > 1 && (
             <details className="mb-1 text-sm text-zinc-500">
@@ -281,10 +291,17 @@ export default async function FindDetailPage({ params }: { params: Params }) {
           )}
           <PriceArrow findId={find.id} detail />
           <LocationLine find={find} />
-          <p className="mb-2 text-sm text-zinc-500">
-            Seen on {seenOn} · submitted by{" "}
-            {shownName(find.submittedByUser)}
-          </p>
+          {isListing ? (
+            <p className="mb-2 text-sm text-zinc-500">
+              {listedBy(shownName(find.submittedByUser))}
+              {deliveryText(find.delivery) && <> · {deliveryText(find.delivery)}</>}
+            </p>
+          ) : (
+            <p className="mb-2 text-sm text-zinc-500">
+              Seen on {seenOn} · submitted by{" "}
+              {shownName(find.submittedByUser)}
+            </p>
+          )}
           {find.relistedAt && !unavailable && (
             <p className="mb-2 text-xs text-zinc-500">
               The seller relisted this on {seenOn}; the link goes to the
@@ -323,7 +340,7 @@ export default async function FindDetailPage({ params }: { params: Params }) {
         {find.description}
       </p>
 
-      {find.sourceImages.length > 0 && (
+      {!isListing && find.sourceImages.length > 0 && (
         <SourceGallery images={find.sourceImages} />
       )}
 

@@ -12,6 +12,7 @@ import { LocationBadge } from "@/components/ItemLocation";
 import { childLabel } from "@/lib/children";
 import { SaveFindButton } from "@/components/SaveFindButton";
 import { ConditionBadge } from "@/components/ConditionBadge";
+import { MEMBER_BADGE } from "@/lib/member-listing-display";
 
 function formatDate(date: Date): string {
   return new Intl.DateTimeFormat("en-US", {
@@ -61,6 +62,9 @@ export async function FindCard({
             <span className="absolute right-2 top-2 rounded bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
               No photo · hidden
             </span>
+          )}
+          {find.kind === "LISTING" && !unavailable && !find.featured && (
+            <span className="absolute left-2 top-2 rounded bg-sky-700 px-2 py-0.5 text-xs font-semibold text-white">{MEMBER_BADGE}</span>
           )}
           {find.featured && !unavailable && (
             <span className="absolute left-2 top-2 rounded bg-amber-500 px-2 py-0.5 text-xs font-semibold text-black">
@@ -121,9 +125,10 @@ export async function FindCard({
             <Price find={find} askedClassName="text-xs font-normal text-zinc-500" />
             <PriceArrow findId={find.id} />
             <PriceWas find={find} />
+            {find.kind === "LISTING" && find.bestOffer && <span className="ml-1 text-xs font-normal text-zinc-500">or best offer</span>}
           </span>
           <span className="text-right text-xs text-zinc-500">
-            Seen on {sourceLabel(find.sourceSite, find.sourceName, find.url)} on{" "}
+            {find.kind === "LISTING" ? `${MEMBER_BADGE} on` : `Seen on ${sourceLabel(find.sourceSite, find.sourceName, find.url)} on`}{" "}
             {formatDate(find.createdAt)}
           </span>
         </div>
