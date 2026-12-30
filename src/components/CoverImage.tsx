@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { PhotoPlaceholder } from "@/components/SafeImg";
+import { PhotoPlaceholder, type PlaceholderKind } from "@/components/SafeImg";
 
 /**
  * A cover photo that fills its box (object-cover) only when it can do so
  * without being enlarged. A smaller photo is shown at its own size, centred
  * on a mat with a thin frame, so nothing is ever stretched into pixelation.
  */
-export function CoverImage({ src, alt, dim = false }: { src: string; alt: string; dim?: boolean }) {
+export function CoverImage({ src, alt, dim = false, kind }: { src: string; alt: string; dim?: boolean; kind?: PlaceholderKind }) {
   const ref = useRef<HTMLImageElement>(null);
   const [framed, setFramed] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -32,7 +32,7 @@ export function CoverImage({ src, alt, dim = false }: { src: string; alt: string
     return () => window.removeEventListener("resize", check);
   }, []);
 
-  if (failed) return <PhotoPlaceholder label={alt} />;
+  if (failed) return <PhotoPlaceholder label={alt} kind={kind} />;
 
   return (
     // Sources vary widely; cached S3/CloudFront images render via next/image elsewhere.

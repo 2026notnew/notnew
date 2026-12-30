@@ -5,6 +5,7 @@ import { isPhotoUrl } from "@/lib/photos";
 import { effectiveAvailability } from "@/lib/availability";
 import type { FindCardData } from "@/lib/queries";
 import { CoverImage } from "@/components/CoverImage";
+import { kindFromHref } from "@/components/SafeImg";
 import { Price } from "@/components/Price";
 import { PriceArrow } from "@/components/PriceArrow";
 import { PriceWas } from "@/components/PriceWas";
@@ -51,7 +52,7 @@ export async function FindCard({
       <Link href={findHref(find)} className="block">
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-zinc-100 dark:bg-zinc-900">
           {cover ? (
-            <CoverImage src={cover} alt={find.title} dim={unavailable} />
+            <CoverImage src={cover} alt={find.title} dim={unavailable} kind={kindFromHref(findHref(find))} />
           ) : (
             <div className="flex h-full items-center justify-center text-zinc-400">
               <span className="text-sm">No image</span>
