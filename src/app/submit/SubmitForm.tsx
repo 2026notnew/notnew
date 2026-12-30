@@ -11,9 +11,8 @@ import { FIND_SOURCE_OPTIONS, type CategoryOption } from "@/lib/categories";
 import { ImageUploader } from "@/components/ImageUploader";
 import { SITE_NAME } from "@/lib/site";
 import { ConditionSelect } from "@/components/ConditionSelect";
-import { ListingPhotos } from "@/components/ListingPhotos";
+import { ListingFields } from "@/components/ListingFields";
 import { submitListing, type ListingState } from "@/lib/listing-actions";
-import { DELIVERY_LABELS, DELIVERY_OPTIONS } from "@/lib/listing-form";
 
 const inputClass =
   "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-zinc-100";
@@ -59,70 +58,7 @@ function ListingForm({ categories, favorites }: { categories: CategoryOption[]; 
         <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{state.error}</p>
       )}
 
-      <ListingPhotos />
-
-      <label className="flex flex-col gap-1 text-sm font-medium">
-        Title
-        <input name="title" required maxLength={120} placeholder="1962 Gibson ES-335, original case" className={inputClass} />
-      </label>
-
-      <label className="flex flex-col gap-1 text-sm font-medium">
-        Description
-        <textarea
-          name="description"
-          required
-          rows={6}
-          placeholder="What it is, its history if you know it, its condition, any repairs or flaws. Don't put phone numbers or email addresses here: buyers message you through the site."
-          className={inputClass}
-        />
-      </label>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          Category
-          <CategorySelect name="category" required options={categories} favorites={favorites} className={inputClass} />
-        </label>
-
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          Condition
-          <ConditionSelect className={inputClass} unknownLabel="Choose…" />
-        </label>
-
-        <div className="flex gap-2">
-          <label className="flex flex-1 flex-col gap-1 text-sm font-medium">
-            Asking price
-            <input name="price" type="number" min={0.01} step="any" required placeholder="450" className={inputClass} />
-          </label>
-          <label className="flex w-24 flex-col gap-1 text-sm font-medium">
-            Currency
-            <input name="priceCurrency" defaultValue="USD" maxLength={3} className={inputClass} />
-          </label>
-        </div>
-
-        <label className="flex items-end gap-2 pb-2 text-sm font-medium">
-          <input type="checkbox" name="bestOffer" className="h-4 w-4" />
-          Or best offer
-        </label>
-
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          Where is it? (town and region)
-          <input name="location" required placeholder="Portland, OR" className={inputClass} />
-        </label>
-
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          Pickup or shipping
-          <select name="delivery" required defaultValue="" className={inputClass}>
-            <option value="" disabled>
-              Choose…
-            </option>
-            {DELIVERY_OPTIONS.map((d) => (
-              <option key={d} value={d}>
-                {DELIVERY_LABELS[d]}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+      <ListingFields categories={categories} favorites={favorites} />
 
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" name="owns" required className="mt-0.5 h-4 w-4" />

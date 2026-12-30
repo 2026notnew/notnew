@@ -165,3 +165,25 @@ test("listing wording", () => {
   assert.ok(d.endsWith("For sale in Portland, OR."));
   assert.match(listingMetaDescription("Short one.", null), /For sale by a member\.$/);
 });
+
+import { listingState, materialChange } from "../src/lib/listing-form.ts";
+
+test("what a member sees as the state of a listing", () => {
+  assert.equal(listingState({ status: "PENDING", availability: "AVAILABLE" }).label, "In review");
+  assert.equal(listingState({ status: "REJECTED", availability: "AVAILABLE" }).label, "Not approved");
+  assert.equal(listingState({ status: "APPROVED", availability: "AVAILABLE" }).label, "Live");
+  assert.equal(listingState({ status: "APPROVED", availability: "SOLD" }).label, "Sold");
+  assert.equal(listingState({ status: "APPROVED", availability: "EXPIRED" }).label, "Taken down");
+});
+
+test("only title, text, category or photo changes send a live listing back to the queue", () => {
+  const before = { title: "Amp", description: "A good amp, works.", category: "MUSIC", images: ["a", "b"] };
+  assert.equal(materialChange(before, { ...before }), false);
+  assert.equal(materialChange(before, { ...before, title: " Amp " }), false);
+  assert.equal(materialChange(before, { ...before, title: "Amp 2" }), true);
+  assert.equal(materialChange(before, { ...before, description: "Now different text." }), true);
+  assert.equal(materialChange(before, { ...before, category: "TOYS" }), true);
+  assert.equal(materialChange(before, { ...before, images: ["b", "a"] }), true);
+  assert.equal(materialChange(before, { ...before, images: ["a"] }), true);
+  assert.equal(materialChange(before, { ...before, images: ["a", "b", "c"] }), true);
+});

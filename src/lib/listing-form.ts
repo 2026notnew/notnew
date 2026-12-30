@@ -87,3 +87,31 @@ export function usernameLooksLikeEmail(username: string, email: string): boolean
   const u = username.toLowerCase().replace(/\d{4}$/, ""); // the collision suffix
   return !!local && (username.toLowerCase() === local || u === local);
 }
+
+/** What a person sees as the state of their listing. */
+export function listingState(f: { status: string; availability: string }): { label: string; tone: "live" | "wait" | "gone" | "no" } {
+  if (f.status === "PENDING") return { label: "In review", tone: "wait" };
+  if (f.status === "REJECTED") return { label: "Not approved", tone: "no" };
+  if (f.status !== "APPROVED") return { label: "Not published", tone: "wait" };
+  if (f.availability === "SOLD") return { label: "Sold", tone: "gone" };
+  if (f.availability === "EXPIRED") return { label: "Taken down", tone: "gone" };
+  return { label: "Live", tone: "live" };
+}
+
+/**
+ * Did an edit change what a moderator approved? Title, write-up, category and photos send a
+ * live listing back to the queue (so approved text and photos can't be swapped afterward);
+ * price, offers, condition, place and delivery do not.
+ */
+export function materialChange(
+  before: { title: string; description: string; category: string; images: string[] },
+  after: { title: string; description: string; category: string; images: string[] },
+): boolean {
+  return (
+    before.title.trim() !== after.title.trim() ||
+    before.description.trim() !== after.description.trim() ||
+    before.category !== after.category ||
+    before.images.length !== after.images.length ||
+    before.images.some((u, i) => u !== after.images[i])
+  );
+}
