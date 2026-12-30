@@ -367,7 +367,7 @@ function FindForm({ categories, favorites = [] }: { categories: CategoryOption[]
 
       <p className="text-xs text-zinc-500">
         Submissions are reviewed before they appear. {SITE_NAME}{" "}is for vintage and
-        collectible items $100 and up — not commodities.
+        collectible items of significance — not commodities.
       </p>
     </form>
   );
