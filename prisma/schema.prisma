@@ -119,6 +119,9 @@ model User {
   savedFinds         SavedFind[]
   preference         UserPreference?
   feedback           Feedback[]
+  buyingConversations  Conversation[] @relation("ConversationBuyer")
+  sellingConversations Conversation[] @relation("ConversationSeller")
+  messagesSent         Message[]
   alertsSent         AlertSent[]
   followedSearches   FollowedSearch[]
   @@index([clerkId])
@@ -192,6 +195,7 @@ model Find {
   flags     Flag[]
   revisions FindRevision[]
   savedBy   SavedFind[]
+  conversations Conversation[]
   queueItem QueueItem?
   alsoIn    FindCategory[] // secondary categories; `category` stays the one primary
   moves     FindMove[]
@@ -508,6 +512,9 @@ model UserPreference {
   alertFrequency  AlertFrequency @default(OFF)
   alertToken      String?        @unique
   alertLastSentAt DateTime?
+  // Member-listing messages (src/lib/messaging): whether each new message is also emailed, and the token its unsubscribe link carries.
+  emailMessages Boolean @default(true)
+  messageToken  String?  @unique
   updatedAt   DateTime @updatedAt
 }
 
@@ -742,4 +749,46 @@ model FollowedSearch {
   createdAt DateTime @default(now())
 
   @@unique([userId, query])
+}
+
+// A buyer's thread with a seller about one member listing (docs/member-listings.md). One per buyer per listing.
+model Conversation {
+  id            String   @id @default(cuid())
+  findId        String
+  find          Find     @relation(fields: [findId], references: [id], onDelete: Cascade)
+  buyerId       String
+  buyer         User     @relation("ConversationBuyer", fields: [buyerId], references: [id])
+  sellerId      String
+  seller        User     @relation("ConversationSeller", fields: [sellerId], references: [id])
+  blockedById   String? // whoever blocked the other: no more messages either way
+  createdAt     DateTime @default(now())
+  lastMessageAt DateTime @default(now())
+  messages      Message[]
+
+  @@unique([findId, buyerId])
+  @@index([buyerId, lastMessageAt])
+  @@index([sellerId, lastMessageAt])
+}
+
+enum MessageVia {
+  SITE // typed on the site
+  EMAIL // an emailed reply, matched to the thread by its reply address
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation(fields: [senderId], references: [id])
+  body           String
+  via            MessageVia   @default(SITE)
+  createdAt      DateTime     @default(now())
+  readAt         DateTime? // when the other person opened the thread past this message
+  heldReason     String? // a message guard hit (links, scam phrases): shown to staff, not delivered until cleared
+  emailedAt      DateTime? // when the relayed email was handed to the mail provider
+  emailStatus    String? // "sent", "failed", "off" (recipient turned email off) or "preview" (no provider wired)
+
+  @@index([conversationId, createdAt])
+  @@index([senderId, createdAt])
 }

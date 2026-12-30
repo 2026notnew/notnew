@@ -1,0 +1,15 @@
+{
+  "_why": "Checks on a message between a buyer and a seller (src/lib/messaging/guard.ts). A hit never drops a message: it is saved with the reason, held back from the other person until staff clear it. Scams run through messages, not listings, so the phrases are the usual ones. Payment apps are not on the list: members arrange PayPal, Venmo and Zelle themselves.",
+  "maxLength": 2000,
+  "links": { "holdAtOrAbove": 1 },
+  "phrases": [
+    "gift ?cards?", "wire (?:transfer|the money)", "western union", "money ?gram", "crypto(?:currency)?|bitcoin|usdt",
+    "over ?pa(?:y|id|yment)", "(?:send|refund) (?:me )?the (?:difference|balance|extra)",
+    "my (?:shipping )?agent|my shipper|pickup agent|courier will (?:pick|collect)",
+    "cashier'?s check|certified check|money order",
+    "whats ?app|telegram|signal me|text me at|email me at|contact me (?:at|on)",
+    "verification code|security code|confirm your (?:account|identity)",
+    "paypal friends (?:and|&) family|friends (?:and|&) family"
+  ],
+  "rateLimit": { "newThreadsPerDay": 10, "messagesPerHour": 30 }
+}
