@@ -4,7 +4,9 @@
  * Plain HTTP and string rules; no AI anywhere.
  *
  * Input: ~/notnew-server/inbox/finds-*.json, each an array of
- *   { url, title, note?, price, shop, category?, imageUrl?, theme?, country?, location? }
+ *   { url, title, note?, price, shop, category?, imageUrl?, theme?, country?, location?, endsAt? }
+ * endsAt (ISO time) is an auction's close: refused if already past, else kept to Find.expiresAt,
+ * and the daily check marks the find Too Late when it passes (docs/auction-end-times.md).
  * Rules (shop -> source, keywords -> category/theme, currency rates):
  *   config/import-finds.json
  * Each file is moved to inbox/done/ once read.
@@ -63,6 +65,8 @@ type InboxItem = {
   featuredReason?: unknown; // one line on why
   description?: unknown; // written by the finder in `voice` (src/lib/sourcing/voices.ts)
   voice?: unknown;
+  format?: unknown; // AUCTION or FIXED; an item with endsAt is an auction
+  endsAt?: unknown; // an auction's close (ISO time), read from the listing page; an ended one is refused
 };
 
 /** The finder's own description, if it reads like one in a known voice. */
@@ -453,6 +457,8 @@ async function main() {
       suggestedFeatured: boolean;
       featuredReason: string | null;
       written: { description: string; voice: string } | null;
+      endsAt: Date | null;
+      listingFormat: string | null;
       note: string;
       rawCategory: string;
       hold: ModerationVerdict | null;
@@ -490,6 +496,13 @@ async function main() {
         continue;
       }
       seenInFile.add(key);
+      const endsAtRaw = str(raw.endsAt);
+      const endsAt = endsAtRaw && !Number.isNaN(Date.parse(endsAtRaw)) ? new Date(endsAtRaw) : null;
+      if (endsAt && endsAt.getTime() <= Date.now()) {
+        t.refused++;
+        console.log(`  refused (auction already ended ${endsAt.toISOString()}) · ${title.slice(0, 70)} · ${url}`);
+        continue;
+      }
       // The guards' words(), which folds accents, so "Grøndahl" and "grondahl" match alike.
       const text = guardWords(`${title} ${str(raw.note)}`);
       const given = str(raw.imageUrl);
@@ -515,6 +528,8 @@ async function main() {
         suggestedFeatured: raw.featured === true,
         featuredReason: raw.featured === true ? str(raw.featuredReason).replace(/\s+/g, " ").slice(0, 200) || null : null,
         written: finderDescription(raw),
+        endsAt,
+        listingFormat: endsAt ? "AUCTION" : /^(auction|fixed)$/i.test(str(raw.format)) ? str(raw.format).toUpperCase() : null,
         note: str(raw.note),
         rawCategory: str(raw.category),
         hold: null,
@@ -669,6 +684,8 @@ async function main() {
       }
       try {
         const data = {
+          endsAt: p.endsAt,
+          listingFormat: p.listingFormat,
           url: p.url,
           title: p.title,
           priceUsd: usd,
