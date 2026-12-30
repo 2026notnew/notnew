@@ -16,6 +16,7 @@ import { liveFirst } from "@/lib/availability";
 import { FindCard } from "@/components/FindCard";
 import { MuteButton } from "@/components/MuteButton";
 import { SITE_NAME } from "@/lib/site";
+import { memberListingsEnabled } from "@/lib/member-listings";
 
 export const metadata: Metadata = { title: `Account — ${SITE_NAME}` };
 export const dynamic = "force-dynamic";
@@ -57,7 +58,15 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
       <h1 className="mb-1 text-3xl font-black tracking-tight">Account</h1>
-      <p className="mb-8 text-sm text-zinc-500">Signed in as {user.username}. These follow you to any device you sign in on.</p>
+      <p className="mb-8 text-sm text-zinc-500">
+        Signed in as {user.username}. These follow you to any device you sign in on.
+        {(memberListingsEnabled() || user.role === "ADMIN" || user.role === "MODERATOR") && (
+          <>
+            {" "}
+            <Link href="/account/listings" className="font-semibold underline">My listings</Link>
+          </>
+        )}
+      </p>
 
       <section id="username" className="mb-12 max-w-2xl scroll-mt-20">
         <h2 className={heading}>Username</h2>

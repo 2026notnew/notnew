@@ -31,8 +31,8 @@ async function prepare(file: File): Promise<{ blob: Blob; type: string }> {
 }
 
 /** 1 to 10 photos for a member's own item. The first is the cover; drag, or use the arrows, to reorder. */
-export function ListingPhotos() {
-  const [photos, setPhotos] = useState<Photo[]>([]);
+export function ListingPhotos({ initial = [] }: { initial?: string[] }) {
+  const [photos, setPhotos] = useState<Photo[]>(() => initial.map((url) => ({ url, name: url })));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState<number | null>(null);
