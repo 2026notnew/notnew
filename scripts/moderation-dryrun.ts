@@ -48,7 +48,7 @@ async function main() {
   const live = new Map<string, { id: string; title: string; shop: string }[]>();
   const queue = new Map<string, number>();
   for (const f of finds) {
-    const v = judge({ ...f, imageUrl: f.queueItem?.imageUrl });
+    const v = judge({ ...f, url: f.url ?? "", imageUrl: f.queueItem?.imageUrl });
     if (v) live.set(`${v.ruleId}|${v.action}|${v.name}`, [...(live.get(`${v.ruleId}|${v.action}|${v.name}`) ?? []), { id: f.id, title: f.title, shop: f.sourceName ?? "" }]);
   }
   for (const q of queued) {

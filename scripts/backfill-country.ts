@@ -9,6 +9,7 @@ import dotenv from "dotenv";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { prisma } from "../src/lib/prisma";
+import { linked } from "../src/lib/member-listings";
 import { inferCountry } from "../src/lib/country";
 dotenv.config({ path: ".env.local" });
 
@@ -40,10 +41,11 @@ async function main() {
     .map((q) => ({ id: q.id, country: inferCountry({ shop: shopCountry(q.sourceName, q.url), place: q.location, url: q.url, currency: currencyOf(q.priceText) }) }))
     .filter((x) => x.country);
 
-  const finds = await prisma.find.findMany({
+  const findsAll = await prisma.find.findMany({
     where: { country: null },
     select: { id: true, url: true, sourceName: true, location: true, queueItem: { select: { country: true, priceText: true } } },
   });
+  const finds = linked(findsAll);
   const fFill = finds
     .map((f) => {
       const q = f.queueItem;

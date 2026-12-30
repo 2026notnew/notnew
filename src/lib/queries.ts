@@ -1,3 +1,4 @@
+import { publicKinds } from "@/lib/member-listings";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { LIVE_FIRST, effectiveAvailability, liveFirst } from "@/lib/availability";
@@ -37,7 +38,7 @@ export const findCardSelect = {
 } as const;
 
 /** Public lists show only finds with a photo; staff see all (flagged on the card). */
-export const listable = (staff = false) => ({ status: "APPROVED" as const, ...(staff ? {} : { hasPhoto: true }) });
+export const listable = (staff = false) => ({ status: "APPROVED" as const, ...(staff ? {} : { hasPhoto: true }), ...publicKinds(staff) });
 
 /**
  * Home page: Featured (six random featured finds still for sale) and Hot
@@ -64,7 +65,7 @@ function rotateFeatured<T>(live: T[], rand: () => number = Math.random): T[] {
 export async function getHomeFinds(staff = false, favoriteKeys: readonly string[] = [], hide: Prisma.FindWhereInput = {}) {
   const [featured, recent] = await Promise.all([
     prisma.find.findMany({
-      where: { status: "APPROVED", hasPhoto: true, featured: true, availability: "AVAILABLE", ...hide },
+      where: { status: "APPROVED", hasPhoto: true, featured: true, availability: "AVAILABLE", ...publicKinds(), ...hide },
       orderBy: [{ featuredAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
       take: 50,
       select: findCardSelect,

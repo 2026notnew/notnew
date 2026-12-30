@@ -13,6 +13,7 @@
  * Dry run unless --apply.
  * Usage: node ../deploy/with-env.mjs . ../tools/node_modules/.bin/tsx scripts/fix-doubled-urls.ts [--apply]
  */
+import { linked } from "../src/lib/member-listings";
 import dotenv from "dotenv";
 import { prisma } from "../src/lib/prisma";
 import { snapshotOf } from "../src/lib/find-snapshot";
@@ -28,7 +29,7 @@ async function main() {
   const queue = (await prisma.queueItem.findMany({ where: { OR: DOUBLED }, select: { id: true, source: true, url: true, externalId: true } }))
     .map((q) => ({ ...q, fixed: unwrapDoubledUrl(q.url) }))
     .filter((q) => q.fixed !== q.url);
-  const finds = (await prisma.find.findMany({ where: { OR: DOUBLED } }))
+  const finds = linked(await prisma.find.findMany({ where: { OR: DOUBLED } }))
     .map((f) => ({ f, fixed: unwrapDoubledUrl(f.url) }))
     .filter((x) => x.fixed !== x.f.url);
   const wronglyGone = finds.filter(({ f }) => f.availability === "SOLD" && f.sourceGoneReason === "NOT_FOUND");

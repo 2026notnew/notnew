@@ -15,7 +15,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     select: { url: true, status: true },
   });
   // Drafts and rejected finds aren't public, so their source links aren't either.
-  if (!find || !/^https?:\/\//i.test(find.url) || (find.status !== "APPROVED" && find.status !== "PENDING")) {
+  if (!find || !find.url || !/^https?:\/\//i.test(find.url) || (find.status !== "APPROVED" && find.status !== "PENDING")) {
     return Response.redirect(new URL(`/finds/${id}`, req.url), 302);
   }
   // Crawlers and link previewers follow /go too; they must not trigger a re-check of the seller's page.

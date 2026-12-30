@@ -166,7 +166,7 @@ export async function PendingList({ finds }: { finds: PendingFind[] }) {
                 <p className="mt-2 line-clamp-3 text-sm text-zinc-600 dark:text-zinc-400">{find.description}</p>
               )}
               <a
-                href={find.url}
+                href={find.url ?? `/finds/${find.id}`}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
                 className="mt-2 inline-block max-w-full truncate text-xs text-blue-600 hover:underline dark:text-blue-400"
@@ -215,7 +215,7 @@ export async function PendingRows({ finds }: { finds: PendingFind[] }) {
         <li key={find.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
           <div className="min-w-0 flex-1">
             <a
-              href={find.url}
+              href={find.url ?? `/finds/${find.id}`}
               target="_blank"
               rel="noopener noreferrer nofollow"
               title={find.description ?? undefined}
