@@ -83,7 +83,7 @@ export default function TermsPage() {
       <h2>Contact</h2>
       <p>
         Questions about these Terms:{" "}
-        <a href={`mailto:help@${SITE_DOMAIN}`}>help@{SITE_DOMAIN}</a>.
+        <a href={`mailto:support@${SITE_DOMAIN}`}>support@{SITE_DOMAIN}</a>.
       </p>
     </LegalPage>
   );
