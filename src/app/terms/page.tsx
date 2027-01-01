@@ -81,7 +81,10 @@ export default function TermsPage() {
       </p>
 
       <h2>Contact</h2>
-      <p>[legal@{SITE_DOMAIN}], [{SITE_NAME}, LLC mailing address].</p>
+      <p>
+        Questions about these Terms:{" "}
+        <a href={`mailto:staff@${SITE_DOMAIN}`}>staff@{SITE_DOMAIN}</a>.
+      </p>
     </LegalPage>
   );
 }
