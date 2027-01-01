@@ -130,15 +130,15 @@ export function trimSellerText(text: string | null | undefined): string | null {
 }
 
 /**
- * True when the reply repeats a run of words from the seller's text: a copy, not a rewrite.
- * A run of 8 for a long text; 12 for a short one (under 40 words), where a faithful
- * description can't avoid echoing a phrase and two strict tries ended in the "Spotted on" fallback.
+ * True when the reply repeats a run of 12 words from the seller's text: a copy, not a rewrite.
+ * At 8, facts that can only be said one way ("in the United Kingdom presented to Geoff Travis",
+ * a bank's full name) failed both tries and the find kept the "Spotted on" fallback.
  */
 export function copiesSeller(reply: string, seller: string | null | undefined): boolean {
   const words = (x: string) => x.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
   const src = words(seller ?? "");
   if (src.length < 8) return false;
-  const n = src.length < 40 ? 12 : 8;
+  const n = 12;
   const grams = new Set<string>();
   for (let i = 0; i + n <= src.length; i++) grams.add(src.slice(i, i + n).join(" "));
   const out = words(reply.replace(/["“][^"”]*["”]/g, " "));
