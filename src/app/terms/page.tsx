@@ -41,8 +41,8 @@ export default function TermsPage() {
         </li>
         <li>
           We may remove content, and suspend or terminate accounts, at our
-          discretion — including content that violates our [Community
-          Guidelines](/guidelines).
+          discretion — including content that violates our{" "}
+          <a href="/guidelines">Community Guidelines</a>.
         </li>
       </ul>
 
@@ -76,7 +76,7 @@ export default function TermsPage() {
 
       <h2>Governing law</h2>
       <p>
-        These Terms are governed by the laws of the State of [Nevada], without
+        These Terms are governed by the applicable law, without
         regard to conflict-of-laws principles.
       </p>
 
