@@ -1,0 +1,11 @@
+--- a/deploy/night-process.sh	2027-01-01 15:04:17
++++ b/deploy/night-process.sh	2027-01-01 15:04:17
+@@ -56,6 +56,8 @@
+ TSX=(node ../deploy/with-env.mjs . ../tools/node_modules/.bin/tsx)
+ log "night run (stop by $STOP_AT)"
+ if compgen -G "$ROOT/inbox/finds-*.json" >/dev/null; then
++  # Copy to the live site before the local import moves the files to done/ (best effort, retried nightly).
++  "$APP/deploy/prod/push-finds.sh" --keep >>"$LOG" 2>&1 || log "WARNING: upload to live inbox failed"
+   step "inbox import" "${TSX[@]}" scripts/import-finds.ts --inbox "$ROOT/inbox"
+ else
+   log "inbox import: nothing waiting"
