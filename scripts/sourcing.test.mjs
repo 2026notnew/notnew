@@ -294,6 +294,11 @@ test("a reply that repeats the seller's wording is caught, a rewrite is not", ()
   assert.ok(copiesSeller("Two sided, with minor chips along the edges, from a Tulsa station, says the listing.", seller));
   assert.ok(!copiesSeller("A double-faced enamel Pegasus sign from the fifties, a few edge chips, pulled from an Oklahoma forecourt.", seller));
   assert.ok(!copiesSeller("Anything at all", null));
+  // a short seller text needs a 12-word run; a long one still trips at 8
+  assert.ok(!copiesSeller("A reflector can lamp designed by Gerald Thurston, in good vintage condition, says the listing.", "Lightolier reflector can lamp designed by Gerald Thurston, in good vintage condition with light wear and patina throughout."));
+  assert.ok(copiesSeller("Lightolier reflector can lamp designed by Gerald Thurston, in good vintage condition with light wear and patina.", "Lightolier reflector can lamp designed by Gerald Thurston, in good vintage condition with light wear and patina throughout."));
+  const long = "Genuine 1950s Mobil Pegasus porcelain sign, two sided, with minor chips along the edges, from a Tulsa station. " + "Filler words about shipping and packing and payment terms repeat here. ".repeat(4);
+  assert.ok(copiesSeller("Two sided, with minor chips along the edges, from a Tulsa station, says the listing.", long));
 });
 
 test("model replies are tidied, and the plain fallback reads well", () => {
@@ -624,7 +629,7 @@ test("quotations must be the seller's own words, copied exactly", async () => {
   // a quotation is not counted as copying the seller; the same words unquoted still are
   const seller = "Genuine 1950s Mobil Pegasus porcelain sign, two sided, with minor chips along the edges, from a Tulsa station.";
   assert.ok(!copiesSeller('The seller writes "two sided, with minor chips along the edges, from a Tulsa station".', seller));
-  assert.ok(copiesSeller("Two sided, with minor chips along the edges, from a Tulsa station, says the listing.", seller));
+  assert.ok(copiesSeller("Mobil Pegasus porcelain sign, two sided, with minor chips along the edges, from a Tulsa station.", seller));
 });
 
 test("the house rules tell writers to use and quote the seller's text", () => {
