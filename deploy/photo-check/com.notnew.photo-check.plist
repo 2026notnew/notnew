@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Nightly photo check (scripts/check-photos.ts) at 04:15, after the night importers.
+     --apply counts the night and unpublishes after two failing nights; remove it for a dry run.
+     Per-user agent (no sudo): install with
+       sed "s#/Users/chrismenke#$HOME#g" com.notnew.photo-check.plist > ~/Library/LaunchAgents/com.notnew.photo-check.plist
+       launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.notnew.photo-check.plist
+     Test by hand first: launchctl kickstart gui/$(id -u)/com.notnew.photo-check  (log below) -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.notnew.photo-check</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/opt/node@24/bin/node</string>
+    <string>/Users/chrismenke/notnew-server/deploy/with-env.mjs</string>
+    <string>/Users/chrismenke/notnew-server/app</string>
+    <string>/Users/chrismenke/notnew-server/tools/node_modules/.bin/tsx</string>
+    <string>scripts/check-photos.ts</string>
+    <string>--apply</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>4</integer><key>Minute</key><integer>15</integer></dict>
+  <key>RunAtLoad</key><false/>
+  <key>StandardOutPath</key><string>/Users/chrismenke/notnew-server/logs/photo-check.log</string>
+  <key>StandardErrorPath</key><string>/Users/chrismenke/notnew-server/logs/photo-check.log</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>/opt/homebrew/opt/node@24/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>HOME</key><string>/Users/chrismenke</string>
+  </dict>
+</dict>
+</plist>
