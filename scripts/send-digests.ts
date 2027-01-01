@@ -62,7 +62,7 @@ async function main() {
     }];
   }
   const url = siteUrl();
-  const tally = { sent: 0, previewed: 0, empty: 0, failed: 0 };
+  const tally = { sent: 0, previewed: 0, empty: 0, failed: 0, suppressed: 0 };
   for (const who of list) {
     const built = await buildDigest(prisma, who, url, SITE_NAME, now);
     if (!built) {
@@ -83,6 +83,11 @@ async function main() {
         console.log(`  preview ${n} · ${who.email} · ${r.path}`);
         continue; // a preview isn't a send: nothing recorded, so the real one still has these finds
       }
+      if (r.via === "suppressed") {
+        tally.suppressed++;
+        console.log(`  suppressed (bounced or complained) · ${who.email}`);
+        continue;
+      }
       await prisma.$transaction([
         prisma.alertSent.createMany({ data: built.sent.map((s) => ({ userId: who.userId, ...s })), skipDuplicates: true }),
         // A heads-up on an off day mustn't push back the regular email.
@@ -95,7 +100,7 @@ async function main() {
       console.log(`  FAILED · ${who.email} · ${(e as Error).message}`);
     }
   }
-  console.log(`${now.toISOString()} digests: ${list.length - offDay} due, ${offDay} checked for ending saves · sent ${tally.sent} · previewed ${tally.previewed} · nothing new ${tally.empty} · failed ${tally.failed}`);
+  console.log(`${now.toISOString()} digests: ${list.length - offDay} due, ${offDay} checked for ending saves · sent ${tally.sent} · previewed ${tally.previewed} · nothing new ${tally.empty} · suppressed ${tally.suppressed} · failed ${tally.failed}`);
   await prisma.$disconnect();
   if (tally.failed) process.exitCode = 1;
 }

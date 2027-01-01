@@ -1,13 +1,16 @@
 /**
- * Reply-by-email addressing. Each relayed email carries Reply-To
- * `2026notnew+<token>@gmail.com`; Gmail delivers plus-addresses to the base mailbox, so one
- * inbox serves every thread. The token names the conversation and who the email was sent to,
- * and is signed so a reply address cannot be forged or guessed.
+ * Reply-by-email addressing. Each relayed email carries a Reply-To that names the thread.
+ * With MESSAGE_REPLY_DOMAIN set (reply.notnew.com, received by SES) the address is
+ * `r-<token>@reply.notnew.com`; without it, the older plus-address form on the sender's own
+ * mailbox (`hello+<token>@notnew.com`) is used. The token names the conversation and who the
+ * email was sent to, and is signed so a reply address cannot be forged or guessed.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { messageSender } from "./mail";
+import { mailAddresses } from "@/lib/mail/addresses";
 
 const MAC_LEN = 12;
+const PREFIX = "r-";
 
 function secret(): string {
   const s = process.env.MESSAGE_TOKEN_SECRET;
@@ -23,23 +26,31 @@ export function replyToken(conversationId: string, recipientId: string): string 
   return `${conversationId}-${recipientId}-${mac(conversationId, recipientId)}`;
 }
 
-/** `2026notnew+<token>@gmail.com` */
+/** `r-<token>@reply.notnew.com` when a reply domain is set, else `hello+<token>@notnew.com`. */
 export function replyAddress(conversationId: string, recipientId: string, base = messageSender()): string {
-  const [local, domain] = base.split("@");
-  return `${local}+${replyToken(conversationId, recipientId)}@${domain}`;
+  const token = replyToken(conversationId, recipientId);
+  const domain = mailAddresses().replyDomain;
+  if (domain) return `${PREFIX}${token}@${domain}`;
+  const [local, host] = base.split("@");
+  return `${local}+${token}@${host}`;
 }
 
-/** Who a reply is from and which thread it belongs to; null if the address is not one of ours or was altered. */
-export function parseReplyAddress(address: string, base = messageSender()): { conversationId: string; recipientId: string } | null {
-  const m = address.trim().toLowerCase().match(/<?([^<>\s@]+)@([^<>\s@]+)>?$/);
-  if (!m) return null;
-  const [baseLocal, baseDomain] = base.toLowerCase().split("@");
-  if (m[2] !== baseDomain) return null;
-  const tag = m[1].startsWith(`${baseLocal}+`) ? m[1].slice(baseLocal.length + 1) : null;
+function checkToken(tag: string | null | undefined): { conversationId: string; recipientId: string } | null {
   const parts = tag?.split("-");
   if (!parts || parts.length !== 3) return null;
   const [conversationId, recipientId, given] = parts;
   if (!conversationId || !recipientId || given.length !== MAC_LEN) return null;
   const want = mac(conversationId, recipientId);
   return timingSafeEqual(Buffer.from(given), Buffer.from(want)) ? { conversationId, recipientId } : null;
+}
+
+/** Who a reply is for and which thread it belongs to; null if the address is not one of ours or was altered. */
+export function parseReplyAddress(address: string, base = messageSender()): { conversationId: string; recipientId: string } | null {
+  const m = address.trim().toLowerCase().match(/<?([^<>\s@]+)@([^<>\s@]+)>?$/);
+  if (!m) return null;
+  const domain = mailAddresses().replyDomain?.toLowerCase();
+  if (domain && m[2] === domain) return m[1].startsWith(PREFIX) ? checkToken(m[1].slice(PREFIX.length)) : null;
+  const [baseLocal, baseDomain] = base.toLowerCase().split("@");
+  if (m[2] !== baseDomain) return null;
+  return checkToken(m[1].startsWith(`${baseLocal}+`) ? m[1].slice(baseLocal.length + 1) : null);
 }

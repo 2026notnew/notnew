@@ -19,20 +19,20 @@
  *
  * Env: DATABASE_URL; SITE_URL (sent as Referer); PHOTO_CHECK_STATE (default
  * ~/notnew-server/state/photo-check.json); PHOTO_CHECK_OUT (default ~/notnew-server/logs/photo-check);
- * PHOTO_CHECK_MAIL_TO (default 2026notnew@gmail.com); ALERTS_FROM (SES sender; without it the
+ * PHOTO_CHECK_MAIL_TO (default staff@notnew.com); MAIL_PROVIDER=ses (sends; without it the
  * mail is written to the out folder instead, as the data checks do).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { prisma } from "@/lib/prisma";
-import { assertSender, NOTNEW_MAIL_IDENTITY } from "@/lib/messaging/mail";
+import { sendStaffMail, staffMailTo } from "@/lib/mail/staff";
 import { findVerdict, judge, nextState, type FindState, type Probe, type Verdict } from "@/lib/photo-check";
 
 const HOME = process.env.HOME ?? ".";
 const STATE = process.env.PHOTO_CHECK_STATE ?? join(HOME, "notnew-server", "state", "photo-check.json");
 const OUT = process.env.PHOTO_CHECK_OUT ?? join(HOME, "notnew-server", "logs", "photo-check");
 const SITE = process.env.SITE_URL ?? "http://10.0.10.110:3000";
-const MAIL_TO = process.env.PHOTO_CHECK_MAIL_TO ?? NOTNEW_MAIL_IDENTITY;
+const MAIL_TO = staffMailTo(process.env.PHOTO_CHECK_MAIL_TO);
 const ACTOR = "photo-check";
 const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 const HOST_GAP_MS = 1000; // one request a second per host
@@ -200,16 +200,7 @@ async function main() {
       "",
       toUnpublish.length ? `Undo: tsx scripts/check-photos.ts --undo ${join(OUT, `${bulkId}.undo.json`)}` : "",
     ].join("\n");
-    if (process.env.ALERTS_FROM) {
-      const { SESv2Client, SendEmailCommand } = await import("@aws-sdk/client-sesv2");
-      await new SESv2Client({ region: process.env.AWS_REGION }).send(
-        new SendEmailCommand({
-          FromEmailAddress: assertSender(process.env.ALERTS_FROM),
-          Destination: { ToAddresses: [MAIL_TO] },
-          Content: { Simple: { Subject: { Data: subject }, Body: { Text: { Data: body } } } },
-        }),
-      );
-    } else {
+    if ((await sendStaffMail(MAIL_TO, subject, body)) === "preview") {
       mkdirSync(OUT, { recursive: true });
       writeFileSync(join(OUT, `email-preview-${night}.txt`), `To: ${MAIL_TO}\nSubject: ${subject}\n\n${body}`);
     }

@@ -1,22 +1,22 @@
 /**
- * Sends one digest through Amazon SES, or, with no ALERTS_FROM set (or a
- * preview directory asked for), writes it to disk instead so it can be read
- * before any mail goes out. ALERTS_FROM must be an SES-verified address.
+ * Sends one digest through the mail provider (SES when MAIL_PROVIDER=ses), or, otherwise (or when a
+ * preview directory is asked for), writes it to disk instead so it can be read before any mail goes out.
+ * A suppressed address (bounced or complained) is never sent to.
  */
-import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderHtml, renderText, type Digest } from "./render";
+import { assertSender } from "@/lib/messaging/mail";
+import { mailAddresses } from "@/lib/mail/addresses";
+import { getMailProvider, mailMode } from "@/lib/mail/provider";
+import { SuppressedError } from "@/lib/mail/suppression";
 
-let ses: SESv2Client | null = null;
-
-export type SendResult = { via: "ses"; messageId: string } | { via: "preview"; path: string };
+export type SendResult = { via: "ses"; messageId: string } | { via: "preview"; path: string } | { via: "suppressed" };
 
 export async function sendDigest(to: string, d: Digest, opts: { previewDir?: string } = {}): Promise<SendResult> {
   const html = renderHtml(d);
   const text = renderText(d);
-  const from = process.env.ALERTS_FROM;
-  if (opts.previewDir || !from) {
+  if (opts.previewDir || mailMode() !== "ses") {
     const dir = opts.previewDir ?? join(process.env.HOME ?? ".", "notnew-server", "logs", "digests");
     mkdirSync(dir, { recursive: true });
     const base = join(dir, `${new Date().toISOString().slice(0, 10)}-${to.replace(/[^a-z0-9@.]+/gi, "_")}`);
@@ -24,23 +24,21 @@ export async function sendDigest(to: string, d: Digest, opts: { previewDir?: str
     writeFileSync(`${base}.txt`, `To: ${to}\nSubject: ${d.subject}\n\n${text}`);
     return { via: "preview", path: `${base}.html` };
   }
-  ses ??= new SESv2Client({ region: process.env.AWS_REGION });
-  const r = await ses.send(
-    new SendEmailCommand({
-      FromEmailAddress: from,
-      Destination: { ToAddresses: [to] },
-      Content: {
-        Simple: {
-          Subject: { Data: d.subject, Charset: "UTF-8" },
-          Body: { Html: { Data: html, Charset: "UTF-8" }, Text: { Data: text, Charset: "UTF-8" } },
-          // One-click unsubscribe (RFC 8058): Gmail and Yahoo expect it from bulk senders.
-          Headers: [
-            { Name: "List-Unsubscribe", Value: `<${d.unsubscribeUrl}>` },
-            { Name: "List-Unsubscribe-Post", Value: "List-Unsubscribe=One-Click" },
-          ],
-        },
-      },
-    }),
-  );
-  return { via: "ses", messageId: r.MessageId ?? "" };
+  const from = assertSender(process.env.ALERTS_FROM || mailAddresses().hello);
+  try {
+    const r = await getMailProvider().send({
+      to,
+      from,
+      replyTo: mailAddresses().support,
+      subject: d.subject,
+      text,
+      html,
+      // One-click unsubscribe (RFC 8058): Gmail and Yahoo expect it from bulk senders.
+      headers: { "List-Unsubscribe": `<${d.unsubscribeUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+    });
+    return { via: "ses", messageId: r.id };
+  } catch (e) {
+    if (e instanceof SuppressedError) return { via: "suppressed" };
+    throw e;
+  }
 }
