@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { assertSender, messageSender, PreviewMailProvider, NOTNEW_MAIL_IDENTITY } from "../src/lib/messaging/mail.ts";
+import { assertSender, messageSender, PreviewMailProvider } from "../src/lib/messaging/mail.ts";
 import { replyAddress, parseReplyAddress } from "../src/lib/messaging/reply-address.ts";
 import { stripQuotedReply, REPLY_MARKER } from "../src/lib/messaging/inbound.ts";
 import { checkMessage, messageRateLimited } from "../src/lib/messaging/guard.ts";
@@ -11,6 +11,7 @@ import { buildRelayEmail, relayEmail } from "../src/lib/messaging/relay.ts";
 
 process.env.MESSAGE_TOKEN_SECRET = "test-secret-0123456789";
 delete process.env.MESSAGES_FROM;
+delete process.env.MESSAGE_REPLY_DOMAIN;
 
 const base = {
   siteName: "NotNew",
@@ -25,8 +26,8 @@ const base = {
   replyByEmail: true,
 };
 
-test("mail goes out from the NotNew mailbox, never the althewops identity", () => {
-  assert.equal(messageSender(), NOTNEW_MAIL_IDENTITY);
+test("mail goes out from hello@ on the site domain, never the althewops identity", () => {
+  assert.equal(messageSender(), "hello@notnew.com");
   assert.throws(() => assertSender("admin@althewops.com"));
   assert.throws(() => assertSender("al.adami@gmail.com"));
   assert.throws(() => assertSender("not an address"));
@@ -37,13 +38,13 @@ test("mail goes out from the NotNew mailbox, never the althewops identity", () =
 
 test("reply addresses round-trip and reject tampering", () => {
   const a = replyAddress("ckconv1abc", "ckuser9xyz");
-  assert.match(a, /^2026notnew\+ckconv1abc-ckuser9xyz-[0-9a-f]{12}@gmail\.com$/);
+  assert.match(a, /^hello\+ckconv1abc-ckuser9xyz-[0-9a-f]{12}@notnew\.com$/);
   assert.deepEqual(parseReplyAddress(a), { conversationId: "ckconv1abc", recipientId: "ckuser9xyz" });
   assert.deepEqual(parseReplyAddress(`Chris <${a.toUpperCase()}>`), { conversationId: "ckconv1abc", recipientId: "ckuser9xyz" });
   assert.equal(parseReplyAddress(a.replace("ckuser9xyz", "ckuserOTHER")), null);
   assert.equal(parseReplyAddress(a.replace("ckconv1abc", "ckconv2abc")), null);
-  assert.equal(parseReplyAddress("2026notnew@gmail.com"), null);
-  assert.equal(parseReplyAddress(a.replace("@gmail.com", "@example.com")), null);
+  assert.equal(parseReplyAddress("hello@notnew.com"), null);
+  assert.equal(parseReplyAddress(a.replace("@notnew.com", "@example.com")), null);
 });
 
 test("reply addresses need a real secret", () => {
@@ -82,9 +83,9 @@ test("rate limits", () => {
 
 test("relay email: addressing, escaping, safety copy, no real addresses", () => {
   const m = buildRelayEmail(base);
-  assert.equal(m.from, "2026notnew@gmail.com");
+  assert.equal(m.from, "hello@notnew.com");
   assert.equal(m.to, "seller@example.com");
-  assert.match(m.replyTo, /^2026notnew\+.+@gmail\.com$/);
+  assert.match(m.replyTo, /^hello\+.+@notnew\.com$/);
   assert.ok(m.text.startsWith(REPLY_MARKER));
   assert.ok(!m.html.includes("<script>") && !m.html.includes("<b>x</b>"));
   assert.match(m.text, /never handles payment/);
@@ -94,7 +95,7 @@ test("relay email: addressing, escaping, safety copy, no real addresses", () => 
 
 test("relay email with reply-by-email off points at the site and sets no plus address", () => {
   const m = buildRelayEmail({ ...base, replyByEmail: false });
-  assert.equal(m.replyTo, "2026notnew@gmail.com");
+  assert.equal(m.replyTo, "hello@notnew.com");
   assert.ok(!m.text.includes(REPLY_MARKER));
   assert.match(m.text, /Open the conversation on the site to reply/);
 });
@@ -115,5 +116,5 @@ test("the preview provider writes files and reports 'preview'", async () => {
   assert.equal(r.status, "preview");
   const files = readdirSync(dir);
   assert.equal(files.length, 2);
-  assert.match(readFileSync(join(dir, files.find((f) => f.endsWith(".txt"))), "utf8"), /^From: 2026notnew@gmail.com/);
+  assert.match(readFileSync(join(dir, files.find((f) => f.endsWith(".txt"))), "utf8"), /^From: hello@notnew.com/);
 });

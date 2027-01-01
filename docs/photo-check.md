@@ -10,7 +10,7 @@ What: `scripts/check-photos.ts`, a plain Node script (no AI, no cost). SEO: an u
 - **One find:** bad only when none of its photos loads.
 - **Over nights** (state in `PHOTO_CHECK_STATE`, default `~/notnew-server/state/photo-check.json`): 2 failing nights in a row unpublish. A doubtful night waits, and 3 doubtful nights in a row count as one failure. A good night clears the find. Running twice on one night counts once.
 - **Unpublish:** status PENDING, featured cleared, a `ModerationLog` row (actor `photo-check`, action `unpublish`, bulkId `photo-check-YYYY-MM-DD`), and an undo file `PHOTO_CHECK_OUT/photo-check-DATE.undo.json`.
-- **Mail:** only when something changed tonight (a find unpublished, or a photo that started failing) to `PHOTO_CHECK_MAIL_TO` (default 2026notnew@gmail.com). Sent with SES when `ALERTS_FROM` is set (refuses the althewops identity), otherwise written to `PHOTO_CHECK_OUT/email-preview-DATE.txt`, as the data checks do.
+- **Mail:** only when something changed tonight (a find unpublished, or a photo that started failing) to `PHOTO_CHECK_MAIL_TO` (default `staff@notnew.com`). Sent with SES when `MAIL_PROVIDER=ses` (refuses the althewops identity), otherwise written to `PHOTO_CHECK_OUT/email-preview-DATE.txt`, as the data checks do.
 
 ## Run it
     tsx scripts/check-photos.ts              # dry run (default): prints, writes nothing

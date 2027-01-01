@@ -5,7 +5,7 @@ import { SITE_URL } from "@/lib/seo";
 // /go in particular makes the site re-check the seller's listing on every hit.
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/go/", "/admin", "/account", "/alerts", "/enter", "/search"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/go/", "/admin", "/account", "/alerts", "/messages", "/enter", "/search", "/api/"] },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

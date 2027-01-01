@@ -809,8 +809,25 @@ model Message {
   readAt         DateTime? // when the other person opened the thread past this message
   heldReason     String? // a message guard hit (links, scam phrases): shown to staff, not delivered until cleared
   emailedAt      DateTime? // when the relayed email was handed to the mail provider
-  emailStatus    String? // "sent", "failed", "off" (recipient turned email off) or "preview" (no provider wired)
+  emailStatus    String? // "sent", "failed", "off" (recipient turned email off), "suppressed" (their address bounced or complained) or "preview" (no provider wired)
+  inboundId      String?      @unique // the received email this message came from (its S3 key), so one email is never posted twice
 
   @@index([conversationId, createdAt])
   @@index([senderId, createdAt])
+}
+
+enum MailSuppressionReason {
+  BOUNCE // a permanent bounce: the address does not exist or refuses mail
+  COMPLAINT // the person marked a message as spam
+  MANUAL // added by staff
+}
+
+/// Addresses we must not mail again (src/lib/mail/suppression). Filled from SES bounce and
+/// complaint events (/api/ses-events); checked before every real send.
+model MailSuppression {
+  id        String                @id @default(cuid())
+  email     String                @unique // lower-case
+  reason    MailSuppressionReason
+  detail    String?
+  createdAt DateTime              @default(now())
 }

@@ -1,19 +1,17 @@
 /**
- * Outgoing mail for member-listing messages, behind one interface so the provider
- * (Gmail SMTP or SES) can be chosen later without touching callers. No provider is wired:
- * until one is set, mail is written to files for reading, as the new-finds digest does.
+ * Outgoing mail, behind one interface so callers never know the provider. The provider itself is
+ * chosen in mail/provider.ts (MAIL_PROVIDER=ses sends; anything else writes files for reading).
  *
- * Sender identity: always the NotNew mailbox, never the althewops / Al Adami one.
+ * Sender identity: always a NotNew address (mail/addresses.ts), never the althewops / Al Adami one.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-
-export const NOTNEW_MAIL_IDENTITY = "2026notnew@gmail.com";
+import { mailAddresses } from "@/lib/mail/addresses";
 
 export type OutboundMail = {
   to: string;
-  from: string; // the NotNew identity; the display name is added by the provider
-  replyTo: string;
+  from: string; // a NotNew address; the display name is added by the provider
+  replyTo?: string;
   subject: string;
   text: string;
   html: string;
@@ -25,9 +23,9 @@ export interface MailProvider {
   send(mail: OutboundMail): Promise<{ id: string }>;
 }
 
-/** The address messages go out from: MESSAGES_FROM if set, else the NotNew mailbox. */
+/** The address messages go out from: MESSAGES_FROM if set, else hello@ on the site's domain. */
 export function messageSender(): string {
-  return assertSender(process.env.MESSAGES_FROM || NOTNEW_MAIL_IDENTITY);
+  return assertSender(process.env.MESSAGES_FROM || mailAddresses().hello);
 }
 
 /** Refuse any address that is the personal or restaurant identity. */
@@ -51,18 +49,8 @@ export class PreviewMailProvider implements MailProvider {
     writeFileSync(join(this.dir, `${id}.html`), mail.html);
     writeFileSync(
       join(this.dir, `${id}.txt`),
-      `From: ${mail.from}\nTo: ${mail.to}\nReply-To: ${mail.replyTo}\nSubject: ${mail.subject}\n\n${mail.text}`,
+      `From: ${mail.from}\nTo: ${mail.to}\nReply-To: ${mail.replyTo ?? ""}\nSubject: ${mail.subject}\n\n${mail.text}`,
     );
     return { id };
   }
 }
-
-let configured: MailProvider | null = null;
-
-/** The one place a real provider gets wired in (later). */
-export function setMailProvider(p: MailProvider | null): void {
-  configured = p;
-}
-
-export const getMailProvider = (): MailProvider => configured ?? new PreviewMailProvider();
-export const hasRealMailProvider = (): boolean => configured !== null;

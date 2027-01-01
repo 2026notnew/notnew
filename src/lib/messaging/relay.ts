@@ -3,7 +3,9 @@
  * the provider call, so the wording and addressing are testable. Nobody's real address is
  * shown to the other side: replies come back through a signed reply address.
  */
-import { assertSender, getMailProvider, messageSender, type MailProvider, type OutboundMail } from "./mail";
+import { assertSender, messageSender, type MailProvider, type OutboundMail } from "./mail";
+import { getMailProvider } from "@/lib/mail/provider";
+import { SuppressedError } from "@/lib/mail/suppression";
 import { replyAddress } from "./reply-address";
 import { REPLY_MARKER } from "./inbound";
 
@@ -61,7 +63,7 @@ ${i.replyByEmail ? `<p style="color:#a1a1aa;font-size:12px;margin:0 0 12px">${es
   };
 }
 
-export type RelayResult = { status: "sent" | "off" | "preview" | "failed"; id?: string; error?: string };
+export type RelayResult = { status: "sent" | "off" | "preview" | "suppressed" | "failed"; id?: string; error?: string };
 
 /** Send it, unless the recipient turned message emails off. Never throws. */
 export async function relayEmail(i: RelayInput, provider: MailProvider = getMailProvider()): Promise<RelayResult> {
@@ -72,6 +74,7 @@ export async function relayEmail(i: RelayInput, provider: MailProvider = getMail
     const { id } = await provider.send(mail);
     return { status: provider.name === "preview" ? "preview" : "sent", id };
   } catch (e) {
+    if (e instanceof SuppressedError) return { status: "suppressed" };
     return { status: "failed", error: e instanceof Error ? e.message : String(e) };
   }
 }

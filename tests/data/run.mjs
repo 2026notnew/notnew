@@ -6,7 +6,7 @@
 //   --update-baselines    write today's offenders as the known baseline (do this on purpose, then commit)
 //   --out dir             write report.json and report.md there (default: none)
 //   --state file          remember last run's new-offender count; with --email, mail only when it changed
-//   --email to            mail the report via SES (needs ALERTS_FROM), only when there is something new or worse
+//   --email to            mail the report (MAIL_PROVIDER=ses; otherwise a preview file), only when there is something new or worse
 //                         than last run; without ALERTS_FROM the mail is written next to the report instead
 //
 // Exit code 1 when a red check has an offender that is not in its baseline.
@@ -88,16 +88,8 @@ if (to) {
   const worse = ids.filter((i) => !last.ids.includes(i));
   if (worse.length || results.some((r) => r.error)) {
     const subject = `NotNew data checks: ${worse.length} new problem${worse.length === 1 ? "" : "s"}`;
-    if (process.env.ALERTS_FROM) {
-      const { SESv2Client, SendEmailCommand } = await import("@aws-sdk/client-sesv2");
-      await new SESv2Client({ region: process.env.AWS_REGION }).send(
-        new SendEmailCommand({
-          FromEmailAddress: process.env.ALERTS_FROM,
-          Destination: { ToAddresses: [to] },
-          Content: { Simple: { Subject: { Data: subject }, Body: { Text: { Data: md } } } },
-        }),
-      );
-    } else {
+    const { sendStaffMail } = await import("../../src/lib/mail/staff.ts");
+    if ((await sendStaffMail(to, subject, md)) === "preview") {
       const dir = outDir ?? ".";
       mkdirSync(dir, { recursive: true });
       writeFileSync(join(dir, "email-preview.txt"), `To: ${to}\nSubject: ${subject}\n\n${md}`);
