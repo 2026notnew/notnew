@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, createSign } from "node:crypto";
+import { mailCredentials } from "../src/lib/mail/aws.ts";
 import { mailAddresses } from "../src/lib/mail/addresses.ts";
 import { formatFrom, buildSendCommand } from "../src/lib/mail/ses.ts";
 import { stringToSign, isSnsUrl, verifyWithCertificate } from "../src/lib/mail/sns.ts";
@@ -128,4 +129,16 @@ test("received mail: only scanned and authenticated messages are read", async ()
   assert.match((await parseInbound(eml({ ...pass, "X-SES-DKIM-Verdict": "FAIL", "X-SES-SPF-Verdict": "FAIL" }), "k")).rejected, /authenticated/);
   assert.equal((await parseInbound(eml({ ...pass, "X-SES-DKIM-Verdict": "FAIL" }), "k")).mail.from, "seller@example.com");
   assert.match((await parseInbound(eml({}), "k")).rejected, /spam/);
+});
+
+test("mail credentials: own variable pair only, else the default chain", () => {
+  for (const k of ["MAIL_AWS_ACCESS_KEY_ID", "MAIL_AWS_SECRET_ACCESS_KEY"]) delete process.env[k];
+  assert.equal(mailCredentials(), undefined);
+  process.env.MAIL_AWS_ACCESS_KEY_ID = "AKIAEXAMPLE";
+  assert.equal(mailCredentials(), undefined);
+  process.env.MAIL_AWS_SECRET_ACCESS_KEY = " s3cret ";
+  assert.deepEqual(mailCredentials(), { accessKeyId: "AKIAEXAMPLE", secretAccessKey: "s3cret" });
+  process.env.AWS_ACCESS_KEY_ID = "OTHER";
+  assert.equal(mailCredentials().accessKeyId, "AKIAEXAMPLE");
+  for (const k of ["MAIL_AWS_ACCESS_KEY_ID", "MAIL_AWS_SECRET_ACCESS_KEY", "AWS_ACCESS_KEY_ID"]) delete process.env[k];
 });
