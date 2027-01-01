@@ -12,7 +12,8 @@ cd "$APP"
 new="$(node deploy/inbox/s3-inbox.mjs --dest "$WORK" --skip "$WORK/done" --bucket "${PROD_INBOX_BUCKET:?}" --prefix prod-inbox/)"
 [[ -n $new ]] && echo "pulled: $(echo "$new" | tr '\n' ' ')"
 [[ $(find "$WORK" -maxdepth 1 -name 'finds-*.json' | wc -l) -gt 0 ]] || { echo "nothing new"; exit 0; }
-# descriptions are written by describe-queued.sh where the model key lives; the import itself never needs it
+# Descriptions: import-finds.ts writes them at the end of the run when ANTHROPIC_API_KEY is in .env.local
+# (same truthfulness checks as Minimalist); without the key it leaves them for a later run.
 TSX="${TSX:-$HOME/tools/node_modules/.bin/tsx}"
 [[ -x $TSX ]] || TSX="npx tsx"
-exec $TSX scripts/import-finds.ts --inbox "$WORK" --no-describe
+exec $TSX scripts/import-finds.ts --inbox "$WORK"
