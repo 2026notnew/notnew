@@ -29,8 +29,9 @@ althewops / Adami address. Support contact on the site is `support@notnew.com`.
 | `MESSAGE_TOKEN_SECRET` | 16+ characters; signs reply addresses |
 | `MAIL_INBOUND_BUCKET`, `MAIL_INBOUND_PREFIX` | where SES stores replies (`notnew-mail-152160818939`, `reply/`) for `scripts/poll-replies.ts` |
 
-**Credentials:** the SDK's default chain, never read by our code. Lightsail: `AWS_ACCESS_KEY_ID` /
-`AWS_SECRET_ACCESS_KEY` in the service environment. EC2: an instance role, with no keys. Nothing else changes.
+**Credentials:** Lightsail: `MAIL_AWS_ACCESS_KEY_ID` / `MAIL_AWS_SECRET_ACCESS_KEY` (the `notnew-mail` IAM user) in the service
+environment. They are read only by the SES and reply-bucket clients (`src/lib/mail/aws.ts`), so the media client in `src/lib/s3.ts`
+keeps the generic `AWS_*` chain and does not change identity. EC2: set neither and the instance role is used, with no code change.
 
 ## Sending and suppression
 

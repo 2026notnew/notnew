@@ -1,8 +1,9 @@
 /**
- * Reads replies that SES stored in S3 (bucket notnew-mail-152160818939, prefix reply/). The AWS
- * credentials come from the SDK's default chain. Stored emails are deleted once handled; the
+ * Reads replies that SES stored in S3 (bucket notnew-mail-152160818939, prefix reply/). Credentials: MAIL_AWS_* keys
+ * when set, else the SDK's default chain. Stored emails are deleted once handled; the
  * bucket's 90-day expiry is the backstop for anything left behind.
  */
+import { mailCredentials } from "@/lib/mail/aws";
 import { S3Client, ListObjectsV2Command, GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 
 const MAX_BYTES = 1_000_000; // a reply bigger than this (attachments) is refused, not read into memory
@@ -14,7 +15,7 @@ export class S3ReplyStore {
   constructor(bucket: string, prefix = "reply/", client?: S3Client) {
     this.bucket = bucket;
     this.prefix = prefix;
-    this.client = client ?? new S3Client({ region: process.env.AWS_REGION || "us-west-2" });
+    this.client = client ?? new S3Client({ region: process.env.AWS_REGION || "us-west-2", credentials: mailCredentials() });
   }
 
   /** Keys waiting to be handled, oldest first. */

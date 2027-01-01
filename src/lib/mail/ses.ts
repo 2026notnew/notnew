@@ -6,6 +6,7 @@
  */
 import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
 import { SITE_NAME } from "@/lib/site";
+import { mailCredentials } from "./aws";
 import type { MailProvider, OutboundMail } from "@/lib/messaging/mail";
 
 const quote = (s: string) => `"${s.replace(/["\\]/g, "")}"`;
@@ -41,7 +42,7 @@ export class SesMailProvider implements MailProvider {
   private client: SESv2Client;
   private configurationSet: string | undefined;
   constructor(client?: SESv2Client, configurationSet?: string) {
-    this.client = client ?? new SESv2Client({ region: process.env.AWS_REGION || "us-west-2" });
+    this.client = client ?? new SESv2Client({ region: process.env.AWS_REGION || "us-west-2", credentials: mailCredentials() });
     this.configurationSet = configurationSet ?? (process.env.SES_CONFIGURATION_SET || undefined);
   }
 
