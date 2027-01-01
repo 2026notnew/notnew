@@ -80,6 +80,11 @@ if [[ $waiting == 0 ]]; then
   exit 0
 fi
 [[ -n $new ]] && echo "$(stamp) pulled: $(echo "$new" | tr '\n' ' ')"
+# Copy the new files to the live site's inbox too. Best effort: a failed upload is logged and
+# never stops the local import; the next run retries because --keep leaves the files in place.
+if [[ $dry == 0 && -z $from_dir && -r $NOTNEW_HOME/env/prod-inbox.env ]]; then
+  "$APP/deploy/prod/push-finds.sh" --keep || echo "$(stamp) WARNING: upload to live inbox failed; will retry next run"
+fi
 echo "$(stamp) importing $waiting file(s)$([[ $dry == 1 ]] && echo ' (dry run)')"
 cd "$APP"
 "$NODE" "$NOTNEW_HOME/deploy/with-env.mjs" "$APP" "$TSX" scripts/import-finds.ts ${importer_args[@]+"${importer_args[@]}"}

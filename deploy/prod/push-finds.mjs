@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Upload finds-*.json to s3://BUCKET/prod-inbox/, verify the size round-trips, then move the file to --sent.
-//   node push-finds.mjs --dir DIR --sent DIR --bucket B [--prefix prod-inbox/] [--dry-run]
+//   node push-finds.mjs --dir DIR --sent DIR --bucket B [--prefix prod-inbox/] [--dry-run] [--keep]
 // A file that already exists in the bucket under the same name is not overwritten (names carry the date).
 import { createRequire } from "node:module";
 import { readdirSync, readFileSync, renameSync, statSync } from "node:fs";
@@ -9,6 +9,7 @@ const argv = process.argv.slice(2);
 const opt = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };
 const dir = opt("--dir"), sent = opt("--sent"), bucket = opt("--bucket"), prefix = opt("--prefix") ?? "prod-inbox/";
 const dry = argv.includes("--dry-run");
+const keep = argv.includes("--keep"); // leave the local file where it is (pull-inbox still imports it locally)
 if (!dir || !sent || !bucket) { console.error("usage: push-finds.mjs --dir D --sent D --bucket B"); process.exit(2); }
 const require = createRequire(new URL("../../package.json", import.meta.url));
 const { S3Client, PutObjectCommand, HeadObjectCommand } = require("@aws-sdk/client-s3");
@@ -23,6 +24,6 @@ for (const name of readdirSync(dir).filter((n) => /^finds-[\w.-]+\.json$/.test(n
   }
   const head = await s3.send(new HeadObjectCommand({ Bucket: bucket, Key }));
   if (head.ContentLength !== statSync(path).size) { console.error(`${name}: size mismatch, left in place`); continue; }
-  renameSync(path, join(sent, name));
+  if (!keep) renameSync(path, join(sent, name));
   console.log(`uploaded ${name}`);
 }
