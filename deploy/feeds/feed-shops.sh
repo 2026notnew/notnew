@@ -21,6 +21,9 @@ node ../deploy/with-env.mjs . ../tools/node_modules/.bin/tsx scripts/refresh-fx.
   echo "$(date '+%F %T') fx refresh failed; keeping yesterday's rates" >>"$LOG"
 node ../deploy/with-env.mjs . ../tools/node_modules/.bin/tsx scripts/feed-shops.ts --out "$FEEDS" >>"$LOG" 2>&1
 if compgen -G "$FEEDS/finds-*.json" >/dev/null; then
+  # Copy to the live site first (best effort; never stops the local import, retried tomorrow night).
+  "$APP/deploy/prod/push-finds.sh" --keep --dir "$FEEDS" >>"$LOG" 2>&1 ||
+    echo "$(date '+%F %T') WARNING: upload of feed finds to the live inbox failed" >>"$LOG"
   node ../deploy/with-env.mjs . ../tools/node_modules/.bin/tsx scripts/import-finds.ts --inbox "$FEEDS" >>"$LOG" 2>&1
 fi
 # Model chips (Rolex > Submariner) for anything the day's imports, moves and edits missed.
