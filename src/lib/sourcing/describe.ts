@@ -234,7 +234,7 @@ export function checkReply(res: Reply, facts: FindFacts, max: number, repair = m
   }
   if (copiesSeller(out, facts.sellerText)) {
     console.error(`Description copied the seller's text: ${out.slice(0, 80)}`);
-    return { why: "it copied the seller's sentences; rewrite in your own words, and quote only a short phrase" };
+    return { why: "it copied the seller's sentences; rewrite in your own words, changing the sentence structure and order (exact measurements, model names and other figures may stay exactly as the seller gave them), and quote only a short phrase" };
   }
   return { text: out };
 }

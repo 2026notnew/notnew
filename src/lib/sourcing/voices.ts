@@ -129,15 +129,20 @@ export function trimSellerText(text: string | null | undefined): string | null {
   return cut.slice(0, Math.max(cut.lastIndexOf(" "), SELLER_PROMPT_MAX - 40));
 }
 
-/** True when the reply repeats a run of 8 words from the seller's text: a copy, not a rewrite. */
+/**
+ * True when the reply repeats a run of 12 words from the seller's text: a copy, not a rewrite.
+ * At 8, facts that can only be said one way ("in the United Kingdom presented to Geoff Travis",
+ * a bank's full name) failed both tries and the find kept the "Spotted on" fallback.
+ */
 export function copiesSeller(reply: string, seller: string | null | undefined): boolean {
   const words = (x: string) => x.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
   const src = words(seller ?? "");
   if (src.length < 8) return false;
+  const n = 12;
   const grams = new Set<string>();
-  for (let i = 0; i + 8 <= src.length; i++) grams.add(src.slice(i, i + 8).join(" "));
+  for (let i = 0; i + n <= src.length; i++) grams.add(src.slice(i, i + n).join(" "));
   const out = words(reply.replace(/["“][^"”]*["”]/g, " "));
-  for (let i = 0; i + 8 <= out.length; i++) if (grams.has(out.slice(i, i + 8).join(" "))) return true;
+  for (let i = 0; i + n <= out.length; i++) if (grams.has(out.slice(i, i + n).join(" "))) return true;
   return false;
 }
 
