@@ -42,6 +42,16 @@ every find, and docs/category-map-v2/ the dry-run report.
   Memorabilia. A format sub exists once a find lands in it. Movie genre is a
   filter. Players, decks and Walkmans stay in Electronics
   (scripts/category-records-media.py).
+- Music Memorabilia is by kind, checked in this order: Gold & Platinum Awards,
+  Stage & Tour Used, Signed, Clothing & Tour Merch. A signed award is an award; a
+  signed stage-used guitar is Stage & Tour Used. Ticket stubs, press kits and
+  licensed toys stay at Music Memorabilia.
+- Kenner holds what Kenner made, with its lines under it (Kenner › Star Wars). Star
+  Wars toys by other makers (Palitoy, Takara, Lili Ledy, LEGO) don't go there.
+- Natural History is Fossils, Minerals (with meteorites) and Taxidermy.
+- Cycling is Bicycles, Components & Parts, Jerseys & Caps, Literature & Posters. A
+  cycling poster's own category stays under Posters; Literature & Posters is its
+  second category (scripts/category-nodes.ts).
 - Tools & Garage (key `GARAGE_TOOLS`, renamed 12/19) is by trade: Woodworking
   (Planes, Saws, Chisels & Edge Tools, Braces & Drills; cooper's, wheelwright's
   and chairmaker's tools at Woodworking itself), Metalworking & Machinist,
