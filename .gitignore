@@ -43,3 +43,7 @@ next-env.d.ts
 .env.local
 
 /src/generated/prisma
+
+# database dumps live outside the repo, in ../backups
+/backups/
+*.dump
