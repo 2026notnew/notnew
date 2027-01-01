@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
-import { SITE_NAME, SITE_DOMAIN } from "@/lib/site";
+import { SITE_NAME, SITE_DOMAIN, CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = { title: `Terms of Service — ${SITE_NAME}` };
 
@@ -81,7 +81,7 @@ export default function TermsPage() {
       </p>
 
       <h2>Contact</h2>
-      <p>[legal@{SITE_DOMAIN}], [{SITE_NAME}, LLC mailing address].</p>
+      <p>[{CONTACT_EMAIL}], [{SITE_NAME}, LLC mailing address].</p>
     </LegalPage>
   );
 }

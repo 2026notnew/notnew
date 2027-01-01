@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
-import { SITE_NAME, SITE_DOMAIN } from "@/lib/site";
+import { SITE_NAME, CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = { title: `Copyright & DMCA — ${SITE_NAME}` };
 
@@ -45,7 +45,7 @@ export default function DmcaPage() {
         <br />
         [Mailing address]
         <br />
-        [dmca@{SITE_DOMAIN}]
+        [{CONTACT_EMAIL}]
       </p>
 
       <h2>Counter-notification</h2>

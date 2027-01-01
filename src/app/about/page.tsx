@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_NAME, SITE_DOMAIN } from "@/lib/site";
+import { SITE_NAME, CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: `About — ${SITE_NAME}`,
@@ -43,7 +43,7 @@ export default function AboutPage() {
       </div>
 
       <p className="mt-10 text-sm text-zinc-500">
-        Questions or partnerships: [hello@{SITE_DOMAIN}]
+        Questions or partnerships: [{CONTACT_EMAIL}]
       </p>
     </main>
   );

@@ -5,6 +5,9 @@
 export const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME || "NotNew";
 export const SITE_DOMAIN = process.env.NEXT_PUBLIC_SITE_DOMAIN || "notnew.com";
 
+// One mailbox for every public contact address and all outgoing mail.
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "2026notnew@gmail.com";
+
 export const STAFF_DISPLAY_NAME = `${SITE_NAME} Staff`;
 export const SYSTEM_CLERK_ID = "system_ingest";
 
