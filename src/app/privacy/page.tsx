@@ -8,7 +8,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy Policy" updated="June 17, 2026">
       <p>
-        This Privacy Policy explains how [{SITE_NAME}, LLC] (&ldquo;{SITE_NAME},&rdquo;
+        This Privacy Policy explains how {SITE_NAME} (&ldquo;{SITE_NAME},&rdquo;
         &ldquo;we,&rdquo; &ldquo;us&rdquo;) collects, uses, and shares
         information when you use {SITE_DOMAIN}{" "}(the &ldquo;Service&rdquo;).
       </p>
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
         <li>
           Depending on where you live, you may have rights to access, correct,
           or delete your personal information. Contact us at{" "}
-          <a href={`mailto:support@${SITE_DOMAIN}`}>support@{SITE_DOMAIN}</a> to exercise them.
+          <a href={`mailto:help@${SITE_DOMAIN}`}>help@{SITE_DOMAIN}</a> to exercise them.
         </li>
       </ul>
 
@@ -74,7 +74,7 @@ export default function PrivacyPage() {
       <h2>Contact</h2>
       <p>
         Questions about this policy:{" "}
-        <a href={`mailto:support@${SITE_DOMAIN}`}>support@{SITE_DOMAIN}</a>.
+        <a href={`mailto:help@${SITE_DOMAIN}`}>help@{SITE_DOMAIN}</a>.
       </p>
     </LegalPage>
   );

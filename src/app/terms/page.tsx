@@ -8,8 +8,8 @@ export default function TermsPage() {
   return (
     <LegalPage title="Terms of Service" updated="June 17, 2026">
       <p>
-        These Terms of Service (&ldquo;Terms&rdquo;) govern your use of
-        {SITE_DOMAIN}{" "}(the &ldquo;Service&rdquo;), operated by [{SITE_NAME}, LLC]. By
+        These Terms of Service (&ldquo;Terms&rdquo;) govern your use of{" "}
+        {SITE_DOMAIN}{" "}(the &ldquo;Service&rdquo;). By
         using the Service, you agree to these Terms.
       </p>
 
@@ -83,7 +83,7 @@ export default function TermsPage() {
       <h2>Contact</h2>
       <p>
         Questions about these Terms:{" "}
-        <a href={`mailto:staff@${SITE_DOMAIN}`}>staff@{SITE_DOMAIN}</a>.
+        <a href={`mailto:help@${SITE_DOMAIN}`}>help@{SITE_DOMAIN}</a>.
       </p>
     </LegalPage>
   );
