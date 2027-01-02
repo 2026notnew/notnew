@@ -18,12 +18,12 @@ Every item: `docs/fold-children-<parent>/moves.tsv`; summary in `dry-run.txt` be
 ## Apply (from ~/notnew-server/app, after the site is deployed)
 
     PATH=/opt/homebrew/opt/node@24/bin:$PATH
-    for p in CARS_PARTS TRAINS_LIONEL TRAINS_AMERICAN_FLYER ADVERTISING_WATCHES PENS CAMERAS_POLAROID WATCHES_SEIKO; do
-      deploy/prod/with-live-db.sh --live -- ../tools/node_modules/.bin/tsx scripts/fold-children.ts --parent $p --apply
-    done
+    deploy/prod/with-live-db.sh --live -- bash -c 'set -e; for p in CARS_PARTS TRAINS_LIONEL TRAINS_AMERICAN_FLYER ADVERTISING_WATCHES PENS CAMERAS_POLAROID WATCHES_SEIKO; do ../tools/node_modules/.bin/tsx scripts/fold-children.ts --parent $p --apply; done'
 
-Each run first backs up the live database to `~/backups/notnew-pre-livecmd-<time>.dump` on the live server. The batch is `fold-<parent key in lower case>-2026-12-25`; the date is fixed in the script.
+One wrapper call on purpose: it makes one backup, and the server keeps only the last seven.
+
+The wrapper first backs up the live database to `~/backups/notnew-pre-livecmd-<time>.dump` on the live server. The batch is `fold-<parent key in lower case>-2026-12-25`; the date is fixed in the script.
 
 ## Undo
 
-Same loop with `--undo` in place of `--apply`, then `scripts/models.ts --assign` once through the same wrapper, then revert the PR. Tested on a copy of the database: categories, finds, queue, second categories, chips and redirects all matched the original.
+Same command with `--undo` in place of `--apply`, then `scripts/models.ts --assign` once through the same wrapper, then revert the PR. Tested on a copy of the database: categories, finds, queue, second categories, chips and redirects all matched the original.
