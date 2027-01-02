@@ -1,7 +1,7 @@
 {
  "settings": {
   "userAgent": "NotNewBot/1.0 (+https://notnew.com/about)",
-  "target": 150,
+  "target": 1000,
   "maxPerShop": 15,
   "minUsShare": 0.5,
   "minPriceUsd": 100,
@@ -9,9 +9,9 @@
   "maxModelUsdPerRun": 0.5,
   "pauseMs": 2000,
   "shopsAtOnce": 14,
-  "pagesPerShop": 12,
-  "feedPages": 8,
-  "secondsPerShop": 60,
+  "pagesPerShop": 30,
+  "feedPages": 20,
+  "secondsPerShop": 150,
   "shopifyRefusalsBeforeStopping": 4,
   "rereadAfterDays": 30
  },
