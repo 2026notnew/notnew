@@ -687,3 +687,11 @@ test("repairing a reply never splits a decimal", async () => {
   const text = "The comic sits in a CGC slab graded 9.8 with white pages. It was printed in 1947 for newsstands. The cover shows a leopard and a panther.";
   assert.equal(repairSentences(text, (x) => /1947/.test(x)), "The comic sits in a CGC slab graded 9.8 with white pages. The cover shows a leopard and a panther.");
 });
+
+test("meta-chatter check lets a record label's LONG VERSION through", async () => {
+  const { looksLikeMeta } = await import("../src/lib/sourcing/voices.ts");
+  assert.equal(looksLikeMeta('The label reads "LONG VERSION" and gives the running time as 5:03.'), false);
+  assert.equal(looksLikeMeta("Promo 45 with the long and short versions on one disc."), false);
+  assert.equal(looksLikeMeta("Here is the longer version of the write-up."), true);
+  assert.equal(looksLikeMeta("This is a featured find, so..."), true);
+});
