@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { listingCards, listingLinks, plainTitle, readProductPage, sitemapUrls, wooCandidate } from "../src/lib/lean/page.ts";
-import { badNote, chooseFeatured, enforceUsShare, exactCategory, leftOut, pickFinds, rotate, saysCopy, withoutShopName } from "../src/lib/lean/rules.ts";
+import { badNote, chooseFeatured, enforceUsShare, exactCategory, leftOut, longestAgoFirst, pickFinds, rotate, saysCopy, stillNeeded, withoutShopName } from "../src/lib/lean/rules.ts";
 import { addUsage, noSpend } from "../src/lib/lean/caption.ts";
 
 const shop = (over = {}) => ({ name: "Shop", host: "shop.test", type: "woo", country: "US", category: "Collectibles", ...over });
@@ -37,6 +37,8 @@ test("left out: cheap, sold, copies, guns, recent, unpriced", () => {
   assert.equal(why({ title: "Vintage 'Sold' sign, porcelain" }), null);
   assert.equal(why({ title: "Reproduction Shell sign" }), "common item");
   assert.equal(why({ title: "Flare gun set MK5" }), "gun");
+  assert.equal(why({ title: "Victorian ivory page turner" }), "ivory");
+  assert.equal(why({ title: "1960s Omega with ivory dial" }), null);
   assert.equal(why({ title: "2015 concert poster" }), "recent, not collectible");
   assert.equal(why({ title: "2015 concert poster, signed and numbered" }), null);
   assert.equal(why({ title: "2015 concert poster" }, shop({ newerOk: true })), null);
@@ -64,6 +66,16 @@ test("the order of shops changes daily and every shop is in it", () => {
   const list = Array.from({ length: 130 }, (_, i) => i);
   assert.deepEqual([...rotate(list, 20820)].sort((a, b) => a - b), list);
   assert.notDeepEqual(rotate(list, 20820), rotate(list, 20821));
+});
+
+test("shops take turns: longest unread first, and reading stops once there is enough", () => {
+  const list = ["a", "b", "c"].map((host) => ({ host }));
+  assert.deepEqual(longestAgoFirst(list, { a: "2027-01-02", b: "2027-01-01" }).map((s) => s.host), ["c", "b", "a"]);
+  const o = { target: 100, minUsShare: 0.5 };
+  assert.ok(stillNeeded({ us: 40, abroad: 50 }, "GB", o));
+  assert.ok(!stillNeeded({ us: 10, abroad: 60 }, "GB", o));
+  assert.ok(stillNeeded({ us: 10, abroad: 500 }, "US", o));
+  assert.ok(!stillNeeded({ us: 60, abroad: 500 }, "US", o));
 });
 
 test("categories must exist on the site, in the site's spelling", () => {
