@@ -1,0 +1,23 @@
+Fold Car Parts (CARS_PARTS) model categories into chips. DRY RUN batch fold-cars_parts-2026-12-25
+
+Body & Trim                /categories/.../body-trim                    -> ?model=body-and-trim    NEW chip    47 items
+Engine & Mechanical        /categories/.../engine-mechanical            -> ?model=engine-and-mechanical NEW chip    23 items
+Dash, Gauges & Interior    /categories/.../dash-gauges-interior         -> ?model=dash-gauges-and-interior NEW chip    26 items
+Lighting                   /categories/.../car-parts-lighting           -> ?model=lighting         NEW chip    23 items
+Wheels, Hubcaps & Tires    /categories/.../wheels-hubcaps-tires         -> ?model=wheels-hubcaps-and-tires NEW chip    29 items
+
+
+148 items move to Car Parts (106 finds, 42 queue). 11 get a different chip than the page they were on, or none:
+  find cmxwagnq7001h04ud9ahhujql engine-and-mechanical -> (no chip)  Uncanny X-Men #1, Marvel 1963, CGC 6.5
+  find cmydh3ses01gesxudfvev4zcp dash-gauges-and-interior -> (no chip)  1961 Porsche 356 B T5 Super 90, period race trim
+  find cmy3n2up604so9wuda915y5ft dash-gauges-and-interior -> (no chip)  1961 Porsche 356 B Roadster
+  find cmy6y3xz500fs4iudhuyj5yw0 lighting -> (no chip)  1962 Porsche 356B
+  find cmy3n2ulw04rl9wudlehhobi7 wheels-hubcaps-and-tires -> (no chip)  Led Zeppelin III 1970 Atlantic red label LP with wheel cover
+  find cmxw3x4l601l93jud4edk02ne wheels-hubcaps-and-tires -> (no chip)  Porsche 997 Turbio S Wheel
+  queue cmxz2ll8c001po1udjrih3x39 dash-gauges-and-interior -> (no chip)  1961 Porsche 356 B Roadster
+  queue cmy6mevjx002bk0udh3kpf1fc lighting -> (no chip)  1962 Porsche 356B
+  queue cmxz4x8uo001wn0udjawhb8kk wheels-hubcaps-and-tires -> (no chip)  Led Zeppelin III 1970 Atlantic red label LP with wheel cover
+  queue cmxwa1ula002xuuudghb3l9kp engine-and-mechanical -> (no chip)  Uncanny X-Men #1, Marvel 1963, CGC 6.5
+  queue cmyahqost001se7udf418uq6v dash-gauges-and-interior -> (no chip)  1961 Porsche 356 B T5 Super 90, period race trim
+
+second-category rows re-pointed or dropped: 0; stars 0; mutes 0; saved searches 0

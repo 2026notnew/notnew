@@ -1,0 +1,18 @@
+Fold Pens (PENS) model categories into chips. DRY RUN batch fold-pens-2026-12-25
+
+Parker                     /categories/.../parker                       -> ?model=parker           NEW chip   152 items
+
+
+152 items move to Pens (83 finds, 69 queue). 10 get a different chip than the page they were on, or none:
+  find cmy3nbqt20gh19wudruneiplv parker -> (no chip)  Columbus 1515 Green Celluloid Oblique Left Nib - Fountain Pen
+  find cmy3nbofq0fmm9wudtz0n7g5p parker -> (no chip)  Conklin 1898 Misto Orange w/14kt Gold Nib - Fountain Pen
+  find cmy3n2o7o047s9wud0qasyf50 parker -> (no chip)  Sheaffer Oversize Green Jade Long Taper Circa 1930 - Fountain Pen
+  find cmy3nbqqh0gg59wudit4l41rw parker -> (no chip)  Waterman 58 Black Hard Rubber Chased - Fountain Pen
+  find cmy3nbqwh0gij9wud9rwr743h parker -> (no chip)  Wahl-Eversharp Gold Seal Decoband Brazilian Green - Fountain Pen
+  queue cmxx4gwpj004wu5udzqg77sbl parker -> (no chip)  Waterman 58 Black Hard Rubber Chased - Fountain Pen
+  queue cmxykegrt002f33ud39lj57x1 parker -> (no chip)  Conklin 1898 Misto Orange w/14kt Gold Nib - Fountain Pen
+  queue cmy0066yh000c8kud3ih0cgup parker -> (no chip)  Sheaffer Oversize Green Jade Long Taper Circa 1930 - Fountain Pen
+  queue cmxx4gv52003pu5udms53hypm parker -> (no chip)  Columbus 1515 Green Celluloid Oblique Left Nib - Fountain Pen
+  queue cmxx4gtu1001ou5udfm7p4xll parker -> (no chip)  Wahl-Eversharp Gold Seal Decoband Brazilian Green - Fountain Pen
+
+second-category rows re-pointed or dropped: 0; stars 0; mutes 0; saved searches 0

@@ -51,14 +51,14 @@
       "words": [
         "rolex"
       ],
-      "ad": "ADVERTISING_WATCHES_ROLEX",
+      "ad": "ADVERTISING_WATCHES",
       "brand": "WATCHES_ROLEX"
     },
     {
       "words": [
         "omega"
       ],
-      "ad": "ADVERTISING_WATCHES_OMEGA",
+      "ad": "ADVERTISING_WATCHES",
       "brand": "WATCHES_OMEGA"
     },
     {
@@ -66,7 +66,7 @@
         "tag heuer",
         "heuer"
       ],
-      "ad": "ADVERTISING_WATCHES_TAG_HEUER",
+      "ad": "ADVERTISING_WATCHES",
       "brand": "WATCHES_TAG_HEUER"
     },
     {

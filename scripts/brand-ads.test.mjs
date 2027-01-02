@@ -4,9 +4,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { brandAdRoute } from "../src/lib/brand-ads.ts";
 
-test("a Rolex magazine ad files under Rolex advertising, cross-listed to Rolex", () => {
+test("a Rolex magazine ad files under Watch Advertising, cross-listed to Rolex", () => {
   const v = brandAdRoute("WATCHES", { title: "1971 Rolex GMT-Master 1675 Pan Am pilot magazine ad" });
-  assert.equal(v.category, "ADVERTISING_WATCHES_ROLEX");
+  assert.equal(v.category, "ADVERTISING_WATCHES");
   assert.deepEqual(v.alsoIn, ["WATCHES_ROLEX"]);
 });
 
@@ -18,14 +18,14 @@ test("a dealer sign also shows on the Signs page", () => {
 
 test("a racing ad keeps Motorsport as a cross-list", () => {
   const v = brandAdRoute("AUTOMOTIVE_MOTORSPORT", { title: '1968 Rolex "If you were racing" Advertisement' });
-  assert.equal(v.category, "ADVERTISING_WATCHES_ROLEX");
+  assert.equal(v.category, "ADVERTISING_WATCHES");
   assert.deepEqual(v.alsoIn, ["WATCHES_ROLEX", "AUTOMOTIVE_MOTORSPORT"]);
 });
 
 test("posters stay in Posters and gain both cross-lists", () => {
   const v = brandAdRoute("POSTERS_ADVERTISING", { title: "Rolex, Herbert Leupin poster" });
   assert.equal(v.category, "POSTERS_ADVERTISING");
-  assert.deepEqual(v.alsoIn, ["ADVERTISING_WATCHES_ROLEX", "WATCHES_ROLEX"]);
+  assert.deepEqual(v.alsoIn, ["ADVERTISING_WATCHES", "WATCHES_ROLEX"]);
 });
 
 test("watches themselves are left alone", () => {

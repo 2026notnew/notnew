@@ -1,0 +1,10 @@
+Fold American Flyer (TRAINS_AMERICAN_FLYER) model categories into chips. DRY RUN batch fold-trains_american_flyer-2026-12-25
+
+Prewar Standard Gauge      /categories/.../american-flyer-prewar-standard -> ?model=prewar-standard-gauge NEW chip     6 items
+Prewar O Gauge             /categories/.../american-flyer-prewar-o      -> ?model=prewar-o-gauge   NEW chip    30 items
+S Gauge                    /categories/.../american-flyer-s-gauge       -> ?model=s-gauge          NEW chip    22 items
+
+
+58 items move to American Flyer (29 finds, 29 queue). 0 get a different chip than the page they were on, or none:
+
+second-category rows re-pointed or dropped: 0; stars 0; mutes 0; saved searches 0
