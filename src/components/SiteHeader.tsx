@@ -3,6 +3,7 @@ import { Show, SignInButton, UserButton } from "@clerk/nextjs";
 import { CategoryMenu } from "@/components/CategoryMenu";
 import { isStaff } from "@/lib/admin";
 import { favoriteCategoryKeys, getCategories } from "@/lib/categories-db";
+import { collectionPrefs } from "@/lib/collection-prefs";
 import { pathLabel } from "@/lib/categories";
 import { splitFavorites } from "@/lib/favorites";
 import { SITE_NAME } from "@/lib/site";
@@ -17,6 +18,7 @@ export async function SiteHeader() {
   const all = await getCategories();
   const top = all.filter((c) => !c.parentKey);
   const { favorites } = splitFavorites(all, await favoriteCategoryKeys());
+  const cp = await collectionPrefs();
 
   return (
     <header className="sticky top-0 z-50 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-black/90">
@@ -28,6 +30,8 @@ export async function SiteHeader() {
           <CategoryMenu
             categories={top.map((c) => ({ slug: c.slug, label: c.label }))}
             favorites={favorites.map((c) => ({ slug: c.slug, label: pathLabel(all, c.key) }))}
+            favoriteCollections={cp.favorites}
+            mutedCollections={cp.muted}
           />
         </div>
 

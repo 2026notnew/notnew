@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CollectionPrefButtons } from "@/components/CollectionPrefButtons";
 import { FindCard } from "@/components/FindCard";
 import { findHrefs } from "@/lib/categories-db";
 import { COLLECTIONS, collectionBySlug, collectionPath } from "@/lib/collections";
+import { collectionPrefs } from "@/lib/collection-prefs";
 import { getCollection } from "@/lib/collections-db";
 import { SITE_URL, breadcrumbLd, jsonLd } from "@/lib/seo";
 import { SITE_NAME } from "@/lib/site";
@@ -28,7 +30,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function CollectionPage({ params }: { params: Params }) {
   const c = collectionBySlug((await params).slug);
   if (!c) notFound();
-  const [{ finds, thin }, href] = await Promise.all([getCollection(c), findHrefs()]);
+  const [{ finds, thin }, href, prefs] = await Promise.all([getCollection(c), findHrefs(), collectionPrefs()]);
   const ld = [
     breadcrumbLd([
       { name: "Home", url: SITE_URL },
@@ -53,7 +55,11 @@ export default async function CollectionPage({ params }: { params: Params }) {
       {ld.map((d, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(d) }} />
       ))}
-      <h1 className="text-3xl font-black tracking-tight">{c.label}</h1>
+      <h1 className="flex items-center gap-2 text-3xl font-black tracking-tight">
+        {c.label}
+        <CollectionPrefButtons slug={c.slug} label={c.label} favorite={prefs.favorites.includes(c.slug)} muted={prefs.muted.includes(c.slug)} signedIn={prefs.signedIn} />
+      </h1>
+      {prefs.muted.includes(c.slug) && <p className="mt-1 text-xs text-zinc-500">Muted: dimmed in your Categories menu. The finds themselves are unaffected.</p>}
       <p className="mt-1 max-w-2xl text-zinc-600 dark:text-zinc-400">{c.blurb}</p>
       <nav className="mt-4 mb-6 flex flex-wrap gap-2" aria-label="Collections">
         {COLLECTIONS.map((o) => (
