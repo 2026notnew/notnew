@@ -1,4 +1,4 @@
-# /etc/cron.d/notnew-live-sweep on the live server (user: the app user).
-# 02:30 Pacific = 09:30 UTC (10:30 UTC in winter; pick one, cron has no zone here unless CRON_TZ is honored).
+# OPTIONAL FALLBACK, not installed by default: the sweep runs from Minimalist (com.notnew.live-sweep.plist). Install only if that stops working.
+# 02:15 Pacific (cron honors CRON_TZ on Debian/Ubuntu cron).
 CRON_TZ=America/Los_Angeles
-30 2 * * * ubuntu /home/ubuntu/notnew/deploy/prod/live-sweep.sh >> /home/ubuntu/sweep/cron.log 2>&1
+15 2 * * * ubuntu /home/ubuntu/notnew/deploy/prod/live-sweep.sh >> /home/ubuntu/sweep/cron.log 2>&1
