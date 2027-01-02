@@ -17,6 +17,10 @@ new="$(AWS_ACCESS_KEY_ID="$reader_id" AWS_SECRET_ACCESS_KEY="$reader_secret" nod
 [[ $(find "$WORK" -maxdepth 1 -name 'finds-*.json' | wc -l) -gt 0 ]] || { echo "nothing new"; exit 0; }
 # Descriptions: import-finds.ts writes them at the end of the run when ANTHROPIC_API_KEY is in .env.local
 # (same truthfulness checks as Minimalist); without the key it leaves them for a later run.
+# The lean finder sends about 1,000 finds a day in one file, and descriptions are only written when a
+# file arrives, so one run must cover them all. A batch still unfinished at the wait limit is thrown
+# away and paid for again, so allow a big one more time than the default 90 minutes.
+export DESCRIBE_PER_RUN="${DESCRIBE_PER_RUN:-2000}" DESCRIBE_BATCH_WAIT_MIN="${DESCRIBE_BATCH_WAIT_MIN:-240}"
 TSX="${TSX:-$HOME/tools/node_modules/.bin/tsx}"
 [[ -x $TSX ]] || TSX="npx tsx"
 exec $TSX scripts/import-finds.ts --inbox "$WORK"
