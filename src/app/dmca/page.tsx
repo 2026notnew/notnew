@@ -45,7 +45,7 @@ export default function DmcaPage() {
         <br />
         [Mailing address]
         <br />
-        [dmca@{SITE_DOMAIN}]
+        <a href={`mailto:support@${SITE_DOMAIN}`}>support@{SITE_DOMAIN}</a>
       </p>
 
       <h2>Counter-notification</h2>
