@@ -6,7 +6,7 @@ What: `scripts/check-photos.ts`, a plain Node script (no AI, no cost). SEO: an u
 
 ## Rules
 - **Which finds:** approved, `hasPhoto`, `images[]` empty (still hotlinked), about 630. `--all` checks every approved find (use weekly).
-- **One photo:** ranged GET (first 1 KB), browser User-Agent, the site as Referer, 10 s timeout, one request a second per host. Fail = 404/403/410, an HTML or `{}` body, anything that is not a picture by its first bytes, or under 1 KB (1x1 placeholders). Inconclusive = timeout, reset, 429, 5xx. The file's first bytes win over its Content-Type.
+- **One photo:** ranged GET (first 1 KB), browser User-Agent, the site as Referer, 10 s timeout, one request a second per host. Fail = 404/410, an HTML or `{}` body, anything that is not a picture by its first bytes, or under 1 KB (1x1 placeholders). Blocked = 401/403 (shops that refuse servers but load fine in a browser; never counted). Inconclusive = timeout, reset, 429, 5xx. The file's first bytes win over its Content-Type.
 - **One find:** bad only when none of its photos loads.
 - **Over nights** (state in `PHOTO_CHECK_STATE`, default `~/notnew-server/state/photo-check.json`): 2 failing nights in a row unpublish. A doubtful night waits, and 3 doubtful nights in a row count as one failure. A good night clears the find. Running twice on one night counts once.
 - **Unpublish:** status PENDING, featured cleared, a `ModerationLog` row (actor `photo-check`, action `unpublish`, bulkId `photo-check-YYYY-MM-DD`), and an undo file `PHOTO_CHECK_OUT/photo-check-DATE.undo.json`.

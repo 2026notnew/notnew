@@ -4,7 +4,7 @@
  * The runner is scripts/check-photos.ts; the rule is written up in docs/photo-check.md.
  */
 
-export type Verdict = "ok" | "fail" | "inconclusive";
+export type Verdict = "ok" | "fail" | "inconclusive" | "blocked";
 
 export type Probe = {
   status: number | null; // null = no answer (timeout, DNS, reset)
@@ -31,7 +31,7 @@ export function looksLikeImage(b: Uint8Array | null): boolean {
 }
 
 /**
- * One photo URL: fail when the shop says it is gone (404, 410, 403) or answers with something
+ * One photo URL: fail when the shop says it is gone (404, 410) or answers with something
  * that is not a picture (an HTML error page, "{}", a tiny placeholder); inconclusive when we
  * could not tell (timeout, reset, 429, 5xx); ok otherwise. The file's own first bytes win over
  * its Content-Type, because some CDNs label real JPEGs "binary/octet-stream".
@@ -39,6 +39,9 @@ export function looksLikeImage(b: Uint8Array | null): boolean {
 export function judge(p: Probe): Verdict {
   if (p.status === null) return "inconclusive";
   if (p.status === 429 || p.status === 408 || p.status >= 500) return "inconclusive";
+  // 401/403: many shops (Shopify and Cloudflare stores) refuse a server's request for a photo that
+  // still shows fine in a visitor's browser, so this tells us nothing about the photo. Not counted.
+  if (p.status === 401 || p.status === 403) return "blocked";
   if (p.status >= 400) return "fail";
   if (p.status < 200 || p.status >= 300) return "inconclusive";
   if (!looksLikeImage(p.bytes)) return "fail";
@@ -51,6 +54,7 @@ export function judge(p: Probe): Verdict {
 export function findVerdict(urls: Verdict[]): Verdict {
   if (urls.length === 0) return "fail";
   if (urls.includes("ok")) return "ok";
+  if (urls.includes("blocked")) return "blocked"; // might still load for visitors; never a reason to unpublish
   return urls.includes("inconclusive") ? "inconclusive" : "fail";
 }
 
@@ -70,6 +74,8 @@ export type Step = { state: FindState | null; action: "none" | "watch" | "unpubl
 /** Moves one find's state forward by one night. */
 export function nextState(prev: FindState | null, verdict: Verdict, night: string, note: string): Step {
   if (verdict === "ok") return { state: null, action: "none" };
+  // Blocked: we can't see the photo from here, so nothing is counted (and a run of fails is cleared, as for ok).
+  if (verdict === "blocked") return { state: null, action: "none" };
   const s: FindState = prev ? { ...prev } : { fails: 0, doubts: 0, lastNight: "", lastStatus: note, firstSeen: night };
   s.lastStatus = note;
   if (s.lastNight === night) {
