@@ -36,6 +36,7 @@ import { externalIdFor, unwrapDoubledUrl } from "../src/lib/ingest/find-url";
 import { withPosterRules, words as guardWords } from "../src/lib/posters";
 import { brandAdRoute } from "../src/lib/brand-ads";
 import { categoryPassRoute } from "../src/lib/category-pass";
+import { curiositiesRoute } from "../src/lib/curiosities-rules";
 import { matchesAny } from "../src/lib/keywords";
 import { guessCondition } from "../src/lib/condition";
 import { isSneaker, sneakerVerdict } from "../src/lib/sneakers";
@@ -550,6 +551,13 @@ async function main() {
     for (const p of prepared) {
       const v = categoryPassRoute(p.category, p.title, validCategories);
       if (v.rule) p.category = v.category;
+    }
+
+    // Still Curiosities after every rule above: the shop-and-title rules (src/lib/curiosities-rules.ts) place what the finder left unlabeled.
+    for (const p of prepared) {
+      if (p.category !== "CURIOSITIES") continue;
+      const c = curiositiesRoute(p.title, p.sourceName, validCategories);
+      if (c) p.category = c.category;
     }
 
     // config/moderation-rules.json, before any page fetch: block rules refuse, review rules hold.
