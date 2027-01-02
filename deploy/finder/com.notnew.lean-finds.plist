@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- The lean finder, daily at 5:20 am: after the 4:30 refresh of the local database from the live
-     site (so it knows what is already listed).
+<!-- The lean finder, daily at 2:20 am, so the finds are in the live queue after the 3:07 import.
+     That is before the 4:30 refresh of the local database, which doesn't matter for repeats: every
+     finds file sent from here is checked too, and the live import checks again.
      Not installed by merging. Per-user agent (no sudo); install with
        sed "s#__HOME__#$HOME#g" com.notnew.lean-finds.plist > ~/Library/LaunchAgents/com.notnew.lean-finds.plist
        launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.notnew.lean-finds.plist
@@ -16,7 +17,7 @@
     <string>__HOME__/notnew-server/app/deploy/finder/lean-finds.sh</string>
   </array>
   <key>StartCalendarInterval</key>
-  <dict><key>Hour</key><integer>5</integer><key>Minute</key><integer>20</integer></dict>
+  <dict><key>Hour</key><integer>2</integer><key>Minute</key><integer>20</integer></dict>
   <key>RunAtLoad</key><false/>
   <key>StandardOutPath</key><string>__HOME__/notnew-server/logs/lean-finds.launchd.log</string>
   <key>StandardErrorPath</key><string>__HOME__/notnew-server/logs/lean-finds.launchd.log</string>
