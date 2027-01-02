@@ -8,8 +8,8 @@ export default function TermsPage() {
   return (
     <LegalPage title="Terms of Service" updated="June 17, 2026">
       <p>
-        These Terms of Service (&ldquo;Terms&rdquo;) govern your use of
-        {SITE_DOMAIN}{" "}(the &ldquo;Service&rdquo;), operated by [{SITE_NAME}, LLC]. By
+        These Terms of Service (&ldquo;Terms&rdquo;) govern your use of{" "}
+        {SITE_DOMAIN}{" "}(the &ldquo;Service&rdquo;). By
         using the Service, you agree to these Terms.
       </p>
 
@@ -41,8 +41,8 @@ export default function TermsPage() {
         </li>
         <li>
           We may remove content, and suspend or terminate accounts, at our
-          discretion — including content that violates our [Community
-          Guidelines](/guidelines).
+          discretion — including content that violates our{" "}
+          <a href="/guidelines">Community Guidelines</a>.
         </li>
       </ul>
 
@@ -76,12 +76,15 @@ export default function TermsPage() {
 
       <h2>Governing law</h2>
       <p>
-        These Terms are governed by the laws of the State of [Nevada], without
+        These Terms are governed by the applicable law, without
         regard to conflict-of-laws principles.
       </p>
 
       <h2>Contact</h2>
-      <p>[legal@{SITE_DOMAIN}], [{SITE_NAME}, LLC mailing address].</p>
+      <p>
+        Questions about these Terms:{" "}
+        <a href={`mailto:support@${SITE_DOMAIN}`}>support@{SITE_DOMAIN}</a>.
+      </p>
     </LegalPage>
   );
 }
