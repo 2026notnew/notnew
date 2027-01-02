@@ -187,7 +187,7 @@ export function buildPrompt(
  * see it, so such replies are retried and then dropped.
  */
 export function looksLikeMeta(text: string): boolean {
-  return /\b(featured find|long(er)? (write-?up|take|treatment|version)|\d+ to \d+ words|words of plain text|word count|draft check|writing now|(the|my|this|your|dreamy) voice\b|voice:|in (the|my) voice|written as (the|a|someone)|as the (snark|anorak|comedian|mystic|estate auctioneer|time traveler|skeptic|nostalgic uncle|investor)\b|I('ll| will) write|I should|I can('|no)t pin|the facts (given|say|give|list)|^facts:|these instructions|^open(ing)? with (doubts|a doubt)|skeptic(al)? (voice|opening)|doubts first, then)/im.test(text);
+  return /\b(featured find|long(er)? (write-?up|take|treatment)|longer version|\d+ to \d+ words|words of plain text|word count|draft check|writing now|(the|my|this|your|dreamy) voice\b|voice:|in (the|my) voice|written as (the|a|someone)|as the (snark|anorak|comedian|mystic|estate auctioneer|time traveler|skeptic|nostalgic uncle|investor)\b|I('ll| will) write|I should|I can('|no)t pin|the facts (given|say|give|list)|^facts:|these instructions|^open(ing)? with (doubts|a doubt)|skeptic(al)? (voice|opening)|doubts first, then)/im.test(text);
 }
 
 /** Tidy a model reply into plain description text. */
