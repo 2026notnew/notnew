@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { COLLECTIONS, collectionPath } from "@/lib/collections";
 
 type Item = { slug: string; label: string };
 
@@ -81,6 +82,23 @@ export function CategoryMenu({ categories, favorites = [] }: { categories: Item[
                 {c.label}
               </Link>
             ))}
+          </div>
+          {/* Live collections: not categories, so set apart under a hairline and a muted label. */}
+          <div className="shrink-0 border-t border-zinc-100 pb-1 pt-2 dark:border-zinc-800">
+            <p className="px-4 pb-0.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Live collections</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2">
+              {COLLECTIONS.map((c) => (
+                <Link
+                  key={c.slug}
+                  href={collectionPath(c)}
+                  role="menuitem"
+                  onClick={() => setOpen(false)}
+                  className="block truncate px-4 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
+                >
+                  {c.label}
+                </Link>
+              ))}
+            </div>
           </div>
           <Link
             href="/categories"
