@@ -1,0 +1,8 @@
+Fold Polaroid (CAMERAS_POLAROID) model categories into chips. DRY RUN batch fold-cameras_polaroid-2026-12-25
+
+Polaroid SX-70             /categories/.../polaroid-sx-70               -> ?model=sx-70            existing chip    36 items
+
+
+36 items move to Polaroid (19 finds, 17 queue). 0 get a different chip than the page they were on, or none:
+
+second-category rows re-pointed or dropped: 0; stars 0; mutes 0; saved searches 0

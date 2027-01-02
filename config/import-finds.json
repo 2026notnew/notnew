@@ -284,11 +284,11 @@
     { "category": "AUTOMOBILIA_LITERATURE", "keywords": ["sales brochure", "car brochure", "dealer brochure", "factory brochure", "owner's manual", "owners manual", "shop manual", "service manual", "workshop manual", "parts catalog", "parts catalogue", "ferrari yearbook", "dealer album", "data book"] },
     { "category": "AUTOMOBILIA_DEALER", "keywords": ["car dealer", "dealer sign", "dealership sign", "dealer thermometer", "dealership", "spark plug display", "tire display", "tyre display", "tire stand", "counter display"] },
     { "category": "MOTORCYCLES_PARTS", "keywords": ["motorcycle part", "motorcycle parts", "motorcycle carburetor", "motorcycle speedometer", "motorcycle headlight", "motorcycle tank", "motorcycle seat", "motorcycle wheel", "motorcycle hubcap", "motorcycle hubcaps", "scooter part", "scooter parts", "harley part", "harley parts", "wheel drum"] },
-    { "category": "CARS_PARTS_WHEELS", "keywords": ["hubcap", "hubcaps", "hub cap", "hub caps", "wheel cover", "wheel covers", "dog dish", "baby moon", "knock-off spinner", "wire wheel", "wire wheels"] },
-    { "category": "CARS_PARTS_LIGHTING", "keywords": ["headlamp", "head lamp", "headlight", "headlights", "side lamp", "tail lamp", "taillight", "cowl lamp", "car lamp", "spotlight", "fog lamp", "driving lamp", "lucas king of the road"] },
-    { "category": "CARS_PARTS_INTERIOR", "keywords": ["dashboard", "dash clock", "speedometer", "tachometer", "steering wheel", "gear knob", "shift knob", "instrument panel", "car radio"] },
-    { "category": "CARS_PARTS_ENGINE", "keywords": ["carburetor", "carburettor", "magneto", "crankcase", "cylinder head", "air cleaner", "engine block", "klaxon"] },
-    { "category": "CARS_PARTS_BODY", "keywords": ["bonnet", "front nose", "fender skirt", "bumper", "grille", "radiator shell", "trunk lid", "boot lid", "running board"] },
+    { "category": "CARS_PARTS", "keywords": ["hubcap", "hubcaps", "hub cap", "hub caps", "wheel cover", "wheel covers", "dog dish", "baby moon", "knock-off spinner", "wire wheel", "wire wheels"] },
+    { "category": "CARS_PARTS", "keywords": ["headlamp", "head lamp", "headlight", "headlights", "side lamp", "tail lamp", "taillight", "cowl lamp", "car lamp", "spotlight", "fog lamp", "driving lamp", "lucas king of the road"] },
+    { "category": "CARS_PARTS", "keywords": ["dashboard", "dash clock", "speedometer", "tachometer", "steering wheel", "gear knob", "shift knob", "instrument panel", "car radio"] },
+    { "category": "CARS_PARTS", "keywords": ["carburetor", "carburettor", "magneto", "crankcase", "cylinder head", "air cleaner", "engine block", "klaxon"] },
+    { "category": "CARS_PARTS", "keywords": ["bonnet", "front nose", "fender skirt", "bumper", "grille", "radiator shell", "trunk lid", "boot lid", "running board"] },
     {
       "category": "AUTOMOTIVE",
       "keywords": [

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CategoryView } from "../../../view";
 import { categoryMetadata, queryString, resolveCategory, type ChipQuery } from "../../../../resolve";
 
-// Car Parts sits under Motoring > Cars, so its subcategories are four levels deep.
+// The tree stops at three levels. This route stays so that old four-level addresses (Car Parts > Lighting) still redirect to their chip.
 type Params = Promise<{ slug: string; sub: string; leaf: string; deep: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
