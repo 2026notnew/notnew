@@ -25,7 +25,7 @@ Logs: `~/notnew-server/logs/lean-finds.log`.
 
 ## Turning it on and off
 
-Merging installs nothing. The install and remove commands are at the top of `deploy/finder/com.notnew.lean-finds.plist` (daily at 5:20 am). Turn off the Duet / Claude Code finds jobs at the same time, or both will run.
+Merging installs nothing. The install and remove commands are at the top of `deploy/finder/com.notnew.lean-finds.plist` (daily at 2:20 am). Turn off the Duet / Claude Code finds jobs at the same time, or both will run.
 
 ## The rules
 
