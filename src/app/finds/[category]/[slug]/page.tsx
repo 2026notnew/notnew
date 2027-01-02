@@ -106,7 +106,11 @@ export default async function FindDetailPage({ params }: { params: Params }) {
   const category = find.categoryRef;
   const catHref = await categoryHrefs();
   const [categoryOpts, favorites] = await Promise.all([categoryOptions(), favoriteCategoryKeys()]);
-  const cover = find.images.find(isPhotoUrl);
+  // A find whose only photo is the seller's hotlinked one has no copy of its own; that photo is
+  // the hero (with the placeholder if it dies), not a lone thumbnail below an empty panel.
+  const ownCover = find.images.find(isPhotoUrl);
+  const cover = ownCover ?? find.sourceImages.find(isPhotoUrl);
+  const galleryImages = ownCover ? find.sourceImages : find.sourceImages.filter((u) => u !== cover);
   const isStaff = user?.role === "ADMIN" || user?.role === "MODERATOR";
   const avail = effectiveAvailability(find);
   const unavailable = avail !== "AVAILABLE";
@@ -343,8 +347,8 @@ export default async function FindDetailPage({ params }: { params: Params }) {
         {find.description}
       </p>
 
-      {!isListing && find.sourceImages.length > 0 && (
-        <SourceGallery images={find.sourceImages} />
+      {!isListing && galleryImages.length > 0 && (
+        <SourceGallery images={galleryImages} />
       )}
 
       <div className="mt-6 flex flex-col items-start gap-2">
