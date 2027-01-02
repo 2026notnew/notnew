@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The lean finder, daily at 5:20 am: after the 4:30 refresh of the local database from the live
+     site (so it knows what is already listed).
+     Not installed by merging. Per-user agent (no sudo); install with
+       sed "s#__HOME__#$HOME#g" com.notnew.lean-finds.plist > ~/Library/LaunchAgents/com.notnew.lean-finds.plist
+       launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.notnew.lean-finds.plist
+     Remove with
+       launchctl bootout gui/$(id -u)/com.notnew.lean-finds; rm ~/Library/LaunchAgents/com.notnew.lean-finds.plist -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.notnew.lean-finds</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>__HOME__/notnew-server/app/deploy/finder/lean-finds.sh</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>5</integer><key>Minute</key><integer>20</integer></dict>
+  <key>RunAtLoad</key><false/>
+  <key>StandardOutPath</key><string>__HOME__/notnew-server/logs/lean-finds.launchd.log</string>
+  <key>StandardErrorPath</key><string>__HOME__/notnew-server/logs/lean-finds.launchd.log</string>
+  <key>EnvironmentVariables</key>
+  <dict><key>HOME</key><string>__HOME__</string></dict>
+</dict>
+</plist>

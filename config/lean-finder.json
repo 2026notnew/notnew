@@ -1,0 +1,1191 @@
+{
+ "settings": {
+  "userAgent": "NotNewBot/1.0 (+https://notnew.com/about)",
+  "target": 150,
+  "maxPerShop": 15,
+  "minUsShare": 0.5,
+  "minPriceUsd": 100,
+  "maxFeaturedPerDay": 10,
+  "maxModelUsdPerRun": 0.5,
+  "pauseMs": 2000,
+  "shopsAtOnce": 14,
+  "pagesPerShop": 12,
+  "feedPages": 8,
+  "secondsPerShop": 60,
+  "shopifyRefusalsBeforeStopping": 4,
+  "rereadAfterDays": 30
+ },
+ "shops": [
+  {
+   "name": "The Vintage Tool Shoppe",
+   "host": "thevintagetoolshoppe.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Tools & Garage > Woodworking > Planes"
+  },
+  {
+   "name": "Apollo Space",
+   "host": "apollospace.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Science & Technology > Space & NASA > Signed & Flown Items"
+  },
+  {
+   "name": "AntiqueToys.com",
+   "host": "www.antiquetoys.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Toys & Games > Tin & Wind-up"
+  },
+  {
+   "name": "Final Frontier Toys",
+   "host": "www.finalfrontiertoys.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Toys & Games > Action Figures"
+  },
+  {
+   "name": "The Tiki Hunter",
+   "host": "www.thetikihunter.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Collectibles > Tiki & Hawaiiana",
+   "newerOk": true
+  },
+  {
+   "name": "Michael Rouillard Antique Tools",
+   "host": "michaelrouillardtools.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Tools & Garage > Woodworking > Planes",
+   "skipTitle": "pfeil|veritas|narex"
+  },
+  {
+   "name": "Automobilia Vintage",
+   "host": "automobiliavintage.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Motoring & Transportation > Automobilia"
+  },
+  {
+   "name": "Houston Vintage Toys",
+   "host": "houstonvintagetoys.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Toys & Games > Action Figures"
+  },
+  {
+   "name": "Furnish Me Vintage",
+   "host": "furnishmevintage.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Home & Design > Furniture"
+  },
+  {
+   "name": "The Vintage Poster",
+   "host": "www.thevintageposters.net",
+   "type": "woo",
+   "country": "US",
+   "category": "Art & Posters > Posters > Film"
+  },
+  {
+   "name": "PastPens",
+   "host": "pastpens.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Collectibles > Pens & Writing > Pens"
+  },
+  {
+   "name": "Vintage Vials",
+   "host": "shop.vintagevials.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Tools & Garage > Measuring & Layout > Levels"
+  },
+  {
+   "name": "Mid Century Warehouse",
+   "host": "midcenturywarehouse.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Home & Design > Furniture"
+  },
+  {
+   "name": "DTA Collectibles",
+   "host": "dtacollectibles.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Sports > Motorsport Memorabilia"
+  },
+  {
+   "name": "Grumps Garage",
+   "host": "grumpsgarage.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Motoring & Transportation > Petroliana"
+  },
+  {
+   "name": "Men's Vintage Clothes",
+   "host": "mensvintageclothes.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Clothing & Jewelry > Men’s",
+   "titleCut": "^[a-z]{1,4}[a-z0-9]*\\d\\w*\\s+|\\s*\\$\\d+\\s*$"
+  },
+  {
+   "name": "HQ Audios",
+   "host": "hqaudios.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Electronics > Hi-Fi & Audio",
+   "skipTitle": "custom|plywood|replacement"
+  },
+  {
+   "name": "Original Vintage Guitars",
+   "host": "originalvintageguitars.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Musical Instruments > Guitars"
+  },
+  {
+   "name": "PosterFrance",
+   "host": "www.posterfrance.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Art & Posters > Posters"
+  },
+  {
+   "name": "Doughboy Military Collectables",
+   "host": "www.doughboymilitary.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Militaria",
+   "skipTitle": "\\btnt\\b|grenade|explosive|ammo|ammunition"
+  },
+  {
+   "name": "The Antique Tool Source",
+   "host": "theantiquetoolsource.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Tools & Garage > Measuring & Layout > Rules",
+   "skipTitle": "\\bguide\\b"
+  },
+  {
+   "name": "Griffin Militaria",
+   "host": "griffinmilitaria.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Militaria"
+  },
+  {
+   "name": "20c Design",
+   "host": "20cdesign.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Home & Design > Decor & Objects"
+  },
+  {
+   "name": "Fitzkee Militaria",
+   "host": "fitzkeemilitaria.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Militaria"
+  },
+  {
+   "name": "Hollywood Poster Exchange",
+   "host": "hollywoodposters.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Art & Posters > Posters > Film"
+  },
+  {
+   "name": "Collector's Edge Minerals",
+   "host": "collectorsedge.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Collectibles > Natural History"
+  },
+  {
+   "name": "Kristalle",
+   "host": "kristalle.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Collectibles > Natural History"
+  },
+  {
+   "name": "Stetz & Co",
+   "host": "www.stetzcowatches.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Watches & Clocks > Wristwatches"
+  },
+  {
+   "name": "Vintage Resurrection",
+   "host": "vintageresurrection.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Tools & Garage > Woodworking > Planes"
+  },
+  {
+   "name": "Mid Century Maddist",
+   "host": "www.midcenturymaddist.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Home & Design > Furniture"
+  },
+  {
+   "name": "Stones and Bones",
+   "host": "stonesbones.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Collectibles > Natural History > Fossils & Meteorites"
+  },
+  {
+   "name": "The Racing Warehouse",
+   "host": "theracingwarehouse.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Sports > Motorsport Memorabilia",
+   "onlyTitle": "signed|autograph|race.?(used|worn)|vintage|19[3-8]\\d"
+  },
+  {
+   "name": "Vintage Concepts Signs",
+   "host": "vintageconceptssignsllc.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Motoring & Transportation > Petroliana > Signs",
+   "skipTitle": "style"
+  },
+  {
+   "name": "Merrick Auto Museum",
+   "host": "merrickautomuseum.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Motoring & Transportation > Automobilia > Brochures, Manuals & Books"
+  },
+  {
+   "name": "Family Legacy Estate Sale",
+   "host": "familylegacyestatesale.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Sports > Sports Cards > Baseball"
+  },
+  {
+   "name": "Go Home Gabriela's",
+   "host": "noyougohome.com",
+   "type": "woo",
+   "country": "US",
+   "category": "Clothing & Jewelry"
+  },
+  {
+   "name": "Boonsart Shop",
+   "host": "boonsartshop.com",
+   "type": "woo",
+   "country": "NL",
+   "category": "Toys & Games > Action Figures"
+  },
+  {
+   "name": "Old School Tools",
+   "host": "oldschooltools.co.uk",
+   "type": "woo",
+   "country": "GB",
+   "category": "Tools & Garage > Woodworking > Planes",
+   "titleCut": "\\.?\\s*\\(\\d{4,}\\)\\s*$"
+  },
+  {
+   "name": "HiFi Vintage",
+   "host": "hifivintage.co.uk",
+   "type": "woo",
+   "country": "GB",
+   "category": "Electronics > Hi-Fi & Audio"
+  },
+  {
+   "name": "Tracks",
+   "host": "www.tracks.co.uk",
+   "type": "woo",
+   "country": "GB",
+   "category": "Records & Media > Music Memorabilia",
+   "titleCut": "^B\\d+\\s*[–-]\\s*"
+  },
+  {
+   "name": "Tool Exchange Australia",
+   "host": "www.toolexchange.com.au",
+   "type": "woo",
+   "country": "AU",
+   "category": "Tools & Garage > Hand Tools"
+  },
+  {
+   "name": "Art on Wheels",
+   "host": "artonwheels.com.ar",
+   "type": "woo",
+   "country": "AR",
+   "category": "Motoring & Transportation > Automobilia"
+  },
+  {
+   "name": "Tooltique",
+   "host": "www.tooltique.co.uk",
+   "type": "woo",
+   "country": "GB",
+   "category": "Tools & Garage > Woodworking > Planes"
+  },
+  {
+   "name": "Diecast Gems",
+   "host": "diecastgems.com",
+   "type": "woo",
+   "country": "GB",
+   "category": "Toys & Games > Die-cast & Models"
+  },
+  {
+   "name": "JM MotorSportsTrading",
+   "host": "jmmotorsportstrading.com",
+   "type": "woo",
+   "country": "NL",
+   "category": "Sports > Motorsport Memorabilia",
+   "newerOk": true
+  },
+  {
+   "name": "Mid-Century.net",
+   "host": "mid-century.net",
+   "type": "woo",
+   "country": "RO",
+   "category": "Home & Design > Furniture"
+  },
+  {
+   "name": "Alfvag",
+   "host": "www.alfvag.com",
+   "type": "woo",
+   "country": "SE",
+   "category": "Motoring & Transportation > Motorcycles, Mopeds & Scooters"
+  },
+  {
+   "name": "Liverpool Medals",
+   "host": "www.liverpoolmedals.com",
+   "type": "woo",
+   "country": "GB",
+   "category": "Militaria > Medals & Insignia"
+  },
+  {
+   "name": "Rare & Antique Books",
+   "host": "rareandantiquebooks.com",
+   "type": "woo",
+   "country": "GB",
+   "category": "Books, Maps & Comics > Rare Books"
+  },
+  {
+   "name": "Carta Historica",
+   "host": "www.cartahistorica.com",
+   "type": "woo",
+   "country": "BE",
+   "category": "Books, Maps & Comics > Maps & Globes > Antique Maps"
+  },
+  {
+   "name": "Echt Vintage",
+   "host": "www.echtvintage.nl",
+   "type": "woo",
+   "country": "NL",
+   "category": "Home & Design > Lighting"
+  },
+  {
+   "name": "John Atkinson Books",
+   "host": "johnatkinsonbooks.co.uk",
+   "type": "woo",
+   "country": "GB",
+   "category": "Books, Maps & Comics > Rare Books"
+  },
+  {
+   "name": "Chairish",
+   "host": "www.chairish.com",
+   "type": "html",
+   "country": "US",
+   "category": "Home & Design",
+   "listing": [
+    "/collection/new-arrivals"
+   ],
+   "link": "/product/\\d+/"
+  },
+  {
+   "name": "Pamono",
+   "host": "www.pamono.com",
+   "type": "html",
+   "country": "DE",
+   "category": "Home & Design",
+   "listing": [
+    "/what-s-new/this-week/products"
+   ],
+   "card": "class=\"link-wrapper\" href=\"(?<url>https://www\\.pamono\\.com/[^\"]+)\""
+  },
+  {
+   "name": "Tropical Watch",
+   "host": "www.tropicalwatch.com",
+   "type": "html",
+   "country": "US",
+   "category": "Watches & Clocks > Wristwatches",
+   "listing": [
+    "/"
+   ],
+   "link": "/watches/[a-z0-9-]{12,}"
+  },
+  {
+   "name": "Illustraction Gallery",
+   "host": "illustractiongallery.com",
+   "type": "html",
+   "country": "US",
+   "category": "Art & Posters > Posters",
+   "listing": [
+    "/new-products",
+    "/new-products?page=2",
+    "/new-products?page=3"
+   ],
+   "link": "gallery\\.com/(?!content/)[a-z0-9-]+/[^/]+\\.html$"
+  },
+  {
+   "name": "Geographicus",
+   "host": "www.geographicus.com",
+   "type": "html",
+   "country": "US",
+   "category": "Books, Maps & Comics > Maps & Globes > Antique Maps",
+   "listing": [
+    "/P/RareMaps/new"
+   ],
+   "link": "/P/AntiqueMap/"
+  },
+  {
+   "name": "FossilEra",
+   "host": "www.fossilera.com",
+   "type": "html",
+   "country": "US",
+   "category": "Collectibles > Natural History > Fossils & Meteorites",
+   "listing": [
+    "/new"
+   ],
+   "card": "<a href=\"(?<url>/(?:fossils|minerals|meteorites)/[^\"]+)\"(?:(?!</a>)[\\s\\S])*?<div class=\"price\">\\s*(?<price>\\$[\\d,.]+)"
+  },
+  {
+   "name": "PosterTeam",
+   "host": "www.posterteam.com",
+   "type": "html",
+   "country": "NO",
+   "category": "Art & Posters > Posters > Sports",
+   "listing": [
+    "/recent/"
+   ],
+   "link": "/content/\\d+/"
+  },
+  {
+   "name": "The Horse Soldier",
+   "host": "www.horsesoldier.com",
+   "type": "html",
+   "country": "US",
+   "category": "Militaria",
+   "listing": [
+    "/products/whats-new"
+   ],
+   "link": "/products/[a-z-]+(/[a-z-]+)*/\\d+",
+   "off": "pages show no prices (checked 2027-01-01)"
+  },
+  {
+   "name": "Quality Comix",
+   "host": "www.qualitycomix.com",
+   "type": "html",
+   "country": "US",
+   "category": "Books, Maps & Comics > Comics",
+   "listing": [
+    "/comics/new-arrivals"
+   ],
+   "link": "/comics/item/"
+  },
+  {
+   "name": "DP Vintage Posters",
+   "host": "www.dpvintageposters.com",
+   "type": "html",
+   "country": "US",
+   "category": "Art & Posters > Posters",
+   "listing": [
+    "/posters/recent-acquisitions?sort=date-desc"
+   ],
+   "link": "/posters/recent-acquisitions/.+_\\d+$",
+   "off": "most pages show no price (checked 2027-01-01)"
+  },
+  {
+   "name": "Manhattan Rare Book Company",
+   "host": "www.manhattanrarebooks.com",
+   "type": "html",
+   "country": "US",
+   "category": "Books, Maps & Comics > Rare Books",
+   "listing": [
+    "/new-arrivals.php"
+   ],
+   "link": "/pages/books/\\d+",
+   "titleCut": "\\s+on Manhattan Rare Book Company\\s*$"
+  },
+  {
+   "name": "Bargain John's Antiques",
+   "host": "www.bargainjohn.com",
+   "type": "html",
+   "country": "US",
+   "category": "Home & Design",
+   "listing": [
+    "/shop/recently-added/"
+   ],
+   "link": "/product/"
+  },
+  {
+   "name": "Orbital Artifacts",
+   "host": "www.orbitalartifacts.com",
+   "type": "html",
+   "country": "US",
+   "category": "Science & Technology > Space & NASA",
+   "listing": [
+    "/new"
+   ],
+   "link": "/product-page/"
+  },
+  {
+   "name": "Alien Vintage Pens",
+   "host": "www.alienvintagepens.com",
+   "type": "html",
+   "country": "US",
+   "category": "Collectibles > Pens & Writing > Pens",
+   "listing": [
+    "/"
+   ],
+   "link": "/product-page/"
+  },
+  {
+   "name": "Killer Vintage",
+   "host": "www.killervintagespecialtyguitars.com",
+   "type": "html",
+   "country": "US",
+   "category": "Musical Instruments > Guitars",
+   "listing": [
+    "/"
+   ],
+   "link": "/product-page/"
+  },
+  {
+   "name": "Gary's Classic Guitars",
+   "host": "www.garysguitars.com",
+   "type": "html",
+   "country": "US",
+   "category": "Musical Instruments > Guitars",
+   "listing": [
+    "/"
+   ],
+   "link": "/catalog/.{8,}",
+   "price": "uc-price\">(\\$[\\d,.]+)",
+   "title": "class=\"page-title\">([^<]+)<",
+   "photo": "<a[^>]+href=\"([^\"]+/files/[^\"]+\\.jpe?g[^\"]*)\""
+  },
+  {
+   "name": "Vintage Mandolin",
+   "host": "www.vintagemandolin.com",
+   "type": "html",
+   "country": "US",
+   "category": "Musical Instruments > Banjos, Mandolins & Ukuleles",
+   "listing": [
+    "/instruments.html"
+   ],
+   "card": "<a name=\"[^\"]*\"></a>\\s*<a href=\"(?<url>[^\"]+)\"(?:(?!<a name=)[\\s\\S])*?USD \\$(?<price>[\\d,]+)",
+   "photo": "<img[^>]+src=\"([^\"]+\\.jpe?g)\""
+  },
+  {
+   "name": "Chisholm Larsson Gallery",
+   "host": "www.chisholm-poster.com",
+   "type": "html",
+   "country": "US",
+   "category": "Art & Posters > Posters",
+   "listing": [
+    "/"
+   ],
+   "link": "/posters/CL\\d+",
+   "title": "itemprop=\"name\">([^<]+)<"
+  },
+  {
+   "name": "Falcon-Wood Old Tools",
+   "host": "www.oldtools.com",
+   "type": "html",
+   "country": "US",
+   "category": "Tools & Garage",
+   "listing": [
+    "/"
+   ],
+   "link": "/item/"
+  },
+  {
+   "name": "Plate Dog",
+   "host": "stores.platedog.com",
+   "type": "html",
+   "country": "US",
+   "category": "Motoring & Transportation > Automobilia > License Plates & Toppers",
+   "listing": [
+    "/"
+   ],
+   "link": "platedog\\.com/[a-z0-9-]{25,}/$",
+   "off": "nearly all under $100 (checked 2027-01-01)"
+  },
+  {
+   "name": "Tobias Toys & Trains",
+   "host": "www.tobiastoysandtrains.com",
+   "type": "html",
+   "country": "US",
+   "category": "Toys & Games > Trains",
+   "listing": [
+    "/new-products"
+   ],
+   "link": "/[a-z0-9-]+/[a-z0-9-]{15,}$"
+  },
+  {
+   "name": "European Watch Company",
+   "host": "www.europeanwatch.com",
+   "type": "sitemap",
+   "country": "US",
+   "category": "Watches & Clocks > Wristwatches",
+   "listing": [
+    "/sitemap-products.xml"
+   ],
+   "link": "/watch/"
+  },
+  {
+   "name": "Buy Antique Tools",
+   "host": "www.buyantiquetools.com",
+   "type": "sitemap",
+   "country": "US",
+   "category": "Tools & Garage > Woodworking > Planes",
+   "listing": [
+    "/sitemap.xml"
+   ],
+   "link": "/shop/p/"
+  },
+  {
+   "name": "The Toys Time Forgot",
+   "host": "thetoystimeforgot.com",
+   "type": "sitemap",
+   "country": "US",
+   "category": "Toys & Games",
+   "listing": [
+    "/wp-sitemap-posts-product-1.xml"
+   ],
+   "link": "/product/",
+   "skipTitle": "hot toys|funko|neca|sideshow"
+  },
+  {
+   "name": "Budget Bicycle Center",
+   "host": "budgetbicyclectr.com",
+   "type": "sitemap",
+   "country": "US",
+   "category": "Sports > Cycling > Bicycles",
+   "listing": [
+    "/sitemap.xml"
+   ],
+   "link": "/vintage-bicycles-for-sale/.+\\.html$",
+   "price": "\"final_price\":\"<span class=\\\\\"price\\\\\">(\\$[\\d,.]+)",
+   "off": "most pages show no price (checked 2027-01-01)"
+  },
+  {
+   "name": "Bauman Rare Books",
+   "host": "www.baumanrarebooks.com",
+   "type": "sitemap",
+   "country": "US",
+   "category": "Books, Maps & Comics > Rare Books",
+   "listing": [
+    "/sitemap.xml"
+   ],
+   "link": "/rare-books/.+/\\d+\\.aspx",
+   "off": "its sitemap is mostly sold books (checked 2027-01-01)"
+  },
+  {
+   "name": "The Pocket Watch Guy",
+   "host": "thepocketwatchguy.com",
+   "type": "sitemap",
+   "country": "US",
+   "category": "Watches & Clocks > Pocket Watches",
+   "listing": [
+    "/sitemap.xml"
+   ],
+   "link": "/product/"
+  },
+  {
+   "name": "Gameroom Show",
+   "host": "www.gameroomshow.com",
+   "type": "sitemap",
+   "country": "US",
+   "category": "Toys & Games > Pinball & Arcade",
+   "listing": [
+    "/sitemap_index.xml"
+   ],
+   "link": "/product/.+"
+  },
+  {
+   "name": "Concert Poster Store",
+   "host": "www.concertposterstores.com",
+   "type": "sitemap",
+   "country": "US",
+   "category": "Art & Posters > Posters > Music",
+   "listing": [
+    "/sitemap.xml"
+   ],
+   "link": "/product-page/"
+  },
+  {
+   "name": "Jensen Silver",
+   "host": "www.jensensilver.com",
+   "type": "sitemap",
+   "country": "US",
+   "category": "Home & Design > Silver & Metalware",
+   "listing": [
+    "/sitemap.xml"
+   ],
+   "link": "/[a-z0-9-]+/[a-z0-9]{12,}"
+  },
+  {
+   "name": "Sport Antiques",
+   "host": "sportantiques.co.uk",
+   "type": "html",
+   "country": "GB",
+   "category": "Sports",
+   "listing": [
+    "/stock/latest-arrivals"
+   ],
+   "link": "co\\.uk/[a-z0-9-]+/[a-z0-9-]+/[a-z0-9-]{12,}$",
+   "price": "id=\"price_format\">\\s*(£[\\d,.]+)",
+   "currency": "GBP",
+   "skipLink": "/(stock|archive|blog)/"
+  },
+  {
+   "name": "EarthWonders",
+   "host": "earthwonders.com",
+   "type": "sitemap",
+   "country": "US",
+   "category": "Collectibles > Natural History",
+   "listing": [
+    "/sitemap-specimens-0.xml"
+   ],
+   "link": "/specimens/\\d+",
+   "off": "too slow to answer (checked 2027-01-01)"
+  },
+  {
+   "name": "Aperture UK",
+   "host": "www.apertureuk.com",
+   "type": "sitemap",
+   "country": "GB",
+   "category": "Photography > Cameras > Leica",
+   "listing": [
+    "/sitemap.xml"
+   ],
+   "link": "[a-z]+\\d{3,}[a-z0-9]*\\.html",
+   "titleCut": "\\s+[A-Z]{1,3}\\d{5,}\\s*$",
+   "skipTitle": "batis|e-mount|\\bZ[EFM]\\b|l-mount|sony|fuji|\\bQ[23]\\b|\\bSL\\d?\\b|digital|\\bM1[01]\\b"
+  },
+  {
+   "name": "Julian Parker",
+   "host": "www.julianparkerltd.uk",
+   "type": "sitemap",
+   "country": "GB",
+   "category": "Motoring & Transportation > Automobilia",
+   "listing": [
+    "/sitemap.xml"
+   ],
+   "link": "/product-page/"
+  },
+  {
+   "name": "Weinrich Minerals",
+   "host": "www.weinrichmineralsinc.com",
+   "type": "sitemap",
+   "country": "US",
+   "category": "Collectibles > Natural History",
+   "listing": [
+    "/sitemap.xml"
+   ],
+   "link": "/products/",
+   "off": "answers 403 after a few pages (checked 2027-01-01)"
+  },
+  {
+   "name": "London Medals",
+   "host": "london-medals.co.uk",
+   "type": "sitemap",
+   "country": "GB",
+   "category": "Militaria > Medals & Insignia",
+   "listing": [
+    "/sitemap.xml"
+   ],
+   "link": "/.{12,}",
+   "off": "answers 403 to our bot (checked 2027-01-01)"
+  },
+  {
+   "name": "Jim Bode Tools",
+   "host": "www.jimbodetools.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Tools & Garage",
+   "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b"
+  },
+  {
+   "name": "Retrospekt",
+   "host": "retrospekt.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Electronics"
+  },
+  {
+   "name": "Hairspring",
+   "host": "www.hairspring.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Watches & Clocks > Wristwatches"
+  },
+  {
+   "name": "Analog/Shift",
+   "host": "www.analogshift.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Watches & Clocks > Wristwatches"
+  },
+  {
+   "name": "Retrofret",
+   "host": "www.retrofret.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Musical Instruments"
+  },
+  {
+   "name": "Chicago Vintage Posters",
+   "host": "chicagovintageposters.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Art & Posters > Posters"
+  },
+  {
+   "name": "Bob Cotti's Antique Tools",
+   "host": "cottitools.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Tools & Garage > Measuring & Layout"
+  },
+  {
+   "name": "Ted Dawson Antique Tools",
+   "host": "teddawsonantiquetools.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Tools & Garage",
+   "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b"
+  },
+  {
+   "name": "Authentic Vintage Posters",
+   "host": "www.authenticvintageposters.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Art & Posters > Posters",
+   "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b"
+  },
+  {
+   "name": "Craft & Tailored",
+   "host": "www.craftandtailored.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Watches & Clocks > Wristwatches"
+  },
+  {
+   "name": "Victory Camera",
+   "host": "www.victorycamera.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Photography"
+  },
+  {
+   "name": "Cardinal Camera",
+   "host": "cardinalcameraused.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Photography"
+  },
+  {
+   "name": "Leica Store San Francisco",
+   "host": "leicastoresf.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Photography > Cameras > Leica"
+  },
+  {
+   "name": "l'art et l'automobile",
+   "host": "arteauto.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Motoring & Transportation > Automobilia",
+   "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b"
+  },
+  {
+   "name": "Vintage Auto Posters",
+   "host": "vintageautoposters.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Art & Posters > Posters > Automobilia",
+   "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b"
+  },
+  {
+   "name": "Main Drag Music",
+   "host": "maindragmusic.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Musical Instruments"
+  },
+  {
+   "name": "KC Vintage Guitars",
+   "host": "kcvintageguitars.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Musical Instruments > Guitars"
+  },
+  {
+   "name": "Industrial Artifacts",
+   "host": "industrialartifacts.net",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Home & Design > Furniture",
+   "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b"
+  },
+  {
+   "name": "Urban Remains Chicago",
+   "host": "urbanremainschicago.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Home & Design > Architectural Salvage",
+   "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b"
+  },
+  {
+   "name": "Poster Plus",
+   "host": "posterplus.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Art & Posters > Posters",
+   "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b"
+  },
+  {
+   "name": "FilmArt Gallery",
+   "host": "filmartgallery.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Art & Posters > Posters > Film",
+   "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b"
+  },
+  {
+   "name": "CineMasterpieces",
+   "host": "www.cinemasterpieces.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Art & Posters > Posters > Film"
+  },
+  {
+   "name": "Vintage Poster Works",
+   "host": "www.vintageposterworks.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Art & Posters > Posters > Advertising",
+   "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b"
+  },
+  {
+   "name": "Philadelphia Print Shop",
+   "host": "philaprintshop.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Books, Maps & Comics > Maps & Globes",
+   "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b"
+  },
+  {
+   "name": "Fossil Realm",
+   "host": "www.fossilrealm.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Collectibles > Natural History > Fossils & Meteorites",
+   "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b"
+  },
+  {
+   "name": "License Plate Collecting",
+   "host": "licenseplatecollecting.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Motoring & Transportation > Automobilia > License Plates & Toppers",
+   "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b"
+  },
+  {
+   "name": "Rockaway Records",
+   "host": "rockaway.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Records & Media"
+  },
+  {
+   "name": "The Turntable Store",
+   "host": "www.theturntablestore.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Electronics > Hi-Fi & Audio > Turntables"
+  },
+  {
+   "name": "Skyfi Audio",
+   "host": "skyfiaudio.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Electronics > Hi-Fi & Audio"
+  },
+  {
+   "name": "Collector's Corner NY",
+   "host": "collectorscornerny.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Watches & Clocks > Wristwatches"
+  },
+  {
+   "name": "Spencertified",
+   "host": "spencertified.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Electronics > Tape & Reel"
+  },
+  {
+   "name": "Afterlife Boutique",
+   "host": "afterlifeboutique.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Clothing & Jewelry"
+  },
+  {
+   "name": "Sir Jack's",
+   "host": "sirjacks.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Motoring & Transportation > Automobilia"
+  },
+  {
+   "name": "Two Enlighten",
+   "host": "twoenlighten.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Home & Design > Lighting",
+   "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b"
+  },
+  {
+   "name": "Le Shoppe Modern",
+   "host": "leshoppemodern.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Home & Design > Furniture"
+  },
+  {
+   "name": "Downtown 20 LA",
+   "host": "downtown20la.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Home & Design"
+  },
+  {
+   "name": "Stella Rubin Antiques",
+   "host": "stellarubin.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Home & Design > Textiles & Rugs"
+  },
+  {
+   "name": "Ozark Pen Shop",
+   "host": "ozarkpenshop.com",
+   "type": "shopify",
+   "country": "US",
+   "currency": "USD",
+   "category": "Collectibles > Pens & Writing > Pens"
+  },
+  {
+   "name": "Antikbar",
+   "host": "www.antikbar.co.uk",
+   "type": "shopify",
+   "country": "GB",
+   "currency": "GBP",
+   "category": "Art & Posters > Posters",
+   "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b"
+  },
+  {
+   "name": "L'Affichiste",
+   "host": "www.laffichiste.com",
+   "type": "shopify",
+   "country": "CA",
+   "currency": "USD",
+   "category": "Art & Posters > Posters"
+  },
+  {
+   "name": "Bulang & Sons",
+   "host": "bulangandsons.com",
+   "type": "shopify",
+   "country": "NL",
+   "currency": "EUR",
+   "category": "Watches & Clocks > Wristwatches"
+  },
+  {
+   "name": "Trinity Marine",
+   "host": "www.trinitymarine.co.uk",
+   "type": "shopify",
+   "country": "GB",
+   "currency": "GBP",
+   "category": "Motoring & Transportation > Boats & Nautical",
+   "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b"
+  },
+  {
+   "name": "Antique Maps and Prints",
+   "host": "www.antiquemapsandprints.com",
+   "type": "shopify",
+   "country": "GB",
+   "currency": "USD",
+   "category": "Books, Maps & Comics > Maps & Globes > Antique Maps",
+   "skipTitle": "\\b(199[5-9]|20[0-2]\\d)\\b"
+  },
+  {
+   "name": "Been in Space",
+   "host": "www.beeninspace.com",
+   "type": "shopify",
+   "country": "DE",
+   "currency": "EUR",
+   "category": "Science & Technology > Space & NASA"
+  },
+  {
+   "name": "One of Many Cameras",
+   "host": "oneofmanycameras.com",
+   "type": "shopify",
+   "country": "DK",
+   "currency": "EUR",
+   "category": "Photography > Cameras"
+  }
+ ]
+}
