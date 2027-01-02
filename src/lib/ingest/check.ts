@@ -27,6 +27,7 @@ import {
   type Verdict,
 } from "./listing-status";
 import { shopRulesFor, shopifyProductJs } from "./shop-checks";
+import { photoIsDead } from "./dead-photo";
 import { REFUSED, browserGet } from "./browser-fetch";
 import { unwrapDoubledUrl } from "./find-url";
 import { runSweep, type CheckResult, type SweepResult } from "./sweep";
@@ -308,6 +309,22 @@ async function findRelisting(find: LinkedFind): Promise<SearchResult | null> {
 }
 
 /** Ask the source about one find and record the answer. Never throws. */
+/**
+ * A pending find's hotlinked source photos are what the reviewer sees. When the shop has taken one
+ * down (404/410, never a timeout or block), drop it so the card doesn't show a broken image. Stored
+ * photos (`images`) are never touched, and approved finds aren't either.
+ */
+async function dropDeadSourcePhotos(find: LinkedFind): Promise<void> {
+  if (find.status !== "PENDING" || find.sourceImages.length === 0) return;
+  const dead = new Set<string>();
+  for (const url of find.sourceImages.slice(0, 5)) if (await photoIsDead(url)) dead.add(url);
+  if (dead.size === 0) return;
+  await prisma.find.updateMany({
+    where: { id: find.id, status: "PENDING" },
+    data: { sourceImages: find.sourceImages.filter((u) => !dead.has(u)) },
+  });
+}
+
 export async function checkFind(find: LinkedFind): Promise<CheckResult> {
   const now = new Date();
   try {
@@ -327,6 +344,7 @@ export async function checkFind(find: LinkedFind): Promise<CheckResult> {
     }
 
     if (verdict.state !== "gone") {
+      if (verdict.state === "live") await dropDeadSourcePhotos(find);
       await prisma.find.update({ where: { id: find.id }, data: { sourceCheckedAt: now } });
       return verdict.state === "live"
         ? { outcome: "live", viaBrowser: verdict.viaBrowser }
