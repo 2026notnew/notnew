@@ -30,7 +30,7 @@ Merging installs nothing. The install and remove commands are at the top of `dep
 ## The rules
 
 - At least half the finds are from US sellers, checked last, after everything else is dropped.
-- At most 15 per shop per run. Shops are taken in turn, one item each, in an order that changes daily.
+- Up to 1,000 finds a day (`target`). At most 15 per shop per run, so the real number depends on how many shops answer. Shops are taken in turn, one item each, in an order that changes daily.
 - Left out: under $100, sold or reserved, no price, no photo, copies (also when only the seller's text admits it), everyday goods, gun-like items, anything the moderation rules block (Nazi-era items, firearms and so on, in the title or the seller's text). Dated 1995 or later is left out unless signed, numbered, race-used, graded and the like, or the shop has `newerOk`.
 - Not repeated: anything in the local database, the inbox repo, the inbox folders or this finder's earlier files.
 - Categories must be a path shown on notnew.com/categories that day. If the model's answer isn't one, the shop's own `category` is used.
