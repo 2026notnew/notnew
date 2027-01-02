@@ -394,8 +394,8 @@ export async function checkFind(find: LinkedFind): Promise<CheckResult> {
 // crawler walking the site can't turn into a burst of requests to a source.
 const viewChecksRunning = new Set<SourceSite>();
 
-/** Click-through waits this long for the source before sending the visitor on anyway. */
-const CLICK_WAIT_MS = Number(process.env.LISTING_CLICK_WAIT_MS ?? 2000);
+/** Click-through waits at most this long for the source before sending the visitor on anyway. */
+const CLICK_WAIT_MS = Number(process.env.LISTING_CLICK_WAIT_MS ?? 1000);
 /** A click re-checks a find not checked in this many minutes (a view uses VIEW_WINDOW_MIN). */
 const CLICK_WINDOW_MIN = Number(process.env.LISTING_CLICK_CHECK_MINUTES ?? 2);
 const VIEWED_TOUCH_MIN = 60;
