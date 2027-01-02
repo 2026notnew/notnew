@@ -1,12 +1,14 @@
 import { after, type NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { checkFindOnView } from "@/lib/ingest/check";
+import { checkFindNow } from "@/lib/ingest/check";
 
 /**
- * Click-through to a find's original listing. Redirects at once; the listing
- * check runs after the response, so the click is never slowed. If the source
- * says the item is sold or gone, the find is marked Too Late and its page
- * stays up.
+ * Click-through to a find's original listing. Before sending the visitor out it
+ * asks the source whether the listing is still up, waiting at most
+ * LISTING_CLICK_WAIT_MS (2 s). If the source says it's sold or gone, the find is
+ * marked Too Late and this visitor lands on the find's page with the banner
+ * instead of a dead listing. A slow, blocked or failed check never holds the
+ * click: the visitor goes on to the listing, and the check finishes afterwards.
  */
 export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
@@ -22,7 +24,10 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
   const ua = req.headers.get("user-agent") ?? "";
   const prefetch = req.headers.has("purpose") || req.headers.has("next-router-prefetch") || req.headers.get("sec-purpose")?.includes("prefetch");
   if (!prefetch && ua && !/bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget|python-requests|headless/i.test(ua)) {
-    after(() => checkFindOnView(id));
+    const { state, pending } = await checkFindNow(id);
+    // Let a check that outlasted the wait finish after the redirect.
+    after(() => pending);
+    if (state === "gone") return Response.redirect(new URL(`/finds/${id}`, req.url), 302);
   }
   return new Response(null, {
     status: 302,

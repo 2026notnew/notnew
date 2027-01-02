@@ -12,6 +12,7 @@ import { viewerIsStaff } from "@/lib/auth";
 import { isPhotoUrl } from "@/lib/photos";
 import type { Metadata } from "next";
 import { after } from "next/server";
+import { headers } from "next/headers";
 import { SignInButton } from "@clerk/nextjs";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
@@ -22,7 +23,7 @@ import { childLabel } from "@/lib/children";
 import { setFeatured, setAvailability } from "@/lib/actions";
 import { UnpublishButton } from "@/components/UnpublishButton";
 import { effectiveAvailability, unavailableLine } from "@/lib/availability";
-import { checkFindOnView } from "@/lib/ingest/check";
+import { checkFindNow, checkFindOnView, isStaleCheck } from "@/lib/ingest/check";
 import { VoteButtons } from "@/components/VoteButtons";
 import { SaveFindButton } from "@/components/SaveFindButton";
 import { muteFilter, savedIds } from "@/lib/prefs";
@@ -83,13 +84,29 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
+/** A find not checked for this long is re-checked before its page is drawn. */
+const STALE_VIEW_MS = 24 * 3_600_000;
+
 export default async function FindDetailPage({ params }: { params: Params }) {
   const { category: seenCategory, slug } = await params;
   const id = idFromSlug(slug);
-  const find = id ? await getFind(id, await viewerIsStaff()) : null;
+  const staff = await viewerIsStaff();
+  let find = id ? await getFind(id, staff) : null;
   if (!find) notFound();
   const canonical = await canonicalPath(find);
   if (canonical !== `/finds/${seenCategory}/${slug}`) permanentRedirect(canonical);
+
+  // A find nobody has checked for a day: ask the source before drawing the page, so this
+  // visitor isn't the one who sees a sold item as available. Waits at most 1.5 s, people only
+  // (crawlers never trigger a check, so indexing is never slowed), and any failure shows the page as is.
+  if (find.availability === "AVAILABLE" && find.kind !== "LISTING" && isStaleCheck(find.sourceCheckedAt, STALE_VIEW_MS)) {
+    const ua = (await headers()).get("user-agent") ?? "";
+    if (ua && !/bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget|python-requests|headless/i.test(ua)) {
+      const { state, pending } = await checkFindNow(find.id, { windowMin: STALE_VIEW_MS / 60_000, maxWaitMs: 1500 });
+      after(() => pending);
+      if (state === "gone") find = (await getFind(find.id, staff)) ?? find;
+    }
+  }
 
   const user = await getCurrentUser();
   const myVote = user

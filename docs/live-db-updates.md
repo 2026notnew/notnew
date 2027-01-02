@@ -40,3 +40,10 @@ New finds travel as files (Minimalist uploads `finds-*.json`, the live server im
 ## Open points
 - Running a long sweep against live while members use the site: the sweeps are row-by-row updates and should be safe, but the first live run should be watched.
 - If the sweep cost on Minimalist's address is a problem, option C (ship updates as files) is the fallback.
+
+## Update (sold check on click; live sweep)
+- **Click-through (`/go/<id>`)** now asks the source before redirecting, waiting at most 2 s (`LISTING_CLICK_WAIT_MS`). Sold: the visitor lands on the find page with the Too Late banner. Slow, blocked or failed: redirected as before, the check finishes afterwards. Bots and prefetches never trigger it. A find checked within the last 2 minutes is not asked again.
+- **Find page** re-checks before drawing when the find was last checked over 24 h ago (people only, max 1.5 s). Every other view still checks after the response, at most every 15 minutes per find.
+- **Sweep order:** finds viewed or clicked in the last 14 days (`Find.lastViewedAt`, migration `20270102010000_find_last_viewed`) go first.
+- **Sold / ended sweep runs on the live server** (`deploy/prod/live-sweep.sh`, cron `notnew-live-sweep.cron`, 02:30 PT, cap 3000/night) against the live DB. The tunnelled Minimalist route (option A above) is not used for it. Other Minimalist jobs that change existing rows need the same parallel: photo check, price step, model chips, places, FX.
+- SEO: a Too Late find keeps its URL and stays indexable; crawlers never trigger checks, so indexing is not slowed.
