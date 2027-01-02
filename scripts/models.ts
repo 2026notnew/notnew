@@ -3,6 +3,7 @@
  *
  *   --add FILE   { "WATCHES_ROLEX": [{ "slug", "label", "keywords": [] }], ... }
  *                (existing slugs get their label and keywords replaced)
+ *   --remove FILE  delete the chips FILE lists (undo of --add); follow with --assign
  *   --list       models per category with item counts
  *   --assign     recompute Find.model / QueueItem.model (run it after a config change; the importer and the Approve button only copy chips a find already carries, see docs/chip-upkeep.md)
  *
@@ -36,6 +37,15 @@ async function main() {
         });
       }
       console.log(`  ${categoryKey}: ${models.length} models`);
+    }
+  }
+  const gone = arg("--remove");
+  if (gone) {
+    const spec = JSON.parse(readFileSync(gone, "utf8")) as Record<string, { slug: string }[]>;
+    for (const [categoryKey, models] of Object.entries(spec)) {
+      if (!Array.isArray(models)) continue;
+      const { count } = await prisma.categoryModel.deleteMany({ where: { categoryKey, slug: { in: models.map((m) => m.slug) } } });
+      console.log(`  ${categoryKey}: ${count} models removed`);
     }
   }
   if (process.argv.includes("--assign")) console.log(`models assigned; ${await assignModels(prisma)} items changed`);

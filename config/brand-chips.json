@@ -1,0 +1,113 @@
+{
+  "_why": "Brand, subject and type chips for crowded categories (2027-01-02). Category pages stop at three levels (docs/categories.md), so these are filters, not a fourth level. 'group' is the filter row: only Model, Subject and Maker exist; config/filter-labels.json gives the words a visitor reads. A chip matches finds filed in its own category only, so Hi-Fi and Motorsport repeat theirs in each subcategory; a row with under two finds stays hidden.",
+  "POSTERS_ADVERTISING_AUTOMOTIVE": [
+    { "slug": "porsche", "label": "Porsche", "keywords": ["porsche"], "group": "Maker" },
+    { "slug": "ferrari", "label": "Ferrari", "keywords": ["ferrari"], "group": "Maker" },
+    { "slug": "mercedes-benz", "label": "Mercedes-Benz", "keywords": ["mercedes"], "group": "Maker" },
+    { "slug": "bugatti", "label": "Bugatti", "keywords": ["bugatti"], "group": "Maker" },
+    { "slug": "le-mans", "label": "Le Mans", "keywords": ["le mans", "heures du mans", "24 heures"], "group": "Subject" },
+    { "slug": "monaco", "label": "Monaco", "keywords": ["monaco"], "group": "Subject" },
+    { "slug": "sebring", "label": "Sebring", "keywords": ["sebring"], "group": "Subject" },
+    { "slug": "nurburgring", "label": "Nürburgring", "keywords": ["nurburgring"], "group": "Subject" }
+  ],
+  "TOOLS_PLANES": [
+    { "slug": "stanley", "label": "Stanley", "keywords": ["stanley"], "group": "Maker" },
+    { "slug": "record", "label": "Record", "keywords": ["record"], "group": "Maker" },
+    { "slug": "norris", "label": "Norris", "keywords": ["norris"], "group": "Maker" },
+    { "slug": "spiers", "label": "Spiers", "keywords": ["spiers"], "group": "Maker" },
+    { "slug": "sargent", "label": "Sargent", "keywords": ["sargent"], "group": "Maker" },
+    { "slug": "mathieson", "label": "Mathieson", "keywords": ["mathieson"], "group": "Maker" },
+    { "slug": "plow", "label": "Plow planes", "keywords": ["plow", "plough"], "group": "Model" },
+    { "slug": "infill", "label": "Infill planes", "keywords": ["infill"], "group": "Model" },
+    { "slug": "rabbet", "label": "Rabbet planes", "keywords": ["rabbet", "rebate"], "group": "Model" },
+    { "slug": "shoulder", "label": "Shoulder planes", "keywords": ["shoulder"], "group": "Model" },
+    { "slug": "block", "label": "Block planes", "keywords": ["block plane"], "group": "Model" }
+  ],
+  "TOOLS_CHESTS_MACHINIST_CHESTS": [
+    { "slug": "gerstner", "label": "Gerstner", "keywords": ["gerstner"], "group": "Maker" },
+    { "slug": "kennedy", "label": "Kennedy", "keywords": ["kennedy"], "group": "Maker" },
+    { "slug": "union", "label": "Union", "keywords": ["union"], "group": "Maker" },
+    { "slug": "craftsman", "label": "Craftsman", "keywords": ["craftsman"], "group": "Maker" }
+  ],
+  "HOME_DECOR_KITCHENALIA_CAST_IRON_COOKWARE": [
+    { "slug": "griswold", "label": "Griswold", "keywords": ["griswold"], "group": "Maker" },
+    { "slug": "wagner", "label": "Wagner", "keywords": ["wagner"], "group": "Maker" },
+    { "slug": "lodge", "label": "Lodge", "keywords": ["lodge"], "group": "Maker" }
+  ],
+  "GAMES_TOYS_ACTION_FIGURES": [
+    { "slug": "star-wars", "label": "Star Wars", "keywords": ["star wars", "empire strikes back", "return of the jedi", "esb", "rotj"], "group": "Model" },
+    { "slug": "masters-of-the-universe", "label": "Masters of the Universe", "keywords": ["masters of the universe", "motu", "he-man"], "group": "Model" }
+  ],
+  "AUTOMOTIVE_MOTORSPORT": [
+    { "slug": "ayrton-senna", "label": "Ayrton Senna", "keywords": ["senna"], "group": "Subject" },
+    { "slug": "michael-schumacher", "label": "Michael Schumacher", "keywords": ["michael schumacher"], "group": "Subject" }
+  ],
+  "AUTOMOTIVE_MOTORSPORT_SIGNED_ITEMS": [
+    { "slug": "ayrton-senna", "label": "Ayrton Senna", "keywords": ["senna"], "group": "Subject" },
+    { "slug": "michael-schumacher", "label": "Michael Schumacher", "keywords": ["michael schumacher"], "group": "Subject" }
+  ],
+  "AUTOMOTIVE_MOTORSPORT_HELMETS_RACE_WORN": [
+    { "slug": "ayrton-senna", "label": "Ayrton Senna", "keywords": ["senna"], "group": "Subject" },
+    { "slug": "michael-schumacher", "label": "Michael Schumacher", "keywords": ["michael schumacher"], "group": "Subject" }
+  ],
+  "MUSIC_HIFI": [
+    { "slug": "marantz", "label": "Marantz", "keywords": ["marantz"], "group": "Maker" },
+    { "slug": "mcintosh", "label": "McIntosh", "keywords": ["mcintosh"], "group": "Maker" },
+    { "slug": "sony", "label": "Sony", "keywords": ["sony"], "group": "Maker" },
+    { "slug": "pioneer", "label": "Pioneer", "keywords": ["pioneer"], "group": "Maker" },
+    { "slug": "sansui", "label": "Sansui", "keywords": ["sansui"], "group": "Maker" },
+    { "slug": "thorens", "label": "Thorens", "keywords": ["thorens"], "group": "Maker" },
+    { "slug": "nakamichi", "label": "Nakamichi", "keywords": ["nakamichi"], "group": "Maker" },
+    { "slug": "jbl", "label": "JBL", "keywords": ["jbl"], "group": "Maker" }
+  ],
+  "MUSIC_HIFI_AMPLIFIERS_RECEIVERS": [
+    { "slug": "marantz", "label": "Marantz", "keywords": ["marantz"], "group": "Maker" },
+    { "slug": "mcintosh", "label": "McIntosh", "keywords": ["mcintosh"], "group": "Maker" },
+    { "slug": "sony", "label": "Sony", "keywords": ["sony"], "group": "Maker" },
+    { "slug": "pioneer", "label": "Pioneer", "keywords": ["pioneer"], "group": "Maker" },
+    { "slug": "sansui", "label": "Sansui", "keywords": ["sansui"], "group": "Maker" },
+    { "slug": "thorens", "label": "Thorens", "keywords": ["thorens"], "group": "Maker" },
+    { "slug": "nakamichi", "label": "Nakamichi", "keywords": ["nakamichi"], "group": "Maker" },
+    { "slug": "jbl", "label": "JBL", "keywords": ["jbl"], "group": "Maker" }
+  ],
+  "MUSIC_HIFI_CASSETTE_REEL_TO_REEL_DECKS": [
+    { "slug": "marantz", "label": "Marantz", "keywords": ["marantz"], "group": "Maker" },
+    { "slug": "mcintosh", "label": "McIntosh", "keywords": ["mcintosh"], "group": "Maker" },
+    { "slug": "sony", "label": "Sony", "keywords": ["sony"], "group": "Maker" },
+    { "slug": "pioneer", "label": "Pioneer", "keywords": ["pioneer"], "group": "Maker" },
+    { "slug": "sansui", "label": "Sansui", "keywords": ["sansui"], "group": "Maker" },
+    { "slug": "thorens", "label": "Thorens", "keywords": ["thorens"], "group": "Maker" },
+    { "slug": "nakamichi", "label": "Nakamichi", "keywords": ["nakamichi"], "group": "Maker" },
+    { "slug": "jbl", "label": "JBL", "keywords": ["jbl"], "group": "Maker" }
+  ],
+  "MUSIC_HIFI_SPEAKERS": [
+    { "slug": "marantz", "label": "Marantz", "keywords": ["marantz"], "group": "Maker" },
+    { "slug": "mcintosh", "label": "McIntosh", "keywords": ["mcintosh"], "group": "Maker" },
+    { "slug": "sony", "label": "Sony", "keywords": ["sony"], "group": "Maker" },
+    { "slug": "pioneer", "label": "Pioneer", "keywords": ["pioneer"], "group": "Maker" },
+    { "slug": "sansui", "label": "Sansui", "keywords": ["sansui"], "group": "Maker" },
+    { "slug": "thorens", "label": "Thorens", "keywords": ["thorens"], "group": "Maker" },
+    { "slug": "nakamichi", "label": "Nakamichi", "keywords": ["nakamichi"], "group": "Maker" },
+    { "slug": "jbl", "label": "JBL", "keywords": ["jbl"], "group": "Maker" }
+  ],
+  "MUSIC_HIFI_TUNERS": [
+    { "slug": "marantz", "label": "Marantz", "keywords": ["marantz"], "group": "Maker" },
+    { "slug": "mcintosh", "label": "McIntosh", "keywords": ["mcintosh"], "group": "Maker" },
+    { "slug": "sony", "label": "Sony", "keywords": ["sony"], "group": "Maker" },
+    { "slug": "pioneer", "label": "Pioneer", "keywords": ["pioneer"], "group": "Maker" },
+    { "slug": "sansui", "label": "Sansui", "keywords": ["sansui"], "group": "Maker" },
+    { "slug": "thorens", "label": "Thorens", "keywords": ["thorens"], "group": "Maker" },
+    { "slug": "nakamichi", "label": "Nakamichi", "keywords": ["nakamichi"], "group": "Maker" },
+    { "slug": "jbl", "label": "JBL", "keywords": ["jbl"], "group": "Maker" }
+  ],
+  "MUSIC_HIFI_TURNTABLES": [
+    { "slug": "marantz", "label": "Marantz", "keywords": ["marantz"], "group": "Maker" },
+    { "slug": "mcintosh", "label": "McIntosh", "keywords": ["mcintosh"], "group": "Maker" },
+    { "slug": "sony", "label": "Sony", "keywords": ["sony"], "group": "Maker" },
+    { "slug": "pioneer", "label": "Pioneer", "keywords": ["pioneer"], "group": "Maker" },
+    { "slug": "sansui", "label": "Sansui", "keywords": ["sansui"], "group": "Maker" },
+    { "slug": "thorens", "label": "Thorens", "keywords": ["thorens"], "group": "Maker" },
+    { "slug": "nakamichi", "label": "Nakamichi", "keywords": ["nakamichi"], "group": "Maker" },
+    { "slug": "jbl", "label": "JBL", "keywords": ["jbl"], "group": "Maker" }
+  ]
+}
