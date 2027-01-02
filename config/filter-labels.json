@@ -3,6 +3,10 @@
   "labels": {
     "POSTERS": { "Maker": "Artist", "Subject": "Subject" },
     "POSTERS_ROCK": { "Model": "Collection" },
+    "POSTERS_ADVERTISING_AUTOMOTIVE": { "Maker": "Brand", "Subject": "Event" },
+    "TOOLS_PLANES": { "Model": "Type" },
+    "AUTOMOTIVE_MOTORSPORT": { "Subject": "Driver" },
+    "GAMES_TOYS_ACTION_FIGURES": { "Model": "Series" },
     "COMICS": { "Model": "Series" }
   }
 }

@@ -47,7 +47,7 @@ export async function CategoryView({
   const styled = inStyleScope(node.key, (k) => all.find((c) => c.key === k)?.parentKey ?? null);
   const knownStyles = new Set(STYLE_CONFIG.styles.map((s) => s.slug));
   const style = wantedStyles.filter((s) => knownStyles.has(s));
-  const models = await modelChips(node.key, staff, 2, style);
+  const models = await modelChips(node.key, keys, slugs, staff, 2, style);
   const model = knownChips(wantedModels, models.map((m) => m.slug));
   const rowLabel = (group: string) =>
     filterLabel(node.key, trail.map((c) => c.key), group);

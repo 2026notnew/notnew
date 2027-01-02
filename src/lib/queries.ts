@@ -163,10 +163,15 @@ export type FindCardData = Awaited<ReturnType<typeof getHotFinds>>[number];
 
 /**
  * Model chips for a maker category: its models with at least `min` listable finds, in list order.
+ * Counted over the same finds the page lists (keys, slugs: see getFindsInCategory), so a chip's number is what a click shows.
  * The chips shown don't change as others are picked; their counts follow the chosen styles.
  */
-export async function modelChips(categoryKey: string, staff = false, min = 2, style: string[] = []) {
-  const where = { ...listable(staff), category: categoryKey, NOT: { models: { isEmpty: true } } };
+export async function modelChips(categoryKey: string, keys: string[], slugs: string[], staff = false, min = 2, style: string[] = []) {
+  const where: Prisma.FindWhereInput = {
+    ...listable(staff),
+    OR: [{ category: { in: keys } }, { alsoIn: { some: { categoryKey: { in: keys } } } }, { subcategories: { hasSome: slugs } }],
+    NOT: { models: { isEmpty: true } },
+  };
   const [models, rows] = await Promise.all([
     prisma.categoryModel.findMany({ where: { categoryKey }, orderBy: { position: "asc" }, select: { slug: true, label: true, filterGroup: true } }),
     prisma.find.findMany({ where, select: { models: true, styles: true } }),
