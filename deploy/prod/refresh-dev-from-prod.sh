@@ -27,7 +27,7 @@ pg_restore --no-owner -h localhost -d notnew_refresh "$NOTNEW_HOME/backups/prod-
 out="$(psql -h localhost -d notnew_refresh -At -F'|' -f "$HERE/scrub-dev.sql" | tail -4)"
 echo "$out"
 echo "$out" | awk -F'|' '$2!=0{bad=1} END{exit bad}' || { echo "scrub verification failed; dev DB not touched"; exit 1; }
-stamp=$(date +%Y%m%d)
+stamp=$(date +%Y%m%d_%H%M)
 psql -h localhost -d postgres -c "select pg_terminate_backend(pid) from pg_stat_activity where datname='notnew'" >/dev/null
 psql -h localhost -d postgres -c "alter database notnew rename to notnew_prev_$stamp"
 psql -h localhost -d postgres -c "alter database notnew_refresh rename to notnew"
