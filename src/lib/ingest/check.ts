@@ -394,10 +394,6 @@ export async function checkFind(find: LinkedFind): Promise<CheckResult> {
 // crawler walking the site can't turn into a burst of requests to a source.
 const viewChecksRunning = new Set<SourceSite>();
 
-/** Click-through waits at most this long for the source before sending the visitor on anyway. */
-const CLICK_WAIT_MS = Number(process.env.LISTING_CLICK_WAIT_MS ?? 1000);
-/** A click re-checks a find not checked in this many minutes (a view uses VIEW_WINDOW_MIN). */
-const CLICK_WINDOW_MIN = Number(process.env.LISTING_CLICK_CHECK_MINUTES ?? 2);
 const VIEWED_TOUCH_MIN = 60;
 
 /** True when the source was never asked, or not within the last maxAgeMs. */
@@ -469,8 +465,8 @@ export async function checkFindNow(
   id: string,
   opts: { windowMin?: number; maxWaitMs?: number } = {},
 ): Promise<{ state: "gone" | "live" | "unknown"; pending: Promise<unknown> }> {
-  const windowMin = opts.windowMin ?? CLICK_WINDOW_MIN;
-  const maxWaitMs = opts.maxWaitMs ?? CLICK_WAIT_MS;
+  const windowMin = opts.windowMin ?? VIEW_WINDOW_MIN;
+  const maxWaitMs = opts.maxWaitMs ?? 25_000;
   const work = (async () => {
     await touchViewed(id);
     return checkIfStale(id, windowMin);
