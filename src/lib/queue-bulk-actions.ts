@@ -6,7 +6,7 @@ import type { QueueItem } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 import { hasPhoto } from "@/lib/photos";
-import { cacheExternalImage } from "@/lib/s3";
+import { copyFindPhotos } from "@/lib/s3";
 import { botUserId } from "@/lib/sourcing/run";
 import { isPlainDescription } from "@/lib/sourcing/voices";
 import { getCategories } from "@/lib/categories-db";
@@ -150,11 +150,11 @@ async function copyPhotos(list: { findId: string; imageUrl: string; sourceImages
   const queue = [...list];
   const worker = async () => {
     for (let p = queue.shift(); p; p = queue.shift()) {
-      const hero = await cacheExternalImage(p.imageUrl).catch(() => null);
-      if (hero) {
+      const { copied, left } = await copyFindPhotos([p.imageUrl, ...p.sourceImages]).catch(() => ({ copied: [] as string[], left: [] }));
+      if (copied.length) {
         await prisma.find.updateMany({
           where: { id: p.findId, images: { isEmpty: true } },
-          data: { images: [hero], sourceImages: p.sourceImages },
+          data: { images: copied, sourceImages: left },
         });
       }
     }
