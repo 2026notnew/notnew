@@ -81,6 +81,7 @@ export const CURIOSITIES_RULES: CRule[] = [
   R("tools: blacksmith", "TOOLS_BLACKSMITH", { shop: TOOL_SHOPS, title: i("blacksmith|farrier|bead roller|tinsmith") , not: i("bronze of") }),
   R("tool shops", "GARAGE_TOOLS", { shop: TOOL_SHOPS, not: i("bronze of|sculpture|pressure gauge|chest") }),
   R("ship instruments", "NAUTICAL_NAVIGATION_INSTRUMENTS", { title: i("pelorus|sextant|binnacle|ship's compass") }),
+  R("airline pins and wings", "TRANSPORTATION_AVIATION_AIRLINES_BADGES_WINGS", { title: i("\\b(pan am|pan american|twa|airways|airlines?)\\b.*\\b(pin|wings?|badge)\\b") }),
   // Militaria, knives, space, sports
   R("knives", "KNIVES", { shop: i("^(old pocket knives|st\\. croix blades)$") }),
   R("medals and insignia", "MILITARIA_WWII_MEDALS_INSIGNIA", { shop: MIL_SHOPS, title: i("medal|patch|insignia|\\bpin\\b|badge|dog tag|ribbon|star trio") }),
