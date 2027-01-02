@@ -18,6 +18,7 @@ import {
 import { sourceLabel } from "@/lib/categories";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { ConditionSelect } from "@/components/ConditionSelect";
+import { SafeImg } from "@/components/SafeImg";
 
 /** How many items the moderation overview shows per section before linking to the full list. */
 export const OVERVIEW_LIMIT = 10;
@@ -149,6 +150,29 @@ export function Pager({ page, total, href }: { page: number; total: number; href
   );
 }
 
+/** The photo a reviewer should see: the stored one, else the source's. A 1x1 data: placeholder is no photo. */
+function coverPhoto(find: { images: string[]; sourceImages: string[] }): string | null {
+  const url = find.images[0] ?? find.sourceImages[0];
+  return url && /^https?:\/\//i.test(url) ? url : null;
+}
+
+function PendingThumb({ find, size }: { find: PendingFind; size: "card" | "row" }) {
+  const src = coverPhoto(find);
+  const box = size === "card" ? "h-28 w-28" : "h-10 w-10";
+  if (!src) {
+    return (
+      <span className={`${box} flex shrink-0 items-center justify-center rounded-md bg-zinc-100 text-center text-[10px] leading-tight text-zinc-400 dark:bg-zinc-900`}>
+        no photo
+      </span>
+    );
+  }
+  return (
+    <a href={find.url ?? `/finds/${find.id}`} target="_blank" rel="noopener noreferrer nofollow" className={`${box} block shrink-0 overflow-hidden rounded-md bg-zinc-100 dark:bg-zinc-900`}>
+      <SafeImg src={src} alt={find.title} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+    </a>
+  );
+}
+
 export async function PendingList({ finds }: { finds: PendingFind[] }) {
   const { byKey } = await categoryMaps();
   return (
@@ -157,6 +181,8 @@ export async function PendingList({ finds }: { finds: PendingFind[] }) {
         const category = byKey.get(find.category);
         return (
           <li key={find.id} className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+            <div className="flex gap-4">
+            <PendingThumb find={find} size="card" />
             <div className="min-w-0">
               <h3 className="font-semibold">{find.title}</h3>
               {find.holdReason && <SpamBadge reason={find.holdReason} block />}
@@ -175,6 +201,7 @@ export async function PendingList({ finds }: { finds: PendingFind[] }) {
               >
                 {find.url}
               </a>
+            </div>
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -215,6 +242,7 @@ export async function PendingRows({ finds }: { finds: PendingFind[] }) {
     <ul className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
       {finds.map((find) => (
         <li key={find.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
+          <PendingThumb find={find} size="row" />
           <div className="min-w-0 flex-1">
             <a
               href={find.url ?? `/finds/${find.id}`}
