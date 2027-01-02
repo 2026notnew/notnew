@@ -79,7 +79,12 @@ function isSafePublicHost(u: URL): boolean {
   );
 }
 
-const BROWSER_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
+// Shops disagree: some drop the connection or answer 403 for the full "(KHTML, like Gecko)" string,
+// others only accept it. Try the full one first, then the short one.
+const BROWSER_UAS = [
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/124.0 Safari/537.36",
+];
 const MIN_PHOTO_BYTES = 1024;
 
 /** What the file's own first bytes say it is; CDNs often label real JPEGs "binary/octet-stream". */
@@ -110,18 +115,26 @@ export async function copyExternalImage(rawUrl: string): Promise<CopyResult> {
   }
   if (!isSafePublicHost(url)) return { error: "not a public host" };
 
-  let bytes: Uint8Array;
-  try {
-    const res = await fetch(url, {
-      signal: AbortSignal.timeout(15_000),
-      headers: { "User-Agent": BROWSER_UA, Referer: `${url.origin}/`, Accept: "image/*,*/*;q=0.5" },
-      redirect: "follow",
-    });
-    if (!res.ok) return { error: `shop answered ${res.status}` };
-    bytes = new Uint8Array(await res.arrayBuffer());
-  } catch (e) {
-    return { error: (e as Error).name === "TimeoutError" ? "shop timed out" : "shop did not answer" };
+  let bytes: Uint8Array | null = null;
+  let error = "shop did not answer";
+  for (const ua of BROWSER_UAS) {
+    try {
+      const res = await fetch(url, {
+        signal: AbortSignal.timeout(15_000),
+        headers: { "User-Agent": ua, Referer: `${url.origin}/`, Accept: "image/*,*/*;q=0.5" },
+        redirect: "follow",
+      });
+      if (res.ok) {
+        bytes = new Uint8Array(await res.arrayBuffer());
+        break;
+      }
+      error = `shop answered ${res.status}`;
+      if (res.status !== 403 && res.status !== 401) break; // gone or busy: another user agent won't help
+    } catch (e) {
+      error = (e as Error).name === "TimeoutError" ? "shop timed out" : "shop did not answer";
+    }
   }
+  if (!bytes) return { error };
   if (bytes.byteLength > 10_000_000) return { error: "over 10 MB" };
   const kind = sniffImage(bytes);
   if (!kind || bytes.byteLength < MIN_PHOTO_BYTES) return { error: "not a photo" };
