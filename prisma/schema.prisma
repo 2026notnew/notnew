@@ -133,6 +133,7 @@ model User {
   categorySuggestions UserCategorySuggestion[]
   favoriteCategories FavoriteCategory[]
   mutedCategories    MutedCategory[]
+  collectionPrefs    CollectionPref[]
   savedFinds         SavedFind[]
   preference         UserPreference?
   feedback           Feedback[]
@@ -565,6 +566,23 @@ model AlertSent {
 
 /// Categories someone never wants in Hot Finds or other category pages.
 /// Search still finds them.
+enum CollectionPrefState {
+  FAVORITE
+  MUTED
+}
+
+/// A person's star or mute on one of the live collections (src/lib/collections.ts). One row each, so a collection is never both.
+/// Keyed by the collection's slug, which is config, not a Category row.
+model CollectionPref {
+  userId    String
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slug      String
+  state     CollectionPrefState
+  createdAt DateTime            @default(now())
+
+  @@id([userId, slug])
+}
+
 model MutedCategory {
   userId      String
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
