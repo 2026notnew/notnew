@@ -11,7 +11,6 @@ import { categoryHrefs, categoryOptions, favoriteCategoryKeys } from "@/lib/cate
 import { viewerIsStaff } from "@/lib/auth";
 import { isPhotoUrl } from "@/lib/photos";
 import type { Metadata } from "next";
-import { after } from "next/server";
 import { SignInButton } from "@clerk/nextjs";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
@@ -22,7 +21,7 @@ import { childLabel } from "@/lib/children";
 import { setFeatured, setAvailability } from "@/lib/actions";
 import { UnpublishButton } from "@/components/UnpublishButton";
 import { effectiveAvailability, unavailableLine } from "@/lib/availability";
-import { checkFindOnView } from "@/lib/ingest/check";
+import { LiveStatus } from "@/components/LiveStatus";
 import { VoteButtons } from "@/components/VoteButtons";
 import { SaveFindButton } from "@/components/SaveFindButton";
 import { muteFilter, savedIds } from "@/lib/prefs";
@@ -86,7 +85,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function FindDetailPage({ params }: { params: Params }) {
   const { category: seenCategory, slug } = await params;
   const id = idFromSlug(slug);
-  const find = id ? await getFind(id, await viewerIsStaff()) : null;
+  const staff = await viewerIsStaff();
+  const find = id ? await getFind(id, staff) : null;
   if (!find) notFound();
   const canonical = await canonicalPath(find);
   if (canonical !== `/finds/${seenCategory}/${slug}`) permanentRedirect(canonical);
@@ -113,10 +113,9 @@ export default async function FindDetailPage({ params }: { params: Params }) {
   const isListing = find.kind === "LISTING";
   const seenOn = sourceLabel(find.sourceSite, find.sourceName, find.url);
 
-  // Once the page is sent, ask the source whether the listing is still up
-  // (throttled per find inside); the next view shows the answer.
+  // The page is sent at once. <LiveStatus> asks the source in the background and refreshes
+  // the page with the Too Late banner if the listing is gone.
   const findId = find.id;
-  if (!unavailable && !isListing) after(() => checkFindOnView(findId));
 
   const tree = await getCategories();
   const photos = [...find.images, ...find.sourceImages].filter(isPhotoUrl);
@@ -166,6 +165,7 @@ export default async function FindDetailPage({ params }: { params: Params }) {
       </div>
 
       <h1 className="text-3xl font-black tracking-tight">{find.title}</h1>
+      {!unavailable && !isListing && <LiveStatus findId={findId} checkedAt={find.sourceCheckedAt?.toISOString() ?? null} />}
 
       {unavailable && (
         <div className="mt-3 rounded-md bg-zinc-900 px-3 py-2 text-sm font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900">

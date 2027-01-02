@@ -40,3 +40,11 @@ New finds travel as files (Minimalist uploads `finds-*.json`, the live server im
 ## Open points
 - Running a long sweep against live while members use the site: the sweeps are row-by-row updates and should be safe, but the first live run should be watched.
 - If the sweep cost on Minimalist's address is a problem, option C (ship updates as files) is the fallback.
+
+## Update (sold check on click; live sweep)
+- **Click-through (`/go/<id>`):** always redirects at once; nobody waits. A background check starts after the response (at most every 15 min per find), protecting the next visitor. Bots and prefetches trigger nothing. A first-ever click on a never-viewed find can still reach a sold listing.
+- **Find page:** always renders at once. `<LiveStatus>` (client) then calls `POST /api/finds/<id>/check` in the background (skipped when checked within 15 min); if the source says gone, the page refreshes with the Too Late banner. Bots trigger nothing.
+- **Sweep order:** finds viewed or clicked in the last 14 days (`Find.lastViewedAt`, migration `20270102010000_find_last_viewed`) go first.
+- **Sold / ended sweep runs from Minimalist against the live DB** (Chris's decision: shops block the AWS address more than the home one). `deploy/prod/minimalist-live-sweep.sh` calls `with-live-db.sh --live` (backup, tunnel) around `ingest.ts --check-only`; launchd job `deploy/prod/com.notnew.live-sweep.plist` at 02:15 PT, clear of the 01:00-02:00 night processes, cap 5,000 a night (`LISTING_SWEEP_MAX`), cut off after 135 minutes so it ends before the 04:15 photo check and 04:30 dev refresh. Unload the old local 01:11 sweep first so only one writes live. `deploy/prod/live-sweep.sh` + `notnew-live-sweep.cron` (on the live server) stay as an optional fallback; never schedule both. Click and view checks still run on the live server itself, from the AWS address.
+- Other Minimalist jobs that change existing rows need the same parallel: photo check, price step, model chips, places, FX.
+- SEO: a Too Late find keeps its URL and stays indexable; crawlers never trigger checks, so indexing is not slowed.

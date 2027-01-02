@@ -49,14 +49,15 @@ import { runSweep, type CheckResult, type SweepResult } from "./sweep";
  * A block (403, 429, a block page, even one sent with a 404) is never "gone":
  * the find stays as it is and the block shows on Admin > Sources.
  *
- * Runs three ways: when someone clicks through to the listing (/go/<id>),
- * when someone views a find (both at most once per LISTING_VIEW_CHECK_MINUTES
- * per find), and in the daily sweep from scripts/ingest.ts.
+ * Runs three ways: when someone clicks through to the listing (/go/<id>; the
+ * click waits a moment for the answer), when someone views a find (at most once
+ * per LISTING_VIEW_CHECK_MINUTES per find), and in the daily sweep from scripts/ingest.ts.
  */
 
 const VIEW_WINDOW_MIN = Number(process.env.LISTING_VIEW_CHECK_MINUTES ?? 15);
 const SWEEP_RECHECK_HOURS = Number(process.env.LISTING_RECHECK_HOURS ?? 20);
 const SWEEP_MAX = Number(process.env.LISTING_SWEEP_MAX ?? 500);
+const SWEEP_VIEWED_DAYS = Number(process.env.LISTING_SWEEP_VIEWED_DAYS ?? 14);
 
 const BROWSER_UA = "Mozilla/5.0 (compatible; NotNewBot/1.0; +https://notnew.com)";
 // Shop sites tend to serve bots a stripped page without the product data.
@@ -393,38 +394,90 @@ export async function checkFind(find: LinkedFind): Promise<CheckResult> {
 // crawler walking the site can't turn into a burst of requests to a source.
 const viewChecksRunning = new Set<SourceSite>();
 
+const VIEWED_TOUCH_MIN = 60;
+
+/** True when the source was never asked, or not within the last maxAgeMs. */
+export function isStaleCheck(checkedAt: Date | null, maxAgeMs: number): boolean {
+  return !checkedAt || Date.now() - checkedAt.getTime() > maxAgeMs;
+}
+
+/** Note that a person looked at or clicked a find, so the sweep checks it first. At most once an hour per find. */
+export async function touchViewed(id: string): Promise<void> {
+  try {
+    const cutoff = new Date(Date.now() - VIEWED_TOUCH_MIN * 60_000);
+    await prisma.find.updateMany({
+      where: { id, OR: [{ lastViewedAt: null }, { lastViewedAt: { lt: cutoff } }] },
+      data: { lastViewedAt: new Date() },
+    });
+  } catch (e) {
+    console.error(`touchViewed failed for find ${id}:`, e);
+  }
+}
+
 /**
- * Called after a find page has been sent (Next's after()). Checks the find
- * if it's live, checkable, and wasn't checked in the last VIEW_WINDOW_MIN
- * minutes. The next view shows the result.
+ * Check one find now if it's live, checkable and not checked in the last
+ * windowMin minutes. Returns the find's availability afterwards, or null when
+ * nothing was checked (too recent, another check holds the source, not checkable).
+ */
+async function checkIfStale(id: string, windowMin: number): Promise<"AVAILABLE" | "SOLD" | null> {
+  const cutoff = new Date(Date.now() - windowMin * 60_000);
+  const find: Find | null = await prisma.find.findUnique({ where: { id } });
+  if (!find || find.availability !== "AVAILABLE" || !isCheckable(find)) return null;
+  if (find.sourceCheckedAt && find.sourceCheckedAt > cutoff) return null;
+  if (viewChecksRunning.has(find.sourceSite)) return null;
+
+  // Claim the check so simultaneous views don't all hit the source.
+  const claimed = await prisma.find.updateMany({
+    where: { id, OR: [{ sourceCheckedAt: null }, { sourceCheckedAt: { lt: cutoff } }] },
+    data: { sourceCheckedAt: new Date() },
+  });
+  if (claimed.count === 0) return null;
+
+  viewChecksRunning.add(find.sourceSite);
+  try {
+    const r = await checkFind(find);
+    return r.outcome === "gone" ? "SOLD" : "AVAILABLE";
+  } finally {
+    viewChecksRunning.delete(find.sourceSite);
+  }
+}
+
+/**
+ * Called after a find page has been sent (Next's after()). The next view
+ * shows the result.
  */
 export async function checkFindOnView(id: string): Promise<void> {
   try {
-    const cutoff = new Date(Date.now() - VIEW_WINDOW_MIN * 60_000);
-    const find: Find | null = await prisma.find.findUnique({ where: { id } });
-    if (!find || find.availability !== "AVAILABLE" || !isCheckable(find)) return;
-    if (find.sourceCheckedAt && find.sourceCheckedAt > cutoff) return;
-    if (viewChecksRunning.has(find.sourceSite)) return;
-
-    // Claim the check so simultaneous views don't all hit the source.
-    const claimed = await prisma.find.updateMany({
-      where: {
-        id,
-        OR: [{ sourceCheckedAt: null }, { sourceCheckedAt: { lt: cutoff } }],
-      },
-      data: { sourceCheckedAt: new Date() },
-    });
-    if (claimed.count === 0) return;
-
-    viewChecksRunning.add(find.sourceSite);
-    try {
-      await checkFind(find);
-    } finally {
-      viewChecksRunning.delete(find.sourceSite);
-    }
+    await touchViewed(id);
+    await checkIfStale(id, VIEW_WINDOW_MIN);
   } catch (e) {
     console.error(`view check failed for find ${id}:`, e);
   }
+}
+
+/**
+ * Like checkFindOnView, but the caller waits for the answer (up to maxWaitMs)
+ * so this very visitor sees it. A slow, blocked or failed source gives
+ * "unknown": the caller goes on as if nothing were wrong. The check itself
+ * keeps running after the wait, so its answer still lands for the next visitor.
+ */
+export async function checkFindNow(
+  id: string,
+  opts: { windowMin?: number; maxWaitMs?: number } = {},
+): Promise<{ state: "gone" | "live" | "unknown"; pending: Promise<unknown> }> {
+  const windowMin = opts.windowMin ?? VIEW_WINDOW_MIN;
+  const maxWaitMs = opts.maxWaitMs ?? 25_000;
+  const work = (async () => {
+    await touchViewed(id);
+    return checkIfStale(id, windowMin);
+  })().catch((e) => {
+    console.error(`check failed for find ${id}:`, e);
+    return null;
+  });
+  const timeout = new Promise<"timeout">((r) => setTimeout(() => r("timeout"), maxWaitMs));
+  const got = await Promise.race([work, timeout]);
+  const state = got === "SOLD" ? "gone" : got === "AVAILABLE" ? "live" : "unknown";
+  return { state, pending: work };
 }
 
 /**
@@ -433,16 +486,23 @@ export async function checkFindOnView(id: string): Promise<void> {
  */
 export async function sweepListings(): Promise<SweepResult> {
   const cutoff = new Date(Date.now() - SWEEP_RECHECK_HOURS * 3_600_000);
-  const finds = await prisma.find.findMany({
-    where: {
-      availability: "AVAILABLE",
-      status: { in: ["APPROVED", "PENDING"] },
-      sourceSite: { notIn: UNCHECKED_SOURCES },
-      OR: [{ sourceCheckedAt: null }, { sourceCheckedAt: { lt: cutoff } }],
-    },
-    orderBy: [{ sourceCheckedAt: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }],
-    select: { id: true, title: true, url: true, sourceSite: true, externalId: true },
+  const where = {
+    availability: "AVAILABLE" as const,
+    status: { in: ["APPROVED", "PENDING"] as ("APPROVED" | "PENDING")[] },
+    sourceSite: { notIn: UNCHECKED_SOURCES },
+    OR: [{ sourceCheckedAt: null }, { sourceCheckedAt: { lt: cutoff } }],
+  };
+  const select = { id: true, title: true, url: true, sourceSite: true, externalId: true } as const;
+  const orderBy = [{ sourceCheckedAt: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }] as const;
+  // Finds people looked at or clicked lately come first, so the daily cap is spent where a stale answer does harm.
+  const viewedSince = new Date(Date.now() - SWEEP_VIEWED_DAYS * 86_400_000);
+  const viewed = await prisma.find.findMany({ where: { ...where, lastViewedAt: { gte: viewedSince } }, orderBy: [...orderBy], select });
+  const rest = await prisma.find.findMany({
+    where: { AND: [where, { OR: [{ lastViewedAt: null }, { lastViewedAt: { lt: viewedSince } }] }] },
+    orderBy: [...orderBy],
+    select,
   });
+  const finds = [...viewed, ...rest];
 
   return runSweep(
     finds.filter(isCheckable), // seed/placeholder links: leave alone

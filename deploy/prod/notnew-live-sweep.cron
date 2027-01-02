@@ -1,0 +1,4 @@
+# OPTIONAL FALLBACK, not installed by default: the sweep runs from Minimalist (com.notnew.live-sweep.plist). Install only if that stops working.
+# 02:15 Pacific (cron honors CRON_TZ on Debian/Ubuntu cron).
+CRON_TZ=America/Los_Angeles
+15 2 * * * ubuntu /home/ubuntu/notnew/deploy/prod/live-sweep.sh >> /home/ubuntu/sweep/cron.log 2>&1

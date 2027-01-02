@@ -193,6 +193,8 @@ model Find {
   // Listing checks (src/lib/ingest/check.ts): when the source was last asked,
   // when and why it said the listing is gone, and Craigslist relistings.
   sourceCheckedAt  DateTime?
+  /// Last time a visitor viewed or clicked this find; the sweep checks recently viewed finds first.
+  lastViewedAt     DateTime?
   sourceGoneAt     DateTime?
   sourceGoneReason String?
   // The last price drop a shop's feed showed (src/lib/price-history.ts): the dollar price before it, and when.
@@ -224,6 +226,7 @@ model Find {
 
   categorySuggestions UserCategorySuggestion[]
   @@index([status, category])
+  @@index([lastViewedAt])
   @@index([category, model])
   @@index([status, featured])
   @@index([theme])

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Nightly sold / ended sweep against the LIVE database, run from Minimalist (deploy/prod/minimalist-live-sweep.sh),
+     02:15 PT, clear of the 01:00-02:00 night processes, up to 5,000 finds, cut off after 135 minutes.
+     Per-user agent (no sudo):
+       sed "s#/Users/chrismenke#$HOME#g" com.notnew.live-sweep.plist > ~/Library/LaunchAgents/com.notnew.live-sweep.plist
+       launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.notnew.live-sweep.plist
+     Only one sweep may write live at a time: unload the old local sweep (the 01:11 ingest --check-only job) first.
+     Test by hand first: deploy/prod/minimalist-live-sweep.sh (dry run), then with --live. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.notnew.live-sweep</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/chrismenke/notnew-server/deploy/prod/minimalist-live-sweep.sh</string>
+    <string>--live</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>2</integer><key>Minute</key><integer>15</integer></dict>
+  <key>RunAtLoad</key><false/>
+  <key>StandardOutPath</key><string>/Users/chrismenke/notnew-server/logs/live-sweep.log</string>
+  <key>StandardErrorPath</key><string>/Users/chrismenke/notnew-server/logs/live-sweep.log</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>/opt/homebrew/opt/node@24/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>HOME</key><string>/Users/chrismenke</string>
+  </dict>
+</dict>
+</plist>
