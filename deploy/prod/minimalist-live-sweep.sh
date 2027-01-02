@@ -19,5 +19,6 @@ MODE=()
 LIMIT=()
 for t in timeout gtimeout; do command -v "$t" >/dev/null && { LIMIT=("$t" 135m); break; }; done
 [[ ${#LIMIT[@]} -gt 0 ]] || echo "note: no timeout/gtimeout found, the 135-minute cutoff is off"
-exec "${LIMIT[@]}" ../deploy/prod/with-live-db.sh "${MODE[@]}" -- \
+# macOS ships bash 3.2, where an empty array under `set -u` is an error; the ${a[@]+"${a[@]}"} form is safe there.
+exec ${LIMIT[@]+"${LIMIT[@]}"} ./deploy/prod/with-live-db.sh ${MODE[@]+"${MODE[@]}"} -- \
   node ../deploy/with-env.mjs . ../tools/node_modules/.bin/tsx scripts/ingest.ts --check-only
