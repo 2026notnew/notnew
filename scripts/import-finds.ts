@@ -35,6 +35,7 @@ import {
 import { externalIdFor, unwrapDoubledUrl } from "../src/lib/ingest/find-url";
 import { withPosterRules, words as guardWords } from "../src/lib/posters";
 import { brandAdRoute } from "../src/lib/brand-ads";
+import { carBrandRoute } from "../src/lib/car-brands";
 import { categoryPassRoute } from "../src/lib/category-pass";
 import { curiositiesRoute } from "../src/lib/curiosities-rules";
 import { matchesAny } from "../src/lib/keywords";
@@ -558,6 +559,12 @@ async function main() {
       if (p.category !== "CURIOSITIES") continue;
       const c = curiositiesRoute(p.title, p.sourceName ?? p.source, validCategories);
       if (c) p.category = c.category;
+    }
+
+    // A car goes to its brand under Cars; brochures, badges and parts stay put and are listed in the brand too.
+    for (const p of prepared) {
+      const v = carBrandRoute(p.category, p.title, validCategories);
+      if (v.rule) Object.assign(p, { category: v.category, alsoIn: [...new Set([...p.alsoIn, ...v.alsoIn])] });
     }
 
     // config/moderation-rules.json, before any page fetch: block rules refuse, review rules hold.

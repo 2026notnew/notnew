@@ -1,0 +1,1074 @@
+DRY RUN batch car-brands-2027-01-02
+
+| Brand | Live cars moved in | Queued cars moved in | Also listed |
+|---|---:|---:|---:|
+| Porsche (already there) | 39 | 0 | 127 |
+| Ford (already there) | 3 | 0 | 56 |
+| Chevrolet (already there) | 2 | 0 | 42 |
+| Alfa Romeo | 20 | 0 | 22 |
+| Aston Martin | 1 | 0 | 5 |
+| Austin-Healey | 15 | 0 | 2 |
+| Bentley | 4 | 0 | 12 |
+| BMW | 5 | 0 | 13 |
+| Bugatti | 1 | 0 | 16 |
+| Buick | 6 | 0 | 14 |
+| Cadillac | 6 | 0 | 19 |
+| Chrysler | 3 | 0 | 9 |
+| Citroën | 11 | 0 | 0 |
+| Dodge | 4 | 0 | 5 |
+| Ferrari | 4 | 0 | 155 |
+| Fiat | 5 | 0 | 2 |
+| GMC | 5 | 0 | 2 |
+| Jaguar | 24 | 0 | 9 |
+| Jeep & Willys | 5 | 0 | 5 |
+| Lamborghini | 0 | 0 | 13 |
+| Lancia | 15 | 0 | 3 |
+| Land Rover | 6 | 0 | 12 |
+| Lincoln | 0 | 0 | 4 |
+| Maserati | 3 | 0 | 12 |
+| Mercedes-Benz | 34 | 0 | 35 |
+| Mercury | 0 | 0 | 6 |
+| MG | 25 | 0 | 7 |
+| Oldsmobile | 3 | 0 | 13 |
+| Packard | 0 | 0 | 18 |
+| Plymouth | 5 | 0 | 10 |
+| Pontiac | 7 | 0 | 11 |
+| Renault | 2 | 0 | 5 |
+| Rolls-Royce | 6 | 0 | 17 |
+| Shelby & Cobra | 0 | 0 | 6 |
+| Toyota | 5 | 0 | 1 |
+| Triumph | 15 | 0 | 5 |
+| Volkswagen | 16 | 0 | 23 |
+| Volvo | 0 | 0 | 7 |
+| Total | 305 | 0 | 723 |
+
+also find  AUTOMOBILIA_ART -> CARS_ALFA_ROMEO  1931 Alfa Romeo 8C2300 Monza multicolor print by Peter Q. Bishop, USA, 1974
+also find  AUTOMOBILIA_ART -> CARS_ALFA_ROMEO  Alfa Romeo at Le Mans 1933, print by Geo Ham, France
+also find  AUTOMOBILIA_ART -> CARS_ALFA_ROMEO  Two Alfa Romeo prints by John Barnes Jr. of Cavallino fame, 1970’s
+also find  AUTOMOBILIA_ART -> CARS_ALFA_ROMEO + CARS_ASTON_MARTIN  Aston Martin vs. Alfa Romeo Monza water color and gouache painting by Roy Nockolds, ca. 1930's
+also find  AUTOMOBILIA_ART -> CARS_ALFA_ROMEO + CARS_MERCEDES_BENZ  Mercedes vs. Alfa serigraph by Alain Lévesque
+also find  AUTOMOBILIA_ART -> CARS_ASTON_MARTIN  Stirling Moss piloting his Aston Martin DBR1 at Le Mans in 1958 b&w photograph, autographed by Moss
+also find  AUTOMOBILIA_ART -> CARS_BENTLEY  Bentley at Le Mans 1930, 1980's print by Geo Ham, France
+also find  AUTOMOBILIA_ART -> CARS_BENTLEY  Bentley grill painting by Tom Hale, U.S.A.
+also find  AUTOMOBILIA_ART -> CARS_BUGATTI  Fourteen Bugatti Brescia boat tail roadster period photographs
+also find  AUTOMOBILIA_ART -> CARS_BUGATTI  Large Bugatti Tapestry by Roger Soubie
+also find  AUTOMOBILIA_ART -> CARS_CADILLAC  Unfinished Business - Cadillac LMP 02/03 color photograph, autographed by 6 drivers
+also find  AUTOMOBILIA_ART -> CARS_CHEVROLET  1973 Chevrolet Corvette Birotore prototype Pininfarina period b&w press photos, lot of 5
+also find  AUTOMOBILIA_ART -> CARS_CHEVROLET  Collection of 18 photographs of privateer Corvettes at Le Mans, 1960 & 1967
+also find  AUTOMOBILIA_ART -> CARS_DODGE  1977 Dodge Charger gouache and ink painting by Dale Dalton, USA, 1977
+also find  AUTOMOBILIA_ART -> CARS_FERRARI  1952 Ferrari 212 Barchetta pewter model / sculpture by Danbury Mint
+also find  AUTOMOBILIA_ART -> CARS_FERRARI  1966 Ferrari 275 GTS Spider 330 GT 2+2 Vintage Period Photograph 8x10 PP92
+also find  AUTOMOBILIA_ART -> CARS_FERRARI  1986 Ferrari 288 GTO b&w photograph by Martyn Goddard
+also find  AUTOMOBILIA_ART -> CARS_FERRARI  Ferrari 250 GTO hood, table sculpture by Dennis Hoyt
+also find  AUTOMOBILIA_ART -> CARS_FERRARI  Ferrari 250 GTO sculpture
+also find  AUTOMOBILIA_ART -> CARS_FERRARI  Ferrari 250 Testa Rossa print by Alain Mirgalet, France
+also find  AUTOMOBILIA_ART -> CARS_FERRARI  Ferrari 312 B/B2 Formula 1 Car print by Paolo d’Alessio, 1987
+also find  AUTOMOBILIA_ART -> CARS_FERRARI  Ferrari 712 Can Am car with Jean Pierre Jarier, autographed photograph
+also find  AUTOMOBILIA_ART -> CARS_FERRARI  Ferrari P4 fiberglass Art model
+also find  AUTOMOBILIA_ART -> CARS_FERRARI  Ferrari Painting
+also find  AUTOMOBILIA_ART -> CARS_FERRARI  Ferrari Pinin etching by Randy Owens
+also find  AUTOMOBILIA_ART -> CARS_FERRARI  Ferrari, World Champion painting by Chuck Queener, U.S.A., 1979
+also find  AUTOMOBILIA_ART -> CARS_FERRARI  Luigi Villoresi in his Ferrari photograph by George Monkhouse
+also find  AUTOMOBILIA_ART -> CARS_FERRARI  Niki Lauda’s Ferrari 312T Formula One car painting by Thierry Thompson, Canada
+also find  AUTOMOBILIA_ART -> CARS_FERRARI  Original Ferrari factory Prancing horse framed
+also find  AUTOMOBILIA_ART -> CARS_FERRARI  Phil Hill in the Dino Ferrari Formula II b&w photograph by Jesse Alexander
+also find  AUTOMOBILIA_ART -> CARS_JAGUAR  1991 Jaguar XJR / Davy Jones b&w photographs by Tim Stahl, lot of 2
+also find  AUTOMOBILIA_ART -> CARS_JAGUAR  Jaguar C-Type giclée by Alain Lévesque
+also find  AUTOMOBILIA_ART -> CARS_JAGUAR  Jaguar SS-100 giclée by Alain Lévesque
+also find  AUTOMOBILIA_ART -> CARS_LAMBORGHINI  Lamborghini  Miura Sculpture
+also find  AUTOMOBILIA_ART -> CARS_MASERATI  Maserati 8CM 1933 print by Alain Fearnley, 2001
+also find  AUTOMOBILIA_ART -> CARS_MERCEDES_BENZ  1957 Mercedes 300SL Roadster blueprint
+also find  AUTOMOBILIA_ART -> CARS_MERCEDES_BENZ  Blitzen Benz painting by Fred Stout
+also find  AUTOMOBILIA_ART -> CARS_MERCEDES_BENZ  Fangio and Moss in Their Mercedes W 196s at the 1955 Monaco G.P. print by Walter Gotschke
+also find  AUTOMOBILIA_ART -> CARS_MERCEDES_BENZ  Mercedes 300 SL acrylic on art board painting by Tom Hale
+also find  AUTOMOBILIA_ART -> CARS_MERCEDES_BENZ  Mercedes 300 SL painting by Tom Hale, U.S.A.
+also find  AUTOMOBILIA_ART -> CARS_MERCEDES_BENZ  Mercedes Benz 300 SLR giclée by Alain Lévesque
+also find  AUTOMOBILIA_ART -> CARS_MERCEDES_BENZ  Mercedes Gullwing giclée by Alain Lévesque
+also find  AUTOMOBILIA_ART -> CARS_MERCEDES_BENZ  Mercedes-Benz 90 h.p. Touring painting by Dennis Brown
+also find  AUTOMOBILIA_ART -> CARS_MERCEDES_BENZ  Mika Hakkinen in his McLaren-Mercedes Formula One print by Michael Turner
+also find  AUTOMOBILIA_ART -> CARS_MERCEDES_BENZ  Two Mercedes at Le Mans in 1989 color photograph by Jesse Alexander
+also find  AUTOMOBILIA_ART -> CARS_MG  1933 MG K-Magnette multicolor print by Peter Q. Bishop, USA, 1970's
+also find  AUTOMOBILIA_ART -> CARS_MG  MG PB 4 Seater 1935-36 print by John Dugdale, 1980
+also find  AUTOMOBILIA_ART -> CARS_PORSCHE  1976 Porsche 924 Coupe painting by Ken Rush, USA, 1984, gouache on board
+also find  AUTOMOBILIA_ART -> CARS_PORSCHE  1981 Porsche 911 Turbo Body in Factory Press Photo
+also find  AUTOMOBILIA_ART -> CARS_PORSCHE  1981 Porsche 911 Turbo in Factory Press Photo
+also find  AUTOMOBILIA_ART -> CARS_PORSCHE  1981 Porsche 911 on Factory Assembly Line Press Photo
+also find  AUTOMOBILIA_ART -> CARS_PORSCHE  1981 Porsche 911 on Production Line Press Photo
+also find  AUTOMOBILIA_ART -> CARS_PORSCHE  Flying Porsche 917 airbrush painting by Frederic Tellier, France
+also find  AUTOMOBILIA_ART -> CARS_PORSCHE  Porsche 911 in Factory Press Photo
+also find  AUTOMOBILIA_ART -> CARS_PORSCHE  Vintage framed Porsche 904 Vintage Cadaret  Print
+also find  AUTOMOBILIA_ART -> CARS_SHELBY  1968 Shelby Mustang GT 350 pewter model / sculpture by the Danbury Mint
+also find  AUTOMOBILIA_ART -> CARS_SHELBY  Bob Bondurant and Carroll Shelby b&w photograph with facsimile signatures
+also find  AUTOMOBILIA_ART -> CARS_SHELBY  Dan Gurney in his Cobra Daytona Coupe b&w photo by Jesse Alexander
+also find  AUTOMOBILIA_ART -> CARS_TRIUMPH  1928/30 Triumph illustrations by Harvey Winn, USA, 1972
+also find  AUTOMOBILIA_ART -> CARS_TRIUMPH  Collection of 9 Triumph illustrations by Harvey Winn
+also find  AUTOMOBILIA_BADGES -> CARS_ALFA_ROMEO  Vintage Alfa Romeo Owners Club Car Grille Badge Brass 3" K.G. LUKE Melbourne
+also find  AUTOMOBILIA_BADGES -> CARS_AUSTIN_HEALEY  Collection of 9 Austin Healey club grill or bumper badges
+also find  AUTOMOBILIA_BADGES -> CARS_BENTLEY + CARS_ROLLS_ROYCE  CAFFYNS GARAGE ROLLS ROYCE BENTLEY CARS VINTAGE SUPPLIERS BULKHEAD PLATE BADGE
+also find  AUTOMOBILIA_BADGES -> CARS_BENTLEY + CARS_ROLLS_ROYCE  ROLLS ROYCE BENTLEY DISTRIBUTOR HENLYS SAILSBURY VINTAGE SUPPLIERS PLATE BADGE
+also find  AUTOMOBILIA_BADGES -> CARS_BMW  BMW Enamel Stickpin
+also find  AUTOMOBILIA_BADGES -> CARS_BMW  Vintage BMW CCA Car Club of America USA Map Grille Badge Emblem
+also find  AUTOMOBILIA_BADGES -> CARS_CADILLAC  Vintage Enamel 1948 1949 Cadillac Car Hood Trunk Crest Emblem Ornament
+also find  AUTOMOBILIA_BADGES -> CARS_CHRYSLER  CHRYSLER RIBBON GRILLE ENAMEL RADIATOR EMBLEM BADGE Vintage Original
+also find  AUTOMOBILIA_BADGES -> CARS_CHRYSLER  Vtg 1930s Chrysler Airflow Radiator Grille Medallion Car Vehicle Emblem Badge
+also find  AUTOMOBILIA_BADGES -> CARS_FERRARI  Mas du Clos car badge, Pierre Bardinon Ferrari collection
+also find  AUTOMOBILIA_BADGES -> CARS_FERRARI  Original 1963 Ferrari 250 GT/L Lusso Prancing Horse Grille Emblem Badge Vintage
+also find  AUTOMOBILIA_BADGES -> CARS_FORD  Rare Vtg 1929 1930 Blue Ford Car Vehicle Radiator Grille Emblem Badge
+also find  AUTOMOBILIA_BADGES -> CARS_LAMBORGHINI  1970 - 1976 Lamborghini Jarama S badges
+also find  AUTOMOBILIA_BADGES -> CARS_MERCEDES_BENZ  Vintage Mercedes Benz Hood Emblem Badge Grille Medallion Blue Silver
+also find  AUTOMOBILIA_BADGES -> CARS_MG  Collection of 9 various MG badges
+also find  AUTOMOBILIA_BADGES -> CARS_PONTIAC  1947-49 Pontiac Trunk Emblem (509512)
+also find  AUTOMOBILIA_BADGES -> CARS_PORSCHE  Authentic 1959 1961 Porsche Club of America PCA Dash Plaque Lot Vintage Brass
+also find  AUTOMOBILIA_BADGES -> CARS_PORSCHE  Porsche OUTLAW Black & Chrome Grille Badge – Motorsport Collectible
+also find  AUTOMOBILIA_BADGES -> CARS_PORSCHE  Vintage Historic PORSCHE Rally Club Meeting Car Radiator Grille Badge Emblem
+also find  AUTOMOBILIA_BADGES -> CARS_PORSCHE  Vintage Porsche 1960s 901 911 912 Hood Emblem Badge Ornament (ON-25-394)
+also find  AUTOMOBILIA_BADGES -> CARS_PORSCHE + CARS_MERCEDES_BENZ  Vintage Car Radiator Grill Badge For Porsche Mercedes German Rally Club Emblem
+also find  AUTOMOBILIA_BADGES -> CARS_ROLLS_ROYCE  ROLLS ROYCE VINTAGE SILVER CLOUD SPUR WRAITH REAR FENDER BUMPER ENAMEL BADGE
+also find  AUTOMOBILIA_DEALER -> CARS_ALFA_ROMEO  1930s/1940s Alfa Romeo mascot thermometer
+also find  AUTOMOBILIA_DEALER -> CARS_ALFA_ROMEO  1950s Italian Alfa Romeo enamel sign
+also find  AUTOMOBILIA_DEALER -> CARS_ALFA_ROMEO  1961 Alfa Romeo "Italians build such exciting cars" Advertisement (red)
+also find  AUTOMOBILIA_DEALER -> CARS_ALFA_ROMEO  Alfa Romeo Servizio Illuminated Curved Dealership Sign, circa 1990s
+also find  AUTOMOBILIA_DEALER -> CARS_ALFA_ROMEO  Alfa Romeo large illuminated dealership sign, 1960's to 1970's
+also find  AUTOMOBILIA_DEALER -> CARS_ASTON_MARTIN  1966 James Bond 007 leaning on Aston Martin DB5 Original Magazine Page Image
+also find  AUTOMOBILIA_DEALER -> CARS_BMW  1963 BMW official dealership illuminated double side sign
+also find  AUTOMOBILIA_DEALER -> CARS_BMW  1971 BMW "Hot Car from Bavaria" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_BMW  1973 BMW "The driver's car." Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_BMW  1980 BMW 528i "No Excuse for Building a Boring Car" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_BMW  1988 BMW M6, M5, and M3 "Zealots" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_BMW  1989 BMW 535i "has Mercedes owners thinking" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_BUICK  1948 Buick Share Giveaway Certificate
+also find  AUTOMOBILIA_DEALER -> CARS_CADILLAC + CARS_OLDSMOBILE + CARS_PACKARD  1921 Charles Merralls Car Dealership Photograph: Oldsmobile, Kissel, Cadillac, Packard, REO
+also find  AUTOMOBILIA_DEALER -> CARS_CHEVROLET  1958 Chevrolet Nomad Showroom Sign
+also find  AUTOMOBILIA_DEALER -> CARS_CHEVROLET  Chevrolet Dealership Service Department Aluminum Sign 48×20
+also find  AUTOMOBILIA_DEALER -> CARS_CHEVROLET  Chevrolet OK Used Cars Plastic Sign Face With Wooden Frame
+also find  AUTOMOBILIA_DEALER -> CARS_CHEVROLET  Chevy Corral Banner
+also find  AUTOMOBILIA_DEALER -> CARS_CHEVROLET  Feature Unused Matchbook Roberts Chevrolet Co Delmar CA Chevy Car Dealer 1950s
+also find  AUTOMOBILIA_DEALER -> CARS_CHEVROLET + CARS_BUICK + CARS_PONTIAC  Vintage GM Car Care Sampler Kit 1960s 1970s Chevy Buick Pontiac General Motors
+also find  AUTOMOBILIA_DEALER -> CARS_FERRARI  1965 Ferrari & ASA at Chinetti Motors Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_FERRARI  1979 Ferrari official dealer Servizio Assistenza illuminated double side sign
+also find  AUTOMOBILIA_DEALER -> CARS_FERRARI  1980's Ferrari official dealer illuminated sign
+also find  AUTOMOBILIA_DEALER -> CARS_FERRARI  1983 Ferrari 250 GTO Original Magazine Image
+also find  AUTOMOBILIA_DEALER -> CARS_FERRARI  1984 Ferrari 308 Quattrovalvole Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_FERRARI  1987 Ferrari 328 GTS Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_FERRARI  1987 Ferrari Testarossa Illustrated Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_FERRARI  1988 Ferrari F40 at Maranello Original Magazine Page Image
+also find  AUTOMOBILIA_DEALER -> CARS_FERRARI  1991 Ferrari Testarossa Artwork Original Magazine Page Image
+also find  AUTOMOBILIA_DEALER -> CARS_FERRARI  Early 1990s Dino Ferrari Service Double-Faced Illuminated Dealership Sign
+also find  AUTOMOBILIA_DEALER -> CARS_FERRARI  Ferrari 328 GTS / GTB "Lake Forest Sportscars" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_FERRARI  Ferrari Dino Sign
+also find  AUTOMOBILIA_DEALER -> CARS_FERRARI  Ferrari GMT-Master II - Red Black Edition- Dealer Display Wall Clock
+also find  AUTOMOBILIA_DEALER -> CARS_FERRARI  Ferrari Servizio Sign
+also find  AUTOMOBILIA_DEALER -> CARS_FERRARI  Ferrari Testarossa black/white Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_FERRARI  Genuine Ferrari F430 360 Display Hood Wall Art Automotive Memorabilia
+also find  AUTOMOBILIA_DEALER -> CARS_FORD  1920s Ford Daane & Lemke Dealer Advertising Thermometer Oostburg Wisconsin
+also find  AUTOMOBILIA_DEALER -> CARS_FORD  1936 Vintage Framed Photo Henry & Edsel Ford Dealership Showroom Photo Original
+also find  AUTOMOBILIA_DEALER -> CARS_FORD  1966 Ford Bronco "V-8 power..." Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_FORD  Ford A-1 Banner
+also find  AUTOMOBILIA_DEALER -> CARS_FORD  Rare Ford Dealership Sign With 1950s Ford Crest TAC #044006
+also find  AUTOMOBILIA_DEALER -> CARS_FORD  The Ford Sedan Half Dealership Cardstock
+also find  AUTOMOBILIA_DEALER -> CARS_FORD  VINTAGE CHAMPION SPARK PLUG DISPLAY BOX,COUNTERTOP,3X,FORD MODEL A&B,PROP,GIFT:)
+also find  AUTOMOBILIA_DEALER -> CARS_FORD  Vintage 1930s 40s Ford Mohegan Motors Dealer Advertising Thermometer Norwich CT
+also find  AUTOMOBILIA_DEALER -> CARS_FORD  Vintage 1955 Ford Motor Co. Four Letter Dealer Award Plaque Bradenburg KY
+also find  AUTOMOBILIA_DEALER -> CARS_FORD  Vintage Ford Dealer Hardware Salesman Sample Display Board
+also find  AUTOMOBILIA_DEALER -> CARS_FORD + CARS_LINCOLN + CARS_MERCURY  Vintage FoMoCo Carburetor Can Ford Lincoln Mercury 1946-55 Oil Advertising
+also find  AUTOMOBILIA_DEALER -> CARS_FORD + CARS_SHELBY  1966 Ford Shelby G.T. 350 and 500 Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_JAGUAR  1973 Jaguar E-type 2 + 2 "Man, meet machine" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_JAGUAR  1973 Jaguar V-12 "New breed of power" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_JEEP_WILLYS  1917 Overland & Willys-Knight Cars Paper Calendar Full Pad
+also find  AUTOMOBILIA_DEALER -> CARS_JEEP_WILLYS  Whippet Embossed Metal Tacker Sign Willys-Overland Company
+also find  AUTOMOBILIA_DEALER -> CARS_LANCIA  Mid-1990s Lancia Illuminated Dealership Sign
+also find  AUTOMOBILIA_DEALER -> CARS_LAND_ROVER  1960 Land Rover Series 2 "tomorrow's roads" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_LAND_ROVER  1961 Land Rover Series 2 "In the thick of it" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_LAND_ROVER  1987 Range Rover "nerve to call this a luxury car" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_LAND_ROVER  1991 Range Rover "Take your kids to the game." Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_LAND_ROVER  Range Rover "Let your friends drool over it." Ad Proof
+also find  AUTOMOBILIA_DEALER -> CARS_LAND_ROVER  Range Rover "Precisely how sturdy..." Ad Proof
+also find  AUTOMOBILIA_DEALER -> CARS_LAND_ROVER  Range Rover "china in a bull shop." Ad Proof
+also find  AUTOMOBILIA_DEALER -> CARS_LAND_ROVER  Range Rover "exterior as beautiful as ours." Ad Proof
+also find  AUTOMOBILIA_DEALER -> CARS_LAND_ROVER  Range Rover "help you get into more exclusive places." Ad Proof
+also find  AUTOMOBILIA_DEALER -> CARS_LAND_ROVER  Range Rover "most advanced 4 x 4 known to ape." Ad Proof
+also find  AUTOMOBILIA_DEALER -> CARS_LAND_ROVER  Range Rover "owners still check their own oil." Ad Proof
+also find  AUTOMOBILIA_DEALER -> CARS_LAND_ROVER  Range Rover "rather faster..." Ad Proof
+also find  AUTOMOBILIA_DEALER -> CARS_LINCOLN + CARS_MERCURY  1940s Irv. Pollock Lincoln-Mercury-Continental-Comet Dealership Sign
+also find  AUTOMOBILIA_DEALER -> CARS_MERCEDES_BENZ  1957 Mercedes Benz 300 SL "Quality" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_MERCEDES_BENZ  1959 Mercedes Benz 300 SL "For experienced drivers..." Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_MERCEDES_BENZ  1960 Mercedes Benz  "Which is your pleasure?" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_MERCEDES_BENZ  1960 Mercedes Benz 190 "Beauty and Breeding" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_MERCEDES_BENZ  1960 Mercedes Benz 300 SL "Motor with great confidence" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_MERCEDES_BENZ  1961 Mercedes Benz "Most treasured trophy" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_MERCEDES_BENZ  1963 Mercedes Benz 220SE Coupe "Invites You to Europe" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_MERCEDES_BENZ  1964 Mercedes Benz 230SL "star attraction" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_MERCEDES_BENZ  1976 Mercedes Benz 450 SL Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_MERCEDES_BENZ  Mercedes Benz "Diesels" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PACKARD  Studebaker Packard Corporation Lark Touch Up Paint Display
+also find  AUTOMOBILIA_DEALER -> CARS_PONTIAC  1930's Pontiac dealers’ metal weathervane
+also find  AUTOMOBILIA_DEALER -> CARS_PONTIAC  NOS 1953 Pontiac Indian Head Calendar Overacker Garage
+also find  AUTOMOBILIA_DEALER -> CARS_PONTIAC  Pontiac DeLorean Dealer Award
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1967 Porsche "incredibly safe car... you can trust" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1968 Porsche "have fun driving to work" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1970 Porsche 911 "Everybody loves a winner" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1970 Porsche 911 "The almost perfect car" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1973 Porsche 911 Carrera and 914 "Porsche Power '74" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1974 Porsche 911 and 914 "Economy Car" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1974 Porsche 911 and 914 "There Is No Substitute" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1975 Martini & Rossi with Porsche 911 Carrera RSR "The right one" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1975 Porsche "150-mph car..." Original Magazine Page Image
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1975 Porsche 911 "Fast, Frugal, Fun" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1977 Porsche 911S, Turbo Carrera, Turbo RSR "Nothing Even Comes Close" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1978 Porsche 911SC Targa, 928, 924 "Three most exciting ways..." Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1978 Porsche 924 "Uphill Racer" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1980 Porsche 911 SC Weissach Series Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1981 Porsche 911 SC Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1982 Porsche 944 "test drive the newest" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1983 Porsche 911SC Cabriolet Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1984 Porsche 911 Carrera Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1984 Porsche 911 and vintage 356 Carrera Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1984 Porsche 944 artwork Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1984 Porsche Carrera 911 and vintage 356 "Rarer" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1985 Porsche 944  "Fun... most important discipline of all" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1987 Porsche 944 Turbo with TAG Heuer logo Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1988 Porsche 911 Turbo Slant Nose "for every 20 million people..." Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1989 Porsche 911 Turbo "long day at the office... scream." Advertisement in Black Wood Frame
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1989 Porsche 944 "put your ear next to this ad" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1991 Porsche "If You Have The Desire..." Champion dealership Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1991 Porsche 911 Turbo "leaders and their are followers..." Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1991 Porsche 911 Turbo "the ultimate sportscar." Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  1993 Original magazine page with off-road Porsche Image
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  Porsche 917, 914, and 911 "There Is Still No Substitute" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  Porsche 930 Turbo Unclogs Major Arteries original 1989 advertisement, framed
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  VINTAGE PORSCHE 1983 FACTORY CALENDAR FORM IM RAUM JURGEN STORK MADE IN GERMANY
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  Vintage 1965 Porsche Factory Issued Dealership Calendar Insert Photographs (12)
+also find  AUTOMOBILIA_DEALER -> CARS_PORSCHE  Vintage 1966 Porsche Factory Issued Dealership Calendar Insert Photographs (12)
+also find  AUTOMOBILIA_DEALER -> CARS_RENAULT  Original Renault Regie Nationale Double-Sided Enamel Sign, 1960s
+also find  AUTOMOBILIA_DEALER -> CARS_ROLLS_ROYCE  1977 Rolls Royce Silver Shadow II Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_ROLLS_ROYCE  1990s Rolls-Royce metal chromed display plate
+also find  AUTOMOBILIA_DEALER -> CARS_VOLKSWAGEN  1960 Volkswagen Sedan & Station Wagon "Will history repeat..." Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_VOLKSWAGEN  1960 Volkswagen VW Beetle "Can you see the 27 changes?" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_VOLKSWAGEN  1960 Volkswagen VW Beetle "live to be 100,000" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_VOLKSWAGEN  1960 Volkswagen VW Beetle / Bug "Think small." Advertisement in Black Wood Frame
+also find  AUTOMOBILIA_DEALER -> CARS_VOLKSWAGEN  1961 Volkswagen VW Beetle "Last...to conk out" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_VOLKSWAGEN  1961 Volkswagen VW Station Wagon "Think tall." Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_VOLKSWAGEN  1964 Volkswagen VW Beetle "parts are interchangeable" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_VOLKSWAGEN  1964 Volkswagen VW Karmann Ghia "Italian style" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_VOLKSWAGEN  1965 Volkswagen VW Bus Station Wagon "familiar brand" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_VOLKSWAGEN  1965 Volkswagen VW Karmann Ghia "Start it up" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_VOLKSWAGEN  1965 Volkswagen VW Karmann Ghia "seems a shame" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_VOLKSWAGEN  1966 Volkswagen VW Beetle "A beautiful day..." Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_VOLKSWAGEN  1970 Volkswagen VW Karmann Ghia "world's most beautiful things" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_VOLKSWAGEN  1971 Volkswagen VW Beetle "A rare photo"  Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_VOLKSWAGEN  1974 Volkswagen VW Super Beetle, Station Wagon "Different Volks..." Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_VOLKSWAGEN  Volkswagen VW Beetle "make a '54 look like a '64." Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_VOLVO  1963 Volvo P1800 feat. Ferrari and Aston Martin Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_VOLVO  1977 Volvo 265 "Working car... for leisure class" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_VOLVO  1978 Volvo "Nobody hates a well made car" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_VOLVO  1979 Volvo Bertone Coupe Brooklyn Bridge Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_VOLVO  1982 Volvo Turbo “Fall in Love in 9 Seconds Flat" Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_VOLVO  1983 Volvo "Believe in rear wheel drive" w/ Ferrari and Porsche Advertisement
+also find  AUTOMOBILIA_DEALER -> CARS_VOLVO  1986 Volvo 740 Turbo Wagon "Until Ferrari Builds A Wagon" Advertisement
+also find  AUTOMOBILIA_GIFTS -> CARS_ALFA_ROMEO  2 Alfa Romeo Stools
+also find  AUTOMOBILIA_GIFTS -> CARS_ALFA_ROMEO  Alfa Romeo V6 Engine Coffee Table with Glass Top - Luxury Car Engine Table
+also find  AUTOMOBILIA_GIFTS -> CARS_ALFA_ROMEO  Fornasetti Plates for Alfa Romeo
+also find  AUTOMOBILIA_GIFTS -> CARS_ALFA_ROMEO  Seven Alfa Romeo World Champion - 1925 gummed back stickers
+also find  AUTOMOBILIA_GIFTS -> CARS_ALFA_ROMEO + CARS_FERRARI + CARS_MASERATI + CARS_MG + CARS_TRIUMPH  Vintage Sports Car Club Of America Key Tray Maserati Alfa MG Ferrari Triumph AC
+also find  AUTOMOBILIA_GIFTS -> CARS_BENTLEY  Bentley Flying B Letter Opener
+also find  AUTOMOBILIA_GIFTS -> CARS_BENTLEY  Bentley Furniture
+also find  AUTOMOBILIA_GIFTS -> CARS_BMW  Bmw V10 Engine Table
+also find  AUTOMOBILIA_GIFTS -> CARS_BUGATTI  Bugatti Veyron desk clock
+also find  AUTOMOBILIA_GIFTS -> CARS_BUGATTI  Two Bugatti International Rally handkerchiefs from the collection of René Dreyfus
+also find  AUTOMOBILIA_GIFTS -> CARS_BUICK  Buick Wrist Watch By Bulova
+also find  AUTOMOBILIA_GIFTS -> CARS_BUICK  Vintage Buick Pocket Watch By Illinois
+also find  AUTOMOBILIA_GIFTS -> CARS_CHRYSLER  1987 Indianapolis 500-Chrysler commemorative belt buckle
+also find  AUTOMOBILIA_GIFTS -> CARS_DODGE + CARS_PLYMOUTH  1938 Dodge - Plymouth Hamilton Curvex Wrist Watch
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  1970s Enzo Ferrari personal worn tie
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  2 Scuderia Ferrari Stools
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  2 Scuderia Ferrari Stools
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  2 Scuderia Ferrari Stools
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Enzo Ferrari Lot Of Authentic Memorabilia
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Ferrari 12 Cilindri Office Chair
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Ferrari 246 Dino engine coffee Table
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Ferrari 360 Modena coffee Table
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Ferrari 488 Office chair
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Ferrari Brake Disc Coffee Table with Glass Top
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Ferrari Brown Dust-Cover for Schedoni Luggage Bags, Suitcases - Large
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Ferrari Club of America gold trophy by Larry Braun
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Ferrari Connolly Leather Swatch Samples_GENUINE_Vintage Factory Ferrari
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Ferrari Dino 308 GT4 / 208 GT4 Document Pouch, 1970s
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Ferrari Exhaust Pen Holder by Schedoni, 1983
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Ferrari F50 factory tie
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Ferrari Flags Collection
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Ferrari Rute Nori Rim Table
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Ferrari Submariner-Style Wall Clock - Green & Gold
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Ferrari Surfboard
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Ferrari Testarossa Telephone
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Ferrari Wall Clock - Red Edition
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Ferrari electric scooter limited edition
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Ferrari wall clock Miami GP Edition
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Scuderia Ferrari Stools
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Set of 2 Scuderia Ferrari / Pirelli Stools
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Set of 2 Scuderia Ferrari Modena Stools 1/9
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  TAB - Ferrari GT Paris Edition
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  TAB - Ferrari Monaco Edition
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  TAB - Ferrari Tuscany Edition
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  VTG duPont REGISTRY Ferrari 550 Maranello Red Woven Necktie Car Memorabilia Tie
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Vintage Ferrari Black Leather Key Case Pouch Wallet 4 Hook Enamel Crest Emblem
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Vintage Ferrari Notepad/Graph Paper
+also find  AUTOMOBILIA_GIFTS -> CARS_FERRARI  Vintage Ferrari Owners Club Paperweight
+also find  AUTOMOBILIA_GIFTS -> CARS_FIAT  Fiat 500 Abarth engine coffee Table
+also find  AUTOMOBILIA_GIFTS -> CARS_FORD  24 Heures du Mans / Ford paper weight
+also find  AUTOMOBILIA_GIFTS -> CARS_FORD  Ford Performance V8 Engine Block Coffee Table
+also find  AUTOMOBILIA_GIFTS -> CARS_FORD  Vintage 1973 Ford Motor Company Top Hatter Salesman Award Crest Wristwatch
+also find  AUTOMOBILIA_GIFTS -> CARS_FORD + CARS_CADILLAC  Cadillac / Ford Model A bar table
+also find  AUTOMOBILIA_GIFTS -> CARS_LAMBORGHINI  Lamborghini Gallardo Performance V10 Engine Block Coffee Table
+also find  AUTOMOBILIA_GIFTS -> CARS_LAMBORGHINI  Lamborghini V12 engine Offshore coffee table
+also find  AUTOMOBILIA_GIFTS -> CARS_LAMBORGHINI  Lamborghini Wall Clock - Blue and Silver
+also find  AUTOMOBILIA_GIFTS -> CARS_LAMBORGHINI  Lamborghini wall clock Classic Edition
+also find  AUTOMOBILIA_GIFTS -> CARS_LAMBORGHINI  Lamborghini wall clock Edition
+also find  AUTOMOBILIA_GIFTS -> CARS_LAMBORGHINI  Set of 2 Lamborghini Design Stools
+also find  AUTOMOBILIA_GIFTS -> CARS_MASERATI  1959 SCCA Dothan trophy, won by E. D. Martin's Maserati Tipo 61
+also find  AUTOMOBILIA_GIFTS -> CARS_MASERATI  Maserati Engine Table
+also find  AUTOMOBILIA_GIFTS -> CARS_MASERATI  Maserati Engine Table
+also find  AUTOMOBILIA_GIFTS -> CARS_MG  MG Cigarette case, 1940’s, UK
+also find  AUTOMOBILIA_GIFTS -> CARS_PLYMOUTH  Plymouth Wrist Watch By Benrus 1959
+also find  AUTOMOBILIA_GIFTS -> CARS_PORSCHE  Genuine Vintage early Porsche Maltin Henley on Thames Leather Keyring
+also find  AUTOMOBILIA_GIFTS -> CARS_PORSCHE  Original Vintage 1970s / 1980s Porsche Keyring on Leather Key  Fob
+also find  AUTOMOBILIA_GIFTS -> CARS_PORSCHE  PORSCHE 911 RALLY QUAD-LAMP LIGHT POD
+also find  AUTOMOBILIA_GIFTS -> CARS_PORSCHE  Porsche 356 Carrera Cotton Scarf
+also find  AUTOMOBILIA_GIFTS -> CARS_PORSCHE  Porsche ashtray with Liebe Zu Ihm logo
+also find  AUTOMOBILIA_GIFTS -> CARS_PORSCHE  Porsche factory calendar 1967 with original coin
+also find  AUTOMOBILIA_GIFTS -> CARS_PORSCHE  Vintage 1980s / 1990s Porsche Keyring by Manhattan Windsor England
+also find  AUTOMOBILIA_GIFTS -> CARS_PORSCHE  Vintage 1986 PORSCHE PARADE PCA  31st  Down East  Yokohama Rally USA Excel Cond
+also find  AUTOMOBILIA_GIFTS -> CARS_PORSCHE  Vintage PORSCHE STUTTGART LOGO WALL MIRROR in Wood Frame 11x14” Collectible 1979
+also find  AUTOMOBILIA_GIFTS -> CARS_PORSCHE  Vintage Porsche 959 Wall Clock The Patrick Collection Car Museum Memorabilia
+also find  AUTOMOBILIA_GIFTS -> CARS_PORSCHE  Vintage Porsche Crest Ceramic Ashtray
+also find  AUTOMOBILIA_GIFTS -> CARS_PORSCHE  Vintage Porsche Scarf Geometric Silk Original Genuine
+also find  AUTOMOBILIA_GIFTS -> CARS_PORSCHE  Vintage Porsche Spell Out Embroidered Decorative Throw Pillow 11” x 11”
+also find  AUTOMOBILIA_GIFTS -> CARS_PORSCHE  c1970s Porsche Three Stripe Snap Back Trucker Hat Yellow Great Condition HTF
+also find  AUTOMOBILIA_GIFTS -> CARS_ROLLS_ROYCE  Vintage Rolls-Royce Owners Club Ashtray
+also find  AUTOMOBILIA_GIFTS -> CARS_TOYOTA  Toyota 2JZ Turbo Engine Coffee Table with Glass Top
+also find  AUTOMOBILIA_GIFTS -> CARS_TRIUMPH  Triumph Pocket Watch, English Made
+also find  AUTOMOBILIA_GIFTS -> CARS_VOLKSWAGEN  "DAS ORIGINAL": A VOLKSWAGEN TYPE 1 AIR-COOLED FLAT-FOUR COFFEE TABLE
+also find  AUTOMOBILIA_GIFTS -> CARS_VOLKSWAGEN  Volkswagen Pocket Watch, Swiss Made
+also find  AUTOMOBILIA_LITERATURE -> CARS_ALFA_ROMEO  1946 Alfa Romeo 6C 2500 spare parts manual
+also find  AUTOMOBILIA_LITERATURE -> CARS_ALFA_ROMEO  1949 Alfa Romeo 6C 2500 owner’s manual
+also find  AUTOMOBILIA_LITERATURE -> CARS_ALFA_ROMEO  1954 Alfa Romeo Giulietta Sprint Bertone factory blueprint
+also find  AUTOMOBILIA_LITERATURE -> CARS_ALFA_ROMEO  1967 Alfa Romeo Spider 1600 ‘Duetto’ owner’s manual
+also find  AUTOMOBILIA_LITERATURE -> CARS_AUSTIN_HEALEY  Austin-Healey Sprite 1958-1971 Brooklands Books R.M. Clarke Road Tests
+also find  AUTOMOBILIA_LITERATURE -> CARS_BENTLEY  1927-1930 Bentley Le Mans Celebration Booklet set
+also find  AUTOMOBILIA_LITERATURE -> CARS_BENTLEY  Bentley Driver’s Club publications, 60 issues from 1973-2005
+also find  AUTOMOBILIA_LITERATURE -> CARS_BENTLEY  Four Bentley books, all in English, hard cover
+also find  AUTOMOBILIA_LITERATURE -> CARS_BMW  1972 BMW Turbo factory brochure
+also find  AUTOMOBILIA_LITERATURE -> CARS_BUGATTI  1927 Bugatti Type 44 original catalog
+also find  AUTOMOBILIA_LITERATURE -> CARS_BUGATTI  Bugatti EB 218 Chiron study and Veyron 16.4 study factory brochure, early 2000s
+also find  AUTOMOBILIA_LITERATURE -> CARS_BUGATTI  Bugatti T57 3.3 liter original factory sales brochure
+also find  AUTOMOBILIA_LITERATURE -> CARS_BUGATTI  Bugatti T57 factory brochure for 1939 models
+also find  AUTOMOBILIA_LITERATURE -> CARS_BUGATTI  Bugatti Type 44 factory sales brochure
+also find  AUTOMOBILIA_LITERATURE -> CARS_BUGATTI  Bugatti register and data book by Hugh Conway, 1962
+also find  AUTOMOBILIA_LITERATURE -> CARS_BUGATTI  E.B. Ettore Bugatti #0 magazine, 1990
+also find  AUTOMOBILIA_LITERATURE -> CARS_BUGATTI  Ettore Bugatti booklet
+also find  AUTOMOBILIA_LITERATURE -> CARS_BUGATTI  Full line Bugatti brochure, 1927 - 1928
+also find  AUTOMOBILIA_LITERATURE -> CARS_BUGATTI  Two Bugatti publications regarding the Bugatti Royale engine, 1937, used in the Automotrice Légère
+also find  AUTOMOBILIA_LITERATURE -> CARS_BUICK  Rare Original 1955 Buick Facts Book Dealer Salesman Album Manual Roadmaster
+also find  AUTOMOBILIA_LITERATURE -> CARS_BUICK  Vintage 1957 Buick Maintenance Chassis Body Service Manuals Lot 3 PB Canada
+also find  AUTOMOBILIA_LITERATURE -> CARS_CADILLAC  1926 1927 Cadillac Dealer Brochure
+also find  AUTOMOBILIA_LITERATURE -> CARS_CADILLAC  Cadillac book by S. Salmieri and O. Edwards, 1st ed., 1985
+also find  AUTOMOBILIA_LITERATURE -> CARS_CADILLAC  Cadillac-GM Press-Releases, lot of 5
+also find  AUTOMOBILIA_LITERATURE -> CARS_CADILLAC  Vintage Cadillac Dealer Brochure Literature Lot 1960s 1970s Paint Chips Color Sa
+also find  AUTOMOBILIA_LITERATURE -> CARS_CHEVROLET  1950s Chevrolet The Service Salesman Records Film Booklets Advertising Chevy
+also find  AUTOMOBILIA_LITERATURE -> CARS_CHEVROLET  1961 Chevrolet Car Dealer Album Finger Tip Facts data book  brochure
+also find  AUTOMOBILIA_LITERATURE -> CARS_CHEVROLET  Chevrolet ad copy published by G.M.
+also find  AUTOMOBILIA_LITERATURE -> CARS_CHEVROLET  Chevrolet for '51 Dealer's Showroom Sample Catalogue (1st printing)
+also find  AUTOMOBILIA_LITERATURE -> CARS_CHEVROLET  Collection of 7 Chevrolet factory sales brochures, 1957 to 1965
+also find  AUTOMOBILIA_LITERATURE -> CARS_CHEVROLET  Original 1969 Chevrolet Truck Data Salesman Book Dealer Album Pickup El Camino
+also find  AUTOMOBILIA_LITERATURE -> CARS_CHEVROLET  Original 1970 Chevrolet Truck Data Salesman Book Dealer Album Pickup Blazer
+also find  AUTOMOBILIA_LITERATURE -> CARS_CHEVROLET  Original Vintage Since 1911 A Chronicle of Chevrolet Products 1911-1970 Book
+also find  AUTOMOBILIA_LITERATURE -> CARS_CHEVROLET  Rare Vintage 1975 Chevrolet Car Dealer Album Brochure General Motors Salesman
+also find  AUTOMOBILIA_LITERATURE -> CARS_CHEVROLET  Two Chevrolet original color sales folders, 1953 and 1954
+also find  AUTOMOBILIA_LITERATURE -> CARS_CHEVROLET  Two volumes Corvette - The Sensuous American by M. Antonick
+also find  AUTOMOBILIA_LITERATURE -> CARS_CHEVROLET  🚗 1951 Chevrolet Dealer Brochure – Powerglide Feature Book
+also find  AUTOMOBILIA_LITERATURE -> CARS_CHEVROLET + CARS_CADILLAC + CARS_GMC  Vintage Chevrolet Cadillac GMC Dealer Sales Brochure Literature Lot 1950s-1980s
+also find  AUTOMOBILIA_LITERATURE -> CARS_DODGE  1949  Vtg. 1 1/2- Ton Dodge Job Rated Trucks-F,G & H Models Dealer  Brochure
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  1953 Ferrari Factory Yearbook
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  1954 Ferrari Yearbook / Annual
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  1954 Ferrari yearbook published by the factory
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  1960 Ferrari Yearbook original factory publication
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  1964 Ferrari Yearbook
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  1964 Ferrari yearbook published by the factory
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  1966 Ferrari 275 GTB/4 sales brochure
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  1967 original Ferrari factory Yearbook
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  1968, 1969 & 1970 combined original Ferrari Yearbook
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  1973 Ferrari 365 Berlinetta Boxer Spare Parts Catalog by Mar Parts
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  1974 Ferrari Dino 308 GT4 Dealer Sales Brochure Folder
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  1975 Ferrari Operating Maintenance Service Handbooks 1948-1963 Richard Merritt
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  1980 Ferrari 312 T5 brochure
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  1983 Ferrari - The Production Sales Catalog
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  1985 Ferrari Sales and Service booklet
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  1987 Ferrari F40 blueprint – Wheel Detail
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  1987 Ferrari F40 factory blueprint – Launch
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  30 anni di esperienze 1950 Ferrari factory brochure
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari / Pininfarina 512S Berlinetta special press release
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari 206 GT Dino factory spare parts catalog, 1969
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari 212 Inter original sales brochure, 1952
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari 246 Dino GTS factory sales brochure, 1973, #76/73
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari 250 Europa, 375 America factory brochure, 1952 and 1953 models
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari 250 Granturismo Berlinetta factory sales brochure, also known as the 250 SWB
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari 250 Granturismo Coupe Pininfarina original factory sales brochure
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari 308 GTB Factory Sales Brochure
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari 308 GTBi/GTSi Sales Brochure #206/81 - 1981
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari 308 GTBi/GTSi Sales Brochure #225/81 - 1981
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari 360 Challenge Stradale Owners Manual, Handbook - 1929/03 - 2003
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari 365 GT 2+2 Pininfarina Introduction Press Photo, 1967
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari 365 GT 2+2 factory sale brochure, 1968, #19/68
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari 365 GTB4 Daytona (Plexiglass) Sales Brochure #25/68 - 1968
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari 365 GTB4 original factory sales brochure, # 25/68
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari 365 GTC/4 original factory brochure and parts manual
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari 400 Automatic Transmission System Workshop Manual, Checking and Diagnosis #157/78 - 1978
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari 500 Superfast Pininfarina Sales Brochure Sheet Document - 1964
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari Dino 206 GT Early Sales Brochure #15/67 – 1967
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari Dino 206 GT Sales Brochure #20/68 – 1968 - Franco Britannic Autos
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari Dino 246 GT factory sales brochure, #41/70
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari Dino 308 GT4 Sales Brochure #119/76 - 1976
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari F355 F1 Press Introduction Kit, Media Test Drive July 1997
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari Factory Entrance Gate Postcard 1960's - Official Factory Card
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari Publications collection of 17 items
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari Restaurante Lauro - Luigi Chinetti menu card
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Ferrari yearbook 1959, original
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  The Ferrari Register Volume 2 Data Bank w/ Binder 1985 Complete Robert B Marvin
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Vintage 1988. 40 Years of Ferrari 1947 – 1987. Official Ferrari Press Release.
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Vintage Ferrari 212 Inter Original Brochure 1950s English
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Vintage Ferrari 330 GTC Data Service Manual in Plastic Sleeves W/Photos Binder
+also find  AUTOMOBILIA_LITERATURE -> CARS_FERRARI  Vintage Red Ferrari Sales Brochure Portfolio Folder
+also find  AUTOMOBILIA_LITERATURE -> CARS_FORD  1924 Ford Parts Catalog Ford Model T Calendar Thomaston Connecticut
+also find  AUTOMOBILIA_LITERATURE -> CARS_FORD  1960's Vtg Ford Fleet Facts Falcon Fairlane Thunderbird Dealership Book Salesman
+also find  AUTOMOBILIA_LITERATURE -> CARS_FORD  Ford Motor Company Service Bulletins Mechanical V8 V12 1938-1941 Vintage
+also find  AUTOMOBILIA_LITERATURE -> CARS_FORD  Ford V8 Comète 1951 sales brochure
+also find  AUTOMOBILIA_LITERATURE -> CARS_FORD  RARE 1942-43 Ford Motor Company Union Agreement Book Vintage UAW Contract WWII
+also find  AUTOMOBILIA_LITERATURE -> CARS_FORD  VTG 1956 FORD THUNDERBIRD DEALER ONLY BROCHURE/PROMO ITEMS/ANNOUNCEMENT MATERIAL
+also find  AUTOMOBILIA_LITERATURE -> CARS_FORD  VTG LOT 1950's CAR CRAFT MAGAZINES RAT Rod HOT ROD Rod Builder Book Gm Ford
+also find  AUTOMOBILIA_LITERATURE -> CARS_FORD  Vintage 1965 Ford Motor Company Manufacturing Standards Manual. Electrical Equip
+also find  AUTOMOBILIA_LITERATURE -> CARS_FORD  Vintage 1970-1974 Ford Life Magazine Complete 22 Issue Set Lorin Sorensen
+also find  AUTOMOBILIA_LITERATURE -> CARS_FORD  Vintage Ford Motor Co. Apprentice School Sheet Metal Drafting Book / Manual
+also find  AUTOMOBILIA_LITERATURE -> CARS_FORD  Vintage The Complete Ford Book (1970) T-Bird  Mustang Boss
+also find  AUTOMOBILIA_LITERATURE -> CARS_FORD + CARS_MERCURY  1950 Monarch Vintage Car Sales Brochure Catalog - Ford of Canada Mercury
+also find  AUTOMOBILIA_LITERATURE -> CARS_FORD + CARS_SHELBY  AC Cobra Sales Brochure 1965 Mk1 4.7L Ford V8
+also find  AUTOMOBILIA_LITERATURE -> CARS_JAGUAR  JAGUAR Drophead Saloon SS 1950s dealer brochure - English - HS2003000918
+also find  AUTOMOBILIA_LITERATURE -> CARS_JEEP_WILLYS  Vintage Willys Overland Data Book Salesman Dealer Book 1950s Spiral
+also find  AUTOMOBILIA_LITERATURE -> CARS_LAMBORGHINI  Lamborghini 400 GT 2+2 factory sales brochure, late 1960’s
+also find  AUTOMOBILIA_LITERATURE -> CARS_LAMBORGHINI  Lamborghini Espada & Jarama 400 GT factory sales brochure, early 1970’s
+also find  AUTOMOBILIA_LITERATURE -> CARS_LAMBORGHINI  Three Lamborghini Miura P400 mid 1960’s factory publications
+also find  AUTOMOBILIA_LITERATURE -> CARS_LANCIA  Lancia Berlina “Bilus” Aprilia blueprint from Pininfarina studio, late 1945
+also find  AUTOMOBILIA_LITERATURE -> CARS_MASERATI  Maserati Bora factory brochure, color catalog, 1973
+also find  AUTOMOBILIA_LITERATURE -> CARS_MASERATI  Maserati Mistral brochure, factory original
+also find  AUTOMOBILIA_LITERATURE -> CARS_MERCEDES_BENZ  1955 Mercedes 300SL spare parts list – Edition A
+also find  AUTOMOBILIA_LITERATURE -> CARS_MERCEDES_BENZ  Mercedes Benz 300 SL Roadster original prestige sales catalog, late 1950’s
+also find  AUTOMOBILIA_LITERATURE -> CARS_MERCEDES_BENZ  Six Mercedes-Benz 300 SL Club publications
+also find  AUTOMOBILIA_LITERATURE -> CARS_MERCEDES_BENZ  Three Pointed Star - The Story of Mercedes-Benz book
+also find  AUTOMOBILIA_LITERATURE -> CARS_MG  The T-Series MG book edited by Richard L. Knudson, 1975, 2nd ed.
+also find  AUTOMOBILIA_LITERATURE -> CARS_MG  Vintage MG Literature Lot of 8 Parts Catalogs Restoration Books TC TD TF MGB
+also find  AUTOMOBILIA_LITERATURE -> CARS_PACKARD  1941 Packard Clipper Dealer Sales Brochure, Original Color
+also find  AUTOMOBILIA_LITERATURE -> CARS_PACKARD  Three Different-1950s  PACKARD "CLIPPERS +" Car Dealer Sales Brochures all VG+
+also find  AUTOMOBILIA_LITERATURE -> CARS_PLYMOUTH  Five 1970's Plymouth color catalogs
+also find  AUTOMOBILIA_LITERATURE -> CARS_PONTIAC  1970-1979 Pontiac factory sales literature collection - Lot of 16
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  1958 Porsche 356 A coupe, grey
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  1965 Porsche 356 C,SC Tourist Delivery Program Brochure  - Rare- Vintage
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  1977 Porsche 911 Turbo/S/DX owner’s manual – Japanese
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  DuPont Porsche color chart with paint chips, 1973-74
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  DuPont Porsche color chart with paint chips, 1978-81
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Porsche 356 C Colour Chart
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Porsche 356 C Driver's Manual & Pouch ~ English
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Porsche 356 C Owners Manual ~ English
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Porsche 356 C owner's manual with cover, original
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Porsche 356 Carrera 2 sales brochure, 1963
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Porsche 356 Fact Sheet 1954
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Porsche 356 Pre-A parts catalogue II, 1950-1955
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Porsche 356 Technische Daten specification sheet, 1957
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Porsche 356 original sales catalogue, Scania-Vabis (Swedish importer) issue
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Porsche 911 - 912 sales brochure, 1967/1968
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Porsche 911 2.4 litre original sales brochure 1971, German
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Porsche 911 Colour Chart 1968
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Porsche 911 Prestige brochure, 1965
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Porsche 911 SC Turbo English Sales Brochure Vintage Classic Sports Car Catalog
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Porsche 911 T/E/S 2.4 sales brochure, 1973, German text
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Porsche 911 and 912 Targa original sales brochure 1965
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Porsche 911 sales brochure, 1966
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Porsche 911/912 Targa "4 in einem" fold-out brochure, W 226, c. 1965-66
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Porsche 911S brochure, 1966-67, English
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Porsche 912 original sales brochure 1965
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Porsche 924 Carrera GTS press information kit
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Porsche Boxster US-market launch press release, January 3 1997
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Porsche Type 356B 1962 Factory Brochure, Coupe Hardtop Cabriolet Carrera 2
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Two Porsche 356A factory sales brochures, 1955-1956
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Vintage 1950s Porsche 356 A Series 1600 Carrera Speedster 550 Spyder Auto Brochu
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Vintage Porsche 356 356C "Red Gloved Hand" Sales Brochure Catalog 1963 English
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Vintage Porsche Factory Technician Training Record Booklet 1985-1995 911 944 928
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Vintage Porsche Panorama Magazine 1969 Jan-Dec. Complete Set: 12 Issues
+also find  AUTOMOBILIA_LITERATURE -> CARS_PORSCHE  Vtg 1953 PORSCHE 356 Pre-A CIRCLE OF COUPES IN GREEN SALES BROCHURE ORIGINAL
+also find  AUTOMOBILIA_LITERATURE -> CARS_RENAULT  Alpine Renault A110 Berlinette original sales brochure
+also find  AUTOMOBILIA_LITERATURE -> CARS_RENAULT  The Renault Cars | 1930, scarce Art-Deco catalogue
+also find  AUTOMOBILIA_LITERATURE -> CARS_ROLLS_ROYCE  Rolls-Royce Enthusiast's Club Publications
+also find  AUTOMOBILIA_LITERATURE -> CARS_ROLLS_ROYCE  Rolls-Royce Owners Club Australia publications
+also find  AUTOMOBILIA_LITERATURE -> CARS_ROLLS_ROYCE  Three Rolls Royce Silver Cloud Drop-head Coupe Mulliner Studio blueprints
+also find  AUTOMOBILIA_LITERATURE -> CARS_ROLLS_ROYCE  VINTAGE ROLLS-ROYCE DEALER SALES BROCHURES 1970’s-1980’s
+also find  AUTOMOBILIA_LITERATURE -> CARS_TRIUMPH  Two 1950 Triumph sales brochures
+also find  AUTOMOBILIA_LITERATURE -> CARS_VOLKSWAGEN  1951 Volkswagen full line brochure
+also find  AUTOMOBILIA_LITERATURE -> CARS_VOLKSWAGEN  8 Vtg 1950’s - 60’s Karmann Ghia Photo From VW Of America Archive & 74 Brochure
+also find  AUTOMOBILIA_LITERATURE -> CARS_VOLKSWAGEN  Three early 1960’s Volkswagen sales brochures
+also find  AUTOMOBILIA_LITERATURE -> CARS_VOLKSWAGEN  VW Bus - Camper Bus - Van - Pickup - Wagon book by M. Bobbitt
+also find  AUTOMOBILIA_MASCOTS -> CARS_BENTLEY  Bentley Flying B Emblem / mascot type grape harvest
+also find  AUTOMOBILIA_MASCOTS -> CARS_BMW  Vintage Old BMW CCA Car Club America Grill Badge Emblem Hood Ornament
+also find  AUTOMOBILIA_MASCOTS -> CARS_BUICK  Buick Lesabre Emblem NOS GM 71 72 Header Grille Hood Ornament Vintage
+also find  AUTOMOBILIA_MASCOTS -> CARS_BUICK  VINTAGE BUICK ROADMASTER  HOOD ORNAMENT GM #1174369 USED BOMBSITE
+also find  AUTOMOBILIA_MASCOTS -> CARS_BUICK + CARS_CADILLAC + CARS_LINCOLN  VTG Car Emblem Hood Ornament Badge Lot Buick Cadillac Lincoln Continental h2
+also find  AUTOMOBILIA_MASCOTS -> CARS_CADILLAC  Original 1929 Cadillac Herald Trumpeter Mascot
+also find  AUTOMOBILIA_MASCOTS -> CARS_CADILLAC  vintage winged nymph flying lady 1920's cadillac art nouveau car hood ornament
+also find  AUTOMOBILIA_MASCOTS -> CARS_CHEVROLET  1950-1951 Chevrolet Bel Air Fleetline Chrome Hood Ornament Emblem Vintage Chevy
+also find  AUTOMOBILIA_MASCOTS -> CARS_CHEVROLET  1950s Chevrolet Hood Ornaments
+also find  AUTOMOBILIA_MASCOTS -> CARS_CHEVROLET  Vintage 1953 Chevy Chevrolet BEL-AIR Rocket Hood Ornament #P-3701530-C-2
+also find  AUTOMOBILIA_MASCOTS -> CARS_DODGE  1949 1950 VINTAGE DODGE RAM CAR HOOD ORNAMENT COUPE SEDAN CONVERTIBLE MOPAR
+also find  AUTOMOBILIA_MASCOTS -> CARS_DODGE  1951 1952 1953 Dodge Ram Chrome Hood Ornament Ram Trucks
+also find  AUTOMOBILIA_MASCOTS -> CARS_FORD  1947 1948 Ford Sedan Hood Ornament Chrome Body Lucite Trim
+also find  AUTOMOBILIA_MASCOTS -> CARS_FORD  VINTAGE FORD HOOD ORNAMENT ORIGINAL FOMOCO 1967-86 Ford Cars And Trucks
+also find  AUTOMOBILIA_MASCOTS -> CARS_FORD + CARS_BUICK + CARS_CHRYSLER  Vtg Car Emblem Badge Lot of 17 Metal Resin Hood Ornament Chrysler Ford Buick
+also find  AUTOMOBILIA_MASCOTS -> CARS_JAGUAR  Vintage Chrome  Leaping Jaguar hood ornament.
+also find  AUTOMOBILIA_MASCOTS -> CARS_JAGUAR + CARS_MERCEDES_BENZ  Lot of 22 Vintage Car Hood Ornaments, Jaguar Leaping Cat, Mercedes, Wolfsburg
+also find  AUTOMOBILIA_MASCOTS -> CARS_MERCURY  1949 1950 1951 Mercury Flying Rocket Chrome Hood Ornament
+also find  AUTOMOBILIA_MASCOTS -> CARS_OLDSMOBILE  1958 Oldsmobile Super 88 Rocket Hood Ornament Chrome
+also find  AUTOMOBILIA_MASCOTS -> CARS_PACKARD  Packard hood ornament for the late 1940’s model
+also find  AUTOMOBILIA_MASCOTS -> CARS_PACKARD  Vintage Antique Swan Auto Car Ornament Emblem Mascot PACKARD 1942-1951
+also find  AUTOMOBILIA_MASCOTS -> CARS_PACKARD  Vintage Pitted Original 1948-1951? Packard Swan Hood Ornament 407014 Emblem
+also find  AUTOMOBILIA_MASCOTS -> CARS_PLYMOUTH  1949 Plymouth Chrome Hood Ornament
+also find  AUTOMOBILIA_MASCOTS -> CARS_PLYMOUTH  Vintage 1937 Plymouth Car Sedan Hood Ornament Emblem Chrome Art Deco Three Sail
+also find  AUTOMOBILIA_MASCOTS -> CARS_ROLLS_ROYCE  *LALIQUE ROLLS-ROYCE presentation trophy hood ornament is featured in this BOOK!
+also find  AUTOMOBILIA_MASCOTS -> CARS_ROLLS_ROYCE  Antique Vintage Rolls Royce Hood Ornament Spirit of Ecstasy Mascot "I THINK"
+also find  AUTOMOBILIA_MASCOTS -> CARS_ROLLS_ROYCE  Early Large Spirit of Ecstasy Mascot by Charles Sykes (pre-1915 Rolls-Royce)
+also find  AUTOMOBILIA_MASCOTS -> CARS_ROLLS_ROYCE  Rolls Royce Antique Mantel Clock Car Mascot Flying Lady Table Japanese USED
+also find  AUTOMOBILIA_MASCOTS -> CARS_ROLLS_ROYCE  Rolls-Royce Gold Mascot  Spirit of Ecstasy
+also find  AUTOMOBILIA_MODELS -> CARS_FERRARI  Ferrari 340 America Construction Mould
+also find  AUTOMOBILIA_MODELS -> CARS_FORD  Large Mario Andretti Lola T900 / Ford Indy Car commemorative curve side model
+also find  AUTOMOBILIA_MODELS -> CARS_MERCURY  1951 Mercury Color Design Model
+also find  AUTOMOBILIA_MODELS -> CARS_PACKARD  1930s Packard Enclosed Cabriolet Design Model
+also find  AUTOMOBILIA_MODELS -> CARS_PACKARD  1930s Packard Styling Concept Model
+also find  AUTOMOBILIA_MODELS -> CARS_PACKARD  1940s Packard Styling Concept Model
+also find  AUTOMOBILIA_MODELS -> CARS_PACKARD  1952 Packard Styling Concept Model
+also find  AUTOMOBILIA_MODELS -> CARS_PACKARD  1953 Packard Styling Concept Model
+also find  AUTOMOBILIA_MODELS -> CARS_PACKARD  1953 Packard Styling Model
+also find  AUTOMOBILIA_MODELS -> CARS_PLYMOUTH  Vintage 1953 Plymouth Plaster Color Model
+also find  AUTOMOTIVE -> CARS_ALFA_ROMEO  1968 Alfa Romeo Tipo 33/2 Daytona Coupe blueprint
+also find  AUTOMOTIVE -> CARS_CHEVROLET  Chevrolet America’s First Choice Dealer Showroom Light Up Sign
+also find  AUTOMOTIVE -> CARS_FORD  Set Of Three Ford Gold Car Awards
+also find  AUTOMOTIVE -> CARS_MERCEDES_BENZ  1962 Mercedes Benz "Coupe d'Etat" Advertisement
+also find  AUTOMOTIVE -> CARS_MERCEDES_BENZ  1969 Mercedes Benz 280SL with 300SL Gullwing Coupe Advertisement
+also find  AUTOMOTIVE -> CARS_PORSCHE  1950s Porsche presentation pocket folder
+also find  AUTOMOTIVE -> CARS_PORSCHE  1958 Porsche "two-in-one car!" Advertisement
+also find  AUTOMOTIVE -> CARS_PORSCHE  1970 Multi Signed 'Victory for Porsche' Le Mans Sportscar Print
+also find  AUTOMOTIVE -> CARS_PORSCHE  1975 Porsche "150-mph car..." Original Magazine Page Image in Black Wood Frame
+also find  AUTOMOTIVE -> CARS_PORSCHE  1980's original Porsche Ricambi Originali enamel sign
+also find  AUTOMOTIVE -> CARS_PORSCHE  Framed 1972 Porsche 911T There Is No Other Kind of Car Original Advertisement
+also find  AUTOMOTIVE -> CARS_PORSCHE  Porsche 1957 356 A Introduction Press KIt ~ French
+also find  AUTOMOTIVE -> CARS_PORSCHE  Porsche Emblem badge
+also find  AUTOMOTIVE -> CARS_PORSCHE  Porsche Factory 356 metal pin
+also find  AUTOMOTIVE -> CARS_PORSCHE  Porsche Factory Crest Sign
+also find  AUTOMOTIVE -> CARS_PORSCHE  Porsche Panorama Magazines 1962–1970
+also find  AUTOMOTIVE -> CARS_PORSCHE  Porsche Paperweight - Brass & Enamel
+also find  AUTOMOTIVE -> CARS_PORSCHE  Porsche Type 550/1500 RS Original Factory Brochure, mid 1950’s
+also find  AUTOMOTIVE -> CARS_PORSCHE  c.1960 Kodak Porsche RS-60/61 Spyder counter card
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_ASTON_MARTIN  1989 Aston Martin Group C car at Spa, color photograph by Jesse Alexander
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_BUGATTI  Silver and Enamel Bugatti Owners' Club Pennant Pin
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_CADILLAC  1910 Cadillac Model 30 Original Sales Brochure
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_CADILLAC  1912-1914 Gray & Davis Brass Headlamps for Cadillac, Pair
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_CADILLAC  1940’s Cadillac Fleetwood Drop Head
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_CADILLAC  1958 Cadillac sales brochure with original envelope
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_CHEVROLET  1927 Chevrolet Quota Trophy Spirit of St. Louis airplane mascot
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_CHRYSLER  1963 Chrysler Turbine Car Promotional Model with Box
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_CHRYSLER  Chrysler seal radiator badge
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_FERRARI  1953 Ferrari 250 MM sales brochure, Italian
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_FERRARI  Ferrari 1970 Dealer Directory/ Servizi Di Vendita E Di Assistenza/ Sale and Service Organization - #37/70
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_FERRARI  Ferrari 1979 Dealer Directory/ Sale and Service Organization #174/79
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_FERRARI  Ferrari 3.2 Mondial Swiss, Austrian, Swedish Version Owner’s Manual #517/88 3c – 1988
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_FERRARI  Ferrari 308 GTB North American Version Owner’s Manual #127/76 - 1976
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_FERRARI  Ferrari 330 GTC Coupe Pininfarina Introduction Press Photo, 1966
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_FERRARI  Ferrari 365 GTC4 Owner’s Manual #54/71 - 1971
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_FERRARI  Ferrari 375 MM / 410 Super America original factory card / brochure
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_FERRARI  Ferrari 410 Superamerica Pininfarina sales brochure, Italian
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_FERRARI  Ferrari Automobili 1947-1953 - Book by Millanta, Orsini and Zagari - Italian - 1985
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_FERRARI  Ferrari Dealership Showroom Paint Sample Tile - PPG Color Sample - Celeste Met
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_FERRARI  Ferrari Dino 206 GT Owner’s Manual #26/68 – 1968
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_FERRARI  Ferrari F40 Press Folder, Brochure 1987 #476/87 – French
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_FERRARI  Ferrari Glasurit Color, Colour Range Sample Swatch, Paint Sample Brochure #2M/7/83 – 1983
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_FERRARI  Il Quarto Anno Di Corse, 1933 Scuderia Ferrari Yearbook
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_FERRARI  Two Ferrari factory publications for the 308 GTB, 1976
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_FORD  1935 Ford 16-inch Motor Wheel Co wire wheels, set of four
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_FORD  1935–36 Ford truck hydrostatic fuel gauge
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_FORD  1940 Ford Standard hood ornament, 01A-8218-A
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_FORD  Boyce MotoMeter Radiator Temperature Gauge with Ford Cap
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_FORD  c. 1910s Ford Model T Kerosene Side (Cowl) Lamp
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_JAGUAR  1950s Chromed Leaping Jaguar Car Mascot
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_JEEP_WILLYS  1932 Willys Overland Goddess Mascot
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_LAMBORGHINI  Wolf of Wall Street Lamborghini Countach
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_LANCIA  Pininfarina studio working blueprint of the 1945 Lancia Aprilia “Bilus”
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_MERCEDES_BENZ  1935 Mercedes-Benz Type 170 Dealer Sales Brochure, Original German Text
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_MERCEDES_BENZ  37 Mercedes-Benz factory and museum photos with 1957 Monza calendar
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_MERCEDES_BENZ  Four Mercedes-Benz press photos, 1930s
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_MERCEDES_BENZ  Sixteen Mercedes photographs, wide variety of views and vehicles
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_PACKARD  1926 Packard Goddess of Speed mascot
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_PACKARD  1927-1932 Packard Dash Clock, Reconditioned
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_PACKARD  1930-31 Packard Adonis mascot on Deluxe Eight cap
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_PACKARD  1950’s Packard Dual Cowl Touring Car
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_PONTIAC  Pontiac "Chief of the Sixes" radiator badge
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_PORSCHE  1954 Porsche 356 Pre-A Brochure, Swedish
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_PORSCHE  Porsche 356 1600 Gold Engine Lid Script Badge
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_PORSCHE  Porsche Enamel Bonnet Emblem, Unrestored
+also find  AUTOMOTIVE_AUTOMOBILIA -> CARS_RENAULT  C.1960s Silver Renault 1907 Desk Piece by Silver Gena
+also find  CARS -> CARS_BMW  1965 Elva Mark 8 BMW sports racer
+also find  CARS_PARTS -> CARS_BENTLEY  Bentley Coachwork by Park Ward original sill plate
+also find  CARS_PARTS -> CARS_BENTLEY  Bentley light, 1940's
+also find  CARS_PARTS -> CARS_FERRARI  1959-1964 Ferrari 250 GT assorted tools – SWB, Lusso, California, PF
+also find  CARS_PARTS -> CARS_FORD + CARS_SHELBY  Ford Cobra style knock off screw on spinner by Halibrand
+also find  CARS_PARTS -> CARS_PORSCHE  Porsche 356 cylinder heads, pair
+also find  CARS_PARTS -> CARS_PORSCHE  Porsche 356 original door
+also find  CARS_PARTS_BODY -> CARS_BUGATTI  Bugatti Chrome Radiator Grille Decanter
+also find  CARS_PARTS_BODY -> CARS_CADILLAC  1955 Cadillac Side Grille Extension Molding, NOS Stainless
+also find  CARS_PARTS_BODY -> CARS_CADILLAC  1957 Cadillac Hood Vee, New Old Stock
+also find  CARS_PARTS_BODY -> CARS_CHEVROLET  1949-1950 Chevrolet chrome hood ornament, factory takeoff
+also find  CARS_PARTS_BODY -> CARS_CHEVROLET  1953 Chevrolet Grille Guard, New Old Stock, Part 986803
+also find  CARS_PARTS_BODY -> CARS_CHEVROLET  1956 Chevrolet Grille, New Old Stock, Part 3721025
+also find  CARS_PARTS_BODY -> CARS_CHEVROLET  1969 Chevrolet Grille Center, New Old Stock, Part 3929895
+also find  CARS_PARTS_BODY -> CARS_CHEVROLET  NOS 1949-1950 Chevrolet hood ornament, GM #3688253
+also find  CARS_PARTS_BODY -> CARS_CHEVROLET  NOS 1956 Chevrolet right-hand radiator grille molding, boxed
+also find  CARS_PARTS_BODY -> CARS_FERRARI  Ferrari 275 GTB OEM Nose
+also find  CARS_PARTS_BODY -> CARS_FERRARI  Ferrari F40 Front Hood
+also find  CARS_PARTS_BODY -> CARS_FERRARI  Ferrari F40 Rear Bonnet
+also find  CARS_PARTS_BODY -> CARS_FERRARI  Ferrari F40 Rear Right Fender Fragment, Monte Carlo
+also find  CARS_PARTS_BODY -> CARS_FERRARI  Ferrari Vintage Window Motors
+also find  CARS_PARTS_BODY -> CARS_FORD  1923 1924 1925 Model T Ford WINDSHIELD STANCHIONS Roadster PU Touring
+also find  CARS_PARTS_BODY -> CARS_FORD  1960 Ford Center Hood Ornament, New Old Stock in Box
+also find  CARS_PARTS_BODY -> CARS_MASERATI  Maserati 3500 GT script
+also find  CARS_PARTS_BODY -> CARS_PLYMOUTH  NOS Mopar hood ornament, 1966 Plymouth B and C body
+also find  CARS_PARTS_BODY -> CARS_PONTIAC  1947 Pontiac Hood Ornament, New Old Stock
+also find  CARS_PARTS_BODY -> CARS_PONTIAC  1951 Pontiac Deluxe Hood Ornament, New Old Stock
+also find  CARS_PARTS_BODY -> CARS_PONTIAC  NOS 1959 Pontiac left-hand lower outer grille molding
+also find  CARS_PARTS_BODY -> CARS_PORSCHE  1980 Porsche 911 RS Marlboro Rally car front bonnet
+also find  CARS_PARTS_BODY -> CARS_PORSCHE  Porsche Speedster script, Germany, 1950's
+also find  CARS_PARTS_BODY -> CARS_ROLLS_ROYCE  Rolls-Royce Pantheon Grille
+also find  CARS_PARTS_ENGINE -> CARS_FERRARI  Ferrari 246 Dino crankshaft with engine head covers
+also find  CARS_PARTS_ENGINE -> CARS_FERRARI  Ferrari 458 Italia crankshaft
+also find  CARS_PARTS_ENGINE -> CARS_FERRARI  Ferrari F40 Exhaust
+also find  CARS_PARTS_ENGINE -> CARS_FIAT  '70s FIAT 110F 500 ENGINE MOTOR CRANCKCASE 110F.000 3095722 110F 4149073 VINTAGE
+also find  CARS_PARTS_ENGINE -> CARS_FORD  Antique Ford Model T Wooden Ignition Buzz Coil, c.1908-1927
+also find  CARS_PARTS_ENGINE -> CARS_MASERATI  Box of 12 Maserati Spark Plugs - Tipo 225SP
+also find  CARS_PARTS_ENGINE -> CARS_MASERATI  Complete set of 12 Maserati spark plugs Tipo (2FM 225)
+also find  CARS_PARTS_INTERIOR -> CARS_ALFA_ROMEO  Alfa Romeo 75 instrument and warning light panel
+also find  CARS_PARTS_INTERIOR -> CARS_BUICK + CARS_CADILLAC  1940s 1950s Cadillac Buick HANDLE ESCUTCHEONS vtg GM interior trim
+also find  CARS_PARTS_INTERIOR -> CARS_FERRARI  Ferrari 430 Scuderia Seat
+also find  CARS_PARTS_INTERIOR -> CARS_FERRARI  Ferrari F40 Seats
+also find  CARS_PARTS_INTERIOR -> CARS_FORD  1909 Stewart Speedometer Model 12 Mileage Recorder Model T Ford 50 mph
+also find  CARS_PARTS_INTERIOR -> CARS_FORD  Motorola Automatic Control Radio And Speaker 1939 1940 Ford
+also find  CARS_PARTS_INTERIOR -> CARS_PORSCHE  1961 Porsche 356 B Roadster
+also find  CARS_PARTS_INTERIOR -> CARS_PORSCHE  1961 Porsche 356 B T5 Super 90, period race trim
+also find  CARS_PARTS_INTERIOR -> CARS_PORSCHE  1988 - 1990 Porsche 911 gauges, tank, temperature, oil, battery
+also find  CARS_PARTS_INTERIOR -> CARS_PORSCHE  Vintage 1965-1968 Porsche 911 912 Floor Mat Set SWB Coco Fiber Mats 6 Piece Set
+also find  CARS_PARTS_INTERIOR -> CARS_PORSCHE  Vintage Porsche 356 Radio Delete Plate Black From My 1965 convertble
+also find  CARS_PARTS_LIGHTING -> CARS_FORD  1930’s Ford Model A grill light
+also find  CARS_PARTS_LIGHTING -> CARS_FORD  Antique Brass Pat. 1909 Solar Model 1132 Side Lamp Light Old Ford Carriage
+also find  CARS_PARTS_LIGHTING -> CARS_FORD  EARLY 1900’s Vintage OLD BRASS LANTERN Car Light FORD Model T Era ANTIQUE Lamp
+also find  CARS_PARTS_LIGHTING -> CARS_PORSCHE  1962 Porsche 356B
+also find  CARS_PARTS_WHEELS -> CARS_CHEVROLET  1963 Chevy Corvette Hubcaps Set of 4 Stainless Steel Body Originals Vintage
+also find  CARS_PARTS_WHEELS -> CARS_CHEVROLET  Set Of 4 Vintage Chevrolet Hub Cap's - Please Read
+also find  CARS_PARTS_WHEELS -> CARS_CHEVROLET  VINTAGE 1966 CHEVY Bel Air/Biscayne STEEL DOG DISH HUB CAPS 10.5 inch PAIR
+also find  CARS_PARTS_WHEELS -> CARS_CHEVROLET  VINTAGE CHEVROLET TRUCK DOG DISH HUBCAPS 1967 1968 chevy c10
+also find  CARS_PARTS_WHEELS -> CARS_CHEVROLET  Vintage Chevrolet Bowtie Baby Moon Hubcaps Set of 4 10 Inch Inside Diameter Used
+also find  CARS_PARTS_WHEELS -> CARS_CHEVROLET  Vintage Chevrolet Chevy Bowtie Baby Moon Dog Dish Hubcaps 10” Set of 4 Patina
+also find  CARS_PARTS_WHEELS -> CARS_CHEVROLET  Vintage Chevrolet Dome Hub Cap Dog Dish Poverty 40s 50s
+also find  CARS_PARTS_WHEELS -> CARS_FERRARI  Ferrari F40 Rear Wheels
+also find  CARS_PARTS_WHEELS -> CARS_FORD  Vintage 1967 FORD F250 3/4 TON PICKUP TRUCK Clip On Dog Dish Poverty Hubcap RARE
+also find  CARS_PARTS_WHEELS -> CARS_FORD  Vintage 1971-1980 Ford Mustang Fairmont Pinto Bobcat 9.5" Dog Dish Hub Cap
+also find  CARS_PARTS_WHEELS -> CARS_FORD  Vintage Ford FoMoCo C8AA-1130-D Fairlaine Torino 1968-74 Hubcaps 10.5” Set of 3
+also find  CARS_PARTS_WHEELS -> CARS_FORD + CARS_CHEVROLET + CARS_PLYMOUTH  Lot of 4 Vintage 1940s-50s Dog Dish Hubcaps Ford Chevrolet Plymouth Baby Moon
+also find  CARS_PARTS_WHEELS -> CARS_JEEP_WILLYS  Vintage 1963 Jeep Pickup Gladiator Chrome Dog Dish Hubcaps 10.5" Open Center...
+also find  CARS_PARTS_WHEELS -> CARS_PLYMOUTH  Set of 4 - Vintage Original 1951 - 1952 Plymouth Cranbrook Deluxe Wheel Hub Caps
+also find  CARS_PARTS_WHEELS -> CARS_PORSCHE  Porsche 997 Turbio S Wheel
+also find  PETROLIANA -> CARS_ASTON_MARTIN  Stirling Moss Aston Martin DBR1 Sculpture by Gordon Chism
+also find  PETROLIANA -> CARS_BUICK  Vintage Buick Anti Freeze Can 1 Quart GM Oil Gas Auto Collectible
+also find  PETROLIANA -> CARS_BUICK + CARS_OLDSMOBILE + CARS_PONTIAC  Vintage 1970s Buick Oldsmobile Pontiac Dealer Sales Brochure Literature Lot
+also find  PETROLIANA -> CARS_CHEVROLET  VINTAGE AUTO PARTS Chevrolet STORE SERVICE STATION ASHTRAY / Trash Can 1960s OK
+also find  PETROLIANA -> CARS_CHRYSLER  Vintage Chrysler leather driver Helmet with book and box
+also find  PETROLIANA -> CARS_FERRARI  CLASSIC VINTAGE FERRARI FRAMED PHOTO  1947 / 1967 / 159S /330 GTS AUTOMOBILIA
+also find  PETROLIANA -> CARS_FERRARI  FERRARI Genuine, Vintage Cavallino Wedgewood Espresso Cups (Set-A) Rare, Boxed
+also find  PETROLIANA -> CARS_FERRARI  Ferrari 360 Modena air intake sculpture
+also find  PETROLIANA -> CARS_FERRARI  Gilles Villeneuve FERRARI 312 T4 Limited Edition Serigraph by Randy Owens
+also find  PETROLIANA -> CARS_FORD  Vintage Auto Parts Wall Chart Lot Ford Collision 1935 Defiance AC Pennzoil NAPA
+also find  PETROLIANA -> CARS_GMC  Vintage Figural GMC Truck Flashed Copper Desk Ornament
+also find  PETROLIANA -> CARS_OLDSMOBILE  (4) Vintage 1950-1953 Oldsmobile Super 88 98 Rocket 88 Dog Dish Hubcap Original
+also find  PETROLIANA -> CARS_OLDSMOBILE  Five Early 1960's Oldsmobile sales brochures
+also find  PETROLIANA -> CARS_OLDSMOBILE  NOS OLDSMOBILE HOOD ORNAMENT  EMBLEM 98 DELTA 88 VINTAGE GM 1978
+also find  PETROLIANA -> CARS_OLDSMOBILE  Oldsmobile Aurora V8 Indy car valve cover, Autographed by Arie Luyendyk
+also find  PETROLIANA -> CARS_OLDSMOBILE  Oldsmobile Toronado painting by Alain Lévesque, mid-1990's
+also find  PETROLIANA -> CARS_OLDSMOBILE  VTG 1950 Oldsmobile Service TECHNICAL INFORMATION CAR AUTOMOBILE 76,8898 BOOKLET
+also find  PETROLIANA -> CARS_OLDSMOBILE  Vintage 1953–55 Oldsmobile 15" Fiesta Spinner Hubcap Good Condition
+also find  PETROLIANA -> CARS_PORSCHE  2 Vintage Wellington Cloisonne Emblems Sample Boards Porsche Gulf 76 Pin Lot
+also find  PETROLIANA_BADGES -> CARS_CHRYSLER + CARS_PLYMOUTH  Vtg 1930s Chrysler Plymouth Radiator Grille Shell Cap Car Vehicle Emblem Badge
+also find  PETROLIANA_BADGES -> CARS_OLDSMOBILE  VINTAGE OLDSMOBILE ROCKET CAR HOOD ORNAMENT AIRPLANE JET EMBLEM BADGE
+also find  PETROLIANA_BADGES -> CARS_PORSCHE + CARS_MERCEDES_BENZ  Vintage Automobile Car Grill Badge For Porsche 356 Mercedes 190 Heimatwettbewerb
+also find  PETROLIANA_OIL_CANS -> CARS_CHRYSLER  Vtg 1940s 50s Mopar Liquid Auto Wax 1 Pint Oil Can Tin Chrysler Corp Detroit MI
+also find  PETROLIANA_OIL_CANS -> CARS_FORD + CARS_LINCOLN + CARS_MERCURY  Vintage FoMoCo Lock Fluid Oil Can Ford Lincoln Mercury Auto 1951-55 Advertising
+also find  PETROLIANA_SIGNS -> CARS_BUICK  Buick Authorized Service Double Sided Porcelain Sign 42 Inch
+also find  PETROLIANA_SIGNS -> CARS_CHEVROLET + CARS_OLDSMOBILE  VINTAGE OLDSMOBILE PORCELAIN SIGN OLD CHEVROLET CAR AUTO DEALERSHIP DEALER SALES
+also find  PETROLIANA_SIGNS -> CARS_FERRARI  1990s Official Ferrari Sign – Original Aluminium Shell
+also find  PETROLIANA_SIGNS -> CARS_FERRARI  Ferrari Partnership Shell Helix Motor Oil Illuminated Wall Sign - Workshop, Dealerships
+also find  PETROLIANA_SIGNS -> CARS_FERRARI  Iconic Agip Motor Oils double sided LED illuminated sign Ferrari Sponsor
+also find  PETROLIANA_SIGNS -> CARS_FORD  Vintage Ford Auto Lite Spark Plug Service Flange Display Sign Gasoline Oil 20x12
+also find  PETROLIANA_SIGNS -> CARS_LAMBORGHINI  1990s Lamborghini Automobili official dealership vintage illuminated sign
+also find  PETROLIANA_SIGNS -> CARS_MASERATI  1975 Maserati vintage limited edition official dealership “Maserati Automobili Servizio” illuminated sign
+also find  PETROLIANA_SIGNS -> CARS_MASERATI  1993 Maserati vintage limited edition official dealership “Maserati Automobili Servizio” illuminated sign
+also find  PETROLIANA_SIGNS -> CARS_OLDSMOBILE + CARS_RENAULT  Vintage Henry Faulkner Oldsmobile Metal Therm Sign Renault Peugeot
+also find  PETROLIANA_SIGNS -> CARS_PORSCHE  1992 Porsche Mobil 1 Racing official dealership illuminated double side sign
+also queue AUTOMOBILIA_DEALER -> CARS_PACKARD  Packard Motor Cars Advertising Emblem
+also queue AUTOMOBILIA_GIFTS -> CARS_ROLLS_ROYCE  c.1960 Rolls Royce radiator decanter by Ruddspeed LTD
+also queue AUTOMOBILIA_LITERATURE -> CARS_BMW  BMW 507/503 Sales Brochure.
+also queue AUTOMOBILIA_MODELS -> CARS_VOLKSWAGEN  Volkswagen Group of 3 Items
+move find  AUTOMOTIVE -> CARS_ASTON_MARTIN  1951 Aston Martin DB2 Vantage drophead coupe
+move find  AUTOMOTIVE -> CARS_BENTLEY  1931 Bentley 8 Litre
+move find  AUTOMOTIVE -> CARS_BMW  1959 BMW Isetta 300
+move find  AUTOMOTIVE -> CARS_BUGATTI  1995 Bugatti EB 110 SS
+move find  AUTOMOTIVE -> CARS_CHEVROLET  1938 Chevrolet Master Deluxe coupe
+move find  AUTOMOTIVE -> CARS_CHEVROLET  1967 Chevy Camaro SS Convertible
+move find  AUTOMOTIVE -> CARS_CHRYSLER  1940 Chrysler New Yorker Convertible
+move find  AUTOMOTIVE -> CARS_CHRYSLER  1968 Chrysler 300 440
+move find  AUTOMOTIVE -> CARS_CITROEN  1971 Citroën SM
+move find  AUTOMOTIVE -> CARS_FIAT  1967 Fiat Ghia 500 Jolly
+move find  AUTOMOTIVE -> CARS_FORD  1932 Ford Model 18
+move find  AUTOMOTIVE -> CARS_FORD  1936 Ford Model 68 Cabriolet, Jim Lowrey-built
+move find  AUTOMOTIVE -> CARS_FORD  1940 Ford Deluxe 5-Window Coupe
+move find  AUTOMOTIVE -> CARS_JAGUAR  1962 Jaguar E-Type
+move find  AUTOMOTIVE -> CARS_JEEP_WILLYS  1916 Willys-Overland Model 83 Touring
+move find  AUTOMOTIVE -> CARS_JEEP_WILLYS  1941 Willys Americar Coupe Hot Rod, 454 V8
+move find  AUTOMOTIVE -> CARS_PORSCHE  1956 Porsche 356A Carrera 1500 GS coupe
+move find  AUTOMOTIVE -> CARS_PORSCHE  1956 Porsche 356A Speedster
+move find  AUTOMOTIVE -> CARS_PORSCHE  1956 Porsche 356A coupe, California car
+move find  AUTOMOTIVE -> CARS_PORSCHE  1957 Porsche 356A Speedster
+move find  AUTOMOTIVE -> CARS_PORSCHE  1957 Porsche 356A Super 1600 coupe, one owner
+move find  AUTOMOTIVE -> CARS_PORSCHE  1957 Porsche 356A coupe, matching numbers
+move find  AUTOMOTIVE -> CARS_PORSCHE  1958 Porsche 356A 1600
+move find  AUTOMOTIVE -> CARS_PORSCHE  1958 Porsche 356A Coupé
+move find  AUTOMOTIVE -> CARS_PORSCHE  1958 Porsche 356A Speedster
+move find  AUTOMOTIVE -> CARS_PORSCHE  1958 Porsche 356A Speedster
+move find  AUTOMOTIVE -> CARS_PORSCHE  1959 Porsche 356A 1600 Convertible D by Drauz
+move find  AUTOMOTIVE -> CARS_PORSCHE  1959 Porsche 356A 1600 Reutter cabriolet
+move find  AUTOMOTIVE -> CARS_PORSCHE  1959 Porsche 356A Super 1600 cabriolet, factory orange
+move find  AUTOMOTIVE -> CARS_PORSCHE  1959 Porsche 356A T-2 factory sunroof coupe
+move find  AUTOMOTIVE -> CARS_PORSCHE  1959 Porsche 356A cabriolet
+move find  AUTOMOTIVE -> CARS_PORSCHE  1959 Porsche 356A coupe
+move find  AUTOMOTIVE -> CARS_PORSCHE  1960 Porsche 356B cabriolet
+move find  AUTOMOTIVE -> CARS_PORSCHE  1962 Porsche 356B twin-grille cabriolet by Reutter
+move find  AUTOMOTIVE -> CARS_PORSCHE  1963 Porsche 356B
+move find  AUTOMOTIVE -> CARS_PORSCHE  1963 Porsche 356B
+move find  AUTOMOTIVE -> CARS_PORSCHE  1963 Porsche 356B 1600 Super coupe
+move find  AUTOMOTIVE -> CARS_PORSCHE  1963 Porsche 356B Super 90
+move find  AUTOMOTIVE -> CARS_PORSCHE  1963 Porsche 356B Super 90 coupe
+move find  AUTOMOTIVE -> CARS_PORSCHE  1963 Porsche 356B T6 coupe by Karmann
+move find  AUTOMOTIVE -> CARS_PORSCHE  1964 Porsche 356C
+move find  AUTOMOTIVE -> CARS_PORSCHE  1964 Porsche 356C
+move find  AUTOMOTIVE -> CARS_PORSCHE  1964 Porsche 356C cabriolet
+move find  AUTOMOTIVE -> CARS_PORSCHE  1964 Porsche 356C coupe, California car
+move find  AUTOMOTIVE -> CARS_PORSCHE  1964 Porsche 356SC 1600 coupe, Irish Green
+move find  AUTOMOTIVE -> CARS_PORSCHE  1965 Porsche 356C
+move find  AUTOMOTIVE -> CARS_PORSCHE  1965 Porsche 356C
+move find  AUTOMOTIVE -> CARS_PORSCHE  1965 Porsche 356C 1600 SC
+move find  AUTOMOTIVE -> CARS_PORSCHE  1965 Porsche 356C cabriolet by Reutter
+move find  AUTOMOTIVE -> CARS_PORSCHE  1965 Porsche 356C coupe
+move find  AUTOMOTIVE -> CARS_PORSCHE  1965 Porsche 356C coupe, Dolphin Grey
+move find  AUTOMOTIVE -> CARS_PORSCHE  1965 Porsche 356C coupe, Signal Red
+move find  AUTOMOTIVE -> CARS_PORSCHE  1965 Porsche 356C coupe, matching numbers
+move find  AUTOMOTIVE -> CARS_PORSCHE  1965 Porsche 356C sunroof coupe by Karmann
+move find  AUTOMOTIVE -> CARS_PORSCHE  1965 Porsche 356C, Willhoit-restored
+move find  AUTOMOTIVE -> CARS_RENAULT  1951 Renault 4 CV Décapotable
+move find  CARS -> CARS_ALFA_ROMEO  1939 Alfa Romeo 6C-2500
+move find  CARS -> CARS_ALFA_ROMEO  1960 Alfa Romeo Giulietta SZ Sprint Zagato
+move find  CARS -> CARS_ALFA_ROMEO  1963 Alfa Romeo 1600 Giulia Spider
+move find  CARS -> CARS_ALFA_ROMEO  1963 Alfa Romeo Giulia 1600 Spider
+move find  CARS -> CARS_ALFA_ROMEO  1964 Alfa Romeo Giulia 1600 Spider project
+move find  CARS -> CARS_ALFA_ROMEO  1964 Alfa Romeo Giulia Sprint 1300, running project
+move find  CARS -> CARS_ALFA_ROMEO  1967 Alfa Romeo 1600 Spider Duetto, Blu Celeste
+move find  CARS -> CARS_ALFA_ROMEO  1967 Alfa Romeo Spider Duetto Series 1, red
+move find  CARS -> CARS_ALFA_ROMEO  1968 Alfa Romeo 2600 Sprint Zagato
+move find  CARS -> CARS_ALFA_ROMEO  1970 Alfa Romeo 1750 GTV Bertone
+move find  CARS -> CARS_ALFA_ROMEO  1971 Alfa Romeo GTV
+move find  CARS -> CARS_ALFA_ROMEO  1971 Alfa Romeo Spider 2000 Veloce
+move find  CARS -> CARS_ALFA_ROMEO  1974 Alfa Romeo Giulia 2000 GTV Bertone
+move find  CARS -> CARS_ALFA_ROMEO  1977 Alfa Romeo Spider Veloce 2000
+move find  CARS -> CARS_ALFA_ROMEO  1982 Alfa Romeo Alfasud 1.5 Sprint Veloce
+move find  CARS -> CARS_ALFA_ROMEO  1983 Alfa Romeo Spider 2000 Aerodinamica
+move find  CARS -> CARS_ALFA_ROMEO  1985 Alfa Romeo GTV 2.0
+move find  CARS -> CARS_ALFA_ROMEO  1986 Alfa Romeo 90 Super V6, 3.0 Conversion
+move find  CARS -> CARS_ALFA_ROMEO  Alfa Romeo 2600 Sprint (1964)
+move find  CARS -> CARS_ALFA_ROMEO  Alfa Romeo Giulietta 1.6 (1985)
+move find  CARS -> CARS_AUSTIN_HEALEY  1953 Austin-Healey 100 BN-1 Roadster, body #859
+move find  CARS -> CARS_AUSTIN_HEALEY  1954 Austin-Healey 100-4 Roadster
+move find  CARS -> CARS_AUSTIN_HEALEY  1954 Austin-Healey 100/4 BN1, matching numbers
+move find  CARS -> CARS_AUSTIN_HEALEY  1956 Austin Healey 100/4 BN2 to 'M Specification Plus'
+move find  CARS -> CARS_AUSTIN_HEALEY  1957 Austin-Healey 100/6
+move find  CARS -> CARS_AUSTIN_HEALEY  1959 Austin-Healey 100-6 BN6 Two-Seater, Healey Blue
+move find  CARS -> CARS_AUSTIN_HEALEY  1959 Austin-Healey 100-6 Convertible, Silver
+move find  CARS -> CARS_AUSTIN_HEALEY  1959 Austin-Healey 3000 BT7 2+2 Roadster
+move find  CARS -> CARS_AUSTIN_HEALEY  1960 Austin Healey 3000 Mk1, blue with cream coves
+move find  CARS -> CARS_AUSTIN_HEALEY  1960 Austin Healey Sprite Mk1 'Frog Eye', Cherry Red
+move find  CARS -> CARS_AUSTIN_HEALEY  1960 Austin-Healey 3000 BT7
+move find  CARS -> CARS_AUSTIN_HEALEY  1962 Austin-Healey 3000 Mk II BJ7
+move find  CARS -> CARS_AUSTIN_HEALEY  1963 Austin-Healey 3000 Mk2 BJ7 for restoration
+move find  CARS -> CARS_AUSTIN_HEALEY  1963 Austin-Healey Sprite with 1275cc Engine
+move find  CARS -> CARS_AUSTIN_HEALEY  1966 Austin-Healey 3000 Mk3 BJ8, Colorado Red
+move find  CARS -> CARS_BENTLEY  1948 Bentley MkVI 'New Look' by James Young
+move find  CARS -> CARS_BENTLEY  1954 Bentley R-Type Continental
+move find  CARS -> CARS_BENTLEY  1962 Bentley S2 Park Ward drophead coupe
+move find  CARS -> CARS_BMW  1957 BMW Isetta, red
+move find  CARS -> CARS_BMW  1958 BMW Isetta, blue and gray
+move find  CARS -> CARS_BMW  1973 BMW 3.0
+move find  CARS -> CARS_BMW  1974 BMW 2002
+move find  CARS -> CARS_BUICK  1940 Buick Special
+move find  CARS -> CARS_BUICK  1941 Buick Special
+move find  CARS -> CARS_BUICK  1941 Buick Super 8
+move find  CARS -> CARS_BUICK  1955 Buick Convertible, 23,430 original miles
+move find  CARS -> CARS_BUICK  1964 Buick Special 2-Door Sedan, V6
+move find  CARS -> CARS_BUICK  1971 Buick Riviera Boat-Tail, 455 V8
+move find  CARS -> CARS_CADILLAC  1930 Cadillac V-16 Fisher convertible coupe
+move find  CARS -> CARS_CADILLAC  1941 Cadillac Series 62 Deluxe Convertible Coupe
+move find  CARS -> CARS_CADILLAC  1958 Cadillac Series 62, Daphne Blue and Alpine White
+move find  CARS -> CARS_CADILLAC  1961 Cadillac Coupe DeVille, 390 V8
+move find  CARS -> CARS_CADILLAC  1980 Cadillac Sedan DeVille
+move find  CARS -> CARS_CADILLAC  1985 Cadillac Seville
+move find  CARS -> CARS_CHRYSLER  1942 Chrysler Town & Country Barrel-Back Wagon
+move find  CARS -> CARS_CITROEN  1964 Citroen DS convertible, indigo blue
+move find  CARS -> CARS_CITROEN  1966 Citroën DS 21 Pallas
+move find  CARS -> CARS_CITROEN  1972 Citroën DS 20 Pallas
+move find  CARS -> CARS_CITROEN  1973 Citroen D Super Decapotable
+move find  CARS -> CARS_CITROEN  1973 Citroen SM
+move find  CARS -> CARS_CITROEN  1975 Citroën Méhari
+move find  CARS -> CARS_CITROEN  1979 Citroën Méhari
+move find  CARS -> CARS_CITROEN  1984 Citroën 2CV 6
+move find  CARS -> CARS_CITROEN  1985 Citroën CX 25 GTI
+move find  CARS -> CARS_CITROEN  Citroën HY (1975)
+move find  CARS -> CARS_DODGE  1952 Dodge Fargo FCIB-108 pickup
+move find  CARS -> CARS_DODGE  1969 Dodge Charger 500, 426 Hemi
+move find  CARS -> CARS_DODGE  1970 Dodge Challenger 383 Coupe, Green over Black
+move find  CARS -> CARS_DODGE  1972 Dodge Challenger 383, Top Banana
+move find  CARS -> CARS_FERRARI  1972 Ferrari Dino 246 GT in Blu Scuro, Restored 2024
+move find  CARS -> CARS_FERRARI  1981 Ferrari 308 GTBi
+move find  CARS -> CARS_FERRARI  1984 Ferrari 512 BBi
+move find  CARS -> CARS_FERRARI  1987 Ferrari 412
+move find  CARS -> CARS_FIAT  1959 Fiat 1200 TV
+move find  CARS -> CARS_FIAT  1961 Fiat 1200 Pininfarina Cabriolet
+move find  CARS -> CARS_FIAT  1967 Fiat Dino Spider 2.0, first series, unrestored
+move find  CARS -> CARS_FIAT  1971 Fiat 124 Sport Coupé 1600
+move find  CARS -> CARS_GMC  1954 GMC Pickup Restomod
+move find  CARS -> CARS_GMC  1959 GMC 100 Fleetside Short Bed Pickup
+move find  CARS -> CARS_GMC  1969 GMC 1500 4x4 Pickup, 350 4-speed
+move find  CARS -> CARS_GMC  1978 GMC 1500 High Sierra Pickup
+move find  CARS -> CARS_GMC  1979 GMC Royal Sierra Pickup
+move find  CARS -> CARS_JAGUAR  1954 Jaguar XK120 Drop-Head Coupe, Texas project
+move find  CARS -> CARS_JAGUAR  1955 Jaguar XK 140
+move find  CARS -> CARS_JAGUAR  1958 Jaguar XK150 Drophead Coupe
+move find  CARS -> CARS_JAGUAR  1959 Jaguar XK 150 S roadster
+move find  CARS -> CARS_JAGUAR  1959 Jaguar XK150 SE Fixed Head Coupe for restoration
+move find  CARS -> CARS_JAGUAR  1960 Jaguar Mk II 3.8, manual, left-hand drive
+move find  CARS -> CARS_JAGUAR  1960 Jaguar XK150 3.8 S Drophead Coupe, right-hand drive
+move find  CARS -> CARS_JAGUAR  1962 Jaguar E-type Series 1 3.8 Roadster
+move find  CARS -> CARS_JAGUAR  1962 Jaguar Mk II 3.8 manual overdrive saloon
+move find  CARS -> CARS_JAGUAR  1965 Jaguar E-Type Series 1 4.2 Roadster
+move find  CARS -> CARS_JAGUAR  1965 Jaguar S-Type 3.8
+move find  CARS -> CARS_JAGUAR  1966 Jaguar E-Type Series 1 4.2 Roadster
+move find  CARS -> CARS_JAGUAR  1969 Jaguar E-Type Coupe, Unrestored
+move find  CARS -> CARS_JAGUAR  1969 Jaguar E-Type Series II 4.2 2+2
+move find  CARS -> CARS_JAGUAR  1970 Jaguar E-Type Series II fixed-head coupe
+move find  CARS -> CARS_JAGUAR  1970 Jaguar XKE Convertible
+move find  CARS -> CARS_JAGUAR  1971 Jaguar E-Type Roadster
+move find  CARS -> CARS_JAGUAR  1973 Jaguar E-Type Series III V12 2+2
+move find  CARS -> CARS_JAGUAR  1973 Jaguar E-Type Series III V12 Roadster
+move find  CARS -> CARS_JAGUAR  1974 Jaguar E-Type Series III V12 Roadster
+move find  CARS -> CARS_JAGUAR  1974 Jaguar E-type Series 3 V12 Roadster
+move find  CARS -> CARS_JAGUAR  1986 Jaguar XJ6 Vanden Plas Saloon
+move find  CARS -> CARS_JAGUAR  1991 Jaguar XJR-16
+move find  CARS -> CARS_JEEP_WILLYS  1952 Willys Sedan Delivery
+move find  CARS -> CARS_JEEP_WILLYS  1978 Jeep CJ5
+move find  CARS -> CARS_JEEP_WILLYS  1979 Jeep J10 Honcho
+move find  CARS -> CARS_LANCIA  1955 Lancia Aurelia B24 Spider America
+move find  CARS -> CARS_LANCIA  1962 Lancia Flaminia GT 3C Coupe by Touring
+move find  CARS -> CARS_LANCIA  1964 Lancia Flavia 1800 Coupé
+move find  CARS -> CARS_LANCIA  1967 Lancia Fulvia Coupé, first series
+move find  CARS -> CARS_LANCIA  1969 Lancia Flaminia GTL 2.8 3C Touring
+move find  CARS -> CARS_LANCIA  1971 Lancia Fulvia Coupé 1.3 S, 2nd Series
+move find  CARS -> CARS_LANCIA  1972 Lancia 2000 HF Coupé
+move find  CARS -> CARS_LANCIA  1976 Lancia Beta Berlina 1600
+move find  CARS -> CARS_LANCIA  1976 Lancia Beta HPE 2000
+move find  CARS -> CARS_LANCIA  1979 Lancia Beta Coupé
+move find  CARS -> CARS_LANCIA  1979 Lancia Gamma 2000 Coupé
+move find  CARS -> CARS_LANCIA  1980 Lancia Beta Montecarlo 2.0
+move find  CARS -> CARS_LANCIA  1981 Lancia Beta 2000 Spider Zagato Special
+move find  CARS -> CARS_LANCIA  1982 Lancia Beta HPE 1600, ex-Lancia Press Chief
+move find  CARS -> CARS_LANCIA  1985 Lancia 037
+move find  CARS -> CARS_LAND_ROVER  1953 Land Rover 80
+move find  CARS -> CARS_LAND_ROVER  1959 Land Rover Series 2, Deep Bronze Green
+move find  CARS -> CARS_LAND_ROVER  1961 Land Rover Series 2 88 soft top
+move find  CARS -> CARS_LAND_ROVER  1968 Land Rover Series 2a Station Wagon
+move find  CARS -> CARS_LAND_ROVER  1973 Land Rover Series III 88 SWB
+move find  CARS -> CARS_LAND_ROVER  1975 Land Rover Series 3 Ragtop
+move find  CARS -> CARS_MASERATI  1962 Maserati 3500 GT Spyder Vignale
+move find  CARS -> CARS_MASERATI  1972 Maserati Ghibli SS Spyder
+move find  CARS -> CARS_MASERATI  1980 Maserati Merak SS
+move find  CARS -> CARS_MERCEDES_BENZ  1913 Mercedes-Knight 16/40 hp
+move find  CARS -> CARS_MERCEDES_BENZ  1939 Mercedes-Benz 170 V Roadster
+move find  CARS -> CARS_MERCEDES_BENZ  1953 Mercedes-Benz 220 Cabriolet A
+move find  CARS -> CARS_MERCEDES_BENZ  1958 Mercedes-Benz 220 SE Cabriolet, black over red
+move find  CARS -> CARS_MERCEDES_BENZ  1959 Mercedes-Benz 190SL
+move find  CARS -> CARS_MERCEDES_BENZ  1959 Mercedes-Benz 190SL Roadster
+move find  CARS -> CARS_MERCEDES_BENZ  1960 Mercedes-Benz 190SL
+move find  CARS -> CARS_MERCEDES_BENZ  1960 Mercedes-Benz 220 SE Ponton Cabriolet
+move find  CARS -> CARS_MERCEDES_BENZ  1960 Mercedes-Benz 220SE Ponton Coupe
+move find  CARS -> CARS_MERCEDES_BENZ  1968 Mercedes-Benz 280 SL Pagoda with hardtop
+move find  CARS -> CARS_MERCEDES_BENZ  1968 Mercedes-Benz 280SL with Two Tops, Dark Olive
+move find  CARS -> CARS_MERCEDES_BENZ  1969 Mercedes-Benz 280SL four-speed
+move find  CARS -> CARS_MERCEDES_BENZ  1969 Mercedes-Benz 280SL with third seat
+move find  CARS -> CARS_MERCEDES_BENZ  1969 Mercedes-Benz 280SL, Tobacco Brown
+move find  CARS -> CARS_MERCEDES_BENZ  1969 Mercedes-Benz 280SL, one owner
+move find  CARS -> CARS_MERCEDES_BENZ  1969 Mercedes-Benz 280SL, one-owner California car
+move find  CARS -> CARS_MERCEDES_BENZ  1970 Mercedes-Benz 280 SE
+move find  CARS -> CARS_MERCEDES_BENZ  1970 Mercedes-Benz 280SL Pagoda
+move find  CARS -> CARS_MERCEDES_BENZ  1970 Mercedes-Benz 280SL Pagoda, Signal Red, both tops
+move find  CARS -> CARS_MERCEDES_BENZ  1970 Mercedes-Benz 280SL with Two Tops, Signal Red
+move find  CARS -> CARS_MERCEDES_BENZ  1971 Mercedes-Benz 280SE 3.5 Cabriolet
+move find  CARS -> CARS_MERCEDES_BENZ  1971 Mercedes-Benz 280SL, Original Paint, 4-Speed
+move find  CARS -> CARS_MERCEDES_BENZ  1972 Mercedes-Benz 250C Coupe
+move find  CARS -> CARS_MERCEDES_BENZ  1972 Mercedes-Benz 300SEL 4.5 Sedan
+move find  CARS -> CARS_MERCEDES_BENZ  1973 Mercedes-Benz 450SL
+move find  CARS -> CARS_MERCEDES_BENZ  1979 Mercedes-Benz 450SLC Coupe
+move find  CARS -> CARS_MERCEDES_BENZ  1981 Mercedes-Benz 280 SLC (C107)
+move find  CARS -> CARS_MERCEDES_BENZ  1983 Mercedes-Benz 380 SEC (C126)
+move find  CARS -> CARS_MERCEDES_BENZ  1985 Mercedes-Benz 380SL
+move find  CARS -> CARS_MERCEDES_BENZ  1986 Mercedes-Benz 560 SL with Hardtop
+move find  CARS -> CARS_MERCEDES_BENZ  1987 Mercedes-Benz 560SL, white over red
+move find  CARS -> CARS_MERCEDES_BENZ  1989 Mercedes-Benz 560SL, 14,438 miles
+move find  CARS -> CARS_MERCEDES_BENZ  1989 Mercedes-Benz 560SL, Signal Red
+move find  CARS -> CARS_MERCEDES_BENZ  Mercedes-Benz 250SL, Highly Original
+move find  CARS -> CARS_MG  1935 MG PA Airline Coupe
+move find  CARS -> CARS_MG  1939 MG VA Tourer
+move find  CARS -> CARS_MG  1951 MG TD Roadster
+move find  CARS -> CARS_MG  1953 MG TD Roadster, red
+move find  CARS -> CARS_MG  1957 MG MGA Roadster
+move find  CARS -> CARS_MG  1958 MG MGA Mk I 1500
+move find  CARS -> CARS_MG  1959 MG MGA 1500 Coupe
+move find  CARS -> CARS_MG  1959 MGA Twin Cam Roadster, black with cognac leather
+move find  CARS -> CARS_MG  1960 MG MGA 1600 Mk I Roadster
+move find  CARS -> CARS_MG  1960 MG MGA 1600 roadster
+move find  CARS -> CARS_MG  1960 MGA 1600 Mk1 Roadster, British Racing Green
+move find  CARS -> CARS_MG  1961 MG MGA
+move find  CARS -> CARS_MG  1961 MG MGA 1.6 roadster
+move find  CARS -> CARS_MG  1961 MG MGA 1600
+move find  CARS -> CARS_MG  1961 MG MGA 1600 Coupe
+move find  CARS -> CARS_MG  1963 MG B Roadster
+move find  CARS -> CARS_MG  1963 MGB Roadster, original right-hand drive
+move find  CARS -> CARS_MG  1964 MG MGB Roadster
+move find  CARS -> CARS_MG  1967 MG B roadster
+move find  CARS -> CARS_MG  1969 MG Midget Chrome Bumper Roadster
+move find  CARS -> CARS_MG  1969 MGC Roadster
+move find  CARS -> CARS_MG  1972 MGB Roadster, Teal Blue, chrome bumper
+move find  CARS -> CARS_MG  1973 MG B Roadster
+move find  CARS -> CARS_MG  1976 MG MGB Mk IV Roadster
+move find  CARS -> CARS_MG  1978 MG MGB Roadster with Hardtop
+move find  CARS -> CARS_OLDSMOBILE  1956 Oldsmobile Super 88 Holiday, family car since new
+move find  CARS -> CARS_OLDSMOBILE  1961 Oldsmobile Starfire Convertible
+move find  CARS -> CARS_OLDSMOBILE  1967 Oldsmobile 442, One Owner Until 2018, Stroked 468 V8 and 4-Speed
+move find  CARS -> CARS_PLYMOUTH  1968 Plymouth Road Runner, 440 4-speed
+move find  CARS -> CARS_PLYMOUTH  1969 Plymouth GTX, 426 Hemi 4-speed
+move find  CARS -> CARS_PLYMOUTH  1969 Plymouth Road Runner in Bronze Fire Metallic
+move find  CARS -> CARS_PLYMOUTH  1970 Plymouth Road Runner
+move find  CARS -> CARS_PLYMOUTH  1971 Plymouth Road Runner, 430 stroker 4-speed
+move find  CARS -> CARS_PONTIAC  1965 Pontiac GTO Hardtop 389 Tri-Power 4-Speed
+move find  CARS -> CARS_PONTIAC  1966 Pontiac GTO 389, California-delivered
+move find  CARS -> CARS_PONTIAC  1967 Pontiac GTO HO hardtop, four-speed
+move find  CARS -> CARS_PONTIAC  1967 Pontiac GTO, 400 V8 automatic
+move find  CARS -> CARS_PONTIAC  1967 Pontiac GTO, gold on gold 400
+move find  CARS -> CARS_PONTIAC  1969 Pontiac LeMans Convertible
+move find  CARS -> CARS_PONTIAC  1976 Pontiac Trans Am 455 four-speed
+move find  CARS -> CARS_RENAULT  1953 Renault Frégate
+move find  CARS -> CARS_ROLLS_ROYCE  1915 Rolls-Royce 40/50 HP Silver Ghost
+move find  CARS -> CARS_ROLLS_ROYCE  1923 Rolls-Royce 40/50 HP Silver Ghost
+move find  CARS -> CARS_ROLLS_ROYCE  1926 Rolls-Royce Silver Ghost (Springfield)
+move find  CARS -> CARS_ROLLS_ROYCE  1930 Rolls-Royce Phantom II
+move find  CARS -> CARS_ROLLS_ROYCE  1961 Rolls-Royce Silver Cloud II
+move find  CARS -> CARS_ROLLS_ROYCE  1980 Rolls-Royce Phantom VI
+move find  CARS -> CARS_TOYOTA  1970 Toyota FJ40 Land Cruiser
+move find  CARS -> CARS_TOYOTA  1972 Toyota Land Cruiser FJ40
+move find  CARS -> CARS_TOYOTA  1976 Toyota Celica ST
+move find  CARS -> CARS_TOYOTA  1992 Toyota Land Cruiser VX Limited
+move find  CARS -> CARS_TOYOTA  1997 Toyota Chaser, imported JDM sedan
+move find  CARS -> CARS_TRIUMPH  1959 Triumph TR3
+move find  CARS -> CARS_TRIUMPH  1960 Triumph TR3, Old English White
+move find  CARS -> CARS_TRIUMPH  1963 Triumph TR3B Roadster with overdrive
+move find  CARS -> CARS_TRIUMPH  1968 Triumph TR250 with Overdrive
+move find  CARS -> CARS_TRIUMPH  1968 Triumph TR4A IRS
+move find  CARS -> CARS_TRIUMPH  1971 Triumph Stag, manual with overdrive
+move find  CARS -> CARS_TRIUMPH  1973 Triumph TR6 PI
+move find  CARS -> CARS_TRIUMPH  1973 Triumph TR6, white, third owner
+move find  CARS -> CARS_TRIUMPH  1974 Triumph Dolomite Sprint
+move find  CARS -> CARS_TRIUMPH  1974 Triumph TR6
+move find  CARS -> CARS_TRIUMPH  1974 Triumph TR6 Convertible
+move find  CARS -> CARS_TRIUMPH  1975 Triumph TR6, white
+move find  CARS -> CARS_TRIUMPH  1976 Triumph TR6 roadster
+move find  CARS -> CARS_TRIUMPH  1977 Triumph Stag V8, Tahiti Blue, with hardtop
+move find  CARS -> CARS_TRIUMPH  Triumph TR6 historic rally car, 1970 registered
+move find  CARS -> CARS_VOLKSWAGEN  1952 Volkswagen Deluxe Zwitter Beetle
+move find  CARS -> CARS_VOLKSWAGEN  1959 Volkswagen Karmann Ghia
+move find  CARS -> CARS_VOLKSWAGEN  1961 Volkswagen Karmann Ghia
+move find  CARS -> CARS_VOLKSWAGEN  1963 Volkswagen Karmann Ghia
+move find  CARS -> CARS_VOLKSWAGEN  1964 Volkswagen 1500 S Sunroof Squareback
+move find  CARS -> CARS_VOLKSWAGEN  1964 Volkswagen Karmann Ghia Coupe
+move find  CARS -> CARS_VOLKSWAGEN  1964 Volkswagen T1 Kombi 21-Window
+move find  CARS -> CARS_VOLKSWAGEN  1970 Volkswagen Beetle 1302, 1600 engine
+move find  CARS -> CARS_VOLKSWAGEN  1970 Volkswagen Karmann Ghia Coupe
+move find  CARS -> CARS_VOLKSWAGEN  1970 Volkswagen Type 2 Bus, custom build
+move find  CARS -> CARS_VOLKSWAGEN  1974 Volkswagen T2b Kombi
+move find  CARS -> CARS_VOLKSWAGEN  1974 Volkswagen Type 2 Bay Window Camper Bus
+move find  CARS -> CARS_VOLKSWAGEN  1975 Volkswagen Beetle Convertible, yellow
+move find  CARS -> CARS_VOLKSWAGEN  1976 Volkswagen Type 2 Kombi Bus
+move find  CARS -> CARS_VOLKSWAGEN  1977 Volkswagen Beetle Convertible, orange
+move find  CARS -> CARS_VOLKSWAGEN  1979 Volkswagen Beetle Convertible, 4-speed
+
+Left in Cars, no brand:
+  1911 Kelsey Motorette Three-Wheeler
+  1913 Wolseley 24/30 HP
+  1914 Delage Type AM voiturette
+  1914 Simplex Model 50 tourer
+  1916 Adler KL 5/14 PS convertible
+  1916 Talbot 4CY 15/20 tourer
+  1922 Triumph Model H
+  1923 Daimler D16
+  1925 Amilcar CS Torpedo with Duval coachwork
+  1934 Hupmobile Series 417-W
+  1935 DKW Reichsklasse
+  1935 Railton Fairmile Series I
+  1937 Cord 812
+  1937 Morgan Three-Wheeler Roadster
+  1940 Opel Olympia OL38 Roadster
+  1947 DeSoto Custom
+  1952 AC 2-Litre Saloon
+  1952 Minerva TT 4x4
+  1954 Hudson Italia
+  1961 Lotus 20 Formula Junior
+  1964 Austin Mini Cooper S, Tartan Red with black roof
+  1964 Iso Rivolta
+  1965 Austin Mini Cooper S Mk1
+  1965 Elva Mark 8 BMW sports racer
+  1969 Triumph T120R Bonneville
+  1970 Morris Minor 1000 Deluxe four-door saloon
+  1970 Nissan Fairlady Z (RHD Japan-market Z-S)
+  1971 Suzuki LJ50 Jimny
+  1972 Datsun 240Z, Tulip Rally prepared
+  1973 Steyr-Puch Pinzgauer 710 K
+  1974 Lotus Europa Twin Cam Special
+  1976 March 761 Formula One car
+  1976 Ralt RT1 race car
+  1978 International Harvester Scout II
+  1978 Morgan Plus 8, 3.5-litre V8
+  1979 Peugeot 504 Coupé
+  1984 Sinclair C5, unused, with owner's pack
+  2005 Riley Mark XI Daytona Prototype
+  Antique Blue Restored Portland Cutter Sleigh With Shafts, Horse Drawn Sleigh
+  Restored Pony Show Cart with shafts, Equestrian
