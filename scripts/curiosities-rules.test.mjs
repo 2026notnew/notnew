@@ -7,7 +7,7 @@ const CASES = [
   ["Griffin Militaria", "WWII Chinese Nationalist Air Force Officer's Dress Dagger with Carrying Pouch", "MILITARIA"],
   ["Legacy Collectibles", "Lt. John Duffey Presentation Sword and Period Documents, 1897", "MILITARIA"],
   ["Expedition Antiques", "Operation Deep Freeze USN VXE-6 Pilot's Grouping", "MILITARIA"],
-  ["Legacy Collectibles", "Very Rare 1930s Pan Am Airways Mechanics Pin", "TRANSPORTATION_AVIATION_AIRLINES"],
+  ["Legacy Collectibles", "Very Rare 1930s Pan Am Airways Mechanics Pin", "TRANSPORTATION_AVIATION_AIRLINES_BADGES_WINGS"],
   ["International Military Antiques", "NASA Apollo-era quality assurance smock", "SPACE_SIGNED_FLOWN_ITEMS"],
   ["The Vintage Tool Shoppe", "Douglass Mfg. Co. Swan Patent Hollow Augers / Tenon Cutters, set of five", "TOOLS_BRACES_DRILLS"],
   ["Antiquities Warehouse", "Antique Dress Form (Decor)", undefined],
