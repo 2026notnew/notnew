@@ -20,6 +20,10 @@ for i in 1 2 3 4 5; do
   echo "ssh attempt $i failed"; sleep 20
 done
 pg_restore --no-owner -h localhost -d notnew_refresh "$NOTNEW_HOME/backups/prod-refresh.dump"
+# Dev can run code that live has not deployed yet. Apply the checkout's pending migrations to the copy
+# before the swap, or the dev app would meet a schema older than its code.
+( cd "$NOTNEW_HOME/app" && node ../deploy/with-env.mjs . sh -c \
+  'DATABASE_URL="$(printf %s "$DATABASE_URL" | sed "s#/notnew\$#/notnew_refresh#")" npx prisma migrate deploy' ) >&2
 out="$(psql -h localhost -d notnew_refresh -At -F'|' -f "$HERE/scrub-dev.sql" | tail -4)"
 echo "$out"
 echo "$out" | awk -F'|' '$2!=0{bad=1} END{exit bad}' || { echo "scrub verification failed; dev DB not touched"; exit 1; }
