@@ -7,9 +7,12 @@ set -euo pipefail
 APP="${APP:-$HOME/notnew}"; WORK="${WORK:-$HOME/inbox}"
 mkdir -p "$WORK/done"
 exec 9>"$WORK/.lock"; flock -n 9 || { echo "another import is running"; exit 0; }
+# .env.local holds the media-writer key under the same names, so keep the caller's inbox-reader key for the pull.
+reader_id="${AWS_ACCESS_KEY_ID:-}"; reader_secret="${AWS_SECRET_ACCESS_KEY:-}"
 set -a; source "$APP/.env.local"; set +a
+reader_id="${reader_id:-${AWS_ACCESS_KEY_ID:-}}"; reader_secret="${reader_secret:-${AWS_SECRET_ACCESS_KEY:-}}"
 cd "$APP"
-new="$(node deploy/inbox/s3-inbox.mjs --dest "$WORK" --skip "$WORK/done" --bucket "${PROD_INBOX_BUCKET:?}" --prefix prod-inbox/)"
+new="$(AWS_ACCESS_KEY_ID="$reader_id" AWS_SECRET_ACCESS_KEY="$reader_secret" node deploy/inbox/s3-inbox.mjs --dest "$WORK" --skip "$WORK/done" --bucket "${PROD_INBOX_BUCKET:?}" --prefix prod-inbox/)"
 [[ -n $new ]] && echo "pulled: $(echo "$new" | tr '\n' ' ')"
 [[ $(find "$WORK" -maxdepth 1 -name 'finds-*.json' | wc -l) -gt 0 ]] || { echo "nothing new"; exit 0; }
 # Descriptions: import-finds.ts writes them at the end of the run when ANTHROPIC_API_KEY is in .env.local
