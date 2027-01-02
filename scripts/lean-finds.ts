@@ -23,7 +23,7 @@ import { cleanSellerText } from "../src/lib/ingest/page-images";
 import { shopRulesFor } from "../src/lib/ingest/shop-checks";
 import { CAPTION_MODEL, caption, noSpend } from "../src/lib/lean/caption";
 import { feedLinks, listingCards, listingLinks, plainTitle, readProductPage, sitemapUrls, wooCandidate, type Candidate, type WooProduct } from "../src/lib/lean/page";
-import { chooseFeatured, enforceUsShare, exactCategory, leftOut, pickFinds, rotate, titleKey, urlKey, withoutShopName, type LeanShop, type Picked } from "../src/lib/lean/rules";
+import { chooseFeatured, enforceUsShare, exactCategory, leftOut, longestAgoFirst, pickFinds, rotate, stillNeeded, titleKey, urlKey, withoutShopName, type LeanShop, type Picked } from "../src/lib/lean/rules";
 import { convert, type Rates } from "../src/lib/money";
 import { moderate } from "../src/lib/sourcing/moderate";
 dotenv.config({ path: ".env.local", quiet: true });
@@ -392,7 +392,7 @@ async function main() {
     if (k) known.add(k);
   }
   const rates: Rates = { ...Object.fromEntries(fx.map((f) => [f.currency, Number(f.usdPer)])), USD: 1 };
-  const state: { seen: Record<string, [string, string]> } = existsSync(STATE) ? JSON.parse(readFileSync(STATE, "utf8")) : { seen: {} };
+  const state: { seen: Record<string, [string, string]>; read?: Record<string, string> } = existsSync(STATE) ? JSON.parse(readFileSync(STATE, "utf8")) : { seen: {} };
   const oldest = new Date(started.getTime() - S.rereadAfterDays * 864e5).toISOString().slice(0, 10);
   for (const [k, [day]] of Object.entries(state.seen)) if (day < oldest) delete state.seen[k];
   console.log(`  ${tree.length} live categories; ${known.size} listings already known (${filed.files} finds files read); ${filed.featuredToday} featured today so far`);
@@ -401,16 +401,24 @@ async function main() {
   for (const s of wrong) console.log(`  WARNING: ${s.name}: category "${s.category}" isn't on the site`);
   const on = CFG.shops.filter((s) => (ONLY ? bare(s.host) === ONLY : !s.off));
   if (!on.length) throw new Error(ONLY ? `${ONLY} is not in config/lean-finder.json` : "no shops are switched on");
-  const shops = rotate(on, dayNumber);
+  const lastRead = state.read ?? {};
+  const shops = longestAgoFirst(rotate(on, dayNumber), lastRead);
 
-  const results: ShopResult[] = new Array(shops.length);
+  const read: ShopResult[] = new Array(shops.length);
+  const found = { us: 0, abroad: 0 };
+  const visit = async (i: number) => {
+    if (!ONLY && !stillNeeded(found, shops[i].country, S)) return;
+    read[i] = await readShop(shops[i], { known, seen: state.seen, rates });
+    found[shops[i].country === "US" ? "us" : "abroad"] += read[i].items.length;
+  };
   const isShopify = (i: number) => shops[i].type === "shopify";
   const order = shops.map((_, i) => i);
   // Shopify shops take turns anyway; in their own lane they don't hold up the rest.
   await Promise.all([
-    inParallel(order.filter((i) => !isShopify(i)), S.shopsAtOnce, async (i) => void (results[i] = await readShop(shops[i], { known, seen: state.seen, rates }))),
-    inParallel(order.filter(isShopify), 1, async (i) => void (results[i] = await readShop(shops[i], { known, seen: state.seen, rates }))),
+    inParallel(order.filter((i) => !isShopify(i)), S.shopsAtOnce, visit),
+    inParallel(order.filter(isShopify), 1, visit),
   ]);
+  const results = read.filter(Boolean);
 
   // The same listing can't come from two shops, but two shops can share stock.
   const titles = new Set<string>();
@@ -476,6 +484,7 @@ async function main() {
     say(`  ${r.shop.name}: ${r.outcome}; ${r.listed} listed, ${r.known} known${left ? `, left out ${left}` : ""} -> ${r.items.length} usable (${r.requests} requests)`);
   }
   if (waiting.length) say(`  Not tried, Shopify is refusing today (${waiting.length}): ${waiting.map((r) => r.shop.name).join(", ")}`);
+  if (results.length < shops.length) say(`  Left for another day, enough found already: ${shops.length - results.length} shops`);
   say(`\nTotal ${n} finds (target ${S.target}) from ${new Set(items.map((i) => i.shop)).size} shops`);
   say(`US ${us} (${pct(us)}), abroad ${n - us} (${pct(n - us)})`);
   say(`Notes on ${items.filter((i) => "note" in i).length}; featured ${featured.size} (${filed.featuredToday} already featured today by other finds files, ${chooseFeatured(chosen, 999).size} of these would qualify)`);
@@ -497,6 +506,7 @@ async function main() {
     say(`\nWrote ${file}`);
   }
   if (SAVE) {
+    state.read = { ...lastRead, ...Object.fromEntries(results.filter((r) => !waiting.includes(r)).map((r) => [r.shop.host, today])) };
     for (const r of results) for (const [k, why] of r.seenNow) state.seen[k] = [today, why];
     mkdirSync(WORK, { recursive: true });
     writeFileSync(`${STATE}.part`, JSON.stringify(state));

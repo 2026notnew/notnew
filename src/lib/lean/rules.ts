@@ -40,7 +40,9 @@ export type Picked = Candidate & { shop: LeanShop; usd: number };
 const COMMON =
   /\b(reproduction|replicas?|repro|reprints?|re-?issued? print|facsimile|new in box|brand new|nwt|gift (card|certificate|voucher)|e-?gift|shipping|postage|deposit|lay-?by|lay-?away|made to order|made to measure|custom (order|made|build)|t-?shirts?|stickers?|decals?|magnets?|candles?|key ?chains?|key ?rings?|tote bag|gift wrap|replacement (part|glass|cover|shade|band|strap|stylus)|repair (service|kit)|restoration service|appraisal|consultation|subscription|digital download|pdf|calendar|greeting cards?|test (product|item|listing)|sample product|mystery (box|lot)|donation|in the style of|(style|inspired) (lamp|chair|table|sofa)|new old stock parts?)\b/i;
 // The site's gun rule covers firearms; shops also list these under plain militaria.
-const GUNLIKE = /\b(flare (guns?|pistols?)|signal pistols?|air (guns?|rifles?)|bb guns?|starter pistols?|blank[- ]firing)\b/i;
+// Selling ivory is banned or needs papers in the US, UK and EU; the word is also a colour.
+const IVORY = /\bivory\b(?![\s-]*(?:dial|enamel|colou?r|white|cream|leather|silk|wool|lace|satin|cotton|velvet|boucl|upholster|linen|glaze|paint|lacquer|finish|ground|field|rug|porcelain|ceramic|face|shade|coast|tower|telephone|bakelite|plastic))|\bsperm whale\b/i;
+const GUNLIKE = /\b(flare (guns?|pistols?)|signal pistols?|air (guns?|rifles?)|bb guns?|starter pistols?|blank[- ]firing|deactivated|smg|shell casings?)\b/i;
 const COPY = /\b(reproduction|reproduced|replica|re-?creat(ed|ion)|re-?issue|newly made|aged to look)\b/i;
 const NOT_COPY = /\b(not?|never|isn't|aren't|beware|unlike|original)\b/i;
 const SOLD = /^\W*(sold|reserved|on hold|hold|pending)\b(?! sign)|[-–|:([*]\s*(sold|reserved|on hold|sale pending)\b\W*$|\bsold out\W*$/i;
@@ -69,6 +71,7 @@ export function leftOut(c: Candidate, shop: LeanShop, usd: number | null, minPri
   if (!c.imageUrl) return "no photo";
   if (COMMON.test(c.title)) return "common item";
   if (GUNLIKE.test(c.title)) return "gun";
+  if (IVORY.test(c.title)) return "ivory";
   if (saysCopy(c)) return "reproduction";
   const years = yearsIn(c.title);
   if (!shop.newerOk && years.length && Math.min(...years) >= 1995 && !COLLECTIBLE.test(`${c.title} ${c.sellerText ?? ""}`)) return "recent, not collectible";
@@ -102,6 +105,22 @@ export function rotate<T>(list: T[], day: number): T[] {
   let step = Math.max(1, Math.floor(list.length * 0.382));
   while (gcd(step, list.length) !== 1) step++;
   return list.map((_, i) => list[(day + i * step) % list.length]);
+}
+
+/** Shops read longest ago first (never read comes before all), otherwise in the order given. */
+export function longestAgoFirst<T extends { host: string }>(shops: T[], lastRead: Record<string, string>): T[] {
+  return [...shops].sort((a, b) => (lastRead[a.host] ?? "").localeCompare(lastRead[b.host] ?? ""));
+}
+
+/**
+ * Should another shop from this country still be read today? With a tenth to spare, because some
+ * finds are dropped later as repeats. Shops left unread keep their stock for another day.
+ */
+export function stillNeeded(found: { us: number; abroad: number }, country: string, opts: { target: number; minUsShare: number }): boolean {
+  const want = opts.target * 1.1;
+  const abroadMax = want * (1 - opts.minUsShare);
+  if (country !== "US" && found.abroad >= abroadMax) return false;
+  return found.us + Math.min(found.abroad, abroadMax) < want;
 }
 
 /**
