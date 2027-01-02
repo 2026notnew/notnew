@@ -29,7 +29,7 @@ export default async function AdminUsersPage() {
         </Link>
         <h1 className="mt-1 text-3xl font-black tracking-tight">Accounts</h1>
         <p className="mt-1 text-sm text-zinc-500">
-          {users.length} users · you can&apos;t change your own role or status.
+          {`${users.length} ${users.length === 1 ? "user" : "users"} · you can't change your own role or status.`}
         </p>
       </header>
 
