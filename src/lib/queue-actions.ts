@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { hasPhoto } from "@/lib/photos";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
-import { cacheExternalImage, deleteImages } from "@/lib/s3";
+import { copyFindPhotos, deleteImages } from "@/lib/s3";
 import { botUserId } from "@/lib/sourcing/run";
 import { chooseVoice, describeFeatured, describeFind } from "@/lib/sourcing/describe";
 import { findDataFrom } from "@/lib/queue-find";
@@ -67,11 +67,11 @@ export async function approveQueueItem(formData: FormData): Promise<void> {
   after(() =>
     Promise.all([
       written ? null : describeFind(find.id),
-      cacheExternalImage(item.imageUrl).then((hero) =>
-        hero
+      copyFindPhotos([item.imageUrl, ...item.sourceImages]).then(({ copied, left }) =>
+        copied.length
           ? prisma.find.updateMany({
               where: { id: find.id, images: { isEmpty: true } },
-              data: { images: [hero], sourceImages: item.sourceImages },
+              data: { images: copied, sourceImages: left },
             })
           : null,
       ),
