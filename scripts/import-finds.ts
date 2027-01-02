@@ -556,7 +556,7 @@ async function main() {
     // Still Curiosities after every rule above: the shop-and-title rules (src/lib/curiosities-rules.ts) place what the finder left unlabeled.
     for (const p of prepared) {
       if (p.category !== "CURIOSITIES") continue;
-      const c = curiositiesRoute(p.title, p.sourceName, validCategories);
+      const c = curiositiesRoute(p.title, p.sourceName ?? p.source, validCategories);
       if (c) p.category = c.category;
     }
 
