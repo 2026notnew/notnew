@@ -95,7 +95,7 @@ export const CURIOSITIES_RULES: CRule[] = [
   R("golf", "SPORTS", { title: i("\\bgolf|\\bcolf\\b|hickory") , shop: i("^(old sport gallery|sport antiques|old world hickory golf|stonegate antiques .*)$") }),
   R("skate and surf", "SPORTS", { shop: i("^(chubby surf|conflict skates|skateboarding hall of fame)$") }),
   R("team pennants and programs", "SPORTS", { shop: i("^(d\\.king gallery|card & coin|finding nostalgia)$") }),
-  R("bicycles", "SPORTS_CYCLING_VINTAGE_BICYCLES", { shop: i("^(bicycle bones|luxlow|the foundry)$"), title: i("bicycle|\\bbike\\b|schwinn|aerocycle"), not: i("tricycle|light|tank") }),
+  R("bicycles", "SPORTS_CYCLING_VINTAGE_BICYCLES", { shop: i("^(bicycle bones|luxlow|the foundry)$"), title: i("bicycle|\\bbike\\b|schwinn|aerocycle"), not: i("tricycle|light|tank(?! model)") }),
   R("bicycle parts", "SPORTS_CYCLING_COMPONENTS_PARTS", { shop: i("^bicycle bones$") }),
   // Music, audio, cameras, pens, comics, books, maps
   R("telephones", "ELECTRONICS_TELEPHONES", { shop: i("^old phone works$") }),
@@ -147,6 +147,21 @@ export const CURIOSITIES_RULES: CRule[] = [
   R("storage", "FURNITURE_STORAGE", { shop: FURN_SHOPS, title: i("\\bchest\\b|trunk|hope chest|magazine rack") }),
   R("mirrors", "HOME_DECOR_DECORATIVE_OBJECTS_MIRRORS", { title: i("\\bmirror\\b") , shop: FURN_SHOPS }),
   R("ashtrays and decor objects", "HOME_DECOR_DECORATIVE_OBJECTS", { title: i("ashtray|sculpture|candlestick|bookends") , shop: i("^(chairish|the apartment|1stdibs|mid century maddist|jensen silver|curtis jere.*)$") }),
+  // Leftovers read out of the 500 that stayed after the 2027-01-02 refile. Kept last, so they only see what nothing above placed.
+  R("leftover: Star Wars and D&D figures", "GAMES_TOYS_ACTION_FIGURES", { title: i("luke skywalker|princess leia|dungeons (and|&) dragons"), not: i("poster|photo|signed|book|module") }),
+  R("leftover: Star Wars R/C and kites", "GAMES_TOYS", { title: i("star wars.*(radio controlled|\\bkite\\b)") }),
+  R("leftover: watches", "WATCHES", { shop: i("^(hairspring|vintage watch studio)$") }),
+  R("leftover: paintings", "ART_PAINTINGS", { shop: i("^rau antiques$"), title: i("\\bby (camille pissarro|pierre bonnard|louis valtat|paul klee|jean metzinger)\\b") }),
+  R("leftover: flight jacket", "MILITARIA_UNIFORMS", { title: i("\\ba-2\\b.*flight jacket") }),
+  R("leftover: LPs", "RECORDS_VINYL", { title: i("\\bimpulse\\b.*stereo") }),
+  R("leftover: dealer signs", "AUTOMOBILIA_DEALER", { title: i("(chevrolet|harley-davidson).*(showroom|dealer).*\\bsign\\b") }),
+  R("leftover: weathervanes", "SALVAGE_WEATHERVANES", { title: i("weathervane") }),
+  R("leftover: windows, shutters, corbels", "ARCH_SALVAGE", { shop: i("^antiquities warehouse$"), title: i("\\b(shutters?|corbels?|french windows?|wood(en)? windows?|window panel|dormer window|barn vent|architectural)\\b") }),
+  R("leftover: barographs and surveying", "SCIENTIFIC_INSTRUMENTS", { title: i("barograph|surveyor'?s? compass|reflecting circle") }),
+  R("leftover: medicine chests", "SCIENCE_MEDICAL", { title: i("medicine chest") }),
+  R("leftover: postcards and stereoviews", "BOOKS_PAPER_EPHEMERA", { shop: i("^(urban remains chicago|the antiquarium)$"), title: i("post ?cards?\\b|stereoview") }),
+  R("leftover: Urban Remains books", "BOOKS_PAPER", { shop: i("^urban remains chicago$"), title: i("staple-bound|softbound|\\(ed\\.\\)|narrative of events|hand-book") }),
+  R("leftover: books", "BOOKS_PAPER", { shop: i("^(eco depot montreal|curiosit.s henry|the apartment|black market antiques|l'art et l'automobile)$"), title: i("\\bbooks?\\b|hardcover|volume (hardcover )?set|\\b1st ed|flaubert|goethe|by elizabeth e\\. miller|by mark l\\. dees|aperture monograph"), not: i("playmat") }),
 ];
 
 /** The category a find belongs in, or null to leave it (Curiosities stays correct for genuine oddities). */
