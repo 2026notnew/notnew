@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { categoryHrefs, findHrefs } from "@/lib/categories-db";
-import { sourceLabel } from "@/lib/categories";
 import { isPhotoUrl } from "@/lib/photos";
 import { effectiveAvailability } from "@/lib/availability";
 import type { FindCardData } from "@/lib/queries";
@@ -120,15 +119,15 @@ export async function FindCard({
           </p>
         )}
 
-        <div className="mt-auto flex items-end justify-between pt-2 text-sm">
+        <div className="mt-auto flex items-end justify-between gap-3 pt-2 text-sm">
           <span className="font-semibold text-zinc-900 dark:text-zinc-100">
             <Price find={find} askedClassName="text-xs font-normal text-zinc-500" />
             <PriceArrow findId={find.id} />
             <PriceWas find={find} />
             {find.kind === "LISTING" && find.bestOffer && <span className="ml-1 text-xs font-normal text-zinc-500">or best offer</span>}
           </span>
-          <span className="text-right text-xs text-zinc-500">
-            {find.kind === "LISTING" ? `${MEMBER_BADGE} on` : `Seen on ${sourceLabel(find.sourceSite, find.sourceName, find.url)} on`}{" "}
+          <span className="shrink-0 text-right text-xs text-zinc-500">
+            {find.kind === "LISTING" ? `${MEMBER_BADGE} on` : "Seen"}{" "}
             {formatDate(find.createdAt)}
           </span>
         </div>
