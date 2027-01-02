@@ -14,7 +14,7 @@ const CASES = [
   ["S16 Home", "c.1900 French Brass Opera Glasses", undefined],
   ["1stDibs", "Sonic chrome jet fighter table lighter, 1950s", undefined],
   ["Urban Remains Chicago", "original alford and weary company pencil drawing for noel state bank (1920)", undefined],
-  ["Urban Remains Chicago", "rare early 20th century real photo post card of purcell and elmslie's first state bank", undefined],
+  ["Urban Remains Chicago", "rare early 20th century real photo post card of purcell and elmslie's first state bank", "BOOKS_PAPER_EPHEMERA"],
   ["Griffin Trading", "Sacred Ape Sideshow Banner", undefined],
   ["Exquisite Dark Curio", "Sideshow Pitch Card, Charles S. Porter", undefined],
   ["Hordern House", "Gold vesta matchbox, Sydney Jewish Sabbath School souvenir, 1905", undefined],
@@ -32,6 +32,20 @@ const CASES = [
   ["Doughboy Military Collectables", "WWI Army Hard Bread (Hardtack) Ration", "MILITARIA_WWII_FIELD_GEAR"],
   ["Mid Century Barware", "Georges Briard Gold Medallion Whiskey Glasses (Set of 4)", "DESIGN_TABLEWARE_BARWARE_BARWARE_GLASSES"],
   ["Vireo Vinyl", "Kenny Burrell - Asphalt Canyon Suite (1969 original, Verve)", "RECORDS_VINYL"],
+  // Leftovers from the 500 that stayed after the 2027-01-02 refile.
+  ["Hairspring", "1941 Principia, Cellini edition, steel", "WATCHES"],
+  ["The Foundry", "Vintage Schwinn Typhoon Bicycle, Blue and White Tank Model", "SPORTS_CYCLING_VINTAGE_BICYCLES"],
+  ["Bicycle Bones", "Monark Super Deluxe Bicycle Tank", "SPORTS_CYCLING_COMPONENTS_PARTS"],
+  ["Final Frontier Toys", "Luke Skywalker large figure, Popy Japan, mint in box", "GAMES_TOYS_ACTION_FIGURES"],
+  ["Moviebilia", "Star Wars radio controlled R2-D2, Palitoy UK, boxed (c.1977)", "GAMES_TOYS"],
+  ["Rau Antiques", "La Famille by Pierre Bonnard", "ART_PAINTINGS"],
+  ["Rau Antiques", "Antique English Fruit-Picking Cane", undefined],
+  ["Antiquities Warehouse", "Pair of French Shutters", "ARCH_SALVAGE"],
+  ["Antiquities Warehouse", "Wooden Rowboat", undefined],
+  ["Urban Remains Chicago", "two curt teich 1940-1950 vintage postcards of chicago's subway", "BOOKS_PAPER_EPHEMERA"],
+  ["Curiosités Henry", 'Old books on "The Prisons of Europe" from 1845 to 1851', "BOOKS_PAPER"],
+  ["Curiosités Henry", "Funeral Banner late 19th/ early 20th", undefined],
+  ["Paul Fraser Collectibles", "Napoleon Bonaparte Lock of Hair", undefined],
 ];
 
 for (const [shop, title, want] of CASES) {
