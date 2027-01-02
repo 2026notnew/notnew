@@ -16,7 +16,13 @@ test("a 404 page, an HTML body or {} is a failure", () => {
   assert.equal(judge({ status: 404, contentType: "text/html", bytes: html, totalBytes: 2770 }), "fail");
   assert.equal(judge({ status: 200, contentType: "text/html", bytes: html, totalBytes: 2770 }), "fail");
   assert.equal(judge({ status: 200, contentType: "application/json", bytes: json, totalBytes: 2 }), "fail");
-  assert.equal(judge({ status: 403, contentType: null, bytes: null, totalBytes: null }), "fail");
+});
+test("a 403 or 401 is blocked, not failed: the shop refuses servers, visitors' browsers still load it", () => {
+  for (const status of [401, 403]) assert.equal(judge({ status, contentType: null, bytes: null, totalBytes: null }), "blocked");
+  assert.equal(findVerdict(["blocked", "blocked"]), "blocked");
+  assert.equal(findVerdict(["blocked", "fail"]), "blocked");
+  assert.equal(findVerdict(["blocked", "ok"]), "ok");
+  assert.equal(nextState({ fails: 1, doubts: 0, lastNight: "2027-01-01", lastStatus: "404", firstSeen: "2027-01-01" }, "blocked", "2027-01-02", "403").action, "none");
 });
 test("a 1x1 placeholder is a failure", () => {
   const gif = new TextEncoder().encode("GIF89a\x01\x00\x01\x00");
