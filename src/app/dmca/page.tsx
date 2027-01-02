@@ -39,13 +39,8 @@ export default function DmcaPage() {
 
       <h2>Designated Copyright Agent</h2>
       <p>
-        [Agent Name]
-        <br />
-        [{SITE_NAME}, LLC]
-        <br />
-        [Mailing address]
-        <br />
-        <a href={`mailto:support@${SITE_DOMAIN}`}>support@{SITE_DOMAIN}</a>
+        Send notices to{" "}
+        <a href={`mailto:support@${SITE_DOMAIN}`}>support@{SITE_DOMAIN}</a>.
       </p>
 
       <h2>Counter-notification</h2>
