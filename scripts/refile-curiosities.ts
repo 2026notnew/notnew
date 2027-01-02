@@ -23,10 +23,10 @@ async function main() {
   const valid = new Set((await prisma.category.findMany({ select: { key: true } })).map((c) => c.key));
   const finds = await prisma.find.findMany({
     where: { category: "CURIOSITIES", status: { not: "REJECTED" } },
-    select: { id: true, title: true, sourceName: true, model: true, models: true, subcategories: true },
+    select: { id: true, title: true, sourceName: true, sourceSite: true, model: true, models: true, subcategories: true },
   });
   const moves = finds.flatMap((f) => {
-    const v = curiositiesRoute(f.title, f.sourceName, valid);
+    const v = curiositiesRoute(f.title, f.sourceName ?? f.sourceSite, valid);
     return v ? [{ ...f, to: v.category, rule: v.rule }] : [];
   });
   const by = new Map<string, typeof moves>();
