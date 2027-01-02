@@ -36,7 +36,8 @@
     "test:member-listings": "node --import ./scripts/ts-resolve.mjs --test scripts/member-listings.test.mjs",
     "test:photo-check": "node --import ./scripts/ts-resolve.mjs --test scripts/photo-check.test.mjs",
     "test:listing-trust": "node --import ./scripts/ts-resolve.mjs --test scripts/listing-trust.test.mjs",
-    "test:discussion": "node --import ./scripts/ts-resolve.mjs --test scripts/discussion-layout.test.mjs"
+    "test:discussion": "node --import ./scripts/ts-resolve.mjs --test scripts/discussion-layout.test.mjs",
+    "test:collections": "node --import ./scripts/ts-resolve.mjs --test scripts/collections.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

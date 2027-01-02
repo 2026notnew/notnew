@@ -5,6 +5,7 @@ import { categoryPath } from "@/lib/categories";
 import { findPath, topCategorySlug } from "@/lib/find-path";
 import { SITE_URL } from "@/lib/seo";
 import { SITEMAP_CHUNK, urlsetXml } from "@/lib/sitemap";
+import { COLLECTIONS, collectionPath } from "@/lib/collections";
 import { effectiveAvailability } from "@/lib/availability";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +19,8 @@ export async function GET(_req: Request, ctx: { params: Promise<{ n: string }> }
   if (n === 0) {
     const pages = ["/", "/categories", "/about"].map((p) => ({ loc: `${SITE_URL}${p === "/" ? "" : p}` }));
     const cats = all.map((c) => ({ loc: `${SITE_URL}${categoryPath(all, c.key)}` }));
-    return new Response(urlsetXml([...pages, ...cats]), { headers });
+    const collections = COLLECTIONS.map((c) => ({ loc: `${SITE_URL}${collectionPath(c)}` }));
+    return new Response(urlsetXml([...pages, ...collections, ...cats]), { headers });
   }
 
   // Stable order by id, so a page of finds does not shift when others change.

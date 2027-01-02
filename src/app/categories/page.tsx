@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { favoriteState, getCategories } from "@/lib/categories-db";
 import { FavoriteStar } from "@/components/FavoriteStar";
 import { SITE_NAME } from "@/lib/site";
+import { COLLECTIONS, collectionPath } from "@/lib/collections";
 
 export const metadata: Metadata = {
   title: `Categories — ${SITE_NAME}`,
@@ -21,6 +22,21 @@ export default async function CategoriesIndexPage() {
       <p className="mt-1 mb-8 text-zinc-600 dark:text-zinc-400">
         Every {SITE_NAME}{" "}vertical, curated to the same standard.
       </p>
+
+      {/* The four live collections: two columns of two, above the tree. */}
+      <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-zinc-500">Live collections</h2>
+      <div className="mb-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {COLLECTIONS.map((c) => (
+          <Link
+            key={c.slug}
+            href={collectionPath(c)}
+            className="group rounded-lg border border-zinc-200 p-5 transition hover:border-zinc-400 hover:shadow-sm dark:border-zinc-800 dark:hover:border-zinc-600"
+          >
+            <h3 className="font-semibold text-zinc-900 group-hover:underline dark:text-zinc-100">{c.label}</h3>
+            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{c.blurb}</p>
+          </Link>
+        ))}
+      </div>
 
       {/* Down one column, then the next: an alphabetical list reads top to bottom (16 parents, two columns of 8). */}
       <div
